@@ -1,3 +1,10 @@
+## [8.0.3](https://github.com/liunnn1994/sd-design/compare/web-core-v8.0.2...web-core-v8.0.3) (2026-12-01)
+
+
+### Bug Fixes
+
+* preserve local CRUD sorting and mutation pagination ([91978cb](https://github.com/liunnn1994/sd-design/commit/91978cb757f13545b6f70b04128a5fd9b40c72db))
+
 ## [8.0.2](https://github.com/liunnn1994/sd-design/compare/web-core-v8.0.1...web-core-v8.0.2) (2026-12-01)
 
 
