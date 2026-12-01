@@ -41,6 +41,17 @@ export type SFCWithInstall<T, D = Record<string, never>> = T &
     install: (app: App, opt?: SDOptions) => void;
   };
 
+/** Public bindings that the component forwards through its Vue attributes. */
+export type WithForwardedProps<Component extends new () => { $props: object }, Props> = Omit<
+  Component,
+  never
+> & {
+  new (): InstanceType<Component> & {
+    $props: InstanceType<Component>['$props'] &
+      Omit<Props, keyof InstanceType<Component>['$props']>;
+  };
+};
+
 export type ClassName = string | Record<string, boolean> | (string | Record<string, boolean>)[];
 
 export type FieldString<T> = {

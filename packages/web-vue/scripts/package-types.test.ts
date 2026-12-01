@@ -10,7 +10,8 @@ test('built declarations pass strict consumer checking and preserve generic clam
   const directory = await mkdtemp(path.join(packageRoot, 'node_modules', '.package-types-'));
   const source = `
 <script setup lang="ts">
-import { WrapClamp, LiquidGlassLogo, MarkdownRender, Tour } from '../../es/index.js';
+import { ref } from 'vue';
+import { AutoComplete, Dropdown, Input, InputPassword, Menu, WrapClamp, LiquidGlassLogo, MarkdownRender, Tour } from '../../es/index.js';
 import type { LiquidGlassLogoInstance, LiquidGlassLogoProps, LiquidGlassLogoTuning } from '../../es/index.js';
 import type { VirtualListRef } from '../../es/_components/virtual-list/interface.js';
 import '../../es/button/style/index.js';
@@ -19,12 +20,20 @@ virtualList.restoreCache(virtualList.cacheSnapshot());
 declare const glass: LiquidGlassLogoInstance;
 const glassProps: LiquidGlassLogoProps = { ending: 'wordmark', theme: 'auto', logo: '/brand.svg', paused: true, autoWidth: true };
 declare const tuning: LiquidGlassLogoTuning;
+const password = ref('');
+const openKeys = ref<string[]>([]);
+const handleMenuItem = (key: string) => key.toUpperCase();
 glass.seek(1.8);
 glass.replay();
 glass.pause();
 glass.play();
 </script>
 <template>
+  <InputPassword v-model="password" placeholder="密码" :input-attrs="{ autocomplete: 'current-password' }" />
+  <Input.Password v-model="password" />
+  <AutoComplete placeholder="名称" />
+  <Dropdown trigger="contextMenu" align-point />
+  <Menu v-model:open-keys="openKeys" :selected-keys="openKeys" accordion :collapsed-width="48" :show-collapse-button="false" @menu-item-click="handleMenuItem" />
   <MarkdownRender :final="undefined" />
   <Tour :animate="undefined" />
   <LiquidGlassLogo v-bind="glassProps" :depth="tuning.depth"><template #fallback>苏打</template></LiquidGlassLogo>
@@ -73,7 +82,9 @@ glass.play();
 
     await writeFile(
       path.join(directory, 'consumer.vue'),
-      source.replaceAll('item.label', 'item.missing'),
+      source
+        .replaceAll('item.label', 'item.missing')
+        .replace(':collapsed-width="48"', 'collapsed-width="invalid"'),
     );
     const invalid = compile();
     assert.notEqual(invalid.status, 0, 'generic slots must not become any');
@@ -82,6 +93,7 @@ glass.play();
       2,
       invalid.stdout + invalid.stderr,
     );
+    assert.match(invalid.stdout + invalid.stderr, /not assignable to type 'number/);
   } finally {
     assert.ok(directory.startsWith(path.join(packageRoot, 'node_modules', '.package-types-')));
     await rm(directory, { recursive: true, force: true });

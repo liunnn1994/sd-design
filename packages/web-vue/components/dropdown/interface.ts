@@ -12,6 +12,7 @@ export interface DropDownProps {
   trigger?: TriggerEvent | TriggerEvent[];
   position?: DropdownPosition;
   popupContainer?: string | HTMLElement;
+  alignPoint?: boolean;
   floatingOptions?: FloatingOptions;
   popupMaxHeight?: boolean | number;
   hideOnSelect?: boolean;

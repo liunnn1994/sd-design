@@ -1,6 +1,7 @@
 import type { App } from 'vue';
 
-import type { SDOptions } from '../_utils/types';
+import type { SDOptions, WithForwardedProps } from '../_utils/types';
+import type BaseMenu from './base-menu.vue';
 
 import { setGlobalConfig, getComponentPrefix } from '../_utils/global-config';
 import _MenuItemGroup from './item-group.vue';
@@ -31,7 +32,16 @@ export type {
   MenuSelectedKeys,
 } from '@sdata/web-core/menu/types';
 
-const Menu: typeof _Menu & {
+type BaseMenuProps = InstanceType<typeof BaseMenu>['$props'];
+type ForwardedMenuProps = Omit<
+  BaseMenuProps,
+  'prefixCls' | 'inTrigger' | 'siderCollapsed' | 'isRoot'
+> & {
+  onMenuItemClick?: BaseMenuProps['onMenu-item-click'];
+  onSubMenuClick?: BaseMenuProps['onSub-menu-click'];
+};
+
+const Menu: WithForwardedProps<typeof _Menu, ForwardedMenuProps> & {
   Item: typeof _MenuItem;
   ItemGroup: typeof _MenuItemGroup;
   SubMenu: typeof _MenuSubMenu;
@@ -51,7 +61,7 @@ const Menu: typeof _Menu & {
   },
 });
 
-export type MenuInstance = InstanceType<typeof _Menu>;
+export type MenuInstance = InstanceType<typeof Menu>;
 export type MenuItemInstance = InstanceType<typeof _MenuItem>;
 export type MenuItemGroupInstance = InstanceType<typeof _MenuItemGroup>;
 export type MenuSubMenuInstance = InstanceType<typeof _MenuSubMenu>;

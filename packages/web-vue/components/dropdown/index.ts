@@ -1,6 +1,7 @@
 import type { App } from 'vue';
 
-import type { SDOptions } from '../_utils/types';
+import type { SDOptions, WithForwardedProps } from '../_utils/types';
+import type { TriggerProps } from '../trigger';
 
 import { setGlobalConfig, getComponentPrefix } from '../_utils/global-config';
 import _DropdownButton from './dropdown-button.vue';
@@ -9,7 +10,12 @@ import _DropdownOption from './dropdown-option.vue';
 import _DropdownSubmenu from './dropdown-submenu.vue';
 import _Dropdown from './dropdown.vue';
 
-const Dropdown = Object.assign(_Dropdown, {
+const DropdownRoot: WithForwardedProps<
+  typeof _Dropdown,
+  Pick<TriggerProps, 'alignPoint'>
+> = _Dropdown;
+
+const Dropdown = Object.assign(DropdownRoot, {
   Option: _DropdownOption,
   Group: _DropdownGroup,
   Submenu: _DropdownSubmenu,
@@ -26,7 +32,7 @@ const Dropdown = Object.assign(_Dropdown, {
   },
 });
 
-export type DropdownInstance = InstanceType<typeof _Dropdown>;
+export type DropdownInstance = InstanceType<typeof Dropdown>;
 export type DropdownOptionInstance = InstanceType<typeof _DropdownOption>;
 export type DropdownGroupInstance = InstanceType<typeof _DropdownGroup>;
 export type DropdownSubmenuInstance = InstanceType<typeof _DropdownSubmenu>;
