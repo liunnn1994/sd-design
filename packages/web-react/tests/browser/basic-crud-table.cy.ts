@@ -46,7 +46,8 @@ describe('React BasicCrudTable integrated view', () => {
     filter().should('have.value', 'Beta');
     cy.get('[data-testid="params"]')
       .should('not.contain.text', 'sort_by')
-      .and('contain.text', '"q":"Beta"');
+      .and('contain.text', '"q":"Beta"')
+      .and('contain.text', '"pageSize":1');
     cy.get('[data-testid="requests"]')
       .invoke('text')
       .then((count) => {
@@ -56,6 +57,23 @@ describe('React BasicCrudTable integrated view', () => {
       });
     cy.contains('button', 'Reset all').click();
     firstRow().should('contain.text', 'Alpha');
+  });
+  it('changes the page size in a single table reset and preserves the toolbar filters', () => {
+    cy.visit('/basic-crud-table.html');
+    firstRow().should('contain.text', 'Alpha');
+    filter().type('Beta{enter}');
+    firstRow().should('contain.text', 'Beta');
+    cy.get('[data-testid="requests"]')
+      .invoke('text')
+      .then((count) => {
+        cy.contains('button', 'Reset table to two rows per page').click();
+        cy.get('[data-testid="requests"]').should('have.text', String(Number(count) + 1));
+      });
+    cy.get('[data-testid="params"]')
+      .should('contain.text', '"pageSize":2')
+      .and('contain.text', '"current":1')
+      .and('contain.text', '"q":"Beta"');
+    filter().should('have.value', 'Beta');
   });
   it('performs edit/create submissions and refreshes after each success', () => {
     cy.visit('/basic-crud-table.html');

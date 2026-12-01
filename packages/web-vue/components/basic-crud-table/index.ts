@@ -20,6 +20,7 @@ export type {
   BasicCrudTableModalSlotProps,
   BasicCrudTableModalSubmitContext,
   BasicCrudTableProps,
+  BasicCrudTableResetOptions,
   BasicCrudTableRowLinkProps,
   BasicCrudTableTableProps,
   BasicCrudTableToolbarProps,

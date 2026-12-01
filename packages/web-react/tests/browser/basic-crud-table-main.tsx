@@ -70,6 +70,9 @@ function Fixture() {
       >
         Reset table only
       </button>
+      <button onClick={() => void api.current?.resetTable({ pageSize: 2 })}>
+        Reset table to two rows per page
+      </button>
       <button
         onClick={() => {
           void api.current?.reset();

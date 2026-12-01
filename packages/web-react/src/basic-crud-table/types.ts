@@ -1,4 +1,7 @@
-import type { BasicCrudTableModalSubmitContext } from '@sdata/web-core/basic-crud-table/types';
+import type {
+  BasicCrudTableModalSubmitContext,
+  BasicCrudTableResetOptions,
+} from '@sdata/web-core/basic-crud-table/types';
 import type { CSSProperties, ReactNode, Ref } from 'react';
 import type { UnknownRecord } from 'type-fest';
 
@@ -84,7 +87,7 @@ export interface BasicCrudTableInstance<Row extends TableData = TableData> {
   search(): Promise<void>;
   reset(): Promise<void>;
   resetToolbar(): void;
-  resetTable(): Promise<void>;
+  resetTable(options?: BasicCrudTableResetOptions): Promise<void>;
   create(): void;
   edit(row: Row, context?: unknown): Promise<void>;
   delete(row: Row, context?: unknown): Promise<boolean>;

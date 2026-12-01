@@ -230,6 +230,7 @@ export type BasicCrudTableModalSlotProps<TRow extends TableData = TableData> = {
 };
 
 export type {
+  BasicCrudTableResetOptions,
   InferBasicCrudTableRowFromValue,
   InferBasicCrudTableRow,
 } from '@sdata/web-core/basic-crud-table/types';

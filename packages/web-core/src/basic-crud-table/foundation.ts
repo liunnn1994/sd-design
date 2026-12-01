@@ -5,6 +5,7 @@ import { isFunction, isNil, isString, omitBy } from 'es-toolkit';
 import type {
   BasicCrudTableDataResult,
   BasicCrudTableModalSubmitContext,
+  BasicCrudTableResetOptions,
   MaybePromise,
 } from './types.js';
 export interface BasicCrudTablePagination {
@@ -118,8 +119,9 @@ export function createBasicCrudTableFoundation<Row extends Record<string, unknow
     await handleFetchData();
     callbacks.search(state.toolbarModel);
   }
-  async function handleReset() {
+  async function handleReset(options?: BasicCrudTableResetOptions) {
     state.current = 1;
+    if (options?.pageSize !== undefined) state.pageSize = options.pageSize;
     state.sorter = {};
     // 等待工具栏 v-model 同步：Toolbar.reset 先改 modelValue 再 emit 'reset'，
     // defineModel 的 update 是 flush:'pre' 异步触发，不等待会用旧筛选值请求。

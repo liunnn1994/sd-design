@@ -652,6 +652,7 @@ describe('BasicCrudTable', () => {
           columns,
           fetchTableApi,
           'fetchTableOnMounted': false,
+          'tableProps': { pagination: { defaultCurrent: 3, defaultPageSize: 50 } },
           'toolbarModel': this.filters,
           'onUpdate:toolbarModel': (value: Record<string, unknown>) => {
             this.filters = value;
@@ -679,17 +680,26 @@ describe('BasicCrudTable', () => {
 
     // resetTable 重置分页/排序并发起一次请求，但不动工具栏筛选
     cy.get('@vue').then(({ wrapper }) => {
-      (wrapper.vm.$refs.crud as unknown as { resetTable(): void }).resetTable();
+      const table = wrapper.vm.$refs.crud as InstanceType<typeof BasicCrudTable>;
+      return table.resetTable();
     });
     cy.wrap(fetchTableApi).should((stub) => {
       expect(stub.getCalls().length).to.equal(1);
-      expect(stub.firstCall.args[0]).to.include({ current: 1, keyword: '初始' });
+      expect(stub.firstCall.args[0]).to.include({ current: 1, pageSize: 50, keyword: '初始' });
     });
     cy.get('@vue').should(({ wrapper }) => {
       expect(wrapper.vm.filters).to.deep.equal({ keyword: '初始' });
     });
     cy.get('@onReset').should((spy) => {
       expect(spy.callCount).to.equal(1);
+    });
+    cy.get('@vue').then(({ wrapper }) => {
+      const table = wrapper.vm.$refs.crud as InstanceType<typeof BasicCrudTable>;
+      return table.resetTable({ pageSize: 20 });
+    });
+    cy.wrap(fetchTableApi).should((stub) => {
+      expect(stub.callCount).to.equal(2);
+      expect(stub.secondCall.args[0]).to.include({ current: 1, pageSize: 20, keyword: '初始' });
     });
   });
 
