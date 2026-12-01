@@ -107,6 +107,12 @@ export function useCrudTable<Row extends TableData>(
           get resetPageOnSort() {
             return current.current.resetPageOnSort ?? true;
           },
+          get resetPageOnMutation() {
+            return current.current.resetPageOnMutation ?? false;
+          },
+          get sortMode() {
+            return current.current.sortMode ?? 'remote';
+          },
           get openCreateModal() {
             return current.current.openCreateModal ?? true;
           },

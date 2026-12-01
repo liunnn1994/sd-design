@@ -1,3 +1,5 @@
+import type { UnknownRecord } from 'type-fest';
+
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
@@ -34,13 +36,8 @@ function table() {
     },
     loading: false,
     toolbarModel: {},
-    get params() {
-      return {
-        current: this.current,
-        pageSize: this.pageSize,
-        ...this.sorter,
-        ...this.toolbarModel,
-      };
+    get params(): UnknownRecord {
+      return foundation.getParams();
     },
     tableData: [],
     current: 3,
@@ -87,12 +84,13 @@ function table() {
     },
     openModal: async (_row?: Row) => true,
   };
+  const foundation = createBasicCrudTableFoundation(state, callbacks);
   return {
     state,
     props,
     callbacks,
     events,
-    foundation: createBasicCrudTableFoundation(state, callbacks),
+    foundation,
   };
 }
 function modal() {
@@ -330,6 +328,51 @@ test('table reset can change page size without clearing filters or fetching twic
     f.events.map(([event]) => event),
     ['fetched', 'reset', 'fetched', 'reset'],
   );
+});
+test('successful mutations can reload page one without changing sort or page size', async () => {
+  const f = table();
+  const requests: unknown[] = [];
+  const row = { id: 1 };
+  f.state.sorter = { sort_by: 'name' };
+  f.props({
+    resetPageOnMutation: true,
+    deleteApi: () => {},
+    fetchTableApi: (params) => {
+      requests.push(params);
+      return [];
+    },
+  });
+  await f.foundation.executeDelete(row);
+  f.state.current = 3;
+  await f.foundation.handleModalSuccess(undefined, { type: 'edit', row, model: {} });
+  assert.deepEqual(requests, [
+    { current: 1, pageSize: 20, sort_by: 'name' },
+    { current: 1, pageSize: 20, sort_by: 'name' },
+  ]);
+});
+test('local sorting does not start a request or invalidate the pending page', async () => {
+  const f = table();
+  const response = deferred<{ id: number }[]>();
+  const requests: unknown[] = [];
+  f.props({
+    sortMode: 'local',
+    fetchTableApi: (params) => {
+      requests.push(params);
+      return response.promise;
+    },
+  });
+  const page = f.foundation.handlePageChange(2);
+  await f.foundation.handleTableChange([], {
+    type: 'sorter',
+    sorter: { field: 'name', direction: 'descend' },
+  });
+  response.resolve([{ id: 2 }]);
+  await page;
+  assert.deepEqual(requests, [{ current: 2, pageSize: 20 }]);
+  assert.equal(f.state.current, 2);
+  assert.deepEqual(f.state.tableData, [{ id: 2 }]);
+  await f.foundation.handlePageChange(3);
+  assert.deepEqual(requests[1], { current: 3, pageSize: 20 });
 });
 test('keeps the current page on sort and the sort on reset when requested', async () => {
   const f = table();

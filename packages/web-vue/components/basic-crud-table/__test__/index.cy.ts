@@ -592,6 +592,52 @@ describe('BasicCrudTable', () => {
     });
   });
 
+  it('启用后在删除成功时请求第一页', () => {
+    const row = { key: 2, name: '待删除' };
+    const fetchTableApi = cy.stub().callsFake(({ current }: { current: number }) => ({
+      data: current === 2 ? [row] : [{ key: 1, name: '第一条' }],
+      total: 2,
+    }));
+    cy.mount(BasicCrudTable, {
+      props: {
+        columns,
+        fetchTableApi,
+        deleteApi: cy.stub().resolves(),
+        resetPageOnMutation: true,
+        tableProps: { pagination: { defaultPageSize: 1, defaultCurrent: 2 } },
+      },
+    });
+    cy.contains('.sd-table-cell', row.name).should('be.visible');
+    cy.get('@vue').then(({ wrapper }) => wrapper.vm.delete(row));
+    cy.contains('.sd-table-cell', '第一条').should('be.visible');
+    cy.wrap(fetchTableApi).should((stub) => {
+      expect(stub.getCalls().map(({ args }) => args[0].current)).to.deep.equal([2, 1]);
+    });
+  });
+
+  it('本地排序只重排当前页，不请求列表接口', () => {
+    const fetchTableApi = cy.stub().resolves({
+      data: [
+        { key: 4, name: 'Zebra' },
+        { key: 3, name: 'Apple' },
+      ],
+      total: 4,
+    });
+    cy.mount(BasicCrudTable, {
+      props: {
+        columns: [{ title: '名称', dataIndex: 'name', sortable: { sortDirections: ['ascend'] } }],
+        fetchTableApi,
+        sortMode: 'local',
+        tableProps: { pagination: { defaultPageSize: 2, defaultCurrent: 2 } },
+      },
+    });
+    cy.get('.sd-table-tbody .sd-table-tr').first().should('contain.text', 'Zebra');
+    cy.get('.sd-table-cell-with-sorter').click();
+    cy.get('.sd-table-tbody .sd-table-tr').first().should('contain.text', 'Apple');
+    cy.get('.sd-pagination-item-active').should('have.text', '2');
+    cy.wrap(fetchTableApi).should('have.been.calledOnce');
+  });
+
   it('服务器返回空页且总数缩小时，重新请求最后一页', () => {
     let total = 3;
     const fetchTableApi = cy.stub().callsFake(({ current }: { current: number }) => ({

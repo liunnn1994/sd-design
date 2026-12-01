@@ -147,6 +147,10 @@ export interface BasicCrudTableProps<TRow extends TableData = TableData> {
   fetchExcludeEmptyValues?: boolean;
   /** Return to the first page after sorting. Defaults to true. */
   resetPageOnSort?: boolean;
+  /** Return to the first page after a successful create, edit, or delete. Defaults to false. */
+  resetPageOnMutation?: boolean;
+  /** Sort the loaded rows locally or send the sort to the list API. Defaults to remote. */
+  sortMode?: 'local' | 'remote';
   /**
    * @zh 挂载后是否自动请求表格数据
    * @en Whether to fetch table data on mount

@@ -77,7 +77,9 @@ description: 固定流程的 CRUD 表格，统一查询、分页、详情回填�
 | delete-name-key | 删除文案中引用的名称字段，如 `name` | `string` | - |
 | fetch-table-on-mounted | 挂载时是否自动请求列表 | `boolean` | `true` |
 | fetch-exclude-empty-values | 请求时是否剔除空字符串 / null / undefined 参数 | `boolean` | `false` |
-| reset-page-on-sort | 排序变化时是否回到第一页 | `boolean` | `true` |
+| reset-page-on-sort | 远程排序变化时是否回到第一页 | `boolean` | `true` |
+| reset-page-on-mutation | 新建、编辑或删除成功后是否回到第一页 | `boolean` | `false` |
+| sort-mode | `local` 仅排序已加载的行，使用 Table 的列排序配置，不发起列表请求。`remote` 将排序传给列表 API | `'local' \| 'remote'` | `'remote'` |
 | value-transformer | 编辑详情回填时对详情数据的转换 | `(detail) => model` | - |
 | table-data-transformer | 列表响应转换，支持异步 | `(res) => DataResult \| Promise<DataResult>` | - |
 

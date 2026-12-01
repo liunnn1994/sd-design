@@ -91,6 +91,26 @@ describe('React BasicCrudTable integrated view', () => {
       .and('contain.text', '"pageSize":2')
       .and('contain.text', '"sort_by":"-name"');
   });
+  it('returns to the first page on a successful edit when enabled', () => {
+    cy.visit('/basic-crud-table.html?reset-page-on-mutation');
+    cy.contains('.sd-pagination-item', /^2$/).click();
+    firstRow().should('contain.text', 'Beta').contains('编辑').click();
+    modalName().clear().type('Name updated');
+    cy.contains('.sd-modal-footer button', '确定').click();
+    firstRow().should('contain.text', 'Alpha');
+    cy.get('[data-testid="params"]').should('contain.text', '"current":1');
+  });
+  it('sorts the loaded rows without requesting the list again', () => {
+    cy.visit('/basic-crud-table.html?local-sort');
+    firstRow().should('contain.text', 'Alpha');
+    cy.get('[data-testid="requests"]')
+      .invoke('text')
+      .then((count) => {
+        cy.contains('.sd-table-th', 'Name').click().click();
+        firstRow().should('contain.text', 'Beta');
+        cy.get('[data-testid="requests"]').should('have.text', count);
+      });
+  });
   it('recovers when a remote response empties the current page', () => {
     cy.visit('/basic-crud-table.html');
     cy.contains('.sd-pagination-item', /^2$/).click();

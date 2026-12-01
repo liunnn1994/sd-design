@@ -39,6 +39,8 @@ export interface BasicCrudTableFoundationState<Row extends Record<string, unknow
       | undefined;
     readonly fetchExcludeEmptyValues: boolean;
     readonly resetPageOnSort?: boolean;
+    readonly resetPageOnMutation?: boolean;
+    readonly sortMode?: 'local' | 'remote';
     readonly openCreateModal: boolean;
     readonly deleteContent: string | ((row: Row) => MaybePromise<string>) | undefined;
     readonly deleteApi: ((row: Row) => MaybePromise<unknown>) | undefined;
@@ -82,7 +84,7 @@ export function createBasicCrudTableFoundation<Row extends Record<string, unknow
     return {
       current: state.current,
       pageSize: state.pageSize,
-      ...state.sorter,
+      ...(state.props.sortMode === 'local' ? {} : state.sorter),
       ...state.toolbarModel,
     };
   }
@@ -181,6 +183,7 @@ export function createBasicCrudTableFoundation<Row extends Record<string, unknow
       if (state.props.beforeDelete && (await state.props.beforeDelete(row)) === false) return false;
       callbacks.delete(row, context);
       if (state.props.deleteApi) await state.props.deleteApi(row);
+      if (state.props.resetPageOnMutation) state.current = 1;
       await handleFetchData();
       return true;
     } catch (error) {
@@ -193,6 +196,7 @@ export function createBasicCrudTableFoundation<Row extends Record<string, unknow
     result: unknown,
     context: BasicCrudTableModalSubmitContext<Row>,
   ) {
+    if (state.props.resetPageOnMutation) state.current = 1;
     await handleFetchData();
     callbacks.modalSuccess(result, context);
   }
@@ -214,6 +218,7 @@ export function createBasicCrudTableFoundation<Row extends Record<string, unknow
               extra.sorter.direction === 'descend' ? `-${extra.sorter.field}` : extra.sorter.field,
           }
         : {};
+    if (state.props.sortMode === 'local') return;
     if (state.props.resetPageOnSort !== false) state.current = 1;
     await handleFetchData();
   }

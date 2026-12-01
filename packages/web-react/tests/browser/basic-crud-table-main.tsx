@@ -126,7 +126,9 @@ function Fixture() {
               },
             ]}
             tableProps={{
-              pagination: query.has('full-height') ? false : { defaultPageSize: 1 },
+              pagination: query.has('full-height')
+                ? false
+                : { defaultPageSize: query.has('local-sort') ? 2 : 1 },
               scroll: { x: 600 },
             }}
             fullHeight={query.has('full-height')}
@@ -154,6 +156,8 @@ function Fixture() {
             fetchTableOnMounted={!query.has('deferred') && !query.has('full-height')}
             fetchExcludeEmptyValues={query.has('exclude')}
             resetPageOnSort={!query.has('keep-page')}
+            resetPageOnMutation={query.has('reset-page-on-mutation')}
+            sortMode={query.has('local-sort') ? 'local' : 'remote'}
             fetchTableApi={async (params) => {
               setLastParams(JSON.stringify(params));
               setRequestCount((count) => count + 1);

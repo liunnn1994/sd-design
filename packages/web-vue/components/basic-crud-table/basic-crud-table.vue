@@ -185,6 +185,8 @@
     showActionColumn = true,
     fetchExcludeEmptyValues = false,
     resetPageOnSort = true,
+    resetPageOnMutation = false,
+    sortMode = 'remote',
     fetchTableOnMounted = true,
     actionWidth = 120,
     fetchTableApi,
@@ -351,6 +353,12 @@
           },
           get resetPageOnSort() {
             return resetPageOnSort;
+          },
+          get resetPageOnMutation() {
+            return resetPageOnMutation;
+          },
+          get sortMode() {
+            return sortMode;
           },
           get openCreateModal() {
             return openCreateModal;
