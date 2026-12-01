@@ -1,3 +1,10 @@
+## [2.0.1](https://github.com/liunnn1994/sd-design/compare/web-react-v2.0.0...web-react-v2.0.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* allow specifying page size when resetting a CRUD table ([0e9bebb](https://github.com/liunnn1994/sd-design/commit/0e9bebbdc8fc0a38306124d2992eaf8d2c16a1dc))
+
 # [2.0.0](https://github.com/liunnn1994/sd-design/compare/web-react-v1.7.2...web-react-v2.0.0) (2026-11-26)
 
 
