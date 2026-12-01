@@ -1,6 +1,6 @@
 import type { UnknownRecord } from 'type-fest';
 export type MaybePromise<T> = T | Promise<T>;
-export type BasicCrudTableResetOptions = { pageSize?: number };
+export type BasicCrudTableResetOptions = { pageSize?: number; preserveSort?: boolean };
 export type BasicCrudTableDataResult<TData = UnknownRecord> =
   | TData[]
   | { data: TData[]; total?: number; count?: number; [key: string]: unknown };

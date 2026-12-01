@@ -77,6 +77,7 @@ description: 固定流程的 CRUD 表格，统一查询、分页、详情回填�
 | delete-name-key | 删除文案中引用的名称字段，如 `name` | `string` | - |
 | fetch-table-on-mounted | 挂载时是否自动请求列表 | `boolean` | `true` |
 | fetch-exclude-empty-values | 请求时是否剔除空字符串 / null / undefined 参数 | `boolean` | `false` |
+| reset-page-on-sort | 排序变化时是否回到第一页 | `boolean` | `true` |
 | value-transformer | 编辑详情回填时对详情数据的转换 | `(detail) => model` | - |
 | table-data-transformer | 列表响应转换，支持异步 | `(res) => DataResult \| Promise<DataResult>` | - |
 
@@ -125,7 +126,7 @@ description: 固定流程的 CRUD 表格，统一查询、分页、详情回填�
 | search | 触发查询（重置到第 1 页） | - |
 | reset | 重置工具栏筛选 + 分页/排序并刷新（全量重置） | - |
 | resetToolbar | 仅重置工具栏筛选项，不刷新列表 | - |
-| resetTable | 回到第一页、清除请求中的排序参数并刷新，保留工具栏筛选。省略 `pageSize` 时保留当前每页条数 | `({ pageSize }?)` |
+| resetTable | 回到第一页并刷新，保留工具栏筛选。省略 `pageSize` 时保留当前每页条数，设置 `preserveSort: true` 时保留排序参数 | `({ pageSize, preserveSort }?)` |
 | create | 触发新建（默认打开弹窗） | - |
 | edit | 触发编辑某行 | `(row, context?)` |
 | delete | 直接删除某行（不再弹确认，由调用方自行确认） | `(row, context?)` |

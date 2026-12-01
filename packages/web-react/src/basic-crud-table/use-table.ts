@@ -104,6 +104,9 @@ export function useCrudTable<Row extends TableData>(
           get fetchExcludeEmptyValues() {
             return current.current.fetchExcludeEmptyValues ?? false;
           },
+          get resetPageOnSort() {
+            return current.current.resetPageOnSort ?? true;
+          },
           get openCreateModal() {
             return current.current.openCreateModal ?? true;
           },

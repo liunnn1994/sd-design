@@ -38,6 +38,7 @@ export interface BasicCrudTableFoundationState<Row extends Record<string, unknow
       | ((data: unknown) => MaybePromise<BasicCrudTableDataResult<Row>>)
       | undefined;
     readonly fetchExcludeEmptyValues: boolean;
+    readonly resetPageOnSort?: boolean;
     readonly openCreateModal: boolean;
     readonly deleteContent: string | ((row: Row) => MaybePromise<string>) | undefined;
     readonly deleteApi: ((row: Row) => MaybePromise<unknown>) | undefined;
@@ -122,7 +123,7 @@ export function createBasicCrudTableFoundation<Row extends Record<string, unknow
   async function handleReset(options?: BasicCrudTableResetOptions) {
     state.current = 1;
     if (options?.pageSize !== undefined) state.pageSize = options.pageSize;
-    state.sorter = {};
+    if (!options?.preserveSort) state.sorter = {};
     // 等待工具栏 v-model 同步：Toolbar.reset 先改 modelValue 再 emit 'reset'，
     // defineModel 的 update 是 flush:'pre' 异步触发，不等待会用旧筛选值请求。
     await callbacks.afterRender();
@@ -213,7 +214,7 @@ export function createBasicCrudTableFoundation<Row extends Record<string, unknow
               extra.sorter.direction === 'descend' ? `-${extra.sorter.field}` : extra.sorter.field,
           }
         : {};
-    state.current = 1;
+    if (state.props.resetPageOnSort !== false) state.current = 1;
     await handleFetchData();
   }
 

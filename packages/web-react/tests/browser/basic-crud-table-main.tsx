@@ -70,7 +70,11 @@ function Fixture() {
       >
         Reset table only
       </button>
-      <button onClick={() => void api.current?.resetTable({ pageSize: 2 })}>
+      <button
+        onClick={() =>
+          void api.current?.resetTable({ pageSize: 2, preserveSort: query.has('keep-page') })
+        }
+      >
         Reset table to two rows per page
       </button>
       <button
@@ -94,6 +98,14 @@ function Fixture() {
         Read instance
       </button>
       <button onClick={() => setMounted(false)}>Unmount</button>
+      <button
+        onClick={() => {
+          database.current = database.current.slice(0, 1);
+          void api.current?.fetchTableData();
+        }}
+      >
+        Remove later rows
+      </button>
       <output data-testid="params">{lastParams}</output>
       <output data-testid="requests">{requestCount}</output>
       <output data-testid="events">{events.join('|')}</output>
@@ -141,6 +153,7 @@ function Fixture() {
             onLoadingChange={setBusy}
             fetchTableOnMounted={!query.has('deferred') && !query.has('full-height')}
             fetchExcludeEmptyValues={query.has('exclude')}
+            resetPageOnSort={!query.has('keep-page')}
             fetchTableApi={async (params) => {
               setLastParams(JSON.stringify(params));
               setRequestCount((count) => count + 1);

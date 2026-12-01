@@ -145,6 +145,8 @@ export interface BasicCrudTableProps<TRow extends TableData = TableData> {
    * @en Whether to drop empty values from the table request params
    */
   fetchExcludeEmptyValues?: boolean;
+  /** Return to the first page after sorting. Defaults to true. */
+  resetPageOnSort?: boolean;
   /**
    * @zh 挂载后是否自动请求表格数据
    * @en Whether to fetch table data on mount

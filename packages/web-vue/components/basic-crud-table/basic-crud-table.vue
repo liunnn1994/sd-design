@@ -184,6 +184,7 @@
     showTitle = true,
     showActionColumn = true,
     fetchExcludeEmptyValues = false,
+    resetPageOnSort = true,
     fetchTableOnMounted = true,
     actionWidth = 120,
     fetchTableApi,
@@ -348,6 +349,9 @@
           get fetchExcludeEmptyValues() {
             return fetchExcludeEmptyValues;
           },
+          get resetPageOnSort() {
+            return resetPageOnSort;
+          },
           get openCreateModal() {
             return openCreateModal;
           },
@@ -463,7 +467,7 @@
     reset,
     /** 仅重置工具栏筛选项，不刷新。 */
     resetToolbar,
-    /** 仅重置分页/排序并刷新，不动工具栏。 */
+    /** 重置分页并刷新，可保留排序，不动工具栏。 */
     resetTable: handleReset,
     create: handleCreate,
     edit: handleEdit,

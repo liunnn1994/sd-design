@@ -294,6 +294,7 @@ test('paging and sorting retain request order, search emits after fetch', async 
   });
   await f.foundation.handlePageChange(5);
   await f.foundation.handlePageSizeChange(50);
+  f.state.current = 2;
   await f.foundation.handleTableChange([], {
     type: 'sorter',
     sorter: { field: 'name', direction: 'descend' },
@@ -329,6 +330,28 @@ test('table reset can change page size without clearing filters or fetching twic
     f.events.map(([event]) => event),
     ['fetched', 'reset', 'fetched', 'reset'],
   );
+});
+test('keeps the current page on sort and the sort on reset when requested', async () => {
+  const f = table();
+  const requests: unknown[] = [];
+  f.props({
+    resetPageOnSort: false,
+    fetchTableApi: (params) => {
+      requests.push(params);
+      return [];
+    },
+  });
+  await f.foundation.handlePageChange(2);
+  await f.foundation.handleTableChange([], {
+    type: 'sorter',
+    sorter: { field: 'name', direction: 'descend' },
+  });
+  await f.foundation.handleReset({ pageSize: 50, preserveSort: true });
+  assert.deepEqual(requests, [
+    { current: 2, pageSize: 20 },
+    { current: 2, pageSize: 20, sort_by: '-name' },
+    { current: 1, pageSize: 50, sort_by: '-name' },
+  ]);
 });
 test('delete content is row-specific and closing an older row cannot invalidate the newer row', async () => {
   const f = table(),

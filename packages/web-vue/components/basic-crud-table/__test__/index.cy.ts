@@ -562,6 +562,57 @@ describe('BasicCrudTable', () => {
     });
   });
 
+  it('可以在排序时保留当前页，并在重置分页时保留排序', () => {
+    const fetchTableApi = cy.stub().callsFake(({ current }: { current: number }) => ({
+      data: [{ key: current, name: `第 ${current} 页` }],
+      total: 3,
+    }));
+    cy.mount(BasicCrudTable, {
+      props: {
+        columns: [
+          { title: '名称', dataIndex: 'name', sortable: { sortDirections: ['ascend', 'descend'] } },
+        ],
+        fetchTableApi,
+        resetPageOnSort: false,
+        tableProps: { pagination: { defaultPageSize: 1 } },
+      },
+    });
+    cy.contains('.sd-pagination-item', /^2$/).click();
+    cy.contains('.sd-table-cell', '第 2 页').should('be.visible');
+    cy.get('.sd-table-cell-with-sorter').click();
+    cy.wrap(fetchTableApi).should((stub) => {
+      expect(stub.lastCall.args[0]).to.deep.equal({ current: 2, pageSize: 1, sort_by: 'name' });
+    });
+    cy.get('@vue').then(({ wrapper }) =>
+      wrapper.vm.resetTable({ preserveSort: true, pageSize: 2 }),
+    );
+    cy.contains('.sd-table-cell', '第 1 页').should('be.visible');
+    cy.wrap(fetchTableApi).should((stub) => {
+      expect(stub.lastCall.args[0]).to.deep.equal({ current: 1, pageSize: 2, sort_by: 'name' });
+    });
+  });
+
+  it('服务器返回空页且总数缩小时，重新请求最后一页', () => {
+    let total = 3;
+    const fetchTableApi = cy.stub().callsFake(({ current }: { current: number }) => ({
+      data: current <= total ? [{ key: current, name: `第 ${current} 页` }] : [],
+      total,
+    }));
+    cy.mount(BasicCrudTable, {
+      props: { columns, fetchTableApi, tableProps: { pagination: { defaultPageSize: 1 } } },
+    });
+    cy.contains('.sd-pagination-item', /^2$/).click();
+    cy.contains('.sd-table-cell', '第 2 页').should('be.visible');
+    cy.get('@vue').then(({ wrapper }) => {
+      total = 1;
+      return wrapper.vm.fetchTableData();
+    });
+    cy.contains('.sd-table-cell', '第 1 页').should('be.visible');
+    cy.wrap(fetchTableApi).should((stub) => {
+      expect(stub.getCalls().map(({ args }) => args[0].current)).to.deep.equal([1, 2, 2, 1]);
+    });
+  });
+
   it('exposed：手动 fetchTableData、search、create 与状态', () => {
     const fetchTableApi = cy.stub().resolves({ data: [{ key: 1, name: '监控项' }], total: 1 });
     const onSearch = cy.spy().as('onSearch');

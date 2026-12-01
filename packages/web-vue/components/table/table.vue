@@ -830,6 +830,13 @@
     },
   );
   const isPaginationTop = computed(() => ['tl', 'top', 'tr'].includes(props.pagePosition));
+  const showPagination = computed(
+    () =>
+      props.pagination !== false &&
+      ((typeof props.pagination === 'object' && (props.pagination.total ?? 0) > 0) ||
+        flattenData.value.length > 0 ||
+        sortedData.value.length > 0),
+  );
   const hasLeftFixedColumn = ref(false);
   const hasRightFixedColumn = ref(false);
   const hasLeftFixedDataColumns = ref(false);
@@ -2095,7 +2102,6 @@
       );
     }
     children.value = slots.columns?.();
-    // fix #1724 sortedData.value.length > 0
     return _createVNode(
       'div',
       {
@@ -2108,15 +2114,9 @@
         children.value,
         _createVNode(Spin, mergedSpinProps.value, {
           default: () => [
-            props.pagination !== false &&
-              (flattenData.value.length > 0 || sortedData.value.length > 0) &&
-              isPaginationTop.value &&
-              renderPagination(),
+            showPagination.value && isPaginationTop.value && renderPagination(),
             renderTable(),
-            props.pagination !== false &&
-              (flattenData.value.length > 0 || sortedData.value.length > 0) &&
-              !isPaginationTop.value &&
-              renderPagination(),
+            showPagination.value && !isPaginationTop.value && renderPagination(),
           ],
         }),
       ],

@@ -75,6 +75,35 @@ describe('React BasicCrudTable integrated view', () => {
       .and('contain.text', '"q":"Beta"');
     filter().should('have.value', 'Beta');
   });
+  it('preserves the requested sort when paging or resetting to a new page size', () => {
+    cy.visit('/basic-crud-table.html?keep-page');
+    firstRow().should('contain.text', 'Alpha');
+    cy.contains('.sd-pagination-item', /^2$/).click();
+    firstRow().should('contain.text', 'Beta');
+    cy.contains('.sd-table-th', 'Name').click().click();
+    cy.get('[data-testid="params"]')
+      .should('contain.text', '"current":2')
+      .and('contain.text', '"sort_by":"-name"');
+    cy.contains('button', 'Reset table to two rows per page').click();
+    firstRow().should('contain.text', 'Gamma');
+    cy.get('[data-testid="params"]')
+      .should('contain.text', '"current":1')
+      .and('contain.text', '"pageSize":2')
+      .and('contain.text', '"sort_by":"-name"');
+  });
+  it('recovers when a remote response empties the current page', () => {
+    cy.visit('/basic-crud-table.html');
+    cy.contains('.sd-pagination-item', /^2$/).click();
+    firstRow().should('contain.text', 'Beta');
+    cy.get('[data-testid="requests"]')
+      .invoke('text')
+      .then((count) => {
+        cy.contains('button', 'Remove later rows').click();
+        cy.get('[data-testid="requests"]').should('have.text', String(Number(count) + 2));
+      });
+    firstRow().should('contain.text', 'Alpha');
+    cy.get('[data-testid="params"]').should('contain.text', '"current":1');
+  });
   it('performs edit/create submissions and refreshes after each success', () => {
     cy.visit('/basic-crud-table.html');
     firstRow().should('contain.text', 'Alpha').contains('编辑').click();

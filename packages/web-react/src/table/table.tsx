@@ -695,7 +695,11 @@ export function Table(props: TableProps) {
       {summaryView}
     </div>
   );
-  const paginationView = pagination !== false && model.getSortedData().length > 0 && (
+  const showPagination =
+    pagination !== false &&
+    ((typeof pagination === 'object' && (pagination.total ?? 0) > 0) ||
+      model.getSortedData().length > 0);
+  const paginationView = showPagination && (
     <div
       className={tableClassName(`${prefix}-pagination`, {
         [`${prefix}-pagination-left`]: pagePosition === 'tl' || pagePosition === 'bl',
