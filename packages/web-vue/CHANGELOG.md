@@ -1,3 +1,10 @@
+## [8.0.2](https://github.com/liunnn1994/sd-design/compare/web-vue-v8.0.1...web-vue-v8.0.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* preserve CRUD pagination during remote sorting ([da7064e](https://github.com/liunnn1994/sd-design/commit/da7064e038f7684bf37553237ba112857df5ba30))
+
 ## [8.0.1](https://github.com/liunnn1994/sd-design/compare/web-vue-v8.0.0...web-vue-v8.0.1) (2026-12-01)
 
 
