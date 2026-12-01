@@ -1,3 +1,10 @@
+## [8.0.4](https://github.com/liunnn1994/sd-design/compare/web-vue-v8.0.3...web-vue-v8.0.4) (2026-12-01)
+
+
+### Bug Fixes
+
+* expose forwarded Vue component bindings ([2be85a5](https://github.com/liunnn1994/sd-design/commit/2be85a589aae1d88bd394e56410f331f0e01668b))
+
 ## [8.0.3](https://github.com/liunnn1994/sd-design/compare/web-vue-v8.0.2...web-vue-v8.0.3) (2026-12-01)
 
 
