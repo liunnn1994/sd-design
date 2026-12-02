@@ -23,3 +23,22 @@ export function relativeTimeParts(text: string, locale: string) {
       };
     });
 }
+
+export function relativeTimeRuns(text: string, locale: string) {
+  const parts = relativeTimeParts(text, locale);
+  const runs: { numeric: boolean; parts: typeof parts }[] = [];
+
+  for (let index = 0; index < parts.length;) {
+    const start = index++;
+    // Isolate a clock or decimal as a unit when its animated fields become inline boxes.
+    while (
+      parts[index - 1].value !== undefined &&
+      /^[:.,\u066B\u066C]$/u.test(parts[index]?.text ?? '') &&
+      parts[index + 1]?.value !== undefined
+    ) {
+      index += 2;
+    }
+    runs.push({ numeric: index > start + 1, parts: parts.slice(start, index) });
+  }
+  return runs;
+}

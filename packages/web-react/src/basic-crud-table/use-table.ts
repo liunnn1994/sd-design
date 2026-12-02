@@ -12,7 +12,7 @@ import {
 } from '@sdata/web-core/basic-crud-table/foundation';
 import { useEffect, useReducer, useRef, useState, type RefObject } from 'react';
 
-import type { TableData } from '../table/index.js';
+import type { TableData, TableInstance } from '../table/index.js';
 import type { ToolbarInstance } from '../toolbar/index.js';
 import type { CrudModalInstance } from './modal.js';
 
@@ -46,6 +46,7 @@ export function useCrudTable<Row extends TableData>(
   options: CrudTableOptions<Row>,
   toolbar: RefObject<ToolbarInstance | null>,
   modal: RefObject<CrudModalInstance<Row> | null>,
+  table: RefObject<TableInstance | null>,
 ) {
   const current = useRef(options);
   current.current = options;
@@ -201,6 +202,7 @@ export function useCrudTable<Row extends TableData>(
         error: (error) => current.current.onError?.(error),
         afterRender,
         resetToolbar: () => toolbar.current?.reset(false),
+        clearTableSorters: () => table.current?.clearSorters(),
         openModal: (row) => modal.current?.open(row),
       },
     ),

@@ -7,13 +7,13 @@
 @use './token.scss' as *;
 
 .#{theme.$prefix}-relative-time {
-  & > span > [data-relative-time-number] {
+  & > span > span > [data-relative-time-number] {
     position: relative;
     display: inline-block;
   }
 
   // Size animated digits using the same text metrics as the static digits.
-  & > span > [data-number-width] {
+  & > span > span > [data-number-width] {
     &::before {
       visibility: hidden;
       content: attr(data-number-width);
@@ -27,11 +27,11 @@
     }
   }
 
-  & > span > [data-gap-before] {
+  & > span > span > [data-gap-before] {
     margin-inline-start: 0.25em;
   }
 
-  & > span > [data-gap-after] {
+  & > span > span > [data-gap-after] {
     margin-inline-end: 0.25em;
   }
 

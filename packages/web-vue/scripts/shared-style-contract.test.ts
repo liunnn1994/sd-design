@@ -44,6 +44,7 @@ test('published Sass entry compiles without repository aliases', async () => {
   });
   assert.match(result.css, /\.sd-btn/);
   assert.match(result.css, /\.sd-markdown-render/);
+  assert.match(result.css, /^\.os-scrollbar\s*\{/m);
   assert.match(result.css, /\.driver-overlay/);
 });
 

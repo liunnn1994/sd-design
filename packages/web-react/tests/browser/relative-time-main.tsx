@@ -76,6 +76,22 @@ createRoot(document.getElementById('root')!).render(
       hourCycle="h23"
       animated={false}
     />
+  ) : location.search === '?rtl' ? (
+    <section dir="rtl">
+      {[true, false].map((animated) => (
+        <RelativeTime
+          key={String(animated)}
+          datetime="2026-06-01T01:23:00Z"
+          format="datetime"
+          absoluteFormat="compact"
+          lang="ar-EG-u-nu-arab"
+          timeZone="UTC"
+          hourCycle="h23"
+          animated={animated}
+          showTooltip={false}
+        />
+      ))}
+    </section>
   ) : location.search === '?year-boundary' ? (
     <RelativeTime
       datetime="2026-09-12T12:00:00Z"

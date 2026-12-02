@@ -8,7 +8,7 @@ import {
   isValidDateTimeFormat,
   relativeTimeDatetime,
 } from '../dist/relative-time/foundation.js';
-import { relativeTimeParts } from '../dist/relative-time/numbers.js';
+import { relativeTimeParts, relativeTimeRuns } from '../dist/relative-time/numbers.js';
 
 test('relative, duration, micro and absolute modes share calendar and title rules', () => {
   const now = Date.UTC(2026, 1, 15);
@@ -32,6 +32,20 @@ test('numeric fields preserve literal text, digit scripts and leading zeroes', (
     )
     .join('');
   assert.equal(rendered, 'منذ ٠٣:٠٩!');
+});
+
+test('keeps clock fields and decimal separators together without grouping adjacent words', () => {
+  const runs = relativeTimeRuns('منذ ٠٣:٠٩:٠٢٫٥، بعد ١ يوم', 'ar-EG');
+  assert.deepEqual(
+    runs.map(({ numeric, parts }) => [numeric, parts.map(({ text }) => text).join('')]),
+    [
+      [false, 'منذ '],
+      [true, '٠٣:٠٩:٠٢٫٥'],
+      [false, '، بعد '],
+      [false, '١'],
+      [false, ' يوم'],
+    ],
+  );
 });
 
 test('calendar rounding crosses the DST boundary in the requested time zone', () => {

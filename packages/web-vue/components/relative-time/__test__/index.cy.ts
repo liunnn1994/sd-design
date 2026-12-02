@@ -103,6 +103,33 @@ describe('RelativeTime', () => {
       });
     });
   });
+  for (const animated of [true, false]) {
+    it(`keeps Arabic hours to the left of minutes in RTL (animated: ${animated})`, () => {
+      cy.clock(Date.UTC(2026, 5, 1, 1, 23));
+      cy.mount(RelativeTime, {
+        attrs: { dir: 'rtl' },
+        props: {
+          datetime: '2026-06-01T01:23:00Z',
+          format: 'datetime',
+          absoluteFormat: 'compact',
+          lang: 'ar-EG-u-nu-arab',
+          timeZone: 'UTC',
+          hourCycle: 'h23',
+          animated,
+          showTooltip: false,
+        },
+      });
+      cy.get('time [data-relative-time-number]').should(([hours, minutes]) => {
+        expect(hours.dataset.numberWidth ?? hours.textContent).to.equal('٠١');
+        expect(minutes.dataset.numberWidth ?? minutes.textContent).to.equal('٢٣');
+        const visibleHours = hours.querySelector('.sd-number-flow') ?? hours;
+        const visibleMinutes = minutes.querySelector('.sd-number-flow') ?? minutes;
+        expect(visibleHours.getBoundingClientRect().right).to.be.lessThan(
+          visibleMinutes.getBoundingClientRect().left,
+        );
+      });
+    });
+  }
   it('uses the same visible spacing for animated and static digits', () => {
     cy.clock(start);
     cy.mount(RelativeTime, {

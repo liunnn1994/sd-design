@@ -616,6 +616,7 @@ describe('BasicCrudTable', () => {
   });
 
   it('本地排序只重排当前页，不请求列表接口', () => {
+    const tableRef = cy.stub();
     const fetchTableApi = cy.stub().resolves({
       data: [
         { key: 4, name: 'Zebra' },
@@ -628,14 +629,29 @@ describe('BasicCrudTable', () => {
         columns: [{ title: '名称', dataIndex: 'name', sortable: { sortDirections: ['ascend'] } }],
         fetchTableApi,
         sortMode: 'local',
-        tableProps: { pagination: { defaultPageSize: 2, defaultCurrent: 2 } },
+        tableProps: { ref: tableRef, pagination: { defaultPageSize: 2, defaultCurrent: 2 } },
       },
+    }).then(({ wrapper }) => {
+      const firstRow = () => cy.get('.sd-table-tbody .sd-table-tr').first();
+      firstRow().should('contain.text', 'Zebra');
+      cy.wrap(tableRef).should('have.been.calledWithMatch', {
+        clearSorters: Cypress.sinon.match.func,
+      });
+      cy.get('.sd-table-cell-with-sorter').click();
+      firstRow().should('contain.text', 'Apple');
+      cy.get('.sd-pagination-item-active').should('have.text', '2');
+      cy.wrap(fetchTableApi).should('have.been.calledOnce');
+
+      cy.then(() => wrapper.vm.resetTable({ preserveSort: true }));
+      firstRow().should('contain.text', 'Apple');
+      cy.then(() => wrapper.vm.resetTable());
+      firstRow().should('contain.text', 'Zebra');
+      cy.get('.sd-table-cell-with-sorter').click();
+      firstRow().should('contain.text', 'Apple');
+      cy.then(() => wrapper.vm.reset());
+      firstRow().should('contain.text', 'Zebra');
+      cy.wrap(fetchTableApi).its('callCount').should('equal', 4);
     });
-    cy.get('.sd-table-tbody .sd-table-tr').first().should('contain.text', 'Zebra');
-    cy.get('.sd-table-cell-with-sorter').click();
-    cy.get('.sd-table-tbody .sd-table-tr').first().should('contain.text', 'Apple');
-    cy.get('.sd-pagination-item-active').should('have.text', '2');
-    cy.wrap(fetchTableApi).should('have.been.calledOnce');
   });
 
   it('服务器返回空页且总数缩小时，重新请求最后一页', () => {

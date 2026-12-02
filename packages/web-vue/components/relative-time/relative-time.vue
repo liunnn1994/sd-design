@@ -13,24 +13,26 @@
       v-bind="$attrs"
     >
       <span v-if="display" :aria-hidden="props.animated || undefined">
-        <template v-for="(part, index) in parts" :key="index">
-          <span
-            v-if="part.value !== undefined"
-            data-relative-time-number
-            :data-number-width="props.animated ? part.text : undefined"
-            :data-gap-before="part.gapBefore || undefined"
-            :data-gap-after="part.gapAfter || undefined"
-          >
-            <NumberFlow
-              v-if="props.animated"
-              :value="part.value"
-              :locales="part.locale"
-              :format="part.format"
-            />
+        <span v-for="(run, index) in runs" :key="index" :dir="run.numeric ? 'ltr' : undefined">
+          <template v-for="(part, partIndex) in run.parts" :key="partIndex">
+            <span
+              v-if="part.value !== undefined"
+              data-relative-time-number
+              :data-number-width="props.animated ? part.text : undefined"
+              :data-gap-before="part.gapBefore || undefined"
+              :data-gap-after="part.gapAfter || undefined"
+            >
+              <NumberFlow
+                v-if="props.animated"
+                :value="part.value"
+                :locales="part.locale"
+                :format="part.format"
+              />
+              <template v-else>{{ part.text }}</template>
+            </span>
             <template v-else>{{ part.text }}</template>
-          </span>
-          <template v-else>{{ part.text }}</template>
-        </template>
+          </template>
+        </span>
       </span>
       <slot v-else />
     </time>
@@ -51,7 +53,7 @@
     type RelativeTimeDisplay,
   } from '@sdata/web-core/relative-time/driver';
   import { relativeTimeDatetime } from '@sdata/web-core/relative-time/foundation';
-  import { relativeTimeParts } from '@sdata/web-core/relative-time/numbers';
+  import { relativeTimeRuns } from '@sdata/web-core/relative-time/numbers';
 
   import { getPrefixCls } from '../_utils/global-config';
   import NumberFlow from '../number-flow';
@@ -75,8 +77,8 @@
   const tooltip = computed(() =>
     props.showTooltip ? (props.title ?? display.value?.title) : undefined,
   );
-  const parts = computed(() =>
-    display.value ? relativeTimeParts(display.value.text, display.value.locale) : [],
+  const runs = computed(() =>
+    display.value ? relativeTimeRuns(display.value.text, display.value.locale) : [],
   );
   let driver: ReturnType<typeof connectRelativeTime> | undefined;
   function update() {

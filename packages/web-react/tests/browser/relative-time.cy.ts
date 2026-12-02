@@ -86,6 +86,26 @@ describe('React RelativeTime', () => {
     cy.get('time').should('have.text', '14 seconds ago');
   });
 
+  it('keeps Arabic hours to the left of minutes in RTL with or without animation', () => {
+    cy.clock(Date.UTC(2026, 5, 1, 1, 23));
+    cy.visit('/relative-time.html?rtl');
+    cy.get('time')
+      .should('have.length', 2)
+      .each((time) => {
+        cy.wrap(time)
+          .find('[data-relative-time-number]')
+          .should(([hours, minutes]) => {
+            expect(hours.dataset.numberWidth ?? hours.textContent).to.equal('٠١');
+            expect(minutes.dataset.numberWidth ?? minutes.textContent).to.equal('٢٣');
+            const visibleHours = hours.querySelector('.sd-number-flow') ?? hours;
+            const visibleMinutes = minutes.querySelector('.sd-number-flow') ?? minutes;
+            expect(visibleHours.getBoundingClientRect().right).to.be.lessThan(
+              visibleMinutes.getBoundingClientRect().left,
+            );
+          });
+      });
+  });
+
   it('clears the previous display for an impossible date and restores the same timestamp', () => {
     cy.clock(Date.UTC(2026, 5, 1));
     cy.visit('/relative-time.html');

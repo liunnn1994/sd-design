@@ -82,6 +82,9 @@ function table() {
     resetToolbar: () => {
       events.push(['toolbar-reset']);
     },
+    clearTableSorters: () => {
+      events.push(['clear-table-sorters']);
+    },
     openModal: async (_row?: Row) => true,
   };
   const foundation = createBasicCrudTableFoundation(state, callbacks);

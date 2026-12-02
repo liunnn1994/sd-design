@@ -1,4 +1,4 @@
-import { createElement, useImperativeHandle, useRef, type MouseEvent } from 'react';
+import { createElement, useCallback, useImperativeHandle, useRef, type MouseEvent } from 'react';
 
 import type { BasicCrudTableProps } from './types.js';
 
@@ -9,7 +9,13 @@ import { useI18n } from '../locale/index.js';
 import { Popconfirm } from '../popconfirm/index.js';
 import { Space } from '../space/index.js';
 import { Spin } from '../spin/index.js';
-import { Table, type TableCellData, type TableColumnData, type TableData } from '../table/index.js';
+import {
+  Table,
+  type TableCellData,
+  type TableColumnData,
+  type TableData,
+  type TableInstance,
+} from '../table/index.js';
 import { Toolbar, type ToolbarInstance } from '../toolbar/index.js';
 import { BasicCrudModal, type CrudModalInstance } from './modal.js';
 import { useCrudTable } from './use-table.js';
@@ -21,6 +27,23 @@ export function BasicCrudTable<Row extends TableData = TableData>(props: BasicCr
   const { t } = useI18n();
   const toolbar = useRef<ToolbarInstance>(null);
   const modal = useRef<CrudModalInstance<Row>>(null);
+  const table = useRef<TableInstance>(null);
+  const tableRef = tableProps.ref;
+  const attachTable = useCallback(
+    (instance: TableInstance | null) => {
+      table.current = instance;
+      if (typeof tableRef === 'function') {
+        const cleanup = tableRef(instance);
+        return () => {
+          table.current = null;
+          if (typeof cleanup === 'function') cleanup();
+          else tableRef(null);
+        };
+      }
+      if (tableRef) tableRef.current = instance;
+    },
+    [tableRef],
+  );
   const state = useCrudTable(
     {
       ...props,
@@ -29,6 +52,7 @@ export function BasicCrudTable<Row extends TableData = TableData>(props: BasicCr
     },
     toolbar,
     modal,
+    table,
   );
   const { foundation } = state;
   useImperativeHandle(
@@ -233,6 +257,7 @@ export function BasicCrudTable<Row extends TableData = TableData>(props: BasicCr
       >
         <Table
           {...tableProps}
+          ref={attachTable}
           columns={columns}
           data={state.tableData.value}
           pagination={pagination}

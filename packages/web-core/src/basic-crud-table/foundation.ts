@@ -71,6 +71,7 @@ export function createBasicCrudTableFoundation<Row extends Record<string, unknow
     error(error: unknown): void;
     afterRender(): Promise<unknown>;
     resetToolbar(): void;
+    clearTableSorters(): void;
     openModal(row?: Row): Promise<boolean> | undefined;
   },
 ) {
@@ -125,7 +126,10 @@ export function createBasicCrudTableFoundation<Row extends Record<string, unknow
   async function handleReset(options?: BasicCrudTableResetOptions) {
     state.current = 1;
     if (options?.pageSize !== undefined) state.pageSize = options.pageSize;
-    if (!options?.preserveSort) state.sorter = {};
+    if (!options?.preserveSort) {
+      if (state.props.sortMode === 'local') callbacks.clearTableSorters();
+      state.sorter = {};
+    }
     // 等待工具栏 v-model 同步：Toolbar.reset 先改 modelValue 再 emit 'reset'，
     // defineModel 的 update 是 flush:'pre' 异步触发，不等待会用旧筛选值请求。
     await callbacks.afterRender();

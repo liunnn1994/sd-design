@@ -100,8 +100,8 @@ describe('React BasicCrudTable integrated view', () => {
     firstRow().should('contain.text', 'Alpha');
     cy.get('[data-testid="params"]').should('contain.text', '"current":1');
   });
-  it('sorts the loaded rows without requesting the list again', () => {
-    cy.visit('/basic-crud-table.html?local-sort');
+  it('sorts locally and clears the visible sort on reset unless preserved', () => {
+    cy.visit('/basic-crud-table.html?local-sort&keep-page');
     firstRow().should('contain.text', 'Alpha');
     cy.get('[data-testid="requests"]')
       .invoke('text')
@@ -109,6 +109,17 @@ describe('React BasicCrudTable integrated view', () => {
         cy.contains('.sd-table-th', 'Name').click().click();
         firstRow().should('contain.text', 'Beta');
         cy.get('[data-testid="requests"]').should('have.text', count);
+        cy.contains('button', 'Reset table to two rows per page').click();
+        cy.get('[data-testid="requests"]').should('have.text', String(Number(count) + 1));
+        firstRow().should('contain.text', 'Beta');
+        cy.contains('button', 'Reset table only').click();
+        cy.get('[data-testid="requests"]').should('have.text', String(Number(count) + 2));
+        firstRow().should('contain.text', 'Alpha');
+        cy.contains('.sd-table-th', 'Name').click().click();
+        firstRow().should('contain.text', 'Beta');
+        cy.contains('button', 'Reset all').click();
+        cy.get('[data-testid="requests"]').should('have.text', String(Number(count) + 3));
+        firstRow().should('contain.text', 'Alpha');
       });
   });
   it('recovers when a remote response empties the current page', () => {

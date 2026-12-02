@@ -9,7 +9,7 @@ import {
   type RelativeTimeDisplay,
 } from '@sdata/web-core/relative-time/driver';
 import { relativeTimeDatetime } from '@sdata/web-core/relative-time/foundation';
-import { relativeTimeParts } from '@sdata/web-core/relative-time/numbers';
+import { relativeTimeRuns } from '@sdata/web-core/relative-time/numbers';
 import {
   useImperativeHandle,
   useLayoutEffect,
@@ -108,25 +108,29 @@ export function RelativeTime(props: RelativeTimeProps) {
       >
         {display ? (
           <span aria-hidden={animated || undefined}>
-            {relativeTimeParts(display.text, display.locale).map((part, index) =>
-              part.value === undefined ? (
-                part.text
-              ) : (
-                <span
-                  key={index}
-                  data-relative-time-number=""
-                  data-number-width={animated ? part.text : undefined}
-                  data-gap-before={part.gapBefore || undefined}
-                  data-gap-after={part.gapAfter || undefined}
-                >
-                  {animated ? (
-                    <NumberFlow value={part.value} locales={part.locale} format={part.format} />
-                  ) : (
+            {relativeTimeRuns(display.text, display.locale).map((run, index) => (
+              <span key={index} dir={run.numeric ? 'ltr' : undefined}>
+                {run.parts.map((part, partIndex) =>
+                  part.value === undefined ? (
                     part.text
-                  )}
-                </span>
-              ),
-            )}
+                  ) : (
+                    <span
+                      key={partIndex}
+                      data-relative-time-number=""
+                      data-number-width={animated ? part.text : undefined}
+                      data-gap-before={part.gapBefore || undefined}
+                      data-gap-after={part.gapAfter || undefined}
+                    >
+                      {animated ? (
+                        <NumberFlow value={part.value} locales={part.locale} format={part.format} />
+                      ) : (
+                        part.text
+                      )}
+                    </span>
+                  ),
+                )}
+              </span>
+            ))}
           </span>
         ) : (
           children

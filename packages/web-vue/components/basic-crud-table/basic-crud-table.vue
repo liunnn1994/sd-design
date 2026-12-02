@@ -42,49 +42,51 @@
     </header>
 
     <Spin v-bind="resolvedSpinProps" :loading="loading" :class="`${prefixCls}-body`">
-      <Table
-        v-bind="tableProps"
-        :scroll="resolvedTableScroll"
-        :columns="resolvedColumns"
-        :data="tableData"
-        :pagination="resolvedPagination"
-        @page-change="handlePageChange"
-        @page-size-change="handlePageSizeChange"
-        @change="handleTableChange"
-      >
-        <template v-for="name in tableSlotNames()" :key="name" #[name]="data">
-          <slot :name="`table__${name}`" v-bind="data" />
-        </template>
-        <template #basic-crud-action="data">
-          <Space>
-            <slot name="table__action_prepend" v-bind="data" />
-            <Link
-              v-if="showEdit"
-              :ellipsis="false"
-              v-bind="resolveRowLinkProps(editBtn, data.record)"
-              @click="handleEdit(data.record, data)"
-            >
-              {{ t('basicCrudTable.edit') }}
-            </Link>
-            <Popconfirm
-              v-if="showDelete"
-              :content="deleteConfirmContent"
-              type="warning"
-              :on-before-ok="() => executeDelete(data.record)"
-              @popup-visible-change="(visible) => handleDeletePopupChange(visible, data.record)"
-            >
+      <AttachTableRef>
+        <Table
+          v-bind="tableProps"
+          :scroll="resolvedTableScroll"
+          :columns="resolvedColumns"
+          :data="tableData"
+          :pagination="resolvedPagination"
+          @page-change="handlePageChange"
+          @page-size-change="handlePageSizeChange"
+          @change="handleTableChange"
+        >
+          <template v-for="name in tableSlotNames()" :key="name" #[name]="data">
+            <slot :name="`table__${name}`" v-bind="data" />
+          </template>
+          <template #basic-crud-action="data">
+            <Space>
+              <slot name="table__action_prepend" v-bind="data" />
               <Link
+                v-if="showEdit"
                 :ellipsis="false"
-                status="danger"
-                v-bind="resolveRowLinkProps(deleteBtn, data.record)"
+                v-bind="resolveRowLinkProps(editBtn, data.record)"
+                @click="handleEdit(data.record, data)"
               >
-                {{ t('basicCrudTable.delete') }}
+                {{ t('basicCrudTable.edit') }}
               </Link>
-            </Popconfirm>
-            <slot name="table__action_append" v-bind="data" />
-          </Space>
-        </template>
-      </Table>
+              <Popconfirm
+                v-if="showDelete"
+                :content="deleteConfirmContent"
+                type="warning"
+                :on-before-ok="() => executeDelete(data.record)"
+                @popup-visible-change="(visible) => handleDeletePopupChange(visible, data.record)"
+              >
+                <Link
+                  :ellipsis="false"
+                  status="danger"
+                  v-bind="resolveRowLinkProps(deleteBtn, data.record)"
+                >
+                  {{ t('basicCrudTable.delete') }}
+                </Link>
+              </Popconfirm>
+              <slot name="table__action_append" v-bind="data" />
+            </Space>
+          </template>
+        </Table>
+      </AttachTableRef>
     </Spin>
 
     <BasicCrudModal
@@ -112,8 +114,9 @@
 <script setup lang="ts">
   import type { UnknownRecord } from 'type-fest';
 
-  import type { VNode } from 'vue';
+  import type { FunctionalComponent, VNode } from 'vue';
   import {
+    cloneVNode,
     computed,
     inject,
     nextTick,
@@ -130,7 +133,7 @@
   } from '@sdata/web-core/basic-crud-table/foundation';
   import { isFunction } from 'es-toolkit';
 
-  import type { TableData } from '../table';
+  import type { TableData, TableInstance } from '../table';
   import type { ToolbarInstance, ToolbarModelValue } from '../toolbar';
   import type {
     BasicCrudTableActionSlotProps,
@@ -247,6 +250,9 @@
     ...spinProps,
   }));
   const toolbarRef = shallowRef<ToolbarInstance>();
+  const tableRef = shallowRef<TableInstance>();
+  const AttachTableRef: FunctionalComponent = (_, { slots }) =>
+    cloneVNode(slots.default!()[0], { ref: tableRef }, true);
   const modalRef = shallowRef<InstanceType<typeof BasicCrudModal>>();
   const current = shallowRef(resolvePaginationNumber('current', 'defaultCurrent', 1));
   const pageSize = shallowRef(resolvePaginationNumber('pageSize', 'defaultPageSize', 10));
@@ -448,6 +454,7 @@
         error: (error) => emit('error', error),
         afterRender: () => nextTick(),
         resetToolbar: () => toolbarRef.value?.reset(false),
+        clearTableSorters: () => tableRef.value?.clearSorters(),
         openModal: (row) => modalRef.value?.open(row),
       },
     );
