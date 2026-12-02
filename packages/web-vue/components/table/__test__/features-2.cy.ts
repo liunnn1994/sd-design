@@ -4,6 +4,7 @@ import type { TableColumnData, TableData } from '../interface';
 
 import { TableColumn } from '..';
 import ConfigProvider from '../../config-provider';
+import Empty from '../../empty';
 import Table from '../table.vue';
 
 type TableExposedMethods = {
@@ -89,6 +90,43 @@ describe('Table features', () => {
     });
     cy.get('.sd-table').should('have.class', 'sd-table-empty');
     cy.get('.sd-empty').should('exist');
+  });
+
+  // Cypress Author, 2026-12-02
+  it('centers a block empty image within the visible width of a scrollable table', () => {
+    cy.mount(Table, {
+      props: {
+        columns: demoColumns.map((column) => ({ ...column, width: 300 })),
+        data: [],
+        pagination: false,
+        scroll: { x: 600, y: 240 },
+      },
+      attrs: { style: { width: '320px' } },
+      slots: {
+        empty: () =>
+          h(Empty, null, {
+            image: () =>
+              h('img', {
+                alt: 'No rows',
+                src: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="80" height="80"/%3E',
+                style: { display: 'block' },
+              }),
+          }),
+      },
+    });
+
+    const assertCentered = () => {
+      cy.get('.sd-table-body').should(($body) => {
+        const body = $body[0].getBoundingClientRect();
+        const image = $body.find('img[alt="No rows"]')[0].getBoundingClientRect();
+        expect(image.width).to.be.greaterThan(0);
+        expect(image.left + image.width / 2).to.be.closeTo(body.left + body.width / 2, 1);
+      });
+    };
+
+    assertCentered();
+    cy.get('.sd-table-body .sd-table-element').parent().scrollTo('right');
+    assertCentered();
   });
 
   it('renders the empty and footer slots', () => {

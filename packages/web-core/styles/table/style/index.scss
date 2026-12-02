@@ -716,6 +716,19 @@ $table-cls-td: string.unquote('#{$table-prefix-cls}-td');
     background-color: $table-color-body-background;
   }
 
+  @supports (width: 1cqi) {
+    &-empty &-body {
+      container-type: inline-size;
+    }
+
+    &-empty &-tr-empty > &-td > &-cell {
+      position: sticky;
+      inset-inline-start: 0;
+      box-sizing: border-box;
+      width: min(100%, 100cqi);
+    }
+  }
+
   &-border {
     .#{$table-prefix-cls}-container {
       border-top: $table-border-width $table-border-style $table-color-border;

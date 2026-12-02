@@ -292,6 +292,15 @@ createRoot(document.getElementById('root')!).render(
       <ControlledSelectionFixture />
     ) : scenario === 'page-shrink' ? (
       <PageShrinkFixture />
+    ) : scenario === 'scrollable-empty' ? (
+      <div style={{ width: 320 }}>
+        <Table
+          columns={[{ dataIndex: 'name', title: 'Name', width: 600 }]}
+          data={[]}
+          pagination={false}
+          scroll={{ x: 600, y: 240 }}
+        />
+      </div>
     ) : (
       <Fixture />
     )}

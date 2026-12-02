@@ -18,6 +18,7 @@ $empty-prefix-cls: string.unquote('#{theme.$prefix}-empty');
 
     img {
       height: $empty-size-img-height;
+      margin-inline: auto;
     }
   }
 

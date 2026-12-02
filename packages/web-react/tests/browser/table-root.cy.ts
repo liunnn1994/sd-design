@@ -1,4 +1,22 @@
 describe('React composed Table', () => {
+  // Cypress Author, 2026-12-02
+  it('centers the empty icon within the visible width of a scrollable table', () => {
+    cy.visit('/table-root.html?scenario=scrollable-empty');
+
+    const assertCentered = () => {
+      cy.get('.sd-table-body').should(($body) => {
+        const body = $body[0].getBoundingClientRect();
+        const icon = $body.find('.sd-empty-image svg')[0].getBoundingClientRect();
+        expect(icon.width).to.be.greaterThan(0);
+        expect(icon.left + icon.width / 2).to.be.closeTo(body.left + body.width / 2, 1);
+      });
+    };
+
+    assertCentered();
+    cy.get('.sd-table-body .sd-table-element').parent().scrollTo('right');
+    assertCentered();
+  });
+
   it('activates the last page by keyboard and falls back when that page is removed', () => {
     cy.visit('/table-root.html?scenario=page-shrink');
     cy.get('.sd-table-td-content').should('have.text', 'Alpha');
