@@ -5,6 +5,7 @@ import { DomUtils, parseDocument } from 'htmlparser2';
 import { existsSync, readFileSync } from 'node:fs';
 import { posix as path, relative, resolve, sep } from 'node:path';
 
+import { isDocsE2eSpec } from '../packages/web-react/scripts/docs-e2e-specs.ts';
 import { imports } from '../packages/web-vue/scripts/browser-source-imports.ts';
 
 const vue = 'packages/web-vue/';
@@ -36,7 +37,7 @@ function inspectSpec(file: string, source: string) {
   const routes = new Set<string>();
   const docs = new Set<string>();
   const literals = new Set<string>();
-  let docsPreview = false;
+  let docsPreview = isDocsE2eSpec(path.relative(react, file));
   let dynamicVisit = false;
   const dependencies = imports(file, source, {
     Literal(node) {
@@ -179,12 +180,15 @@ export function buildBrowserDependencyGraph(
       }
     }
     if (!spec) continue;
-    for (const route of spec.routes) {
-      const page = path.join(fixtures, route);
-      addDependency(file, files.has(page) ? page : fixtures + 'index.html');
+    if (spec.docsPreview) {
+      docsPreviewSpecs.add(file);
+    } else {
+      for (const route of spec.routes) {
+        const page = path.join(fixtures, route);
+        addDependency(file, files.has(page) ? page : fixtures + 'index.html');
+      }
+      if (spec.dynamicVisit) for (const page of fixturePages) addDependency(file, page);
     }
-    if (spec.docsPreview) docsPreviewSpecs.add(file);
-    else if (spec.dynamicVisit) for (const page of fixturePages) addDependency(file, page);
     specDocs.set(file, spec.docs);
   }
 

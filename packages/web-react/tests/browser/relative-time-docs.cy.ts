@@ -1,8 +1,8 @@
 describe('RelativeTime documentation', () => {
   for (const prefix of ['', '/react']) {
-    const path = prefix + '/components/relative-time/';
-    it('toggles the running example on ' + path, () => {
-      cy.visit(path);
+    const framework = prefix ? 'React' : 'Vue';
+    it('toggles the running example for ' + framework, () => {
+      cy.visit(prefix + '/components/relative-time/');
       const preview = '[data-example="relative-time/animation"] .demo-block__preview';
       cy.get(preview).scrollIntoView();
       cy.get(preview).find('time[datetime] .sd-number-flow', { timeout: 20000 }).should('exist');
@@ -26,7 +26,7 @@ describe('RelativeTime documentation', () => {
       cy.get(preview).contains('button', '切换动画').click();
       cy.get(preview).find('time .sd-number-flow').should('exist');
     });
-    it('renders timestamp labels in comments and the workspace timeline on ' + path, () => {
+    it('renders timestamp labels in comments and the workspace timeline for ' + framework, () => {
       cy.viewport(1440, 1000);
       cy.visit(prefix + '/components/comment/');
       cy.get('[data-example="comment/basic"] .demo-block__preview')

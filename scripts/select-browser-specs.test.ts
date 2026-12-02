@@ -252,6 +252,10 @@ test('React fixture dependencies select connected specs and deleted sources fall
     ),
   );
   assert.deepEqual(
+    [...graph.specDocs.get(reactRoot + 'tests/browser/relative-time-docs.cy.ts')!].sort(),
+    ['components/comment', 'components/relative-time'],
+  );
+  assert.deepEqual(
     selectReactSpecs(graph, [reactRoot + 'tests/browser/upload-root-main.tsx'], root).specs,
     ['upload-dom', 'upload-network', 'upload-root'].map(
       (component) => reactRoot + `tests/browser/${component}.cy.ts`,
