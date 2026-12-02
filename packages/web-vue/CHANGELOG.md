@@ -1,3 +1,10 @@
+## [8.0.7](https://github.com/liunnn1994/sd-design/compare/web-vue-v8.0.6...web-vue-v8.0.7) (2026-12-02)
+
+
+### Bug Fixes
+
+* **table:** 让空状态图片在可见表格区域居中 ([e377df1](https://github.com/liunnn1994/sd-design/commit/e377df154d618a9b1e1e0e92ba6edf5c5feab3b5))
+
 ## [8.0.6](https://github.com/liunnn1994/sd-design/compare/web-vue-v8.0.5...web-vue-v8.0.6) (2026-12-02)
 
 
