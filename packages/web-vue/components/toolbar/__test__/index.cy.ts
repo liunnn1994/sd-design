@@ -14,6 +14,19 @@ describe('Toolbar', () => {
     cy.contains('button', RESET_TEXT).should('exist');
   });
 
+  it('wraps actions so the last button remains reachable in a narrow container', () => {
+    cy.mount(Toolbar, {
+      attrs: { style: { width: '240px' } },
+      props: { schemas: [{ field: 'name', type: 'input' }] },
+      slots: { 'action-append': '<button style="width: 180px">执行批量操作</button>' },
+    });
+    cy.get('.sd-toolbar').should(($toolbar) => {
+      const toolbar = $toolbar[0]!;
+      expect(toolbar.scrollWidth).to.equal(toolbar.clientWidth);
+    });
+    cy.contains('button', '执行批量操作').click();
+  });
+
   it('emits search when the search button is clicked', () => {
     cy.mount(Toolbar, {
       props: { modelValue: { name: 'foo' }, schemas: [{ field: 'name', type: 'input' }] },

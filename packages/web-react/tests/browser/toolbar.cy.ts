@@ -1,5 +1,15 @@
 describe('React Toolbar', () => {
   const name = () => cy.get('input[placeholder="请输入Name"]');
+  it('wraps actions within a narrow toolbar', () => {
+    cy.visit('/toolbar.html?narrow');
+    cy.get('.sd-toolbar').should(($toolbar) => {
+      const toolbar = $toolbar[0]!;
+      expect(toolbar.scrollWidth).to.equal(toolbar.clientWidth);
+    });
+    cy.contains('.sd-toolbar button', '查询').click();
+    cy.get('[data-testid="events"]').should('have.text', 'search');
+  });
+
   it('runs schema layout and search through click, Enter and the public ref', () => {
     cy.visit('/toolbar.html');
     name().should('have.value', 'Initial');

@@ -13,7 +13,7 @@ function Fixture() {
   const [events, setEvents] = useState<string[]>([]);
   const [snapshot, setSnapshot] = useState('');
   const [english, setEnglish] = useState(false);
-  const [width, setWidth] = useState(1000);
+  const [width, setWidth] = useState(query.has('narrow') ? 180 : 1000);
   const [actions, setActions] = useState(true);
   const api = useRef<ToolbarInstance>(null);
   const controlled = !query.has('uncontrolled');
