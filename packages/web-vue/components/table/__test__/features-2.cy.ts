@@ -92,6 +92,26 @@ describe('Table features', () => {
     cy.get('.sd-empty').should('exist');
   });
 
+  it('keeps the last data row border when it sits above the bottom of the scroll viewport', () => {
+    cy.mount(Table, {
+      props: {
+        columns: structuredClone(demoColumns),
+        data: demoData.slice(0, 2),
+        pagination: false,
+        bordered: true,
+        scroll: { y: 240 },
+      },
+    });
+
+    cy.get('.sd-table-body .sd-table-tr')
+      .should('have.length', 2)
+      .last()
+      .find('.sd-table-td')
+      .each(($cell) => {
+        cy.wrap($cell).should('have.css', 'border-bottom-width', '1px');
+      });
+  });
+
   // Cypress Author, 2026-12-02
   it('centers a block empty image within the visible width of a scrollable table', () => {
     cy.mount(Table, {

@@ -1,4 +1,15 @@
 describe('React composed Table', () => {
+  it('keeps the last data row border when it sits above the bottom of the scroll viewport', () => {
+    cy.visit('/table-root.html?scenario=scrollable-few-rows');
+    cy.get('.sd-table-body .sd-table-tr')
+      .should('have.length', 2)
+      .last()
+      .find('.sd-table-td')
+      .each(($cell) => {
+        cy.wrap($cell).should('have.css', 'border-bottom-width', '1px');
+      });
+  });
+
   // Cypress Author, 2026-12-02
   it('centers the empty icon within the visible width of a scrollable table', () => {
     cy.visit('/table-root.html?scenario=scrollable-empty');
