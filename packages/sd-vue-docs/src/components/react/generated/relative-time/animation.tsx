@@ -7,7 +7,9 @@ export default function Example() {
   const [animated, setAnimated] = useState(true);
   return (
     <>
-      <Button onClick={() => setAnimated(!animated)}>切换动画</Button>
+      <Button onClick={() => setAnimated(!animated)} className="sd:mr-4">
+        切换动画
+      </Button>
       <RelativeTime datetime={datetime} animated={animated} format="duration" />
     </>
   );

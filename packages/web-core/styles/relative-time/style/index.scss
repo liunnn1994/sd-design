@@ -1,8 +1,40 @@
-@use '../../number-flow/style/index.scss';
+@use '../../number-flow/style/index.scss' as number-flow;
+@use '../../tooltip/style/index.scss' as tooltip;
+@use '../../trigger/style/index.scss' as trigger;
+@use '../../scrollbar/vendor.scss';
+@use '../../scrollbar/style/index.scss' as scrollbar;
 @use '../../style/theme/index.scss' as theme;
 @use './token.scss' as *;
 
 .#{theme.$prefix}-relative-time {
+  & > span > [data-relative-time-number] {
+    position: relative;
+    display: inline-block;
+  }
+
+  // Size animated digits using the same text metrics as the static digits.
+  & > span > [data-number-width] {
+    &::before {
+      visibility: hidden;
+      content: attr(data-number-width);
+    }
+
+    > .#{theme.$prefix}-number-flow {
+      position: absolute;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  & > span > [data-gap-before] {
+    margin-inline-start: 0.25em;
+  }
+
+  & > span > [data-gap-after] {
+    margin-inline-end: 0.25em;
+  }
+
   &[data-format='duration'],
   &[data-format='elapsed'] {
     font-variant-numeric: $relative-time-duration-numerals;

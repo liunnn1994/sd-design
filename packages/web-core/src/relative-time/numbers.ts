@@ -8,12 +8,15 @@ export function relativeTimeParts(text: string, locale: string) {
   return text
     .split(new RegExp('([0-9' + digits.join('') + ']+)', 'u'))
     .filter(Boolean)
-    .map((token) => {
+    .map((token, index, tokens) => {
       const characters = Array.from(token);
       const values = characters.map((char) => digits.indexOf(char));
       const ascii = /^[0-9]+$/.test(token);
       if ((!ascii && values.includes(-1)) || characters.length > 15) return { text: token };
       return {
+        text: token,
+        gapBefore: /[\p{L}\p{M}]$/u.test(tokens[index - 1] ?? ''),
+        gapAfter: /^[\p{L}\p{M}]/u.test(tokens[index + 1] ?? ''),
         value: Number(ascii ? token : values.join('')),
         locale: ascii ? 'en' : locale,
         format: { useGrouping: false, minimumIntegerDigits: characters.length },

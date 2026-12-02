@@ -20,6 +20,7 @@ import {
 
 import { usePrefix } from '../config-provider/index.js';
 import { NumberFlow } from '../number-flow/index.js';
+import { Tooltip } from '../tooltip/index.js';
 
 export { RelativeTimeUpdatedEvent } from '@sdata/web-core/relative-time/foundation';
 export type RelativeTimeInstance = HTMLTimeElement & { update(): void };
@@ -32,6 +33,7 @@ export interface RelativeTimeProps
 }
 
 const formatKeys = [
+  'showTooltip',
   'second',
   'minute',
   'hour',
@@ -79,48 +81,58 @@ export function RelativeTime(props: RelativeTimeProps) {
     () => Object.assign(root.current!, { update: () => driver.current?.update() }),
     [],
   );
+  const tooltip = props.showTooltip === false ? undefined : (title ?? display?.title);
   const previous = useRef<RelativeTimeDisplay>(undefined);
   useLayoutEffect(() => {
     if (previous.current === display) return;
-    const event = displayedTimeEvent(root.current!, display, previous.current);
+    const event = displayedTimeEvent(root.current!, display, previous.current, tooltip);
     previous.current = display;
     if (event) {
       root.current!.dispatchEvent(event);
       onRelativeTimeUpdated?.(event);
     }
-  }, [display, onRelativeTimeUpdated]);
+  }, [display, onRelativeTimeUpdated, tooltip]);
   return (
-    <time
-      aria-label={animated ? display?.text : undefined}
-      {...attributes}
-      ref={root}
-      dateTime={relativeTimeDatetime(date, datetime)}
-      lang={lang}
-      time-zone={timeZone}
-      hour-cycle={hourCycle}
-      data-format={format}
-      title={title ?? display?.title}
-      className={[prefixCls, className].filter(Boolean).join(' ')}
-    >
-      {display && animated ? (
-        <span aria-hidden="true">
-          {relativeTimeParts(display.text, display.locale).map((part, index) =>
-            part.value === undefined ? (
-              part.text
-            ) : (
-              <NumberFlow
-                key={index}
-                value={part.value}
-                locales={part.locale}
-                format={part.format}
-              />
-            ),
-          )}
-        </span>
-      ) : (
-        (display?.text ?? children)
-      )}
-    </time>
+    <Tooltip content={tooltip} disabled={!tooltip}>
+      <time
+        aria-label={animated ? display?.text : undefined}
+        tabIndex={tooltip ? 0 : undefined}
+        {...attributes}
+        ref={root}
+        dateTime={relativeTimeDatetime(date, datetime)}
+        lang={lang}
+        time-zone={timeZone}
+        hour-cycle={hourCycle}
+        data-format={format}
+        className={[prefixCls, className].filter(Boolean).join(' ')}
+      >
+        {display ? (
+          <span aria-hidden={animated || undefined}>
+            {relativeTimeParts(display.text, display.locale).map((part, index) =>
+              part.value === undefined ? (
+                part.text
+              ) : (
+                <span
+                  key={index}
+                  data-relative-time-number=""
+                  data-number-width={animated ? part.text : undefined}
+                  data-gap-before={part.gapBefore || undefined}
+                  data-gap-after={part.gapAfter || undefined}
+                >
+                  {animated ? (
+                    <NumberFlow value={part.value} locales={part.locale} format={part.format} />
+                  ) : (
+                    part.text
+                  )}
+                </span>
+              ),
+            )}
+          </span>
+        ) : (
+          children
+        )}
+      </time>
+    </Tooltip>
   );
 }
 export default RelativeTime;

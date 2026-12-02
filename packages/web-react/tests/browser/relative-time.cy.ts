@@ -1,4 +1,13 @@
 describe('React RelativeTime', () => {
+  it('shows the complete time through Tooltip and supports disabling it', () => {
+    cy.clock(Date.UTC(2026, 5, 1), ['Date']);
+    cy.visit('/relative-time.html');
+    cy.get('time').trigger('mouseover').should('not.have.attr', 'title');
+    cy.contains('[role="tooltip"]', '2026').should('be.visible');
+    cy.contains('button', '切换提示').click();
+    cy.get('[role="tooltip"]:visible').should('not.exist');
+    cy.get('time').trigger('mouseover').should('not.have.attr', 'tabindex');
+  });
   it('switches a future monthly threshold at midnight', () => {
     cy.clock(Date.parse('2026-02-28T23:59:59Z'));
     cy.visit('/relative-time.html?future-month-threshold');
@@ -65,8 +74,14 @@ describe('React RelativeTime', () => {
     cy.get('time').should('have.attr', 'aria-label', '13 seconds ago');
     cy.get('time .sd-number-flow-animating').should('exist');
     cy.get('output').should('have.text', '13 seconds ago');
-    cy.contains('button', '切换动画').click();
-    cy.get('time').should('have.text', '13 seconds ago');
+    cy.get('time').then(([animated]) => {
+      const width = animated.getBoundingClientRect().width;
+      cy.contains('button', '切换动画').click();
+      cy.get('time').should(([plain]) => {
+        expect(plain.textContent).to.equal('13 seconds ago');
+        expect(plain.getBoundingClientRect().width).to.be.closeTo(width, 0.05);
+      });
+    });
     cy.tick(1000);
     cy.get('time').should('have.text', '14 seconds ago');
   });

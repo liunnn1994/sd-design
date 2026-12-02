@@ -1,5 +1,5 @@
 <template>
-  <sd-button @click="animated = !animated">切换动画</sd-button>
+  <sd-button class="sd:mr-4" @click="animated = !animated">切换动画</sd-button>
   <sd-relative-time :datetime="datetime" :animated="animated" format="duration" />
 </template>
 

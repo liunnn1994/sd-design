@@ -180,6 +180,8 @@ function formatCompactToday(
 }
 
 export interface RelativeTimeOptions {
+  /** @zh 是否显示时间提示 @en Show the time tooltip. */
+  showTooltip?: boolean | undefined;
   /** @zh 数字滚动动画 @en Animate numeric fields with NumberFlow. */
   animated?: boolean | undefined;
   /**

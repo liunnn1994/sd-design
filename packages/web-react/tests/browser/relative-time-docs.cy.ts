@@ -6,12 +6,23 @@ describe('RelativeTime documentation', () => {
       const preview = '[data-example="relative-time/animation"] .demo-block__preview';
       cy.get(preview).scrollIntoView();
       cy.get(preview).find('time[datetime] .sd-number-flow', { timeout: 20000 }).should('exist');
+      cy.get(preview).find('time').should('have.attr', 'tabindex', '0');
+      cy.get(preview).find('time').focus().should('not.have.attr', 'title');
+      cy.get('[role="tooltip"]').should('be.visible');
+      cy.get(preview).find('time').blur();
+      let width = 0;
+      cy.get(preview)
+        .find('time')
+        .then(([animated]) => {
+          width = animated.getBoundingClientRect().width;
+        });
       cy.get(preview).contains('button', '切换动画').click();
       cy.get(preview)
         .find('time')
-        .should('not.be.empty')
-        .find('.sd-number-flow')
-        .should('not.exist');
+        .should(([plain]) => {
+          expect(plain.querySelector('.sd-number-flow')).to.equal(null);
+          expect(plain.getBoundingClientRect().width).to.be.closeTo(width, 0.05);
+        });
       cy.get(preview).contains('button', '切换动画').click();
       cy.get(preview).find('time .sd-number-flow').should('exist');
     });
@@ -29,7 +40,7 @@ describe('RelativeTime documentation', () => {
       cy.get('.sd-timeline-item-label time[datetime]')
         .should('have.length', 3)
         .each((time) => {
-          expect(time.attr('title') ?? '').not.to.equal('');
+          expect(time.attr('tabindex')).to.equal('0');
           expect(Date.parse(time.attr('datetime')!)).to.be.at.most(morning);
         });
     });

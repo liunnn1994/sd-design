@@ -1,29 +1,40 @@
 <template>
-  <time
-    ref="root"
-    :class="getPrefixCls('relative-time')"
-    :datetime="relativeTimeDatetime(props.date, props.datetime)"
-    :aria-label="props.animated ? display?.text : undefined"
-    :lang="props.lang"
-    :time-zone="props.timeZone"
-    :hour-cycle="props.hourCycle"
-    :data-format="props.format"
-    :title="props.title ?? display?.title"
-  >
-    <span v-if="display && props.animated" aria-hidden="true">
-      <template v-for="(part, index) in parts" :key="index">
-        <NumberFlow
-          v-if="part.value !== undefined"
-          :value="part.value"
-          :locales="part.locale"
-          :format="part.format"
-        />
-        <template v-else>{{ part.text }}</template>
-      </template>
-    </span>
-    <template v-else-if="display">{{ display.text }}</template>
-    <slot v-else />
-  </time>
+  <Tooltip :content="tooltip" :disabled="!tooltip">
+    <time
+      ref="root"
+      :class="getPrefixCls('relative-time')"
+      :datetime="relativeTimeDatetime(props.date, props.datetime)"
+      :aria-label="props.animated ? display?.text : undefined"
+      :lang="props.lang"
+      :time-zone="props.timeZone"
+      :hour-cycle="props.hourCycle"
+      :data-format="props.format"
+      :tabindex="tooltip ? 0 : undefined"
+      v-bind="$attrs"
+    >
+      <span v-if="display" :aria-hidden="props.animated || undefined">
+        <template v-for="(part, index) in parts" :key="index">
+          <span
+            v-if="part.value !== undefined"
+            data-relative-time-number
+            :data-number-width="props.animated ? part.text : undefined"
+            :data-gap-before="part.gapBefore || undefined"
+            :data-gap-after="part.gapAfter || undefined"
+          >
+            <NumberFlow
+              v-if="props.animated"
+              :value="part.value"
+              :locales="part.locale"
+              :format="part.format"
+            />
+            <template v-else>{{ part.text }}</template>
+          </span>
+          <template v-else>{{ part.text }}</template>
+        </template>
+      </span>
+      <slot v-else />
+    </time>
+  </Tooltip>
 </template>
 
 <script setup lang="ts">
@@ -44,9 +55,13 @@
 
   import { getPrefixCls } from '../_utils/global-config';
   import NumberFlow from '../number-flow';
+  import Tooltip from '../tooltip';
 
-  defineOptions({ name: 'RelativeTime' });
-  const props = withDefaults(defineProps<RelativeTimeOptions>(), { animated: true });
+  defineOptions({ name: 'RelativeTime', inheritAttrs: false });
+  const props = withDefaults(defineProps<RelativeTimeOptions>(), {
+    animated: true,
+    showTooltip: true,
+  });
   defineSlots<{
     /** @zh 初始回退内容 @en Initial fallback content. */
     default?(): unknown;
@@ -57,10 +72,11 @@
   }>();
   const root = useTemplateRef('root');
   const display = shallowRef<RelativeTimeDisplay>();
+  const tooltip = computed(() =>
+    props.showTooltip ? (props.title ?? display.value?.title) : undefined,
+  );
   const parts = computed(() =>
-    display.value && props.animated
-      ? relativeTimeParts(display.value.text, display.value.locale)
-      : [],
+    display.value ? relativeTimeParts(display.value.text, display.value.locale) : [],
   );
   let driver: ReturnType<typeof connectRelativeTime> | undefined;
   function update() {
@@ -80,7 +96,7 @@
     display,
     (value, previous) => {
       if (!root.value) return;
-      const event = displayedTimeEvent(root.value, value, previous);
+      const event = displayedTimeEvent(root.value, value, previous, tooltip.value);
       if (event) {
         root.value.dispatchEvent(event);
         emit('relative-time-updated', event);

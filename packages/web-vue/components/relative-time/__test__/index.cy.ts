@@ -81,6 +81,43 @@ describe('RelativeTime', () => {
       cy.get('time').should('have.text', 'in 1 hour');
     });
   });
+  it('keeps the same width when the digit animation is turned off', () => {
+    cy.clock(start);
+    cy.mount(RelativeTime, {
+      props: {
+        date: new Date(start - 7520000),
+        lang: 'en',
+        format: 'duration',
+        showTooltip: false,
+      },
+    }).then(({ wrapper }) => {
+      cy.get('time .sd-number-flow').each((digit) => {
+        digit.css('letter-spacing', '1px');
+      });
+      cy.get('time').then(([time]) => {
+        const animatedWidth = time.getBoundingClientRect().width;
+        cy.then(() => wrapper.setProps({ animated: false }));
+        cy.get('time').should(([plain]) => {
+          expect(plain.getBoundingClientRect().width).to.be.closeTo(animatedWidth, 0.05);
+        });
+      });
+    });
+  });
+  it('uses the same visible spacing for animated and static digits', () => {
+    cy.clock(start);
+    cy.mount(RelativeTime, {
+      props: { date: new Date(start - 12000), lang: 'zh-CN', showTooltip: false },
+    }).then(({ wrapper }) => {
+      cy.get('time [data-gap-after]')
+        .should('have.css', 'margin-inline-end')
+        .and('not.equal', '0px');
+      cy.then(() => wrapper.setProps({ animated: false }));
+      cy.get('time [data-gap-after]')
+        .should('have.text', '12')
+        .and('have.css', 'margin-inline-end')
+        .and('not.equal', '0px');
+    });
+  });
   it('keeps a single fractional digit in the native datetime', () => {
     const datetime = '2026-06-01T00:00:00.1Z';
     cy.clock(start);
@@ -217,7 +254,8 @@ describe('RelativeTime', () => {
   });
   it('keeps fallback content and custom titles', () => {
     cy.mount(RelativeTime, { props: { title: '发布日期' }, slots: { default: '待定' } });
-    cy.get('time').should('have.text', '待定').and('have.attr', 'title', '发布日期');
+    cy.get('time').trigger('mouseenter').should('have.text', '待定').and('not.have.attr', 'title');
+    cy.contains('[role="tooltip"]', '发布日期').should('be.visible');
   });
 
   it('switches a future absolute date to relative text without a prop update', () => {
@@ -285,11 +323,16 @@ describe('RelativeTime', () => {
       cy.then(() => wrapper.setProps({ title: undefined, noTitle: true }));
       cy.then(() => expect(updated.lastCall.args[0]).to.include({ oldTitle: 'B', newTitle: '' }));
       cy.then(() => wrapper.setProps({ noTitle: false }));
-      cy.get('time')
-        .invoke('attr', 'title')
-        .then((title) =>
-          expect(updated.lastCall.args[0]).to.include({ oldTitle: '', newTitle: title }),
-        );
+      cy.get('time').trigger('mouseenter');
+      cy.get('[role="tooltip"]')
+        .should('be.visible')
+        .then((tooltip) => {
+          expect(updated.lastCall.args[0]).to.include({ oldTitle: '', newTitle: tooltip.text() });
+        });
+      cy.then(() => wrapper.setProps({ showTooltip: false, title: '隐藏' }));
+      cy.get('[role="tooltip"]:visible').should('not.exist');
+      cy.get('time').trigger('mouseenter').should('not.have.attr', 'title');
+      cy.then(() => expect(updated.lastCall.args[0].newTitle).to.equal(''));
     });
   });
 });

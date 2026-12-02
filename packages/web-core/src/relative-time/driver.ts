@@ -15,14 +15,15 @@ export interface RelativeTimeDisplay {
 
 export function displayedTimeEvent(
   element: HTMLTimeElement,
-  display?: RelativeTimeDisplay,
-  previous?: RelativeTimeDisplay,
+  display: RelativeTimeDisplay | undefined,
+  previous: RelativeTimeDisplay | undefined,
+  title: string | undefined,
 ) {
   if (display || !previous) return display?.event;
   const text = element.textContent ?? '';
-  const title = element.title;
-  if (previous.text !== text || (previous.title ?? '') !== title)
-    return new RelativeTimeUpdatedEvent(previous.text, text, previous.title ?? '', title);
+  const newTitle = title ?? '';
+  if (previous.text !== text || (previous.title ?? '') !== newTitle)
+    return new RelativeTimeUpdatedEvent(previous.text, text, previous.title ?? '', newTitle);
 }
 
 export function connectRelativeTime(
@@ -80,8 +81,12 @@ export function connectRelativeTime(
       return;
     }
     const oldText = previous?.text ?? element.textContent ?? '';
-    const oldTitle = (previous ? previous.title : element.getAttribute('title')) ?? '';
-    const title = options.title ?? (options.noTitle ? undefined : result.title);
+    const customTitle = options.showTooltip === false ? undefined : options.title;
+    const oldTitle = (previous ? previous.title : customTitle) ?? '';
+    const title =
+      options.showTooltip === false
+        ? undefined
+        : (customTitle ?? (options.noTitle ? undefined : result.title));
     const newTitle = title ?? '';
     if (
       !previous ||
