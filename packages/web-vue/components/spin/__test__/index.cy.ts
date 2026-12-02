@@ -2,11 +2,18 @@ import { h } from 'vue';
 
 import ConfigProvider from '../../config-provider';
 import Spin from '../index';
+import ScopedRoot from './scoped-root.vue';
 
 describe('Spin', () => {
   it('forwards attributes to the status root', () => {
     cy.mount(Spin, { attrs: { class: 'custom-spin' } });
     cy.get('.sd-spin').should('have.class', 'custom-spin');
+  });
+
+  // Cypress Author, 2026-12-02
+  it('applies the parent scoped layout to the status root', () => {
+    cy.mount(ScopedRoot);
+    cy.get('[role="status"]').should('have.css', 'display', 'grid');
   });
 
   it('exposes role=status / aria-live and hides the decorative icon', () => {

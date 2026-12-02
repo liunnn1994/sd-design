@@ -1,18 +1,4 @@
 <template>
-  <DefineSpinIcon>
-    <div v-if="!mergedHideIcon" :class="`${prefixCls}-icon`" :style="iconStyle" aria-hidden="true">
-      <VNodeRenderer v-if="customIcon" :content="customIcon" />
-      <slot v-else-if="slots.element" name="element" />
-      <DotLoading v-else-if="mergedDot" :size="mergedSize" />
-      <component :is="configCtx.slots.loading" v-else-if="configCtx?.slots.loading" />
-      <IconLoading v-else spin v-bind="mergedSize === undefined ? {} : { size: mergedSize }" />
-    </div>
-    <div v-if="slots.tip || mergedTip" :class="`${prefixCls}-tip`">
-      <slot v-if="$slots.tip" name="tip" />
-      <template v-else>{{ mergedTip }}</template>
-    </div>
-  </DefineSpinIcon>
-
   <div
     v-bind="$attrs"
     role="status"
@@ -20,6 +6,24 @@
     :aria-busy="activeLoading || undefined"
     :class="cls"
   >
+    <DefineSpinIcon>
+      <div
+        v-if="!mergedHideIcon"
+        :class="`${prefixCls}-icon`"
+        :style="iconStyle"
+        aria-hidden="true"
+      >
+        <VNodeRenderer v-if="customIcon" :content="customIcon" />
+        <slot v-else-if="slots.element" name="element" />
+        <DotLoading v-else-if="mergedDot" :size="mergedSize" />
+        <component :is="configCtx.slots.loading" v-else-if="configCtx?.slots.loading" />
+        <IconLoading v-else spin v-bind="mergedSize === undefined ? {} : { size: mergedSize }" />
+      </div>
+      <div v-if="slots.tip || mergedTip" :class="`${prefixCls}-tip`">
+        <slot v-if="$slots.tip" name="tip" />
+        <template v-else>{{ mergedTip }}</template>
+      </div>
+    </DefineSpinIcon>
     <template v-if="$slots.default">
       <slot />
       <div v-if="activeLoading" :class="`${prefixCls}-mask`">
