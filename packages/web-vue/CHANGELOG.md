@@ -1,3 +1,12 @@
+## [8.0.6](https://github.com/liunnn1994/sd-design/compare/web-vue-v8.0.5...web-vue-v8.0.6) (2026-12-02)
+
+
+### Bug Fixes
+
+* **modal:** 限制弹窗宽度并保留窄屏确认操作 ([80d593b](https://github.com/liunnn1994/sd-design/commit/80d593bfeda55d83cfe65ed1d5e57202820c2c28))
+* **toolbar:** 为窄容器的筛选项保留可用宽度 ([6aafa8b](https://github.com/liunnn1994/sd-design/commit/6aafa8b0e27005f6f4099c37251350a551fef08e))
+* **toolbar:** 让窄容器内的操作按钮换行 ([7fa7db1](https://github.com/liunnn1994/sd-design/commit/7fa7db19d4b7c5259a32f2dfc73a4b4e96419397))
+
 ## [8.0.5](https://github.com/liunnn1994/sd-design/compare/web-vue-v8.0.4...web-vue-v8.0.5) (2026-12-02)
 
 
