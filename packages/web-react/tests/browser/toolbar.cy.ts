@@ -6,6 +6,7 @@ describe('React Toolbar', () => {
       const toolbar = $toolbar[0]!;
       expect(toolbar.scrollWidth).to.equal(toolbar.clientWidth);
     });
+    cy.get('.sd-toolbar-body').should('have.css', 'width', '180px');
     cy.contains('.sd-toolbar button', '查询').click();
     cy.get('[data-testid="events"]').should('have.text', 'search');
   });

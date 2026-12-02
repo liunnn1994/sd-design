@@ -28,12 +28,16 @@ $toolbar-prefix-cls: string.unquote('#{theme.$prefix}-toolbar');
     transition: max-height 0.3s ease;
   }
 
+  &-body:not(:empty) {
+    flex-basis: min(var(--toolbar-span-width), 100%);
+  }
+
   // Schema mode turns the underlying form into a responsive CSS grid so that
   // filter items flow into shared rows instead of stacking one per line.
   &-body--schema .sd-form {
     display: grid;
     flex: 1;
-    grid-template-columns: repeat(auto-fill, minmax(var(--toolbar-span-width), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--toolbar-span-width), 100%), 1fr));
     gap: $toolbar-body-gap;
     width: 100%;
 
@@ -55,7 +59,7 @@ $toolbar-prefix-cls: string.unquote('#{theme.$prefix}-toolbar');
     grid-template-columns: repeat(
       auto-fill,
       minmax(
-        min(var(--toolbar-item-max-width), var(--toolbar-span-width)),
+        min(var(--toolbar-item-max-width), var(--toolbar-span-width), 100%),
         var(--toolbar-item-max-width)
       )
     );

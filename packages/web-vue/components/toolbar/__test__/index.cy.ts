@@ -27,6 +27,18 @@ describe('Toolbar', () => {
     cy.contains('button', '执行批量操作').click();
   });
 
+  it('moves actions below the filters before an input becomes too narrow to use', () => {
+    cy.mount(Toolbar, {
+      attrs: { style: { width: '330px' } },
+      props: { schemas: [{ field: 'name', type: 'input' }] },
+      slots: { 'action-append': '<button style="width: 150px">执行批量操作</button>' },
+    });
+    cy.get('input').should(($input) => {
+      expect($input[0]!.getBoundingClientRect().width).to.be.greaterThan(230);
+    });
+    cy.get('input').type('过滤词').should('have.value', '过滤词');
+  });
+
   it('emits search when the search button is clicked', () => {
     cy.mount(Toolbar, {
       props: { modelValue: { name: 'foo' }, schemas: [{ field: 'name', type: 'input' }] },
