@@ -1,3 +1,10 @@
+## [8.0.5](https://github.com/liunnn1994/sd-design/compare/web-vue-v8.0.4...web-vue-v8.0.5) (2026-12-02)
+
+
+### Bug Fixes
+
+* preserve parent scoped styles on Spin ([a201ad8](https://github.com/liunnn1994/sd-design/commit/a201ad8fc8603528326b98f68e83ec368f530a5b))
+
 ## [8.0.4](https://github.com/liunnn1994/sd-design/compare/web-vue-v8.0.3...web-vue-v8.0.4) (2026-12-01)
 
 
