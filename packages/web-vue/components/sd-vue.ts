@@ -74,6 +74,7 @@ import QrCode from './qr-code';
 import Radio, { RadioGroup } from './radio';
 import Rate from './rate';
 import RegexVis from './regex-vis';
+import RelativeTime from './relative-time';
 import Result from './result';
 import RichTextEditor from './rich-text-editor';
 import Scrollbar from './scrollbar';
@@ -133,6 +134,7 @@ const components: Record<string, Plugin> = {
   Descriptions,
   Copy,
   Cropper,
+  RelativeTime,
   Empty,
   FilePreviewer,
   Image,

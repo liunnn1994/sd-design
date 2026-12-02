@@ -1,8 +1,10 @@
-import { Comment } from '@sdata/web-react';
+import { RelativeTime, Comment } from '@sdata/web-react';
 /** @jsxImportSource react */
-import { IconHeart, IconMessage, IconStar } from '@sdata/web-react/icon';
+import { IconMessage } from '@sdata/web-react/icon';
+import { useState } from 'react';
 
 export default function Example() {
+  const [postedAt] = useState(() => new Date(Date.now() - 3600000).toISOString());
   return (
     <>
       <Comment
@@ -10,7 +12,7 @@ export default function Example() {
         author={'苏格拉底'}
         avatar={'https://picsum.photos/1000/1000'}
         content={'评论正文内容。'}
-        datetime={'1 hour'}
+        datetime={<RelativeTime datetime={postedAt} />}
         actions={
           <>
             <span data-v-217fe73c="" className={'action'}>
@@ -25,7 +27,7 @@ export default function Example() {
           author={'巴尔扎克'}
           avatar={'https://picsum.photos/1000/1000'}
           content={'评论正文内容。'}
-          datetime={'1 hour'}
+          datetime={<RelativeTime datetime={postedAt} />}
           actions={
             <>
               <span data-v-217fe73c="" className={'action'}>
@@ -40,7 +42,7 @@ export default function Example() {
             author={'奥斯汀'}
             avatar={'https://picsum.photos/1000/1000'}
             content={'回复内容'}
-            datetime={'1 hour'}
+            datetime={<RelativeTime datetime={postedAt} />}
             actions={
               <>
                 <span data-v-217fe73c="" className={'action'}>
@@ -55,7 +57,7 @@ export default function Example() {
             author={'柏拉图'}
             avatar={'https://picsum.photos/1000/1000'}
             content={'回复内容'}
-            datetime={'1 hour'}
+            datetime={<RelativeTime datetime={postedAt} />}
             actions={
               <>
                 <span data-v-217fe73c="" className={'action'}>

@@ -350,6 +350,10 @@ export const docsSidebar = [
             label: '数字动效 NumberFlow',
           },
           {
+            slug: 'components/relative-time',
+            label: '相对时间 RelativeTime',
+          },
+          {
             slug: 'components/empty',
             label: '空状态 Empty',
           },

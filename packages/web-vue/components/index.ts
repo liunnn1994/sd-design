@@ -274,6 +274,8 @@ export type {
   EllipsisTooltipProps,
   PerformantEllipsisInstance,
 } from './ellipsis';
+export { default as RelativeTime, RelativeTimeUpdatedEvent } from './relative-time';
+export type { RelativeTimeInstance, RelativeTimeProps } from './relative-time';
 export { default as Empty } from './empty';
 export type { EmptyInstance } from './empty';
 export { default as Form, FormItem } from './form';

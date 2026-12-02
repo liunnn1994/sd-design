@@ -404,6 +404,10 @@
       "types": "./dist/ellipsis/index.d.ts",
       "import": "./dist/ellipsis/index.js"
     },
+    "./relative-time": {
+      "types": "./dist/relative-time/index.d.ts",
+      "import": "./dist/relative-time/index.js"
+    },
     "./empty": {
       "types": "./dist/empty/index.d.ts",
       "import": "./dist/empty/index.js"

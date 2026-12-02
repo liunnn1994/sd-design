@@ -1,0 +1,9 @@
+@use '../../style/theme/runtime.scss' as theme-runtime;
+$relative-time-duration-numerals: tabular-nums;
+
+// @generated runtime tokens — pnpm theme:generate
+$relative-time-duration-numerals: theme-runtime.token(
+  'relative-time',
+  'relative-time-duration-numerals',
+  $relative-time-duration-numerals
+);

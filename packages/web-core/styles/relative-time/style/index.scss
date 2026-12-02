@@ -1,0 +1,10 @@
+@use '../../number-flow/style/index.scss';
+@use '../../style/theme/index.scss' as theme;
+@use './token.scss' as *;
+
+.#{theme.$prefix}-relative-time {
+  &[data-format='duration'],
+  &[data-format='elapsed'] {
+    font-variant-numeric: $relative-time-duration-numerals;
+  }
+}

@@ -64,6 +64,7 @@ declare module 'vue' {
     SdDsubmenu: SDVue['Dsubmenu'];
     SdEllipsis: SDVue['Ellipsis'];
     SdPerformantEllipsis: SDVue['PerformantEllipsis'];
+    SdRelativeTime: SDVue['RelativeTime'];
     SdEmpty: SDVue['Empty'];
     SdFilePreviewer: SDVue['FilePreviewer'];
     SdForm: SDVue['Form'];

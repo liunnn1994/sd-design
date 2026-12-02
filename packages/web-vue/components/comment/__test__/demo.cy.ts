@@ -7,5 +7,5 @@ const demos = import.meta.glob<{ default: Component }>(
 );
 
 runDemoTests('comment', demos, () => {
-  cy.get('.sd-comment').should('exist');
+  cy.get('.sd-comment-datetime time[datetime] .sd-number-flow').should('exist');
 });

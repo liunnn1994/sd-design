@@ -1,4 +1,4 @@
-import { Avatar, Comment } from '@sdata/web-react';
+import { RelativeTime, Avatar, Comment } from '@sdata/web-react';
 /** @jsxImportSource react */
 import {
   IconHeart,
@@ -18,6 +18,7 @@ function formatValue(value: unknown): string {
 }
 
 export default function Example() {
+  const [postedAt] = useState(() => new Date(Date.now() - 3600000).toISOString());
   const [like, setLike] = useState(false);
   const [star, setStar] = useState(false);
   function onLikeChange() {
@@ -33,7 +34,7 @@ export default function Example() {
         data-v-f85ac1c6=""
         author={'苏格拉底'}
         content={'评论正文内容。'}
-        datetime={'1 hour'}
+        datetime={<RelativeTime datetime={postedAt} />}
         actions={
           <>
             <span data-v-f85ac1c6="" className={'action'} key={'heart'} onClick={onLikeChange}>

@@ -43,6 +43,7 @@ import {
   Textarea,
   Timeline,
   TimelineItem,
+  RelativeTime,
   TypographyParagraph,
   TypographyText,
   type TableColumnData,
@@ -51,6 +52,7 @@ import { useState } from 'react';
 
 import type { ThemeConfig } from '../../theme/theme-playground';
 
+import { workspaceTimelineTimes } from '../../theme/timeline-times';
 import '../../theme/ThemeWorkspacePage.scss';
 
 const states = {
@@ -120,6 +122,7 @@ export default function ThemeWorkspacePage({
   themeMode: 'light' | 'dark';
   mobile?: boolean;
 }) {
+  const [times] = useState(() => workspaceTimelineTimes());
   const [tab, setTab] = useState('tasks');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
@@ -346,13 +349,19 @@ export default function ThemeWorkspacePage({
               </TabPane>
               <TabPane paneKey="activity" title="交付动态">
                 <Timeline>
-                  <TimelineItem label="今天 10:32">
+                  <TimelineItem label={<RelativeTime datetime={times[0]} />}>
                     客户中心回归通过，已部署预发布环境。
                   </TimelineItem>
-                  <TimelineItem label="今天 09:15" dotColor="rgb(var(--sd-warning-6))">
+                  <TimelineItem
+                    label={<RelativeTime datetime={times[1]} />}
+                    dotColor="rgb(var(--sd-warning-6))"
+                  >
                     品牌站资源缺失，已通知负责人。
                   </TimelineItem>
-                  <TimelineItem label="昨天 18:40" dotColor="rgb(var(--sd-danger-6))">
+                  <TimelineItem
+                    label={<RelativeTime datetime={times[2]} />}
+                    dotColor="rgb(var(--sd-danger-6))"
+                  >
                     支付网关环境检查失败，等待重试。
                   </TimelineItem>
                 </Timeline>

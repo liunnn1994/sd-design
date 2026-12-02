@@ -310,3 +310,5 @@ export * as clampWrap from './clamp/wrap/foundation.js';
 export * as skeletonReveal from './skeleton-reveal/foundation.js';
 
 export * as liquidGlassLogo from './liquid-glass-logo/foundation.js';
+
+export * as relativeTime from './relative-time/foundation.js';

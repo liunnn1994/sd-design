@@ -20,12 +20,22 @@ Before implementing:
 **Minimum code that solves the problem. Nothing speculative.**
 
 - No features beyond what was asked.
-- No abstractions for single-use code.
+- Keep simple logic inline. Extract helpers only when reused, when they isolate a complex boundary, or when naming a real concept makes the caller clearer — not merely to move a few lines elsewhere.
 - No "flexibility" or "configurability" that wasn't requested.
 - No error handling for impossible scenarios.
 - If you write 200 lines and it could be 50, rewrite it.
 
 Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+## Defensive Programming
+
+**Validate at boundaries. Trust established internal contracts. Do not hide bugs behind fallbacks.**
+
+- Validate unknown or external values once at the boundary that owns them, then pass typed values inward. Do not repeat checks already guaranteed by a schema, constructor, or established internal contract. A TypeScript annotation alone does not validate external data at runtime.
+- Do not add `typeof`, property-existence checks, optional chaining, or default values "just in case" when internal invariants guarantee the value. Handle documented optional inputs, but fix broken invariants at their source instead of silently converting them to empty arrays, empty objects, or no-ops.
+- Use `try`/`catch` only where the code can recover, perform necessary cleanup, or translate an error meaningfully. Otherwise let the error propagate; do not swallow failures or return success-shaped defaults.
+- Before adding complexity for a speculative or vanishingly unlikely race or security edge case, explain the concrete failure mode, likelihood, and complexity cost to the user and get their buy-in. Do not silently add retries, timeouts, locks, or fallback paths for theoretical robustness.
+- This is not permission to remove required boundary validation, security checks, resource cleanup, or documented browser-compatibility fallbacks.
 
 ## Surgical Changes
 
@@ -36,6 +46,7 @@ When editing existing code:
 - Don't "improve" adjacent code, comments, or formatting.
 - Don't refactor things that aren't broken.
 - Match existing style, even if you'd do it differently.
+- Add comments for non-obvious constraints and surprising behavior, not obvious assignments or control flow.
 
 When you find dead code:
 
@@ -68,6 +79,8 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ## Component Test Synchronization
 
+- Test the actual implementation and observable behavior. Do not duplicate production logic in tests to compute the expected result.
+- Prefer real implementations over mocks. Mock only when needed to isolate an external boundary or make a scenario deterministic; never mock the behavior being tested.
 - When changing a component's behavior, API, or styles, update or add the related E2E and Cypress component tests in the same change, including shared tests that assert that component's behavior or styles. Keep assertions aligned with the intended behavior and run the affected tests before considering the change complete.
 - All E2E tests must pass in headless Chrome. Run the affected E2E tests in this mode before considering the change complete.
 

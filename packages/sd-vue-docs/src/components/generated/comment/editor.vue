@@ -4,8 +4,8 @@
     author="巴尔扎克"
     avatar="https://picsum.photos/1000/1000"
     content="设计是为构建对象、系统或开展活动而制定的计划与规范，也可以指由此产生的原型、产品或流程。设计需要满足目标与约束，综合考虑美观、功能和成本，并与使用环境相适应。建筑蓝图、工程图纸和业务流程都是常见的设计成果。"
-    datetime="1 hour"
   >
+    <template #datetime><sd-relative-time :datetime="postedAt" /></template>
     <template #actions>
       <span class="action"> <IconMessage /> 回复 </span>
     </template>
@@ -22,6 +22,7 @@
 </template>
 
 <script setup lang="ts">
+  const postedAt = new Date(Date.now() - 3600000).toISOString();
   import { IconMessage } from '@sdata/web-vue/es/icon/index.js';
 </script>
 

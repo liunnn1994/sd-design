@@ -790,6 +790,16 @@
     "demos": ["regex-vis/basic", "regex-vis/branches", "regex-vis/controlled", "regex-vis/custom"]
   },
   {
+    "source": "components/relative-time/index.mdx",
+    "slug": "components/relative-time",
+    "demos": [
+      "relative-time/basic",
+      "relative-time/duration",
+      "relative-time/animation",
+      "relative-time/fallback"
+    ]
+  },
+  {
     "source": "components/result/index.mdx",
     "slug": "components/result",
     "demos": [

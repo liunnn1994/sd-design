@@ -297,6 +297,8 @@ export type { ButtonProps, ButtonGroupProps } from './button/index.js';
 export { ConfigProvider, ThemeProvider } from './config-provider/index.js';
 export type { ConfigProviderProps, ThemeProviderProps } from './config-provider/index.js';
 export type { SdThemeConfig, SdThemeMode } from './theme-provider/index.js';
+export { RelativeTime, RelativeTimeUpdatedEvent } from './relative-time/index.js';
+export type { RelativeTimeInstance, RelativeTimeProps } from './relative-time/index.js';
 export { Empty } from './empty/index.js';
 export type { EmptyProps } from './empty/index.js';
 export {

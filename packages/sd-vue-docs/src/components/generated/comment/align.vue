@@ -1,5 +1,6 @@
 <template>
-  <sd-comment author="巴尔扎克" datetime="1 hour" align="right">
+  <sd-comment author="巴尔扎克" align="right">
+    <template #datetime><sd-relative-time :datetime="postedAt" /></template>
     <template #actions>
       <span class="action" key="heart" @click="onLikeChange">
         <span v-if="like">
@@ -35,6 +36,7 @@
 </template>
 
 <script setup lang="ts">
+  const postedAt = new Date(Date.now() - 3600000).toISOString();
   import { ref } from 'vue';
 
   import {

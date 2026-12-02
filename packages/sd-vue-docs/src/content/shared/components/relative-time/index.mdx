@@ -1,0 +1,59 @@
+---
+title: 相对时间 RelativeTime
+description: 用自动更新的时间标签展示评论、活动时间和持续时长。
+---
+
+### 基本用法
+
+传入 ISO 时间戳。组件使用原生 `time` 标签，鼠标悬停时可查看完整时间。
+
+<Demo id="relative-time/basic" />
+
+### 显示持续时长
+
+使用 `duration` 展示多个时间单位，或使用 `datetime` 固定显示日期。
+
+<Demo id="relative-time/duration" />
+
+### 切换数字动画
+
+数字默认使用 NumberFlow，并遵循系统的减少动态效果偏好。关闭动画后，文本仍会按时间更新。
+
+<Demo id="relative-time/animation" />
+
+相对时间距离目标两天以内时每秒重算一次，超过两天时通常每分钟重算。毫秒精度的 `duration` 和 `elapsed` 每 16 毫秒重算，`micro` 在距离目标不足一秒时也采用这个周期。带时态的 `micro` 会把不足一秒的时长显示为带小数的秒数，例如 `in 0.123 seconds`。
+
+### 回退内容
+
+没有可格式化的时间时可以提供初始内容。无效的日历日期会使用回退内容，原生 `datetime` 属性也会移除。
+
+<Demo id="relative-time/fallback" />
+
+## API
+
+| 参数 | 说明 | 默认值 |
+| --- | --- | --- |
+| `datetime`、`date` | ISO 日期时间字符串，或通过 date 传入 Date 对象 | 无 |
+| `format` | auto、relative、datetime、duration、micro 或 elapsed | auto |
+| `threshold` | 转为绝对日期的 ISO 8601 时长，例如 P7D | P30D |
+| `tense` | auto、past 或 future；指定时态可强制显示相对时间 | auto |
+| `precision` | year、month、week、day、hour、minute、second 或 millisecond | micro 为 minute，其余为 second |
+| `formatStyle` | long、short 或 narrow | datetime 为 short，micro 和 elapsed 为 narrow，其余为 long |
+| `absoluteFormat` | compact 对当天显示时间，对其他日期显示年月日 | 无 |
+| `prefix` | 普通绝对日期前的文本，可传空字符串 | datetime 为空，其余为 on |
+| `lang`、`timeZone`、`hourCycle` | 语言、IANA 时区、小时制（h11、h12、h23、h24），可继承元素祖先设置 | 浏览器环境 |
+| `year`、`month`、`day`、`weekday`、`hour`、`minute`、`second`、`timeZoneName` | 绝对日期的 Intl.DateTimeFormat 字段样式，传空字符串可关闭默认日期字段。所有日期和时间字段均关闭时，正文为空，仍保留时间戳和标题 | 随格式变化 |
+| `title`、`noTitle` | 自定义提示文字，或关闭自动生成标题 | 自动生成 |
+| `animated` | 使用 NumberFlow 显示数字 | true |
+
+<Framework only="vue">
+
+默认插槽提供回退内容。`@relative-time-updated` 接收冒泡的原生事件，包含 oldText、newText、oldTitle 和 newTitle。通过组件 ref 的 `update()` 可立即刷新。
+
+</Framework>
+
+<Framework only="react">
+
+children 提供回退内容。`onRelativeTimeUpdated` 接收冒泡的原生事件，包含 oldText、newText、oldTitle 和 newTitle。ref 指向带有 `update()` 方法的 time 元素。
+
+</Framework>

@@ -3,8 +3,11 @@
 
   import { computed, reactive, shallowRef } from 'vue';
 
+  import { workspaceTimelineTimes } from './timeline-times';
+
   defineProps<{ theme: SdThemeConfig; themeMode: 'light' | 'dark'; mobile?: boolean }>();
 
+  const times = workspaceTimelineTimes();
   const tab = shallowRef('tasks');
   const search = shallowRef('');
   const filter = shallowRef('all');
@@ -269,13 +272,16 @@
           </sd-tab-pane>
           <sd-tab-pane key="activity" title="交付动态">
             <sd-timeline>
-              <sd-timeline-item label="今天 10:32"
+              <sd-timeline-item
+                ><template #label><sd-relative-time :datetime="times[0]" /></template
                 >客户中心回归通过，已部署预发布环境。</sd-timeline-item
               >
-              <sd-timeline-item label="今天 09:15" :dot-color="'rgb(var(--sd-warning-6))'"
+              <sd-timeline-item :dot-color="'rgb(var(--sd-warning-6))'"
+                ><template #label><sd-relative-time :datetime="times[1]" /></template
                 >品牌站资源缺失，已通知负责人。</sd-timeline-item
               >
-              <sd-timeline-item label="昨天 18:40" :dot-color="'rgb(var(--sd-danger-6))'"
+              <sd-timeline-item :dot-color="'rgb(var(--sd-danger-6))'"
+                ><template #label><sd-relative-time :datetime="times[2]" /></template
                 >支付网关环境检查失败，等待重试。</sd-timeline-item
               >
             </sd-timeline>

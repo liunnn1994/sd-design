@@ -11653,6 +11653,17 @@
       ]
     },
     {
+      "name": "relative-time",
+      "tokens": [
+        {
+          "key": "relative-time-duration-numerals",
+          "name": "relative-time-duration-numerals",
+          "value": "tabular-nums",
+          "dependencies": []
+        }
+      ]
+    },
+    {
       "name": "result",
       "tokens": [
         {
