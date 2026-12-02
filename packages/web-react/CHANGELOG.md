@@ -1,3 +1,18 @@
+# [2.1.0](https://github.com/liunnn1994/sd-design/compare/web-react-v2.0.5...web-react-v2.1.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* **ci:** keep React docs routes out of browser fixtures ([9cfe255](https://github.com/liunnn1994/sd-design/commit/9cfe25554595afd1daaced11e3fd821cb39b79e6))
+* correct relative time, CRUD sorting and Sass imports ([12903b1](https://github.com/liunnn1994/sd-design/commit/12903b1c3fe9370aaefb6885b0135d9f7ed97e2e))
+* **table:** 保留可滚动表格最后一行的横线 ([e9db90d](https://github.com/liunnn1994/sd-design/commit/e9db90dc183f83ed6a8fa93cec08ae7e8701ab1d))
+
+
+### Features
+
+* 🆕 优化 relative-time 的交互和尺寸显示 ([d597865](https://github.com/liunnn1994/sd-design/commit/d59786549ea778290eff5d565d349b609f8aec60))
+* 🆕 新增 relative-time 组件 ([5159fe0](https://github.com/liunnn1994/sd-design/commit/5159fe00596715c2b9887eee18476e11c27b7519))
+
 ## [2.0.5](https://github.com/liunnn1994/sd-design/compare/web-react-v2.0.4...web-react-v2.0.5) (2026-12-02)
 
 
