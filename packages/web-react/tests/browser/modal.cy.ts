@@ -1,6 +1,18 @@
 describe('React Modal and Drawer portals', () => {
   beforeEach(() => cy.visit('/modal.html'));
 
+  it('keeps a dialog and its confirmation button inside a phone viewport', () => {
+    cy.viewport(320, 640);
+    cy.contains('button', 'Open modal').click();
+    cy.get('[data-testid="modal-main"] [role="dialog"]').should(($dialog) => {
+      const { left, right } = $dialog[0]!.getBoundingClientRect();
+      expect(left).to.be.at.least(0);
+      expect(right).to.be.at.most(320);
+    });
+    cy.contains('button', 'Confirm modal').click();
+    cy.get('[data-testid="modal-main"]').should('not.exist');
+  });
+
   for (const kind of ['Modal', 'Drawer'])
     it(`preserves ${kind} content and lifecycle when moving its portal container`, () => {
       cy.contains('button', `Open moving ${kind}`).click();

@@ -65,7 +65,9 @@ $modal-prefix-cls: string.unquote('#{theme.$prefix}-modal');
   position: relative;
   top: $modal-margin-top;
   display: inline-block;
+  box-sizing: border-box;
   width: $modal-default-size-width;
+  max-width: calc(100% - 16px);
   margin: 0 auto;
   line-height: theme.$line-height-base;
   white-space: initial;
@@ -233,8 +235,8 @@ $modal-prefix-cls: string.unquote('#{theme.$prefix}-modal');
   top: 0;
   display: inline-flex;
   flex-direction: column;
-  box-sizing: border-box;
   width: 100%;
+  max-width: none;
   height: 100%;
 
   .#{$modal-prefix-cls}-footer {

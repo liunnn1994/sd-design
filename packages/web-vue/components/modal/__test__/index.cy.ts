@@ -12,6 +12,21 @@ describe('Modal', () => {
     Modal.destroyAll();
   });
 
+  it('fits a wide dialog on a phone and keeps the confirmation button reachable', () => {
+    cy.viewport(320, 640);
+    const onOk = cy.spy().as('onOk');
+    cy.mount(ModalComponent, {
+      props: { defaultVisible: true, width: 900, title: '版本详情', okText: '确认版本', onOk },
+    });
+    cy.get('[role="dialog"]').should(($dialog) => {
+      const { left, right } = $dialog[0]!.getBoundingClientRect();
+      expect(left).to.be.at.least(0);
+      expect(right).to.be.at.most(320);
+    });
+    cy.contains('button', '确认版本').click();
+    cy.get('@onOk').should('have.been.calledOnce');
+  });
+
   it('renders and emits ok/cancel events', () => {
     cy.mount(ModalComponent, {
       props: { defaultVisible: true, renderToBody: false },
