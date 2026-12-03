@@ -1,3 +1,10 @@
+## [2.2.2](https://github.com/liunnn1994/sd-design/compare/web-react-v2.2.1...web-react-v2.2.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **basic-crud-table:** restore pagination after a failed fetch ([158f5a7](https://github.com/liunnn1994/sd-design/commit/158f5a7115e36f02b53e8ad66b197abb18c43d01))
+
 ## [2.2.1](https://github.com/liunnn1994/sd-design/compare/web-react-v2.2.0...web-react-v2.2.1) (2026-12-03)
 
 
