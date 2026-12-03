@@ -1,3 +1,10 @@
+# [2.2.0](https://github.com/liunnn1994/sd-design/compare/web-react-v2.1.0...web-react-v2.2.0) (2026-12-03)
+
+
+### Features
+
+* 优化日历组件 ([2a8d277](https://github.com/liunnn1994/sd-design/commit/2a8d2777f09a83aa149a4ea21a5f81d7764056ed))
+
 # [2.1.0](https://github.com/liunnn1994/sd-design/compare/web-react-v2.0.5...web-react-v2.1.0) (2026-12-02)
 
 
