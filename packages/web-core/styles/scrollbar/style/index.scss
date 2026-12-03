@@ -23,6 +23,11 @@ $scroll-prefix-cls: string.unquote('#{theme.$prefix}-scrollbar');
     height: 100%;
   }
 
+  [data-overlayscrollbars-viewport][tabindex='0']:focus-visible {
+    outline: 2px solid rgb(var(#{theme.$sd-cssvars-prefix}-primary-6));
+    outline-offset: -2px;
+  }
+
   .os-scrollbar {
     --os-size: var(#{theme.$sd-cssvars-prefix}-scrollbar-size, #{$scrollbar-thumb-bar-size});
     --os-handle-bg: var(

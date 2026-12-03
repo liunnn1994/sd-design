@@ -77,6 +77,7 @@
   import Empty from '../empty';
   import IconMinus from '../icon/icon-minus';
   import IconPlus from '../icon/icon-plus';
+  import { useI18n } from '../locale';
   import Pagination, { PaginationProps } from '../pagination';
   import Scrollbar, { ScrollbarProps } from '../scrollbar';
   import Spin from '../spin';
@@ -751,7 +752,12 @@
   });
   const { children, components: columnComponents } = useChildrenComponents('TableColumn');
   const checkStrictly = computed(() => rowSelection.value?.checkStrictly ?? true);
-  const { scrollbarProps } = useScrollbar(scrollbar);
+  const { t } = useI18n();
+  const { scrollbarProps: configuredScrollbarProps } = useScrollbar(scrollbar);
+  const scrollbarProps = computed(() => ({
+    ...configuredScrollbarProps.value,
+    scrollRegionLabel: configuredScrollbarProps.value.scrollRegionLabel ?? t('table.scrollRegion'),
+  }));
   const displayScrollbar = computed(() => scrollbar.value !== false);
 
   // whether to scroll

@@ -11,7 +11,10 @@ describe('React composed Table', () => {
       expect($title.scrollWidth).to.be.greaterThan($title.clientWidth);
     });
     cy.contains('.sd-table-th-title', '任务结束时间').should('have.css', 'white-space', 'normal');
-    cy.get('.sd-table-body .sd-table-element').parent().scrollTo('right');
+    const viewport =
+      '.sd-table-body [role="region"][tabindex="0"], .sd-table-body[role="region"][tabindex="0"]';
+    cy.get(viewport).focus().should('be.focused');
+    cy.get(viewport).scrollTo('right');
     cy.get('.sd-table-header').should(([$header]) =>
       expect($header.scrollLeft).to.be.greaterThan(0),
     );

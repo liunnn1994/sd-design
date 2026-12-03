@@ -138,6 +138,7 @@ const lang: SdLang = {
   table: {
     okText: '确定',
     resetText: '重置',
+    scrollRegion: '表格滚动区域',
   },
   upload: {
     start: '开始',

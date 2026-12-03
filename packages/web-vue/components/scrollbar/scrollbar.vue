@@ -35,6 +35,11 @@
       default: 'embed',
     },
     /**
+     * @zh 滚动区域的无障碍名称。内容溢出时可通过键盘聚焦滚动区域。
+     * @en Accessible name for the viewport. Makes it focusable when it can scroll.
+     */
+    scrollRegionLabel: { type: String as PropType<ScrollbarProps['scrollRegionLabel']> },
+    /**
      * @zh 外层的类名
      * @en Outer class
      */
@@ -186,6 +191,7 @@
   watch(normalizedOuterStyle, foundation.updateAutoSizeStyle, { deep: true, flush: 'post' });
   watch(mergedOptions, foundation.syncOptions, { deep: true });
   watch(() => props.events, foundation.bindExternalListeners, { deep: true });
+  watch(() => props.scrollRegionLabel, foundation.syncScrollRegion);
   onBeforeUnmount(foundation.dispose);
 
   /**

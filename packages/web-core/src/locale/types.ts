@@ -244,6 +244,7 @@ export interface SdLang {
   table: {
     okText: string;
     resetText: string;
+    scrollRegion?: string;
   };
   upload: {
     start: string;

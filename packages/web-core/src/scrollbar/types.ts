@@ -91,6 +91,8 @@ export type ScrollbarPlugin = InstancePlugin;
 
 export interface ScrollbarProps<Style = unknown> {
   type?: ScrollbarType;
+  /** Accessible name that makes the viewport keyboard-focusable while it can scroll. */
+  scrollRegionLabel?: string | undefined;
   outerClass?: string | Record<string, unknown> | unknown[];
   outerStyle?: Style;
   paddingAbsolute?: OverlayScrollbarPartialOptions['paddingAbsolute'];

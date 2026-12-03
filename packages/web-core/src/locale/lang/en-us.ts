@@ -138,6 +138,7 @@ const lang: SdLang = {
   table: {
     okText: 'Ok',
     resetText: 'Reset',
+    scrollRegion: 'Table scroll area',
   },
   upload: {
     start: 'Start',

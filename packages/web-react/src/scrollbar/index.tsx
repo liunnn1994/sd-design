@@ -23,7 +23,12 @@ export type {
 } from '@sdata/web-core/scrollbar/types';
 export type ScrollbarExposed = Omit<
   Foundation,
-  'mount' | 'dispose' | 'updateAutoSizeStyle' | 'bindExternalListeners' | 'syncOptions'
+  | 'mount'
+  | 'dispose'
+  | 'updateAutoSizeStyle'
+  | 'bindExternalListeners'
+  | 'syncOptions'
+  | 'syncScrollRegion'
 >;
 export type ScrollbarExpose = ScrollbarExposed;
 export type ScrollbarInstance = ScrollbarExposed;
@@ -41,6 +46,7 @@ export interface ScrollbarProps
 
 export function Scrollbar({
   type = 'embed',
+  scrollRegionLabel,
   outerClass,
   outerStyle,
   hide = false,
@@ -66,6 +72,7 @@ export function Scrollbar({
   const [autoSize, setAutoSize] = useState<Record<string, string>>({});
   const props = {
     type,
+    scrollRegionLabel,
     outerStyle,
     hide,
     disableHorizontal,
@@ -142,6 +149,7 @@ export function Scrollbar({
   }, [foundation]);
   useLayoutEffect(() => foundation.syncOptions(mergedOptions), [foundation, mergedOptions]);
   useLayoutEffect(() => foundation.bindExternalListeners(events), [foundation, events]);
+  useLayoutEffect(() => foundation.syncScrollRegion(), [foundation, scrollRegionLabel]);
   useLayoutEffect(() => foundation.updateAutoSizeStyle(), [foundation, outerStyle, children]);
   useImperativeHandle(
     ref,

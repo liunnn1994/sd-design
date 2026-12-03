@@ -33,6 +33,7 @@ import { useConfig, usePrefix } from '../config-provider/index.js';
 import { Empty } from '../empty/index.js';
 import IconMinus from '../icon/icon-minus.js';
 import IconPlus from '../icon/icon-plus.js';
+import { useI18n } from '../locale/index.js';
 import { Pagination } from '../pagination/index.js';
 import { Scrollbar, type ScrollbarExposed } from '../scrollbar/index.js';
 import { Spin } from '../spin/index.js';
@@ -58,6 +59,7 @@ const cssSize = (value?: number | string) => (typeof value === 'number' ? `${val
 export function Table(props: TableProps) {
   const config = useConfig();
   const prefix = usePrefix('table');
+  const { t } = useI18n();
   const {
     columns = emptyColumns,
     data = emptyData,
@@ -97,7 +99,7 @@ export function Table(props: TableProps) {
     defaultExpandedKeys,
     defaultExpandAllRows = false,
     stickyHeader = config.table?.stickyHeader ?? false,
-    scrollbar = config.table?.scrollbar ?? true,
+    scrollbar: configuredScrollbar = config.table?.scrollbar ?? true,
     showEmptyTree = config.table?.showEmptyTree ?? false,
     onSelectedKeysChange,
     onExpandedKeysChange,
@@ -148,6 +150,16 @@ export function Table(props: TableProps) {
     style,
     ...attrs
   } = props;
+  const scrollbar =
+    configuredScrollbar === false
+      ? false
+      : {
+          ...(typeof configuredScrollbar === 'object' ? configuredScrollbar : undefined),
+          scrollRegionLabel:
+            (typeof configuredScrollbar === 'object'
+              ? configuredScrollbar.scrollRegionLabel
+              : undefined) ?? t('table.scrollRegion'),
+        };
   const elements = useRef<Record<string, HTMLElement>>(Object.create(null));
   const [dragRoot, setDragRoot] = useState<HTMLDivElement | null>(null);
   const drag = useTableDrag({

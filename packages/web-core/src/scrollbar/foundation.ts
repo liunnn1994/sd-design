@@ -80,6 +80,53 @@ export function createScrollbar(adapter: {
     return osInstance.elements().scrollOffsetElement ?? null;
   };
 
+  let scrollRegion:
+    | { element: HTMLElement; tabIndex: string | null; role: string | null; label: string | null }
+    | undefined;
+
+  function restoreScrollRegion() {
+    if (!scrollRegion) return;
+    const { element, tabIndex, role, label } = scrollRegion;
+    for (const [attribute, value] of [
+      ['tabindex', tabIndex],
+      ['role', role],
+      ['aria-label', label],
+    ] as const) {
+      if (value === null) element.removeAttribute(attribute);
+      else element.setAttribute(attribute, value);
+    }
+    scrollRegion = undefined;
+  }
+
+  function syncScrollRegion() {
+    const instance = resolveOSInstance();
+    const label = adapter.props.scrollRegionLabel;
+    if (!instance || !label) {
+      restoreScrollRegion();
+      return;
+    }
+    const { hasOverflow, overflowStyle } = instance.state();
+    if (
+      !(hasOverflow.x && overflowStyle.x === 'scroll') &&
+      !(hasOverflow.y && overflowStyle.y === 'scroll')
+    ) {
+      restoreScrollRegion();
+      return;
+    }
+    const { scrollOffsetElement: element } = instance.elements();
+    scrollRegion ??= {
+      element,
+      tabIndex: element.getAttribute('tabindex'),
+      role: element.getAttribute('role'),
+      label: element.getAttribute('aria-label'),
+    };
+    if (element.tabIndex !== 0) element.tabIndex = 0;
+    if (!element.hasAttribute('role')) element.setAttribute('role', 'region');
+    if (scrollRegion.label === null && element.getAttribute('aria-label') !== label) {
+      element.setAttribute('aria-label', label);
+    }
+  }
+
   const bindExternalListeners = (eventListeners?: EventListeners) => {
     adapter.removeListeners?.();
     adapter.removeListeners = null;
@@ -111,6 +158,7 @@ export function createScrollbar(adapter: {
             listeners?.(instance);
           }
         },
+        updated: syncScrollRegion,
         scroll: (_instance, event) => {
           adapter.scroll(event);
         },
@@ -242,6 +290,7 @@ export function createScrollbar(adapter: {
       return;
     }
 
+    restoreScrollRegion();
     osInstance.destroy();
   }
   /**
@@ -349,7 +398,9 @@ export function createScrollbar(adapter: {
     mount() {
       initScrollbar();
       updateAutoSizeStyle();
+      syncScrollRegion();
     },
+    syncScrollRegion,
     updateAutoSizeStyle,
     bindExternalListeners,
     syncOptions(value: ReturnType<typeof getScrollbarOptions>) {
@@ -358,6 +409,7 @@ export function createScrollbar(adapter: {
     dispose() {
       adapter.removeListeners?.();
       adapter.removeListeners = null;
+      restoreScrollRegion();
       adapter.instance?.destroy();
       adapter.instance = null;
     },

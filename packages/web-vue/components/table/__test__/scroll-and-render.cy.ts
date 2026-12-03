@@ -3,6 +3,33 @@ import { h } from 'vue';
 import Table from '../index';
 
 describe('Table scroll and element rendering', () => {
+  // Cypress Author, 2026-12-04
+  it('tabs into the actual scroll viewport and removes the tab stop when overflow ends', () => {
+    cy.mount(Table, {
+      attrs: { style: { width: '280px' } },
+      props: {
+        pagination: false,
+        scrollbar: { scrollRegionLabel: 'Keyboard table' },
+        columns: [{ dataIndex: 'name', title: 'Name', width: 600 }],
+        data: [{ key: 1, name: 'First row' }],
+      },
+    });
+    const viewport = '[role="region"][aria-label="Keyboard table"]';
+    cy.get(viewport).should(($viewport) => {
+      expect($viewport).to.have.attr('data-overlayscrollbars-viewport');
+      expect($viewport).to.have.attr('tabindex', '0');
+    });
+    cy.get('body').click('bottomRight');
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    cy.focused().should('match', viewport);
+    cy.get('@vue').then(({ wrapper }) =>
+      wrapper.setProps({
+        columns: [{ dataIndex: 'name', title: 'Name', width: 120 }],
+      }),
+    );
+    cy.get(viewport).should('not.exist');
+  });
+
   // Cypress Author, 2026-12-03
   it('scrolls by default and truncates a narrow header unless wrapping is enabled', () => {
     cy.mount(Table, {
