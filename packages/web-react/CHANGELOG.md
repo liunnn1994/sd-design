@@ -1,3 +1,10 @@
+## [2.2.3](https://github.com/liunnn1994/sd-design/compare/web-react-v2.2.2...web-react-v2.2.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* **table:** enable keyboard scrolling in table viewports ([4f73d00](https://github.com/liunnn1994/sd-design/commit/4f73d00ad170ed42f1c2ad9234d58576baa7ec65))
+
 ## [2.2.2](https://github.com/liunnn1994/sd-design/compare/web-react-v2.2.1...web-react-v2.2.2) (2026-12-03)
 
 
