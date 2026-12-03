@@ -87,6 +87,7 @@ export interface TableColumnData {
   summaryCellClass?: TableClassName | ((record: TableData) => TableClassName);
   cellStyle?: CSSProperties;
   headerCellStyle?: CSSProperties;
+  headerWrap?: boolean;
   bodyCellStyle?: CSSProperties | ((record: TableData) => CSSProperties);
   summaryCellStyle?: CSSProperties | ((record: TableData) => CSSProperties);
   render?(data: TableCellData): ReactNode;

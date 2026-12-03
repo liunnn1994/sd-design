@@ -1,4 +1,22 @@
 describe('React composed Table', () => {
+  // Cypress Author, 2026-12-03
+  it('keeps tight headers on one line and scrolls the header with its body', () => {
+    cy.visit('/table-root.html?scenario=header-layout');
+    cy.contains('.sd-table-th-title', '任务配置名称').should(([$title]) => {
+      expect($title.scrollWidth).to.be.at.most($title.clientWidth + 1);
+      expect(getComputedStyle($title).whiteSpace).to.equal('nowrap');
+    });
+    cy.contains('.sd-table-th-title', '任务开始时间').should(([$title]) => {
+      expect(getComputedStyle($title).textOverflow).to.equal('ellipsis');
+      expect($title.scrollWidth).to.be.greaterThan($title.clientWidth);
+    });
+    cy.contains('.sd-table-th-title', '任务结束时间').should('have.css', 'white-space', 'normal');
+    cy.get('.sd-table-body .sd-table-element').parent().scrollTo('right');
+    cy.get('.sd-table-header').should(([$header]) =>
+      expect($header.scrollLeft).to.be.greaterThan(0),
+    );
+  });
+
   it('keeps the last data row border when it sits above the bottom of the scroll viewport', () => {
     cy.visit('/table-root.html?scenario=scrollable-few-rows');
     cy.get('.sd-table-body .sd-table-tr')

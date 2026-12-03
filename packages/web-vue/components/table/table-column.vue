@@ -130,6 +130,11 @@
      */
     headerCellStyle: Object as PropType<CSSProperties>,
     /**
+     * @zh 允许表头换行，默认单行显示。
+     * @en Allow the header title to wrap. By default it stays on one line.
+     */
+    headerWrap: Boolean,
+    /**
      * @zh 自定义内容单元格样式
      * @en Custom body cell style
      * @version 2.29.0
@@ -194,7 +199,8 @@
     Object.assign(columnSlots, slots);
   });
   const VNodeRenderer = ({ content }: { content: VNodeChild }) => content;
-  const { dataIndex, title, width, align, fixed, ellipsis, index, minWidth } = toRefs(props);
+  const { dataIndex, title, width, align, fixed, ellipsis, index, minWidth, headerWrap } =
+    toRefs(props);
   const sortable = usePureProp(props, 'sortable');
   const filterable = usePureProp(props, 'filterable');
   const cellClass = usePureProp(props, 'cellClass') as Ref<typeof props.cellClass>;
@@ -257,6 +263,7 @@
     summaryCellClass,
     cellStyle,
     headerCellStyle,
+    headerWrap,
     bodyCellStyle,
     summaryCellStyle,
     index,

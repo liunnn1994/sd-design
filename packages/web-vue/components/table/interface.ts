@@ -248,6 +248,11 @@ export interface TableColumnData {
    */
   headerCellStyle?: CSSProperties | undefined;
   /**
+   * @zh 允许表头换行，默认单行显示。
+   * @en Allow the header title to wrap. By default it stays on one line.
+   */
+  headerWrap?: boolean | undefined;
+  /**
    * @zh 自定义内容单元格样式
    * @en Custom body cell style
    * @version 2.29.0

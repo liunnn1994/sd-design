@@ -73,7 +73,7 @@
       @keydown="handleSorterKeydown"
     >
       <AutoTooltip
-        v-if="column.ellipsis && column.tooltip"
+        v-if="!column.headerWrap && column.ellipsis && column.tooltip"
         :class="`${prefixCls}-th-title`"
         :tooltip-props="tooltipProps"
       >
@@ -81,7 +81,7 @@
       </AutoTooltip>
       <span
         v-else
-        :class="[`${prefixCls}-th-title`, { [`${prefixCls}-text-ellipsis`]: column.ellipsis }]"
+        :class="[`${prefixCls}-th-title`, { [`${prefixCls}-th-title-wrap`]: column.headerWrap }]"
       >
         <VNodeRenderer :content="getTitle()" />
       </span>
@@ -244,7 +244,13 @@
         [`${prefixCls}-cell-next-descend`]: nextSortOrder.value === 'descend',
       });
     }
-    if (filterIconAlignLeft.value) result.push(`${prefixCls}-cell-with-filter`);
+    if (props.column.filterable) {
+      result.push(
+        filterIconAlignLeft.value
+          ? `${prefixCls}-cell-with-filter`
+          : `${prefixCls}-cell-with-end-filter`,
+      );
+    }
     return result;
   });
   const style = computed(() => ({

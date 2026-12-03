@@ -49,7 +49,7 @@ description: 用于数据收集展示、分析整理、操作处理。
 
 ### 文本省略和提示
 
-开启 `ellipsis` 属性可以显示省略号，如果同时开启 `tooltip` 会在显示省略号时使用文本提示。注意：开启 `tooltip` 后会修改 `table-cell` 中的 DOM 结构。
+表头默认单行显示。列宽不足时，标题使用省略号，排序和筛选控件仍可操作。设置列的 `headerWrap: true` 可允许表头换行。数据单元格由 `ellipsis` 控制，配合 `tooltip` 可在截断时显示完整内容。注意：开启 `tooltip` 后会修改 `table-cell` 中的 DOM 结构。
 
 <Demo id="table/ellipsis" />
 
@@ -121,7 +121,7 @@ description: 用于数据收集展示、分析整理、操作处理。
 
 ### 表格滚动
 
-设置 scroll 属性可以开启表格滚动。x 指表格的实际宽度，一般设置的值会大于表格容器宽度；y 指表格的显示高度，表格实际高度超出后会显示滚动条。2.18.0 版本后 x, y 均可设置百分比。y 设置为 100% 可以让表格容器高度跟随外层容器，超出后自动显示滚动条。
+表格默认在列的总宽度超过容器时横向滚动。未指定 `width` 或 `minWidth` 的列至少占 144px，多余空间由这些自适应列分配。可使用 `scroll.x` 设置表格宽度，使用 `scroll.minWidth` 设置额外的宽度下限。 `scroll.y` 控制纵向滚动的显示高度，设置为 100% 可让表格容器高度跟随外层容器。
 
 <Demo id="table/scroll" />
 
@@ -281,6 +281,7 @@ description: 用于数据收集展示、分析整理、操作处理。
 | align | 对齐方向 | `TableColumnData['align']` | `-` |  |
 | fixed | 固定位置 | `TableColumnData['fixed']` | `-` |  |
 | ellipsis | 是否显示为省略 | `boolean` | `false` |  |
+| header-wrap | 是否允许表头标题换行 | `boolean` | `false` |  |
 | sortable | 排序相关选项 | `TableSortable` | `-` |  |
 | filterable | 过滤相关选项 | `TableFilterable` | `-` |  |
 | cell-class | 自定义单元格类名 | `ClassName` | `-` | 2.36.0 |

@@ -292,6 +292,20 @@ createRoot(document.getElementById('root')!).render(
       <ControlledSelectionFixture />
     ) : scenario === 'page-shrink' ? (
       <PageShrinkFixture />
+    ) : scenario === 'header-layout' ? (
+      <div style={{ width: 280 }}>
+        <Table
+          columns={[
+            { dataIndex: 'name', title: '任务配置名称', sortable: { sortDirections: ['ascend'] } },
+            { dataIndex: 'score', title: '任务开始时间', width: 72 },
+            { dataIndex: 'kind', title: '任务结束时间', width: 72, headerWrap: true },
+            { dataIndex: 'owner', title: '负责人' },
+          ]}
+          data={data}
+          pagination={false}
+          stickyHeader
+        />
+      </div>
     ) : scenario === 'scrollable-empty' || scenario === 'scrollable-few-rows' ? (
       <div style={{ width: 320 }}>
         <Table

@@ -3,6 +3,44 @@ import { h } from 'vue';
 import Table from '../index';
 
 describe('Table scroll and element rendering', () => {
+  // Cypress Author, 2026-12-03
+  it('scrolls by default and truncates a narrow header unless wrapping is enabled', () => {
+    cy.mount(Table, {
+      attrs: { style: { width: '280px' } },
+      props: {
+        pagination: false,
+        scrollbar: false,
+        stickyHeader: true,
+        columns: [
+          { dataIndex: 'task', title: '任务配置名称', sortable: { sortDirections: ['ascend'] } },
+          { dataIndex: 'start', title: '任务开始时间', width: 72 },
+          { dataIndex: 'end', title: '任务结束时间', width: 72, headerWrap: true },
+          { dataIndex: 'owner', title: '负责人' },
+        ],
+        data: [{ key: 1, task: '交易归集', start: '11:00', end: '12:00', owner: '操作员' }],
+      },
+    });
+    cy.contains('.sd-table-th-title', '任务配置名称').should(([$title]) => {
+      expect($title.scrollWidth).to.be.at.most($title.clientWidth + 1);
+      expect(getComputedStyle($title).whiteSpace).to.equal('nowrap');
+    });
+    cy.contains('.sd-table-th-title', '任务开始时间').should(([$title]) => {
+      expect(getComputedStyle($title).textOverflow).to.equal('ellipsis');
+      expect($title.scrollWidth).to.be.greaterThan($title.clientWidth);
+    });
+    cy.contains('.sd-table-th-title', '任务结束时间').should('have.css', 'white-space', 'normal');
+    cy.contains('[role="button"]', '任务配置名称').click();
+    cy.contains('[role="columnheader"]', '任务配置名称').should(
+      'have.attr',
+      'aria-sort',
+      'ascending',
+    );
+    cy.get('.sd-table-body').scrollTo('right');
+    cy.get('.sd-table-header').should(([$header]) =>
+      expect($header.scrollLeft).to.be.greaterThan(0),
+    );
+  });
+
   it('scrolls a virtual table to a row key', () => {
     cy.mount(Table, {
       props: {

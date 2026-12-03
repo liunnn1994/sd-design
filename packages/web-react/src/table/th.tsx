@@ -192,6 +192,7 @@ export function Th({
             [`${prefix}-cell-next-ascend`]: sort.hasSorter && sort.nextSortOrder === 'ascend',
             [`${prefix}-cell-next-descend`]: sort.hasSorter && sort.nextSortOrder === 'descend',
             [`${prefix}-cell-with-filter`]: !!alignLeft,
+            [`${prefix}-cell-with-end-filter`]: !!column.filterable && !alignLeft,
           },
         )}
         role={sort.hasSorter ? 'button' : undefined}
@@ -208,7 +209,7 @@ export function Th({
           }
         }}
       >
-        {column.ellipsis && column.tooltip ? (
+        {!column.headerWrap && column.ellipsis && column.tooltip ? (
           <Ellipsis
             className={`${autoTooltip} ${prefix}-th-title`}
             tooltip={typeof column.tooltip === 'object' ? column.tooltip : true}
@@ -220,7 +221,7 @@ export function Th({
           <span
             className={tableClassName(
               `${prefix}-th-title`,
-              column.ellipsis && `${prefix}-text-ellipsis`,
+              column.headerWrap && `${prefix}-th-title-wrap`,
             )}
           >
             {title}

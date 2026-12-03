@@ -95,7 +95,7 @@
   import Th from './table-th.vue';
   import Thead from './table-thead.vue';
   import Tr from './table-tr.vue';
-  import { getGroupColumns, getTableGridTemplate, mapRawTableData } from './utils';
+  import { getGroupColumns, getTableGridLayout, mapRawTableData } from './utils';
   function _isSlot(s: unknown) {
     return (
       typeof s === 'function' ||
@@ -1162,41 +1162,22 @@
       },
     }),
   );
-  const tableGridTemplate = computed(() =>
-    getTableGridTemplate(dataColumns.value, operations.value, columnWidth),
+  const tableGridLayout = computed(() =>
+    getTableGridLayout(dataColumns.value, operations.value, columnWidth),
   );
   const getTableElementStyle = (base?: CSSProperties): CSSProperties =>
     ({
       ...base,
-      '--sd-table-grid-template': tableGridTemplate.value,
+      '--sd-table-grid-template': tableGridLayout.value.template,
     }) as CSSProperties;
-  const headerStyle = computed(() => {
-    if (isScroll.value.x) {
-      const style: CSSProperties = {
-        width: isNumber(props.scroll?.x) ? `${props.scroll?.x}px` : props.scroll?.x,
-      };
-      if (props.scroll?.minWidth) {
-        style.minWidth = isNumber(props.scroll.minWidth)
-          ? `${props.scroll.minWidth}px`
-          : props.scroll.minWidth;
-      }
-      return getTableElementStyle(style);
-    }
-    return getTableElementStyle();
-  });
-  const contentStyle = computed(() => {
-    if (isScroll.value.x && flattenData.value.length > 0) {
-      const style: CSSProperties = {
-        width: isNumber(props.scroll?.x) ? `${props.scroll?.x}px` : props.scroll?.x,
-      };
-      if (props.scroll?.minWidth) {
-        style.minWidth = isNumber(props.scroll.minWidth)
-          ? `${props.scroll.minWidth}px`
-          : props.scroll.minWidth;
-      }
-      return getTableElementStyle(style);
-    }
-    return getTableElementStyle();
+  const tableElementStyle = computed(() => {
+    const { x, minWidth } = props.scroll ?? {};
+    const tracks = `${tableGridLayout.value.minWidth}px`;
+    const configured = isNumber(minWidth) ? `${minWidth}px` : minWidth;
+    return getTableElementStyle({
+      width: isNumber(x) ? `${x}px` : x,
+      minWidth: `max(100%, ${tracks}${configured ? `, ${configured}` : ''})`,
+    });
   });
   const addColumn = (id: number, column: TableColumnData) => {
     slotColumnMap.set(id, column);
@@ -1256,9 +1237,7 @@
   ]);
   const tableCls = computed(() => {
     const cls = getTableFixedCls();
-    if (isScroll.value.x) {
-      cls.push(getTableScrollCls());
-    }
+    cls.push(getTableScrollCls());
     if (splitTable.value) {
       cls.push(`${prefixCls}-scroll-y`);
     }
@@ -1839,7 +1818,7 @@
                 'div',
                 {
                   class: `${prefixCls}-element`,
-                  style: headerStyle.value,
+                  style: tableElementStyle.value,
                 },
                 [renderHeader()],
               ),
@@ -1876,7 +1855,7 @@
                         listTag: 'div',
                         itemTag: 'div',
                         listClass: `${prefixCls}-element`,
-                        listStyle: contentStyle.value,
+                        listStyle: tableElementStyle.value,
                         itemClass: `${prefixCls}-virtual-item`,
                         height: bodyMaxHeight,
                       },
@@ -1897,7 +1876,9 @@
                       {
                         ref: tbodyComRef,
                         class: `${prefixCls}-body`,
-                        style: bodyComponentStyle,
+                        style: displayScrollbar.value
+                          ? bodyComponentStyle
+                          : { ...bodyComponentStyle, overflow: 'auto' },
                       },
                       displayScrollbar.value
                         ? {
@@ -1915,7 +1896,7 @@
                           'div',
                           {
                             class: `${prefixCls}-element`,
-                            style: contentStyle.value,
+                            style: tableElementStyle.value,
                           },
                           [renderBody()],
                         ),
@@ -1941,7 +1922,7 @@
                 'div',
                 {
                   class: `${prefixCls}-element`,
-                  style: contentStyle.value,
+                  style: tableElementStyle.value,
                 },
                 [renderSummary()],
               ),
@@ -1960,7 +1941,7 @@
             'div',
             {
               class: `${prefixCls}-element`,
-              style: contentStyle.value,
+              style: tableElementStyle.value,
             },
             [
               props.showHeader && renderHeader(),
@@ -2015,7 +1996,10 @@
                     [`${prefixCls}-content-scroll-x`]: !splitTable.value,
                   },
                 ],
-                style: style,
+                style:
+                  displayScrollbar.value || splitTable.value
+                    ? style
+                    : { ...style, overflow: 'auto' },
               },
               scrollbar.value && !splitTable.value
                 ? {

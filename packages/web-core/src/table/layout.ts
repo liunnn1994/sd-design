@@ -392,34 +392,32 @@ export const getOperationStyle = (column: OperationColumn, operations: Operation
   return {};
 };
 
-const getColumnTrack = (width?: number, minWidth?: number) => {
-  if (width) {
-    return `${Math.max(width, minWidth || 0)}px`;
+export const getTableGridLayout = <Column extends LayoutColumn<Column>>(
+  dataColumns: Column[],
+  operations: OperationColumn[],
+  columnWidth?: Record<string, number>,
+) => {
+  const operationWidths = operations.map((item) => item.width ?? 40);
+  const tracks = operationWidths.map((width) => `${width}px`);
+  let minWidth = operationWidths.reduce((sum, width) => sum + width, 0);
+  for (const column of dataColumns) {
+    const resized =
+      column.dataIndex && columnWidth && Object.hasOwn(columnWidth, column.dataIndex)
+        ? columnWidth[column.dataIndex]
+        : undefined;
+    const width = resized || column.width;
+    const minimum = width ? Math.max(width, column.minWidth ?? 0) : (column.minWidth ?? 144);
+    tracks.push(width ? `${minimum}px` : `minmax(${minimum}px, 1fr)`);
+    minWidth += minimum;
   }
-  if (minWidth) {
-    return `minmax(${minWidth}px, 1fr)`;
-  }
-  return 'minmax(0, 1fr)';
+  return { template: tracks.join(' '), minWidth };
 };
 
 export const getTableGridTemplate = <Column extends LayoutColumn<Column>>(
   dataColumns: Column[],
   operations: OperationColumn[],
   columnWidth?: Record<string, number>,
-) =>
-  operations
-    .map((item) => `${item.width ?? 40}px`)
-    .concat(
-      dataColumns.map((item) =>
-        getColumnTrack(
-          (item.dataIndex && columnWidth && Object.hasOwn(columnWidth, item.dataIndex)
-            ? columnWidth[item.dataIndex]
-            : undefined) || item.width,
-          item.minWidth,
-        ),
-      ),
-    )
-    .join(' ');
+) => getTableGridLayout(dataColumns, operations, columnWidth).template;
 
 export const getGridSpanStyle = (rowSpan = 1, colSpan = 1): LayoutStyle => ({
   ...(rowSpan > 1 ? { gridRow: `span ${rowSpan}` } : {}),

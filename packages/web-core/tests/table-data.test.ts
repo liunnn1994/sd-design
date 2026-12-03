@@ -21,6 +21,7 @@ import {
   getGroupColumns,
   getFixedNumber,
   getTableGridTemplate,
+  getTableGridLayout,
   getGridSpanStyle,
 } from '../dist/table/layout.js';
 import { computeTableSpans } from '../dist/table/span.js';
@@ -66,6 +67,19 @@ test('lazy row modeling keeps opaque render content, empty-child rules and raw i
   assert.deepEqual(collectRawKeys(data, 'key'), ['empty', 'lazy', 'leaf']);
   assert.equal(mapRawTableData(rows)[1], data[1]);
   assert.equal(Object.hasOwn(data[1], 'children'), false);
+});
+
+test('reserves a scrolling width for flexible columns without enlarging explicit widths', () => {
+  const columns = [
+    { dataIndex: 'default' },
+    { dataIndex: 'compact', width: 80 },
+    { dataIndex: 'flexible', minWidth: 96 },
+    { dataIndex: 'resized', width: 100, minWidth: 72 },
+  ];
+  assert.deepEqual(getTableGridLayout(columns, [{ name: 'selection' }], { resized: 48 }), {
+    template: '40px minmax(144px, 1fr) 80px minmax(96px, 1fr) 72px',
+    minWidth: 432,
+  });
 });
 
 test('filtering clones modeled nodes, keeps raw records, and prunes rejected parent subtrees', () => {

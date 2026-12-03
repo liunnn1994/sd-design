@@ -17,6 +17,7 @@ import {
 
 // Keep the existing Vue deep-entry signatures, including ReturnType/Parameters.
 export const getGroupColumns = layout.getGroupColumns<TableColumnData>;
+export const getTableGridLayout = layout.getTableGridLayout<TableColumnData>;
 export const getOperationFixedNumber: (
   column: TableOperationColumn,
   operations: TableOperationColumn[],

@@ -6,7 +6,7 @@ import { createTableChangeFoundation } from '@sdata/web-core/table/interaction';
 import {
   getGroupColumns,
   getTableFixedColumns,
-  getTableGridTemplate,
+  getTableGridLayout,
   getTableOperations,
 } from '@sdata/web-core/table/layout';
 import { computeTableSpans } from '@sdata/web-core/table/span';
@@ -552,10 +552,12 @@ export function Table(props: TableProps) {
         : renderEmpty()}
     </Tbody>
   );
+  const grid = getTableGridLayout(dataColumns, operations, resize.columnWidth);
+  const minimum = cssSize(scroll?.minWidth);
   const gridStyle = {
-    '--sd-table-grid-template': getTableGridTemplate(dataColumns, operations, resize.columnWidth),
+    '--sd-table-grid-template': grid.template,
     'width': cssSize(scroll?.x),
-    'minWidth': cssSize(scroll?.minWidth),
+    'minWidth': `max(100%, ${grid.minWidth}px${minimum ? `, ${minimum}` : ''})`,
   } as CSSProperties;
   const summaryView = summaryRows.length > 0 && (
     <div
@@ -805,7 +807,7 @@ export function Table(props: TableProps) {
                   [`${prefix}-has-fixed-col-left`]: fixed.left,
                   [`${prefix}-has-fixed-col-right`]: fixed.right,
                 },
-                !!(scroll?.x || scroll?.minWidth) && `${prefix}-scroll-position-${scrollPosition}`,
+                !manual && `${prefix}-scroll-position-${scrollPosition}`,
               )}
             >
               {scrollbar === false || splitTable ? (

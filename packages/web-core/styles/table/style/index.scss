@@ -294,6 +294,18 @@ $table-cls-td: string.unquote('#{$table-prefix-cls}-td');
     text-overflow: ellipsis;
   }
 
+  &-th-title {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    &-wrap {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
   &-td-content {
     display: block;
     width: 100%;
@@ -482,6 +494,10 @@ $table-cls-td: string.unquote('#{$table-prefix-cls}-td');
     align-items: center;
   }
 
+  &-th &-cell-with-end-filter {
+    padding-inline-end: $table-size-filters-width;
+  }
+
   &-cell-next-ascend &-sorter-icon {
     .#{theme.$prefix}-icon-caret-up {
       color: $table-color-header-sorter-icon_next;
@@ -496,6 +512,7 @@ $table-cls-td: string.unquote('#{$table-prefix-cls}-td');
 
   &-sorter {
     display: inline-block;
+    flex-shrink: 0;
     margin-left: $table-spacing-header-sorter-icon-margin-left;
     vertical-align: -3px;
   }
@@ -717,7 +734,8 @@ $table-cls-td: string.unquote('#{$table-prefix-cls}-td');
   }
 
   @supports (width: 1cqi) {
-    &-empty &-body {
+    &-empty &-body,
+    &-empty &-content-scroll-x {
       container-type: inline-size;
     }
 
