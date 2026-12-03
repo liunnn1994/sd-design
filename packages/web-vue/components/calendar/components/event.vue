@@ -38,14 +38,21 @@
       </slot>
     </div>
     <div v-if="isResizable" @dragstart.prevent.stop :class="`${prefixCls}__event-resizer`"></div>
+    <span
+      v-if="settlement !== undefined"
+      :key="settlement"
+      :class="`${prefixCls}__event-settlement`"
+      :style="{ color: event.backgroundColor || event.color }"
+      aria-hidden="true"
+    ></span>
     <transition :name="`${prefixCls}-delete-btn`">
-      <div
+      <button
         v-if="event._.deleting"
+        type="button"
+        :aria-label="calendar.texts.deleteEvent"
         @click.stop="event.delete(3)"
         :class="`${prefixCls}__event-delete`"
-      >
-        {{ calendar.texts.deleteEvent }}
-      </div>
+      ></button>
     </transition>
   </div>
 </template>
@@ -69,6 +76,7 @@
   } from 'vue';
 
   import {
+    calendarEventSettlement,
     createCalendarEventRules,
     createCalendarEventInteraction,
   } from '@sdata/web-core/calendar/event';
@@ -110,6 +118,7 @@
   const isResizable = computed(rules.isResizable);
 
   const classes = computed(rules.classes);
+  const settlement = computed(() => calendarEventSettlement(event));
 
   const eventStartsInThisCell = computed(rules.eventStartsInThisCell);
 

@@ -1,5 +1,6 @@
 import type { CalendarEventsHost, CalendarEventsAdapter } from './events-host.js';
 import type {
+  CalendarConfirmSaved,
   CalendarEvent,
   CalendarEventInput,
   CalendarEventMeta,
@@ -12,6 +13,8 @@ import {
   eventRangeViolatesAllowEvents,
 } from './special-hours-allow-events.js';
 import { percentageToMinutes } from './utils/conversions.js';
+
+const creationReceipt = Symbol('calendarCreationReceipt');
 
 /**
  * useEvents is a composable function that manages events for the Calendar component.
@@ -29,6 +32,81 @@ export const createCalendarEvents = (
   let uid = 0; // Internal unique ID events counter.
   let disposed = false;
   let resizeRevision = 0;
+  const undoState = adapter.createState({
+    action: null as {
+      revert: () => boolean;
+      creation?: {
+        internalId: CalendarId;
+        confirmSaved: CalendarConfirmSaved;
+        isSaving: () => boolean;
+        syncSave: () => void;
+      };
+    } | null,
+  });
+
+  const clearUndo = () => {
+    undoState.action = null;
+  };
+  const canUndo = () =>
+    !!undoState.action &&
+    !undoState.action.creation?.isSaving() &&
+    !disposed &&
+    !calendar.touch.isDraggingEvent &&
+    !calendar.touch.isResizingEvent;
+  const undo = () => {
+    if (!canUndo()) return false;
+    const { revert } = undoState.action!;
+    clearUndo();
+    if (!revert()) return false;
+    calendar.emit('update:events', config.events);
+    return true;
+  };
+
+  const sameValue = (left: unknown, right: unknown) =>
+    left instanceof Date && right instanceof Date
+      ? left.getTime() === right.getTime()
+      : Object.is(left, right);
+
+  const isBusinessId = (id: unknown): id is CalendarId =>
+    typeof id === 'string' || typeof id === 'number';
+
+  const captureUndoMatches = (internalId: CalendarId, businessId: unknown) => () => {
+    const current = config.events.find((candidate) => candidate._?.id === internalId);
+    if (current) return [current];
+    if (!isBusinessId(businessId)) return [];
+    return config.events.filter((candidate) => candidate.id === businessId);
+  };
+
+  const recordEventChange = (event: CalendarEvent, before: Partial<CalendarEvent>) => {
+    const changes = Object.entries(before)
+      .filter(([key, value]) => key !== '_' && !sameValue(value, event[key]))
+      .map(([key, value]) => ({ key, before: value, after: event[key] }));
+    if (!changes.length) return;
+    const findMatches = captureUndoMatches(event._.id, event.id);
+    undoState.action = {
+      revert() {
+        const matches = findMatches();
+        if (matches.length !== 1) return false;
+        const current = matches[0];
+        if (changes.some(({ key, after }) => !sameValue(current[key], after))) return false;
+        for (const { key, before: value } of changes) current[key] = value;
+        injectMetaData(current);
+        return true;
+      },
+    };
+  };
+
+  const updateEvent = (
+    event: CalendarEvent,
+    changes: Partial<Pick<CalendarEvent, 'title' | 'content'>>,
+  ) => {
+    if (disposed || !config.events.includes(event)) return false;
+    const before = Object.fromEntries(Object.keys(changes).map((key) => [key, event[key]]));
+    Object.assign(event, changes);
+    recordEventChange(event, before);
+    calendar.emit('update:events', config.events);
+    return true;
+  };
 
   // Use shallowReactive for the events index so that mutations to individual event
   // properties (start/end during drag/resize) do NOT trigger a full re-index cascade.
@@ -127,6 +205,7 @@ export const createCalendarEvents = (
     eventsIndex.recurring = newRecurring;
     eventsIndex.multiday = newMultiday;
     eventsIndex.byId = newById;
+    undoState.action?.creation?.syncSave();
   };
 
   // Normalize event dates to ensure they are valid Date objects and add formatted dates.
@@ -239,7 +318,10 @@ export const createCalendarEvents = (
       event._.register = (domNode) => {
         event._.$el = domNode;
         if (event._.fireCreated) {
-          calendar.emit('event-created', event);
+          const creation = undoState.action?.creation;
+          const confirmSaved =
+            creation?.internalId === event._.id ? creation.confirmSaved : undefined;
+          calendar.emit('event-created', event, confirmSaved);
           delete event._.fireCreated;
         }
       };
@@ -280,7 +362,10 @@ export const createCalendarEvents = (
   };
 
   // Create a new event and add it to the events list.
-  const createEvent = (newEvent: CalendarEventInput): CalendarEvent | undefined => {
+  const createEvent = (
+    newEvent: CalendarEventInput,
+    remember = true,
+  ): CalendarEvent | undefined => {
     if (disposed) return;
     if (!newEvent.start || !newEvent.end) {
       console.error('Calendar: Cannot create an event without valid start and end dates.');
@@ -327,9 +412,75 @@ export const createCalendarEvents = (
     if (!newEvent._) newEvent._ = {} as CalendarEventMeta;
     newEvent._.id = ++uid;
 
+    if (remember) {
+      recordEventCreation(newEvent as CalendarEvent);
+    }
     newEvent._.fireCreated = true; // Flag to fire the 'event-created' event on first mounted.
     config.events.push(newEvent as CalendarEvent); // Add the new event to the source of truth.
     return newEvent as CalendarEvent;
+  };
+
+  const recordEventCreation = (event: CalendarEvent) => {
+    const internalId = event._.id;
+    const existingIds = new Set(config.events.map((candidate) => candidate.id));
+    const originalId = event.id;
+    let businessId = originalId;
+    let receipt: symbol | undefined;
+    const save = adapter.createState({ pending: false });
+    const revert = () => {
+      const existing = existingIds.has(businessId);
+      if (receipt && existing) return false;
+      const matches = receipt
+        ? config.events.filter((candidate) => candidate.id === businessId)
+        : captureUndoMatches(internalId, existing ? undefined : businessId)();
+      if (matches.length !== 1) return false;
+      config.events.splice(config.events.indexOf(matches[0]), 1);
+      return true;
+    };
+    const syncSave = () => {
+      if (!save.pending || !receipt) return;
+      const matches = config.events.filter(
+        (candidate) => candidate.id === businessId || candidate._?.id === internalId,
+      );
+      if (matches.length !== 1) return;
+      const saved = matches[0];
+      if (saved.id === businessId && creationReceipt in saved && saved[creationReceipt] === receipt)
+        save.pending = false;
+    };
+    const isCurrent = () => undoState.action?.revert === revert;
+    const confirmSaved: CalendarConfirmSaved = Object.assign(
+      (id: CalendarId) => {
+        if (isCurrent() && !receipt) businessId = id;
+      },
+      {
+        begin() {
+          if (isCurrent() && !receipt) save.pending = true;
+        },
+        commit<T extends CalendarEventInput & { id: CalendarId }>(saved: T): T {
+          if (!isCurrent()) return saved;
+          businessId = saved.id;
+          receipt = Symbol();
+          save.pending = true;
+          // Keep the receipt through adapter object spreads without adding it to the JSON payload.
+          return { ...saved, [creationReceipt]: receipt };
+        },
+        cancel() {
+          if (!isCurrent() || !save.pending) return;
+          businessId = originalId;
+          receipt = undefined;
+          save.pending = false;
+        },
+      },
+    );
+    undoState.action = {
+      revert,
+      creation: {
+        internalId,
+        confirmSaved,
+        isSaving: () => save.pending,
+        syncSave,
+      },
+    };
   };
 
   /**
@@ -377,12 +528,25 @@ export const createCalendarEvents = (
         `Calendar: Can't delete event \`${eventId}\` since it was explicitely set to \`delete: false\`.`,
       );
 
+    const remove = () => {
+      const findMatches = captureUndoMatches(event._.id, event.id);
+      config.events.splice(index, 1);
+      undoState.action = {
+        revert() {
+          if (findMatches().length) return false;
+          event._.deleting = false;
+          event._.deleted = false;
+          config.events.splice(index, 0, event);
+          return true;
+        },
+      };
+    };
     switch (forcedStage) {
       case 0:
         if (!event._.deleting) event._.deleting = true;
         // If the event is already marked as deleting, delete completely from the source of truth
         // by default, and skip the stage 2. Stage 2 (for visual deletion) will stay on specific demand.
-        else config.events.splice(index, 1); // Remove the event from the source of truth.
+        else remove();
         break;
       // Display the delete button.
       case 1:
@@ -401,7 +565,7 @@ export const createCalendarEvents = (
       case 3:
         // Removing the event from the source of truth causes a reactivity update cascade that rerenders
         // all the cells and sub-components. This is not a bug, but in most cases, not the ideal behavior.
-        config.events.splice(index, 1); // Remove the event from the source of truth.
+        remove();
         calendar.emit('update:events', config.events);
         calendar.emit('event-delete', event);
         break;
@@ -894,6 +1058,17 @@ export const createCalendarEvents = (
           resizeState.resizingEvent.start = resizeState.resizingOriginalEvent.start;
           resizeState.resizingEvent.end = resizeState.resizingOriginalEvent.end;
         }
+        if (
+          acceptResize !== false &&
+          (resizeState.resizingEvent.start.getTime() !== resizeState.resizeStartDate!.getTime() ||
+            resizeState.resizingEvent.end.getTime() !== resizeState.resizeBaselineEndMs)
+        ) {
+          resizeState.resizingEvent._.settledAt = Date.now();
+          recordEventChange(resizeState.resizingEvent, {
+            start: resizeState.resizeStartDate!,
+            end: new Date(resizeState.resizeBaselineEndMs!),
+          });
+        }
       }
       // Refresh event metadata so the index and display reflect the final position.
       injectMetaData(resizeState.resizingEvent);
@@ -932,6 +1107,7 @@ export const createCalendarEvents = (
     calendar.touch.isResizingEvent = false;
     calendar.touch.currentHoveredCell = null;
     resizeState.fromResizer = false;
+    if (resizeState.resizingEvent) resizeState.resizingEvent._.resizing = false;
     resizeState.resizingEvent = null;
     resizeState.resizingOriginalEvent = null;
     resizeState.resizingLastAcceptedEvent = null;
@@ -981,6 +1157,7 @@ export const createCalendarEvents = (
     resizeState.resizeBaselineEndMs = event.end.getTime();
     // Store the event being resized.
     resizeState.resizingEvent = event;
+    event._.resizing = true;
     resizeState.resizeAnchorClientX = e.clientX;
     resizeState.resizeAnchorClientY = e.clientY;
     resizeState.resizeSlopExceeded = false;
@@ -999,6 +1176,11 @@ export const createCalendarEvents = (
     getEventsInRange,
     createEvent,
     deleteEvent,
+    updateEvent,
+    canUndo,
+    undo,
+    clearUndo,
+    recordEventChange,
     isEventInRange,
     handleEventResize,
     // Refresh an event's metadata after its dates change (drag/resize).

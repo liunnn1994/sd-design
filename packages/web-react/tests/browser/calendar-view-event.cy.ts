@@ -42,7 +42,13 @@
     });
     it('deletes with the keyboard through the real events store', () => {
       cy.get('.sd-calendar__event-title').dblclick();
-      cy.get('.sd-calendar__event-delete').should('be.visible').focus().type('{enter}');
+      cy.get('button.sd-calendar__event-delete')
+        .should('be.visible')
+        .and('have.attr', 'aria-label', 'Delete')
+        .and('have.css', 'width', '24px')
+        .and('have.css', 'height', '24px')
+        .focus()
+        .type('{enter}');
       cy.get('[data-testid="event-count"]').should('have.text', '0');
       cy.get('[data-testid="event-log"]').should('contain.text', 'event-delete');
       cy.get('.sd-calendar__event').should('not.exist');

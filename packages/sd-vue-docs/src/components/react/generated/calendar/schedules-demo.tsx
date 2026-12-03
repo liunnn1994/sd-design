@@ -36,22 +36,22 @@ export default function Example() {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 10, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 12, 0),
       title: '高尔夫球',
-      backgroundColor: '#3b82f6',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-blue-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 14, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 15, 30),
       title: '购物',
-      backgroundColor: '#10b981',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-green-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 12, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 15, 0),
       title: '团队建设',
-      backgroundColor: '#f59e0b',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-orange-2))',
+      color: 'var(--sd-color-text-1)',
     },
   ];
   const customRenderEvents = [
@@ -59,64 +59,64 @@ export default function Example() {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 9, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 12, 0),
       title: '产品规划会议',
-      backgroundColor: '#3b82f6',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-blue-2))',
+      color: 'var(--sd-color-text-1)',
       location: '3F-会议室A',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 14, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 16, 0),
       title: '设计走查',
-      backgroundColor: '#10b981',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-green-2))',
+      color: 'var(--sd-color-text-1)',
       location: '线上',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2, 10, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2, 12, 0),
       title: '开发同步会',
-      backgroundColor: '#f59e0b',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-orange-2))',
+      color: 'var(--sd-color-text-1)',
       location: '5F-开放区',
     },
   ];
   const scheduleList = [
-    { label: '张三', color: '#3b82f6', class: 'schedule1' },
-    { label: '李四', color: '#10b981', class: 'schedule2' },
-    { label: '王五', color: '#f59e0b', class: 'schedule3' },
-    { label: '赵六', color: '#ef4444', class: 'schedule4' },
+    { label: '张三', color: 'rgb(var(--sd-blue-9))', class: 'schedule1' },
+    { label: '李四', color: 'rgb(var(--sd-green-9))', class: 'schedule2' },
+    { label: '王五', color: 'rgb(var(--sd-orange-9))', class: 'schedule3' },
+    { label: '赵六', color: 'rgb(var(--sd-red-9))', class: 'schedule4' },
   ];
   const scheduleEvents = [
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 9, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 10, 0),
       title: '早会',
-      backgroundColor: '#3b82f6',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-blue-2))',
+      color: 'var(--sd-color-text-1)',
       schedule: 0,
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 14, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 15, 30),
       title: '设计讨论',
-      backgroundColor: '#10b981',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-green-2))',
+      color: 'var(--sd-color-text-1)',
       schedule: 1,
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 10, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 12, 0),
       title: '客户评审',
-      backgroundColor: '#f59e0b',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-orange-2))',
+      color: 'var(--sd-color-text-1)',
       schedule: 2,
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2, 15, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2, 16, 0),
       title: '代码评审',
-      backgroundColor: '#ef4444',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-red-2))',
+      color: 'var(--sd-color-text-1)',
       schedule: 3,
     },
   ];
@@ -136,8 +136,14 @@ export default function Example() {
       0,
     ),
     title: `日程 ${i + 1}`,
-    backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'][i % 5],
-    color: '#fff',
+    backgroundColor: [
+      'rgb(var(--sd-blue-2))',
+      'rgb(var(--sd-green-2))',
+      'rgb(var(--sd-orange-2))',
+      'rgb(var(--sd-purple-2))',
+      'rgb(var(--sd-red-2))',
+    ][i % 5],
+    color: 'var(--sd-color-text-1)',
   }));
 
   return (
@@ -198,7 +204,7 @@ export default function Example() {
           style={{ height: '400px' }}
           renderTitle={({ title }) => (
             <>
-              <code data-v-2ec44646="" style={{ color: '#f59e0b' }}>
+              <code data-v-2ec44646="" style={{ color: 'rgb(var(--sd-orange-9))' }}>
                 {formatValue(title)}
               </code>
             </>
@@ -208,7 +214,7 @@ export default function Example() {
               <span
                 data-v-2ec44646=""
                 style={{
-                  color: '#3b82f6',
+                  color: 'rgb(var(--sd-blue-9))',
                   fontSize: '18px',
                   cursor: 'pointer',
                   userSelect: 'none',
@@ -223,7 +229,7 @@ export default function Example() {
               <span
                 data-v-2ec44646=""
                 style={{
-                  color: '#3b82f6',
+                  color: 'rgb(var(--sd-blue-9))',
                   fontSize: '18px',
                   cursor: 'pointer',
                   userSelect: 'none',
@@ -235,7 +241,7 @@ export default function Example() {
           }
           renderWeekdayHeading={({ label }) => (
             <>
-              <strong data-v-2ec44646="" style={{ color: '#f59e0b' }}>
+              <strong data-v-2ec44646="" style={{ color: 'rgb(var(--sd-orange-9))' }}>
                 {formatValue(label)}
               </strong>
             </>
@@ -262,13 +268,16 @@ export default function Example() {
                   gap: '8px',
                   alignItems: 'center',
                   padding: '4px 8px',
-                  background: '#ffedd5',
+                  background: 'rgb(var(--sd-orange-2))',
                 }}
               >
                 <Button data-v-2ec44646="" size={'small'} onClick={view.previous}>
                   {'◀'}
                 </Button>
-                <span data-v-2ec44646="" style={{ color: '#c2410c', fontWeight: 'bold' }}>
+                <span
+                  data-v-2ec44646=""
+                  style={{ color: 'rgb(var(--sd-orange-9))', fontWeight: 'bold' }}
+                >
                   {formatValue(view.title)}
                 </span>
                 <Button data-v-2ec44646="" size={'small'} onClick={view.next}>
@@ -367,8 +376,7 @@ export default function Example() {
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'center',
-                  borderLeft: '4px solid ' + (event.backgroundColor || '#3b82f6'),
-                  background: (event.backgroundColor || '#3b82f6') + '22',
+                  background: event.backgroundColor || 'rgb(var(--sd-blue-2))',
                 }}
               >
                 <div data-v-2ec44646="" style={{ marginBottom: '2px', fontWeight: '600' }}>
@@ -419,7 +427,7 @@ export default function Example() {
                     width: '8px',
                     height: '8px',
                     borderRadius: '50%',
-                    backgroundColor: schedule.color || '#999',
+                    backgroundColor: schedule.color || 'var(--sd-color-text-2)',
                   }}
                 />
                 <strong data-v-2ec44646="" style={{ color: schedule.color }}>
@@ -456,7 +464,7 @@ export default function Example() {
                   style={{
                     cursor: 'pointer',
                     fontWeight: cell.today ? '700' : '400',
-                    color: cell.today ? '#3b82f6' : 'inherit',
+                    color: cell.today ? 'rgb(var(--sd-blue-9))' : 'inherit',
                   }}
                 >
                   {formatValue(cell.content)}
@@ -468,7 +476,7 @@ export default function Example() {
       </section>
       <style>
         {
-          '\n  /* 自定义排班列配色 */\n.sd-calendar__schedule.schedule1 {\n    background-color: rgb(59 130 246 / 12%);\n}\n.sd-calendar__schedule.schedule2 {\n    background-color: rgb(16 185 129 / 12%);\n}\n.sd-calendar__schedule.schedule3 {\n    background-color: rgb(245 158 11 / 12%);\n}\n.sd-calendar__schedule.schedule4 {\n    background-color: rgb(239 68 68 / 12%);\n}\n.sd-calendar__schedule--heading {\n    font-weight: 600;\n    font-size: 13px;\n}\n'
+          '\n  /* 自定义排班列配色 */\n.sd-calendar__schedule.schedule1 {\n    background-color: rgba(var(--sd-blue-6), 0.12);\n}\n.sd-calendar__schedule.schedule2 {\n    background-color: rgba(var(--sd-green-6), 0.12);\n}\n.sd-calendar__schedule.schedule3 {\n    background-color: rgba(var(--sd-orange-6), 0.12);\n}\n.sd-calendar__schedule.schedule4 {\n    background-color: rgba(var(--sd-red-6), 0.12);\n}\n.sd-calendar__schedule--heading {\n    font-weight: 600;\n    font-size: 13px;\n}\n'
         }
       </style>
     </>

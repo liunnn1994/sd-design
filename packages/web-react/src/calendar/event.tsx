@@ -5,6 +5,7 @@ import type {
 import type { CSSProperties, ReactNode } from 'react';
 
 import {
+  calendarEventSettlement,
   createCalendarEventRules,
   createCalendarEventInteraction,
 } from '@sdata/web-core/calendar/event';
@@ -50,7 +51,7 @@ function DeleteButton({
   prefix: string;
   label: string;
 }) {
-  const [element, setElement] = useState<HTMLDivElement | null>(null);
+  const [element, setElement] = useState<HTMLButtonElement | null>(null);
   const visible = !!event._.deleting;
   const { present } = useTransitionPresence(
     visible,
@@ -83,15 +84,14 @@ function DeleteButton({
   }, [element, event, visible]);
   if (!present) return null;
   return (
-    <div
+    <button
       ref={setElement}
-      role="button"
-      tabIndex={visible ? 0 : -1}
+      type="button"
+      disabled={!visible}
+      aria-label={label}
       aria-hidden={!visible || undefined}
       className={`${prefix}__event-delete`}
-    >
-      {label}
-    </div>
+    />
   );
 }
 
@@ -187,6 +187,7 @@ export function CalendarEventView(props: CalendarEventViewProps) {
   const classes = Object.entries(rules.classes())
     .filter(([, active]) => active)
     .map(([name]) => name);
+  const settlement = calendarEventSettlement(event);
   return (
     <div
       ref={root}
@@ -246,6 +247,14 @@ export function CalendarEventView(props: CalendarEventViewProps) {
             e.preventDefault();
             e.stopPropagation();
           }}
+        />
+      )}
+      {settlement !== undefined && (
+        <span
+          key={settlement}
+          className={`${prefix}__event-settlement`}
+          style={{ color: event.backgroundColor || event.color }}
+          aria-hidden="true"
         />
       )}
       <DeleteButton event={event} prefix={prefix} label={calendar.texts.deleteEvent} />

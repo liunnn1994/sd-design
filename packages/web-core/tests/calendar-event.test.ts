@@ -199,7 +199,7 @@ test('event style false, all-day colors and midnight duration behavior remain in
   assert.deepEqual(rules.styles(), { backgroundColor: 'red', color: undefined });
 });
 
-test('event classes preserve custom, ghost and global resizing states', () => {
+test('event classes preserve custom and ghost states and resize only the active event', () => {
   const { event, host, rules } = fixture();
   event.class = 'custom';
   event.recurring = true;
@@ -211,7 +211,9 @@ test('event classes preserve custom, ghost and global resizing states', () => {
   assert.equal(classes['sd-calendar__event--0'], true);
   assert.equal(classes['sd-calendar__event--dragging'], false);
   assert.equal(classes['sd-calendar__event--dragging-ghost'], true);
-  assert.equal(classes['sd-calendar__event--resizing'], true);
+  assert.ok(!classes['sd-calendar__event--resizing']);
+  event._.resizing = true;
+  assert.equal(rules.classes()['sd-calendar__event--resizing'], true);
 });
 
 test('event rules avoid reading unused fragment branches', () => {

@@ -12,6 +12,8 @@ import type { CalendarTexts } from './types.js';
 import { defaults } from './constants.js';
 
 export interface CalendarLanguage {
+  dropOverlap?: string;
+  dropBlocked?: string;
   today?: string;
   allDay?: string;
   noEvent?: string;
@@ -72,6 +74,7 @@ export const createCalendarTexts = (
     am = localeData.meridiem(0, 0, false);
     pm = localeData.meridiem(12, 0, false);
   }
+  const chinese = locale.startsWith('zh');
 
   return {
     weekDays,
@@ -83,6 +86,8 @@ export const createCalendarTexts = (
     // UI text from library locale, with English fallbacks.
     today: calendarLang?.today || 'Today',
     allDay: calendarLang?.allDay || 'All Day',
+    dropOverlap: calendarLang?.dropOverlap || (chinese ? '与现有事件重叠' : 'Overlapping event'),
+    dropBlocked: calendarLang?.dropBlocked || (chinese ? '该时段不可用' : 'Unavailable time'),
     noEvent: calendarLang?.noEvent || 'No Event',
     deleteEvent: calendarLang?.deleteEvent || 'Delete',
     createEvent: calendarLang?.createEvent || 'Create an event',

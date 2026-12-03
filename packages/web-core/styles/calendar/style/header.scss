@@ -64,17 +64,6 @@ $calendar-css-prefix: string.unquote('--#{theme.$prefix}-calendar');
   }
 }
 
-.#{$calendar-prefix-cls}__header nav {
-  background-color: rgb(var(#{$calendar-css-prefix}-contrast-rgb, 255 255 255) / 20%);
-  @supports (color: color-mix(in srgb, black, white)) {
-    background-color: color-mix(
-      in srgb,
-      var(#{$calendar-css-prefix}-contrast-color) 20%,
-      transparent
-    );
-  }
-}
-
 .#{$calendar-prefix-cls}__nav {
   position: relative;
   z-index: 1;
@@ -89,10 +78,6 @@ $calendar-css-prefix: string.unquote('--#{theme.$prefix}-calendar');
 
     &[disabled] {
       cursor: default;
-    }
-
-    &.#{$calendar-prefix-cls}__nav--default {
-      text-transform: uppercase;
     }
   }
 

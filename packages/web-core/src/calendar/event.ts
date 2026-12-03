@@ -35,13 +35,19 @@ export type CalendarEventStyle = {
   width?: string;
   height?: string;
 };
+
+export function calendarEventSettlement(event: CalendarEvent) {
+  const settledAt = event._.settledAt;
+  return settledAt !== undefined && Date.now() - settledAt < 650 ? settledAt : undefined;
+}
+
 export function createCalendarEventRules(
   host: CalendarEventHost,
   props: CalendarEventProps,
   event: CalendarEvent,
   derived: { canTouchAndDrag: boolean | null; startsInCell: boolean; endsInCell: boolean },
 ) {
-  const { config, view, touch: globalTouchState, dateUtils, prefixCls } = host;
+  const { config, view, dateUtils, prefixCls } = host;
   const isDraggable = () => {
     return (
       config.editableEvents.drag &&
@@ -90,7 +96,7 @@ export function createCalendarEventRules(
       // after event deletion (event._.dragging is already false) so the event ghost does not flash in before
       // deletion.
       [`${prefixCls}__event--dragging-ghost`]: event._.draggingGhost,
-      [`${prefixCls}__event--resizing`]: globalTouchState.isResizingEvent,
+      [`${prefixCls}__event--resizing`]: event._.resizing && isResizable(),
     };
   };
   const eventStartsInThisCell = () => {

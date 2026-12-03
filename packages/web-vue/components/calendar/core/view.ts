@@ -405,6 +405,11 @@ export const useView = (
     scrollTop,
     createEvent,
     deleteEvent,
+    updateEvent: eventsManager.updateEvent,
+    get canUndo() {
+      return eventsManager.canUndo();
+    },
+    undo: eventsManager.undo,
     // Getters.
     get isDay() {
       return viewId.value === 'day';

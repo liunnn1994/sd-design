@@ -76,7 +76,7 @@
         >
           <event
             v-for="event in cellEventsPerSchedule?.[schedule.id]"
-            :key="event._.id"
+            :key="eventKey(event)"
             :event="event"
             @event-deleted="onEventDelete"
             :in-all-day-bar="props.allDay"
@@ -134,7 +134,7 @@
       >
         <event
           v-for="event in cellEvents"
-          :key="event._.id"
+          :key="eventKey(event)"
           :event="event"
           @event-deleted="onEventDelete"
           :in-all-day-bar="props.allDay"
@@ -219,6 +219,16 @@
   const calendar = inject(calendarInjectionKey)!;
   const { view, config, eventsManager } = calendar;
   const prefixCls = calendar.prefixCls;
+  const eventKeys = new WeakMap<CalendarEvent, symbol>();
+  const eventKey = (event: CalendarEvent) => {
+    let key = eventKeys.get(event);
+    if (!key) {
+      // The event view binds its interactions to the record it mounts with.
+      key = Symbol();
+      eventKeys.set(event, key);
+    }
+    return key;
+  };
   const touch = reactive(createCalendarCellTouch());
   const derived: CalendarCellDerived = {
     get awaitingEventCreation() {

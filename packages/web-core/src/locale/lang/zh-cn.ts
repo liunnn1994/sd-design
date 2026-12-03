@@ -6,6 +6,8 @@ const calendarLang: SDCalendarLang = {
   formatMonth: 'YYYY 年 MM 月',
   today: '今天',
   allDay: '全天',
+  dropOverlap: '与现有事件重叠',
+  dropBlocked: '该时段不可用',
   noEvent: '无事件',
   deleteEvent: '删除',
   createEvent: '创建事件',

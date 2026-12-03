@@ -47,6 +47,8 @@ $calendar-css-prefix: string.unquote('--#{global.$prefix}-calendar');
   // ------------------------------------------------------
   .#{$calendar-prefix-cls}__header {
     color: var(#{$calendar-css-prefix}-header-color);
+    background-color: var(#{global.$sd-cssvars-prefix}-color-bg-2);
+    border: 1px solid var(#{$calendar-css-prefix}-border-color);
     corner-top-left-shape: global.$corner-shape;
     border-top-left-radius: var(#{$calendar-css-prefix}-border-radius);
     corner-top-right-shape: global.$corner-shape;
@@ -54,20 +56,19 @@ $calendar-css-prefix: string.unquote('--#{global.$prefix}-calendar');
   }
 
   .#{$calendar-prefix-cls}__views-bar {
-    background-color: var(#{$calendar-css-prefix}-primary-color);
-  }
-
-  .#{$calendar-prefix-cls}__views-bar,
-  .#{$calendar-prefix-cls}__title-bar {
-    padding-top: 4px;
-    padding-bottom: 4px;
+    flex-wrap: wrap;
+    width: fit-content;
+    max-width: 100%;
+    margin: 6px auto;
+    padding: 2px;
+    background-color: #{global.$color-fill-2};
+    corner-shape: global.$corner-shape;
+    border-radius: #{global.$radius-medium};
   }
 
   .#{$calendar-prefix-cls}__title-bar {
     position: relative;
-    padding-right: 0.6em;
-    padding-left: 0.6em;
-    background-color: var(#{$calendar-css-prefix}-primary-sub-color);
+    padding: 4px 0.6em;
   }
 
   .#{$calendar-prefix-cls}__view-button,
@@ -90,34 +91,44 @@ $calendar-css-prefix: string.unquote('--#{global.$prefix}-calendar');
     padding: 2px 12px;
     border: 1px solid transparent;
     corner-shape: global.$corner-shape;
-    border-radius: 4px;
-    transition: 0.3s;
+    border-radius: #{global.$radius-small};
+    transition:
+      background-color 150ms ease-out,
+      border-color 150ms ease-out;
 
-    &:hover {
-      @include translucent-color(background-color, contrast, 12%);
+    @media (hover: hover) {
+      &:not([disabled]):hover {
+        background-color: #{global.$color-fill-3};
+      }
     }
 
-    &--active,
-    &--active:hover {
-      @include translucent-color(background-color, contrast, 25%);
-    }
-
-    &:active {
-      @include translucent-color(background-color, contrast, 25%);
+    &:not([disabled]):active {
+      background-color: #{global.$color-fill-4};
     }
 
     &:focus-visible {
-      @include translucent-color(border-color, contrast, 75%);
+      outline: 2px solid var(#{$calendar-css-prefix}-primary-color);
+      outline-offset: -2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
     }
   }
 
   .#{$calendar-prefix-cls}__view-button {
     font-size: 0.9em;
-    text-transform: uppercase;
+
+    &.#{$calendar-prefix-cls}__view-button--active,
+    &.#{$calendar-prefix-cls}__view-button--active:hover {
+      font-weight: 600;
+      background-color: var(#{global.$sd-cssvars-prefix}-color-bg-2);
+      border-color: var(#{$calendar-css-prefix}-border-color);
+    }
   }
 
   button.#{$calendar-prefix-cls}__title {
-    line-height: 0.9;
+    line-height: 1.2;
   }
 
   .#{$calendar-prefix-cls}__nav--prev,
@@ -141,10 +152,15 @@ $calendar-css-prefix: string.unquote('--#{global.$prefix}-calendar');
   }
 
   .#{$calendar-prefix-cls}__nav--today {
-    margin-right: 3px;
+    margin-inline-end: 3px;
     padding-right: 8px;
     padding-left: 8px;
     font-size: 0.85em;
+    border-color: var(#{$calendar-css-prefix}-border-color);
+
+    &[disabled] {
+      @include translucent-color(color, base, 50%);
+    }
   }
 
   // Calendar scrollable.
@@ -153,8 +169,7 @@ $calendar-css-prefix: string.unquote('--#{global.$prefix}-calendar');
     // Cut off any content inside to respect the outer border radius.
     // a tooltip inside the body would be truncated, but can be teleported with Vue.
     overflow: hidden;
-    @include translucent-color(background-color, primary, 4%);
-
+    background-color: var(#{global.$sd-cssvars-prefix}-color-bg-2);
     border: 1px solid var(#{$calendar-css-prefix}-border-color);
     border-top: none;
     corner-bottom-right-shape: global.$corner-shape;
@@ -164,6 +179,7 @@ $calendar-css-prefix: string.unquote('--#{global.$prefix}-calendar');
 
     // If the header is hidden apply the border radius all around.
     &:first-child {
+      border-top: 1px solid var(#{$calendar-css-prefix}-border-color);
       corner-top-left-shape: global.$corner-shape;
       border-top-left-radius: var(#{$calendar-css-prefix}-border-radius);
       corner-top-right-shape: global.$corner-shape;
@@ -269,26 +285,16 @@ $calendar-css-prefix: string.unquote('--#{global.$prefix}-calendar');
       line-height: 1;
       letter-spacing: -0.1em;
       text-indent: -0.15em;
-      @include translucent-color(background, base, 15%);
-
       corner-shape: round;
       border-radius: 99em;
       aspect-ratio: 1;
     }
 
     &--today .#{$calendar-prefix-cls}__weekday-date {
-      color: var(#{$calendar-css-prefix}-contrast-color);
-      @include translucent-color(background-color, primary, 80%);
-    }
-  }
+      @include translucent-color(background-color, primary, 18%);
 
-  &.#{$calendar-prefix-cls}--light,
-  :not([sd-theme]) &,
-  [sd-theme='light']
-    &
-    .#{$calendar-prefix-cls}__weekday:not(.#{$calendar-prefix-cls}__weekday--today)
-    .#{$calendar-prefix-cls}__weekday-date {
-    @include translucent-color(background-color, primary, 20%);
+      box-shadow: inset 0 0 0 1px var(#{$calendar-css-prefix}-primary-color);
+    }
   }
 
   // Always use .#{$calendar-prefix-cls}__scrollable for view specific override for Vue transition to be smooth.
@@ -306,6 +312,16 @@ $calendar-css-prefix: string.unquote('--#{global.$prefix}-calendar');
   .#{$calendar-prefix-cls}__cell {
     overflow: hidden;
     box-shadow: 0 0 0 0.5px var(#{$calendar-css-prefix}-border-color) inset;
+  }
+
+  .#{$calendar-prefix-cls}__scrollable:is(
+      .#{$calendar-prefix-cls}__scrollable--day-view,
+      .#{$calendar-prefix-cls}__scrollable--days-view,
+      .#{$calendar-prefix-cls}__scrollable--week-view
+    )
+    .#{$calendar-prefix-cls}__cell,
+  .#{$calendar-prefix-cls}__cell > .#{$calendar-prefix-cls}__schedule {
+    overflow: visible;
   }
   // Always use .#{$calendar-prefix-cls}__scrollable for view specific override for Vue transition to be smooth.
   &.#{$calendar-prefix-cls}--lg
@@ -381,42 +397,29 @@ $calendar-css-prefix: string.unquote('--#{global.$prefix}-calendar');
       overflow: hidden;
       font-size: 13px;
       letter-spacing: -0.5px;
-      @include translucent-color(background-color, primary, 25%);
-
       corner-shape: round;
       border-radius: 99em;
       aspect-ratio: 1;
     }
 
     .#{$calendar-prefix-cls}__cell--today .#{$calendar-prefix-cls}__cell-date {
-      @include translucent-color(background-color, primary, 60%);
+      @include translucent-color(background-color, primary, 18%);
+
+      box-shadow: inset 0 0 0 1px var(#{$calendar-css-prefix}-primary-color);
     }
 
     .#{$calendar-prefix-cls}__cell--selected .#{$calendar-prefix-cls}__cell-date {
-      background-color: var(#{$calendar-css-prefix}-primary-color);
+      @include translucent-color(background-color, primary, 28%);
     }
   }
 
-  &.#{$calendar-prefix-cls}--light:is(.#{$calendar-prefix-cls}--sm, .#{$calendar-prefix-cls}--lg),
-  :not([sd-theme]) &:is(.#{$calendar-prefix-cls}--sm, .#{$calendar-prefix-cls}--lg),
-  [sd-theme='light']
-    &:is(.#{$calendar-prefix-cls}--sm, .#{$calendar-prefix-cls}--lg)
-    .#{$calendar-prefix-cls}__scrollable--month-view {
+  .#{$calendar-prefix-cls}__cell--out-of-range:not(
+      .#{$calendar-prefix-cls}__cell--today,
+      .#{$calendar-prefix-cls}__cell--selected,
+      .#{$calendar-prefix-cls}__cell--disabled
+    )
     .#{$calendar-prefix-cls}__cell-date {
-      @include translucent-color(background-color, primary, 8%);
-    }
-
-    .#{$calendar-prefix-cls}__cell--today .#{$calendar-prefix-cls}__cell-date {
-      @include translucent-color(background-color, primary, 22%);
-    }
-
-    .#{$calendar-prefix-cls}__cell--selected .#{$calendar-prefix-cls}__cell-date {
-      @include translucent-color(background-color, primary, 40%);
-    }
-  }
-
-  .#{$calendar-prefix-cls}__cell--out-of-range .#{$calendar-prefix-cls}__cell-date {
-    opacity: 0.4;
+    opacity: 0.6;
   }
 
   .#{$calendar-prefix-cls}__scrollable--month-view .#{$calendar-prefix-cls}__cell-events {
@@ -445,7 +448,7 @@ $calendar-css-prefix: string.unquote('--#{global.$prefix}-calendar');
     .#{$calendar-prefix-cls}__cell-events {
     position: absolute;
     inset-block: 0;
-    inset-inline: 0 8px;
+    inset-inline: 0;
   }
 
   .#{$calendar-prefix-cls}__all-day .#{$calendar-prefix-cls}__cell-events {
@@ -501,13 +504,13 @@ $calendar-css-prefix: string.unquote('--#{global.$prefix}-calendar');
   .#{$calendar-prefix-cls}__event {
     z-index: 1;
     display: flex;
-    width: 90%;
+    width: 100%;
     color: var(#{$calendar-css-prefix}-event-color);
     line-height: 1;
     background-color: var(#{$calendar-css-prefix}-primary-extra-color);
     border: 1px solid var(#{$calendar-css-prefix}-event-border-color);
     corner-shape: global.$corner-shape;
-    border-radius: 4px;
+    border-radius: #{global.$radius-small};
 
     &--background {
       z-index: 0;
@@ -515,6 +518,11 @@ $calendar-css-prefix: string.unquote('--#{global.$prefix}-calendar');
       overflow: visible;
       border: none;
       border-radius: 0;
+    }
+
+    &--resizing {
+      z-index: 100;
+      border-color: transparent;
     }
 
     &--cut-top {
@@ -542,8 +550,14 @@ $calendar-css-prefix: string.unquote('--#{global.$prefix}-calendar');
     }
 
     // Bring to front on hover, but under the headings bar and time column.
-    &:not(.#{$calendar-prefix-cls}__event--background):hover {
-      z-index: 3;
+    @media (hover: hover) {
+      &:not(
+          .#{$calendar-prefix-cls}__event--background,
+          .#{$calendar-prefix-cls}__event--resizing
+        ):hover {
+        z-index: 3;
+        box-shadow: global.$shadow2-down;
+      }
     }
 
     &-details {
@@ -551,6 +565,10 @@ $calendar-css-prefix: string.unquote('--#{global.$prefix}-calendar');
       padding: 2px;
       overflow: hidden;
       font-size: 12px;
+    }
+
+    &-title {
+      font-weight: 600;
     }
 
     &-time {
@@ -571,44 +589,6 @@ $calendar-css-prefix: string.unquote('--#{global.$prefix}-calendar');
       border-bottom-left-radius: inherit;
       // Over border (so there's no risk of triggering the event drag instead).
       inset: auto -1px -1px;
-    }
-
-    &-delete {
-      position: absolute;
-      top: -5px;
-      right: -5px;
-      width: 1.5em;
-      padding: 2px;
-      color: transparent;
-      font-size: 0.8em;
-      background-color: #{global.$color-danger-6};
-      @include translucent-color(border, contrast, 50%, 1px solid);
-
-      corner-shape: round;
-      border-radius: 99em;
-      cursor: pointer;
-      aspect-ratio: 1;
-
-      &::before,
-      &::after {
-        position: absolute;
-        top: 50%;
-        right: 20%;
-        left: 20%;
-        height: 2px;
-        background-color: var(#{$calendar-css-prefix}-event-color);
-        corner-shape: round;
-        border-radius: 99em;
-        content: '';
-      }
-
-      &::before {
-        transform: translateY(-50%) rotate(45deg);
-      }
-
-      &::after {
-        transform: translateY(-50%) rotate(-45deg);
-      }
     }
   }
 
@@ -743,17 +723,17 @@ $calendar-css-prefix: string.unquote('--#{global.$prefix}-calendar');
       .#{$calendar-prefix-cls}__cell-events,
     &.#{$calendar-prefix-cls}__scrollable--no-schedules.#{$calendar-prefix-cls}__scrollable--week-view
       .#{$calendar-prefix-cls}__cell-events {
-      inset: 0 0 8px;
+      inset: 0;
     }
 
     .#{$calendar-prefix-cls}__all-day .#{$calendar-prefix-cls}__cell-events {
-      width: 90%;
-      margin: 1px auto 0 1px;
+      width: 100%;
+      margin: 1px 0 0;
     }
 
     .#{$calendar-prefix-cls}__event {
       width: auto;
-      height: 90%;
+      height: 100%;
 
       &-resizer {
         corner-top-right-shape: inherit;
@@ -829,7 +809,6 @@ $calendar-css-prefix: string.unquote('--#{global.$prefix}-calendar');
       height: 260px;
     }
 
-    .#{$calendar-prefix-cls}__views-bar,
     .#{$calendar-prefix-cls}__title-bar {
       height: 2em; // Fixed height for taller character locales like ja and cn.
       padding-top: 2px;

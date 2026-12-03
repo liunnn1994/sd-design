@@ -73,7 +73,7 @@ export interface CalendarCellHost<Schedule extends CalendarCellSchedule = Calend
   touch: { isDraggingCell: boolean };
   dnd: {
     cellDragEnter(e: DragEvent, cell: CalendarCell): void;
-    cellDragOver(e: DragEvent, cell: CalendarCell): void;
+    cellDragOver(e: DragEvent, cell: CalendarCell, allDay?: boolean): void;
     cellDragLeave(e: DragEvent, cell: CalendarCell): void;
     cellDragDrop(e: DragEvent, cell: CalendarCell, allDay: boolean): Promise<void>;
   };
@@ -332,11 +332,12 @@ export function createCalendarCellRules<Schedule extends CalendarCellSchedule>(
 
       const rightOrLeft = isRTL ? 'right' : 'left';
       const widthOrHeight = isHzl ? 'height' : 'width';
-      styles[eventId] = { [isHzl ? 'top' : rightOrLeft]: `${(100 / maxConcurrent) * position}%` };
+      const offset = (100 / maxConcurrent) * position;
+      styles[eventId] = { [isHzl ? 'top' : rightOrLeft]: `${offset}%` };
       // Stack overlapping events on top of each other if the stackEvents prop is set to true.
       if (config.stackEvents) {
         styles[eventId][widthOrHeight] =
-          `${100 / maxConcurrent + (position === maxConcurrent - 1 ? 0 : 15)}%`;
+          `${Math.min(100 - offset, 100 / maxConcurrent + (position === maxConcurrent - 1 ? 0 : 15))}%`;
       } else styles[eventId][widthOrHeight] = `${100 / maxConcurrent}%`;
     }
     return styles;

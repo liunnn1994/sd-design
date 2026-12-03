@@ -404,6 +404,10 @@ describe('Calendar complete root week navigation', () => {
         .should('have.length', 1)
         .and(($title) => expect($title.text().trim()).to.match(/\s1$/));
     }
+    cy.contains('button', 'Toggle week numbers').click();
+    cy.get('.sd-calendar__title small').should('not.exist');
+    cy.contains('button', 'Toggle week numbers').click();
+    cy.get('#english .sd-calendar__title small').should('contain.text', '1');
   });
 
   it('keeps Monday and Sunday starts independent after both calendars navigate', () => {

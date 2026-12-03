@@ -71,10 +71,14 @@ export default function Example() {
           title: `事件 ${evts.length + 1}`,
           start: s,
           end: e,
-          backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'][
-            Math.floor(Math.random() * 5)
-          ],
-          color: '#fff',
+          backgroundColor: [
+            'rgb(var(--sd-blue-2))',
+            'rgb(var(--sd-green-2))',
+            'rgb(var(--sd-orange-2))',
+            'rgb(var(--sd-purple-2))',
+            'rgb(var(--sd-red-2))',
+          ][Math.floor(Math.random() * 5)],
+          color: 'var(--sd-color-text-1)',
         });
       }
     }
@@ -101,22 +105,22 @@ export default function Example() {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 9, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 11, 0),
       title: '需求评审',
-      backgroundColor: '#3b82f6',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-blue-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 14, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 15, 30),
       title: '技术讨论',
-      backgroundColor: '#10b981',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-green-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 10, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 12, 0),
       title: '设计评审',
-      backgroundColor: '#f59e0b',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-orange-2))',
+      color: 'var(--sd-color-text-1)',
     },
   ];
 
@@ -143,7 +147,7 @@ export default function Example() {
           ) : null}
           {logs.map((log, i) => (
             <div key={i} className={'sd:mb-1'}>
-              <span style={{ color: '#3b82f6' }}>{formatValue(log.name)}</span>
+              <span style={{ color: 'rgb(var(--sd-blue-9))' }}>{formatValue(log.name)}</span>
               {': '}
               {formatValue(log.args)}
             </div>

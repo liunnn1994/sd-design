@@ -128,6 +128,11 @@ export function useCalendar(
     ...createCalendarScroll({ config, scrollTop: adapter.scrollTop }),
     createEvent: store.manager.createEvent,
     deleteEvent: store.manager.deleteEvent,
+    updateEvent: store.manager.updateEvent,
+    get canUndo() {
+      return store.manager.canUndo();
+    },
+    undo: store.manager.undo,
   };
   const latestView = useRef(viewSnapshot);
   latestView.current = viewSnapshot;
@@ -149,6 +154,7 @@ export function useCalendar(
     view,
     eventsManager: store.manager,
     touch,
+    texts,
     emit: adapter.emit,
   });
   return {

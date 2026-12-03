@@ -1,4 +1,6 @@
 export interface SDCalendarLang {
+  dropOverlap?: string;
+  dropBlocked?: string;
   formatYear: string;
   formatMonth: string;
   today: string;

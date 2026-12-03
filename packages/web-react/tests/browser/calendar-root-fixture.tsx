@@ -1,8 +1,8 @@
+import type { CalendarEventInput, CalendarExposed, CalendarProps } from '@sdata/web-react/calendar';
+
 import { Calendar } from '@sdata/web-react/calendar';
 import { useRef, useState } from 'react';
-
-import type { CalendarExposed } from '../../src/calendar/root-types.js';
-const events = [{ title: 'Meeting', start: '2026-11-03 10:00', end: '2026-11-03 11:00' }];
+const events = [{ id: 0, title: 'Meeting', start: '2026-11-03 10:00', end: '2026-11-03 11:00' }];
 
 export function CalendarIndexFixture() {
   const api = useRef<CalendarExposed>(null);
@@ -41,7 +41,13 @@ export function CalendarIndexFixture() {
 }
 
 export function CalendarRootFixture() {
+  const creation = new URLSearchParams(location.search).get('creation');
+  const delayed =
+    creation === 'delayed' || creation === 'delayed-with-id' || creation === 'keep-meta';
   const api = useRef<CalendarExposed>(null);
+  const [input, setInput] = useState<CalendarEventInput[]>(events);
+  const pendingSave = useRef<{ finish: () => void; writeBack: () => void; fail: () => void }>(null);
+  const [undoResult, setUndoResult] = useState<boolean>();
   const [ready, setReady] = useState(0);
   const [mounted, setMounted] = useState(true);
   const [diy, setDiy] = useState(false);
@@ -51,8 +57,108 @@ export function CalendarRootFixture() {
   const [callbackPayload, setCallbackPayload] = useState('');
   const [selected, setSelected] = useState('');
   const [view, setView] = useState('');
+  const onEventCreated: NonNullable<CalendarProps['onEventCreated']> = (draft, confirmSaved) => {
+    const { id, start, end, title } = draft;
+    if (creation === 'rejected') {
+      setInput(events.map((event) => ({ ...event })));
+    } else if (creation === 'refreshed') {
+      setInput([
+        ...events,
+        { id: 'refreshed-meeting', start, end, title, content: 'Different agenda' },
+      ]);
+    } else if (delayed) {
+      confirmSaved?.begin();
+      const saved =
+        creation === 'keep-meta'
+          ? { ...draft, id: 'saved-meeting', title: 'Saved meeting' }
+          : { id: 'saved-meeting', start, end, title };
+      let writeBack = saved;
+      pendingSave.current = {
+        finish: () => {
+          writeBack = confirmSaved?.commit(saved) ?? saved;
+        },
+        writeBack: () => setInput([...events, writeBack]),
+        fail: () => confirmSaved?.cancel(),
+      };
+    } else if (creation === 'assigned') {
+      confirmSaved?.begin();
+      void Promise.resolve({ id: 'saved-meeting', start, end, title: title?.trim() }).then(
+        (saved) => {
+          const committed = confirmSaved?.commit(saved) ?? saved;
+          setInput((current) => [...current, committed]);
+        },
+      );
+    } else {
+      setInput((current) => [...current, { id, start, end, title }]);
+    }
+  };
   return (
     <>
+      <button
+        onClick={() =>
+          api.current!.view.createEvent({
+            id:
+              creation === 'rejected'
+                ? 0
+                : creation === 'delayed-with-id' || creation === 'keep-meta'
+                  ? 'saved-meeting'
+                  : creation
+                    ? undefined
+                    : 'new-meeting',
+            start: '2026-11-03 12:00',
+            end: '2026-11-03 13:00',
+            title: creation === 'assigned' ? ' New meeting ' : 'New meeting',
+            content: 'Draft agenda',
+          })
+        }
+      >
+        Create meeting
+      </button>
+      {delayed && (
+        <>
+          <button onClick={() => pendingSave.current!.finish()}>Finish save</button>
+          <button onClick={() => setInput(api.current!.view.events.map((event) => ({ ...event })))}>
+            Echo draft from parent
+          </button>
+          <button
+            onClick={() =>
+              setInput(
+                api.current!.view.events.map(({ id, start, end, title }) => ({
+                  id,
+                  start,
+                  end,
+                  title,
+                })),
+              )
+            }
+          >
+            Echo draft business fields
+          </button>
+          <button onClick={() => pendingSave.current!.writeBack()}>Write back save</button>
+          <button onClick={() => pendingSave.current!.fail()}>Fail save</button>
+        </>
+      )}
+      <button onClick={() => api.current!.view.events[0].delete(3)}>Delete meeting</button>
+      <button onClick={() => setInput([{ ...events[0], title: 'Restored meeting' }])}>
+        Restore meeting from parent
+      </button>
+      <button
+        onClick={() => {
+          const view = api.current!.view;
+          view.updateEvent(view.events[0], { title: 'Edited meeting' });
+        }}
+      >
+        Edit meeting
+      </button>
+      <button
+        onClick={() => setInput(input.map((event) => ({ ...event, title: 'Parent update' })))}
+      >
+        Replace title from parent
+      </button>
+      <button onClick={() => setUndoResult(api.current!.view.undo())}>Undo action</button>
+      <output data-testid="undo-result">{String(undoResult)}</output>
+      <output data-testid="controlled-event-ids">{input.map((event) => event.id).join(',')}</output>
+      <output data-testid="controlled-event-title">{String(input[0]?.title ?? '')}</output>
       <button onClick={() => api.current?.view.scrollToTime(600)}>Scroll ten</button>
       <button onClick={() => api.current?.view.scrollTop()}>Scroll top</button>
       <button onClick={() => api.current?.view.next()}>API next</button>
@@ -70,7 +176,11 @@ export function CalendarRootFixture() {
           locale="en"
           view="week"
           viewDate="2026-11-03"
-          events={events}
+          events={input}
+          onEventCreated={onEventCreated}
+          onUpdateEvents={(next) =>
+            setInput(next.map(({ id, start, end, title }) => ({ id, start, end, title })))
+          }
           editableEvents
           weekNumbers
           onReady={({ config }) => {

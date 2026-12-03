@@ -96,9 +96,11 @@ export function CalendarHeader({
                     ) : (
                       <>
                         {view.title}
-                        {view.titleWeekInfo && (
+                        {config.weekNumbers && view.titleWeekInfo && (
                           <small>
                             &nbsp;{view.titleWeekInfo.text} {view.titleWeekInfo.number}
+                            {view.titleWeekInfo.endNumber !== undefined &&
+                              `–${view.titleWeekInfo.endNumber}`}
                           </small>
                         )}
                       </>

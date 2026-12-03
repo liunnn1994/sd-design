@@ -1,5 +1,6 @@
 import type { CalendarCellAdapter } from '@sdata/web-core/calendar/cell-interaction';
 import type {
+  CalendarConfirmSaved,
   CalendarEventInteraction,
   CalendarEventDragEnd,
   CalendarEventResize,
@@ -72,7 +73,7 @@ export interface CalendarProps
   onUpdateViewDate?: (date: Date) => void;
   onUpdateSelectedDate?: (date: Date) => void;
   onUpdateEvents?: (events: CalendarEvent[]) => void;
-  onEventCreated?: (event: CalendarEvent) => void;
+  onEventCreated?: (event: CalendarEvent, confirmSaved?: CalendarConfirmSaved) => void;
   onEventDelete?: (event: CalendarEvent) => void;
   onEventCreate?: (payload: CalendarEventCreate) => void;
   onEventDrop?: (payload: CalendarEventDrop) => Approval | Promise<Approval>;

@@ -139,12 +139,14 @@ export function calendarContainsToday(adapter: CalendarViewMathHost) {
 }
 
 export function getCalendarWeekTitle(adapter: CalendarViewMathHost) {
-  if (adapter.viewId !== 'week') return null;
-  const weekNumber = adapter.dateUtils.getWeek(
-    adapter.firstCellDate,
-    adapter.config.startWeekOnSunday && !adapter.config.hideWeekdays[7],
-  );
-  return { text: adapter.texts.week, number: weekNumber };
+  if (adapter.viewId !== 'week' && adapter.viewId !== 'days') return null;
+  const startOnSunday = adapter.config.startWeekOnSunday && !adapter.config.hideWeekdays[7];
+  const number = adapter.dateUtils.getWeek(adapter.firstCellDate, startOnSunday);
+  const endNumber =
+    adapter.viewId === 'days'
+      ? adapter.dateUtils.getWeek(adapter.lastCellDate, startOnSunday)
+      : number;
+  return { text: adapter.texts.week, number, ...(endNumber !== number && { endNumber }) };
 }
 
 export function getCalendarTitle(adapter: CalendarViewMathHost) {

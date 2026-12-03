@@ -9,7 +9,13 @@ description: 功能完整的日历组件，支持日、周、月、年等多种�
 
 ## 完整功能演示
 
-支持日/周/月视图切换，可通过拖拽创建新事件，双击事件后点击删除按钮移除，拖拽事件移动时间，拖拽底部边缘调整时长。
+支持日/周/月视图切换。点击事件可查看详情、编辑标题、复制或删除；双击事件也可显示快捷删除按钮。拖拽空白时段可创建事件，拖拽事件可移动时间，拖拽底部手柄可调整时长。
+
+拖动日历事件时，落点预览会显示吸附后的时间范围、事件重叠或不可用时段。点击「撤销上一步」可恢复本日历最近一次已完成的创建、编辑、移动、缩放或删除。
+
+受控日历异步保存新事件时，在 Vue 的 `event-created` 或 React 的 `onEventCreated` 回调中，用第二个参数跟踪本次保存。请求发出前调用 `confirmSaved?.begin()` 暂停撤销。保存成功后，用 `confirmSaved?.commit(saved) ?? saved` 的返回值替换草稿并回写事件列表。两个 ID 都保持不变时也可以继续使用 `{ ...draft, ...saved }`，把合并后的对象传给 `commit` 即可。日历收到带有本次保存标记的结果后恢复撤销。保存失败时调用 `confirmSaved?.cancel()` 解除等待。
+
+用 `begin()` 跟踪的保存必须通过 `commit(saved)` 完成。单独调用 `confirmSaved(id)` 只关联业务 ID。保存标记仅用于回写，提交 JSON 请求时使用服务端所需的业务字段。
 
 <Demo id="calendar/basic" />
 
@@ -51,7 +57,7 @@ description: 功能完整的日历组件，支持日、周、月、年等多种�
 - `title-bar` — 标题栏
 - `time` — 时间轴列
 - `hide-weekends` — 隐藏周末（周六/周日）
-- `week-numbers` — 周数显示
+- `week-numbers` — 显示周视图和多日视图标题中的周数，以及月视图左侧的周数列。多日视图跨周时显示周数范围。
 
 #### 水平布局
 
@@ -302,7 +308,7 @@ description: 功能完整的日历组件，支持日、周、月、年等多种�
 | `event-hold` | `{ event, e }` | 长按事件 |
 | `event-contextmenu` | `{ event, e }` | 右键事件 |
 | `event-create` | `{ event, resolve, e }` | 创建事件（拖拽结束时） |
-| `event-created` | `{ event }` | 事件创建完成 |
+| `event-created` | `event, confirmSaved?` | 事件创建完成。可确认服务端返回的业务 ID，用于撤销创建 |
 | `event-drag-start` / `event-drag` / `event-drag-end` | `{ event, cell, view, e }` | 拖拽事件 |
 | `event-drop` | `{ event, cell, overlaps, e }` | 事件放置 |
 | `event-dropped` | `{ event, oldDate, newDate }` | 事件放置完成 |
@@ -496,7 +502,7 @@ const specialHours = {
 | event-drop          | 事件放置（可返回 false 拒绝）   | `{ event, cell, overlaps, e }`      |
 | event-dropped       | 事件放置完成                    | `{ event, oldDate, newDate }`       |
 | event-create        | 创建事件（拖拽结束触发）        | `{ event, resolve, e }`             |
-| event-created       | 事件创建完成                    | `{ event }`                         |
+| event-created       | 事件创建完成，可确认保存后的 ID | `event, confirmSaved?`              |
 | event-delete        | 事件删除                        | `{ event }`                         |
 | event-resize        | 事件缩放中（可返回 false 拒绝） | `{ event, overlaps, e }`            |
 | event-resize-end    | 事件缩放完成                    | `{ event, overlaps, e }`            |
@@ -541,3 +547,6 @@ const specialHours = {
 | `scrollToCurrentTime()` | — | 滚动到当前时间 |
 | `createEvent(event)` | `event: object` | 编程创建事件 |
 | `deleteEvent(idOrQuery, stage)` | `idOrQuery: string \| object, stage: 1\|2\|3` | 编程删除事件 |
+| `updateEvent(event, changes)` | `changes: { title?, content? }` | 更新标题或内容，并记录撤销操作 |
+| `canUndo` | `boolean` | 当前是否可撤销 |
+| `undo()` | 无 | 撤销最近一次本日历修改，返回是否成功 |

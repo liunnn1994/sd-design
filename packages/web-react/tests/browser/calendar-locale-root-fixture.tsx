@@ -9,6 +9,7 @@ export function CalendarLocaleRootFixture() {
   const viewDate = week ? '2021-01-01' : '2025-01-08';
   const [message, setMessage] = useState(zhCN);
   const [locale, setLocale] = useState('en-us');
+  const [showWeekNumbers, setShowWeekNumbers] = useState(week);
   const [size, setSize] = useState(0);
   return (
     <>
@@ -47,11 +48,13 @@ export function CalendarLocaleRootFixture() {
       <button onClick={() => setLocale('zh-cn')}>Chinese</button>
       <button onClick={() => setLocale('en')}>English alias</button>
       <button onClick={() => setSize(size + 1)}>Smaller</button>
+      <button onClick={() => setShowWeekNumbers(!showWeekNumbers)}>Toggle week numbers</button>
       <ConfigProvider locale={message}>
         <Calendar
           id="provider"
           view={view}
           viewDate={viewDate}
+          weekNumbers={showWeekNumbers}
           style={{ width: 800, height: 400 }}
         />
       </ConfigProvider>
@@ -59,6 +62,7 @@ export function CalendarLocaleRootFixture() {
         id="english"
         view={view}
         viewDate={viewDate}
+        weekNumbers={showWeekNumbers}
         locale={locale}
         sm={size > 0}
         xs={size > 1}
@@ -68,6 +72,7 @@ export function CalendarLocaleRootFixture() {
         id="global"
         view={view}
         viewDate={viewDate}
+        weekNumbers={showWeekNumbers}
         startWeekOnSunday={week}
         style={{ width: 800, height: 400 }}
       />

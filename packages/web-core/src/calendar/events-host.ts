@@ -20,6 +20,7 @@ export interface CalendarEventsHost {
   emit: CalendarEmit;
   prefixCls: string;
   touch: {
+    isDraggingEvent?: boolean;
     isResizingEvent: boolean;
     currentHoveredCell: HTMLElement | null;
   };

@@ -16,7 +16,7 @@ $calendar-css-prefix: string.unquote('--#{theme.$prefix}-calendar');
   // visualizing and a scrollbar will be added.
   #{$calendar-css-prefix}-min-cell-size: 0;
   #{$calendar-css-prefix}-min-schedule-size: 0;
-  #{$calendar-css-prefix}-transition-duration: 0.25s;
+  #{$calendar-css-prefix}-transition-duration: 180ms;
   z-index: 0; // Default minimal z-index to at least have visible cells :before.
   display: flex;
   flex-direction: column;
@@ -270,23 +270,33 @@ $calendar-css-prefix: string.unquote('--#{theme.$prefix}-calendar');
 [class*='-calendar-slide-fade--right-enter-active'],
 .#{$calendar-prefix-cls}-slide-fade--right-leave-active,
 [class*='-calendar-slide-fade--right-leave-active'] {
-  transition: var(#{$calendar-css-prefix}-transition-duration) ease-in-out;
+  transition:
+    transform var(#{$calendar-css-prefix}-transition-duration) ease-out,
+    opacity var(#{$calendar-css-prefix}-transition-duration) ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 .#{$calendar-prefix-cls}-slide-fade--left-enter-from,
 .#{$calendar-prefix-cls}-slide-fade--right-leave-to,
 [class*='-calendar-slide-fade--left-enter-from'],
 [class*='-calendar-slide-fade--right-leave-to'] {
-  transform: translateX(-12px);
-  opacity: 0;
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateX(-6px);
+    opacity: 0;
+  }
 }
 
 .#{$calendar-prefix-cls}-slide-fade--left-leave-to,
 .#{$calendar-prefix-cls}-slide-fade--right-enter-from,
 [class*='-calendar-slide-fade--left-leave-to'],
 [class*='-calendar-slide-fade--right-enter-from'] {
-  transform: translateX(12px);
-  opacity: 0;
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateX(6px);
+    opacity: 0;
+  }
 }
 
 .#{$calendar-prefix-cls}-slide-fade--left-enter-active,

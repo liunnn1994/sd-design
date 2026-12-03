@@ -49,22 +49,22 @@ export default function Example() {
       start: '2026-06-16 09:00',
       end: '2026-06-16 10:30',
       title: '团队早会',
-      backgroundColor: '#3b82f6',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-blue-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: '2026-06-16 14:00',
       end: '2026-06-16 15:00',
       title: '客户会议',
-      backgroundColor: '#10b981',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-green-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: '2026-06-18 11:00',
       end: '2026-06-18 12:30',
       title: '设计评审',
-      backgroundColor: '#f59e0b',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-orange-2))',
+      color: 'var(--sd-color-text-1)',
     },
   ];
   const [scheduleHoursMode, setScheduleHoursMode] = useState('perSchedule');
@@ -201,8 +201,8 @@ export default function Example() {
       start: '2026-06-17 10:00',
       end: '2026-06-17 11:00',
       title: '尝试拖到此事件靠近午餐时段',
-      backgroundColor: '#3b82f6',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-blue-2))',
+      color: 'var(--sd-color-text-1)',
     },
   ];
   function ReuseSpecialHoursLabel({
@@ -358,7 +358,7 @@ export default function Example() {
       </section>
       <style>
         {
-          '\n  /* 特殊时段 */\n.sd-calendar__special-hours.business-hours {\n    background-color: rgba(0, 218, 255, 0.13);\n}\n.sd-calendar__special-hours.doctor-1 {\n    background-color: hsl(127, 43%, 60%, 0.15);\n    color: hsl(127, 50%, 40%);\n    text-align: center;\n}\n.sd-calendar__special-hours.doctor-2 {\n    background-color: hsl(217, 43%, 60%, 0.15);\n    color: hsl(217, 80%, 40%);\n    text-align: center;\n}\n.sd-calendar__special-hours.doctor-3 {\n    background-color: hsl(287, 43%, 60%, 0.15);\n    color: hsl(287, 80%, 40%);\n    text-align: center;\n}\n.sd-calendar__special-hours.closed {\n    background: repeating-linear-gradient(\n      -45deg,\n      transparent,\n      transparent 6px,\n      rgba(255, 162, 87, 0.15) 6px,\n      rgba(255, 162, 87, 0.15) 20px\n    );\n    color: hsl(27, 90%, 40%);\n    text-align: center;\n}\n.sd-calendar__special-hours em {\n    font-size: 0.85em;\n    opacity: 0.7;\n}\n\n  /* 排班 */\n.sd-calendar__schedule.doctor--lee {\n    background-color: rgba(192, 235, 255, 0.32);\n}\n.sd-calendar__schedule.doctor--kim {\n    background-color: rgba(255, 221, 235, 0.28);\n}\n.sd-calendar__schedule.doctor--lab {\n    background-color: rgba(222, 255, 229, 0.28);\n}\n.sd-calendar__schedule--heading {\n    font-size: 14px;\n    font-weight: 600;\n}\n.sd-calendar__special-hours.clinic-hours {\n    background-color: rgba(255, 235, 59, 0.18);\n}\n.sd-calendar__special-hours em {\n    font-size: 0.82em;\n    opacity: 0.6;\n}\n\n  /* 事件 */\n.s-event-health {\n    background-color: rgba(87, 206, 169, 0.82);\n    border-color: rgba(76, 175, 80, 0.45);\n    color: #fff;\n}\n.s-event-leisure {\n    background-color: rgba(253, 156, 66, 0.85);\n    border-color: rgba(233, 136, 46, 0.55);\n    color: #fff;\n}\n\n  /* 阻止时段 */\n.open-hours {\n    background-color: rgba(76, 175, 80, 0.15);\n}\n.lunch-break {\n    background: repeating-linear-gradient(\n      -45deg,\n      transparent,\n      transparent 5px,\n      rgba(0, 0, 0, 0.06) 5px,\n      rgba(0, 0, 0, 0.06) 12px\n    );\n    color: rgba(0, 0, 0, 0.55);\n    text-align: center;\n}\n'
+          '\n  /* 特殊时段 */\n.sd-calendar__special-hours.business-hours {\n    background-color: rgba(var(--sd-cyan-6), 0.13);\n}\n.sd-calendar__special-hours.doctor-1 {\n    background-color: rgb(var(--sd-green-1));\n    color: rgb(var(--sd-green-9));\n    text-align: center;\n}\n.sd-calendar__special-hours.doctor-2 {\n    background-color: rgb(var(--sd-blue-1));\n    color: rgb(var(--sd-blue-9));\n    text-align: center;\n}\n.sd-calendar__special-hours.doctor-3 {\n    background-color: rgb(var(--sd-purple-1));\n    color: rgb(var(--sd-purple-9));\n    text-align: center;\n}\n.sd-calendar__special-hours.closed {\n    background: repeating-linear-gradient(\n      -45deg,\n      transparent,\n      transparent 6px,\n      rgba(var(--sd-orange-6), 0.15) 6px,\n      rgba(var(--sd-orange-6), 0.15) 20px\n    );\n    color: rgb(var(--sd-orange-9));\n    text-align: center;\n}\n.sd-calendar__special-hours em {\n    font-size: 0.85em;\n    opacity: 0.7;\n}\n\n  /* 排班 */\n.sd-calendar__schedule.doctor--lee {\n    background-color: rgba(var(--sd-blue-6), 0.32);\n}\n.sd-calendar__schedule.doctor--kim {\n    background-color: rgba(var(--sd-magenta-6), 0.28);\n}\n.sd-calendar__schedule.doctor--lab {\n    background-color: rgba(var(--sd-green-6), 0.28);\n}\n.sd-calendar__schedule--heading {\n    font-size: 14px;\n    font-weight: 600;\n}\n.sd-calendar__special-hours.clinic-hours {\n    background-color: rgba(var(--sd-yellow-6), 0.18);\n}\n.sd-calendar__special-hours em {\n    font-size: 0.82em;\n    opacity: 0.6;\n}\n\n  /* 事件 */\n.sd-calendar .sd-calendar__event.s-event-health {\n    background-color: rgb(var(--sd-green-2));\n    border-color: rgb(var(--sd-green-4));\n    color: var(--sd-color-text-1);\n}\n.sd-calendar .sd-calendar__event.s-event-leisure {\n    background-color: rgb(var(--sd-orange-2));\n    border-color: rgb(var(--sd-orange-4));\n    color: var(--sd-color-text-1);\n}\n\n  /* 阻止时段 */\n.open-hours {\n    background-color: rgba(var(--sd-green-6), 0.15);\n}\n.lunch-break {\n    background: repeating-linear-gradient(\n      -45deg,\n      transparent,\n      transparent 5px,\n      rgba(var(--sd-gray-6), 0.06) 5px,\n      rgba(var(--sd-gray-6), 0.06) 12px\n    );\n    color: var(--sd-color-text-2);\n    text-align: center;\n}\n'
         }
       </style>
     </>

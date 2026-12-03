@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { CalendarEventsHost } from '../dist/calendar/events-host.js';
-import type { CalendarEvent, CalendarEventInput } from '../dist/calendar/types.js';
+import type {
+  CalendarConfirmSaved,
+  CalendarEvent,
+  CalendarEventInput,
+} from '../dist/calendar/types.js';
 
 import { createCalendarEvents } from '../dist/calendar/events.js';
 import {
@@ -56,6 +60,79 @@ function fixture(
   });
   return { host, manager, emitted, rebuild: () => rebuild(), cleanup };
 }
+
+test('Calendar undoes only the most recent edit, deletion or creation', async () => {
+  const { manager, host, emitted, rebuild } = fixture([
+    { title: 'Original', start: date('09:00'), end: date('10:00') },
+  ]);
+  const event = host.config.events[0];
+  assert.equal(manager.canUndo(), false);
+  manager.updateEvent(event, { title: 'Edited' });
+  assert.equal(manager.undo(), true);
+  assert.equal(event.title, 'Original');
+
+  manager.updateEvent(event, { title: 'Published' });
+  await event.delete(3);
+  assert.equal(manager.undo(), true);
+  assert.equal(host.config.events[0].title, 'Published');
+  assert.equal(manager.undo(), false);
+
+  manager.createEvent({ start: date('11:00'), end: date('12:00') });
+  rebuild();
+  assert.equal(manager.undo(), true);
+  assert.deepEqual(host.config.events, [event]);
+  assert.equal(emitted.at(-1)?.[0], 'update:events');
+});
+
+test('Calendar rejects creation confirmation for an existing or duplicate business ID', () => {
+  const fields = { title: 'Meeting', start: date('09:00'), end: date('10:00') };
+  for (const hasOriginal of [false, true]) {
+    const { manager, host, emitted, rebuild } = fixture(
+      hasOriginal ? [{ ...fields, id: 'assigned' }] : [],
+    );
+    const draft = manager.createEvent(fields)!;
+    rebuild();
+    draft._.register!({} as HTMLElement);
+    const confirmSaved = emitted[0][2] as (id: string) => void;
+    confirmSaved('assigned');
+    const saved = hasOriginal
+      ? [{ ...fields, id: 'assigned' }]
+      : [
+          { ...fields, id: 'assigned' },
+          { ...fields, id: 'assigned', title: 'Another meeting' },
+        ];
+    host.config.events.splice(0, host.config.events.length, ...(saved as CalendarEvent[]));
+    rebuild();
+
+    assert.equal(manager.undo(), false);
+    assert.deepEqual(host.config.events, saved);
+  }
+});
+
+test('Calendar waits for the committed save result to replace all draft copies', () => {
+  const { manager, host, emitted, rebuild } = fixture();
+  const fields = { id: 'same-id', start: date('09:00'), end: date('10:00') };
+  const draft = manager.createEvent(fields)!;
+  rebuild();
+  draft._.register!({} as HTMLElement);
+  const confirmSaved = emitted[0][2] as CalendarConfirmSaved;
+  confirmSaved.begin();
+  host.config.events.splice(0, 1, { ...fields } as CalendarEvent);
+  rebuild();
+
+  confirmSaved(fields.id);
+  assert.equal(manager.canUndo(), false);
+  const saved = confirmSaved.commit({ ...draft, ...fields, title: 'Saved' });
+  host.config.events.push(saved);
+  rebuild();
+  assert.equal(manager.undo(), false);
+
+  host.config.events.splice(0, 1);
+  rebuild();
+  assert.equal(manager.canUndo(), true);
+  assert.equal(manager.undo(), true);
+  assert.deepEqual(host.config.events, []);
+});
 
 test('Calendar indexes normalized events without replacing caller objects or methods', () => {
   const input: CalendarEventInput = {

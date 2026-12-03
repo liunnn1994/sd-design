@@ -40,6 +40,9 @@ export function useCalendarDrag(host: CalendarDragHost) {
             set: (_, key, value) => Reflect.set(live.current.touch, key, value),
           },
         ),
+        get texts() {
+          return live.current.texts;
+        },
       },
       {
         onDispose(callback) {

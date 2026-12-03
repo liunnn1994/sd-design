@@ -1,4 +1,10 @@
 export type CalendarId = string | number;
+export type CalendarConfirmSaved = {
+  (id: CalendarId): void;
+  begin(): void;
+  commit<T extends CalendarEventInput & { id: CalendarId }>(saved: T): T;
+  cancel(): void;
+};
 export interface CalendarRange {
   start: Date;
   end: Date;
@@ -42,6 +48,8 @@ export interface CalendarEventMeta {
   fireCreated?: boolean;
   dragging?: boolean;
   draggingGhost?: boolean;
+  resizing?: boolean;
+  settledAt?: number;
   $el?: HTMLElement | null;
   register?: (node: HTMLElement) => void;
   unregister?: () => void;
@@ -117,6 +125,8 @@ export interface CalendarCell extends CalendarRange {
   isDisabled?: boolean;
 }
 export interface CalendarTexts {
+  dropOverlap?: string;
+  dropBlocked?: string;
   monthsGenitive?: string[];
   weekDays: string[];
   weekDaysShort: string[];

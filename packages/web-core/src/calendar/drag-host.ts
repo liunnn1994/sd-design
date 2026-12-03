@@ -4,6 +4,7 @@ import type {
   CalendarEvent,
   CalendarId,
   CalendarListener,
+  CalendarTexts,
   DisallowedHours,
 } from './types.js';
 
@@ -11,6 +12,7 @@ export interface CalendarDragHost {
   uid: CalendarId;
   prefixCls: string;
   emit: CalendarEmit;
+  texts?: Pick<CalendarTexts, 'allDay' | 'am' | 'pm' | 'dropOverlap' | 'dropBlocked'> | undefined;
   config: {
     events: CalendarEvent[];
     horizontal: boolean;
@@ -19,6 +21,7 @@ export interface CalendarDragHost {
     timeFrom: number;
     timeTo: number;
     snapToInterval: number;
+    twelveHour?: boolean;
     schedules?: readonly { id?: CalendarId | undefined }[] | undefined;
     specialHoursDisallowed?: DisallowedHours | undefined;
     eventListeners: { event: Record<string, CalendarListener> };
@@ -31,7 +34,12 @@ export interface CalendarDragHost {
   };
   eventsManager: Pick<
     ReturnType<typeof createCalendarEvents>,
-    'getEvent' | 'getEventsInRange' | 'createEvent' | 'refreshEventMeta'
+    | 'getEvent'
+    | 'getEventsInRange'
+    | 'createEvent'
+    | 'refreshEventMeta'
+    | 'clearUndo'
+    | 'recordEventChange'
   >;
   touch: { isDraggingEvent: boolean; isResizingEvent: boolean };
 }

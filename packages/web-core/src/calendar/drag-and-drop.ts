@@ -3,7 +3,7 @@ import type { CalendarEvent, CalendarId, CalendarCell, CalendarDragData } from '
 type CalendarDragEvent = DragEvent;
 
 import { eventRangeViolatesAllowEvents } from './special-hours-allow-events.js';
-import { pxToPercentage, percentageToMinutes } from './utils/conversions.js';
+import { minutesToPercentage, pxToPercentage, percentageToMinutes } from './utils/conversions.js';
 
 /**
  * Events drag and drop composable.
@@ -15,6 +15,14 @@ export function createCalendarDragSession(
   const viewBeforeDrag = createState({ id: null as string | null, date: null as Date | null }); // To go back if cancelling.
   let viewChanged = false;
   let cancelViewChange = true;
+  let preview: HTMLDivElement | undefined;
+  let previewSource:
+    | { duration: number; grabAt: number; schedule: CalendarEvent['schedule'] }
+    | undefined;
+  const clearPreview = () => {
+    preview?.remove();
+    preview = undefined;
+  };
   const dragOverCell = createState({
     el: null as HTMLElement | null,
     cell: null as CalendarCell | null,
@@ -22,6 +30,7 @@ export function createCalendarDragSession(
     calendarUid: null as CalendarId | null,
   });
   function clearDragHover() {
+    clearPreview();
     clearTimeout(dragOverCell.timeout);
     if (dragOverCell.cell) {
       dragOverCell.cell!.highlighted = false;
@@ -60,6 +69,7 @@ export function createCalendarDragSession(
       if (dragOverCell.calendarUid === calendarUid || dragging.fromCalendar === calendarUid)
         clearDragHover();
       if (dragging.fromCalendar === calendarUid) {
+        previewSource = undefined;
         Object.assign(dragging, {
           eventId: null,
           fromCalendar: null,
@@ -76,12 +86,11 @@ export function createCalendarDragSession(
      *
      * @param {Object} e The associated DOM event.
      */
-    const getEventStart = (e: CalendarDragEvent) => {
+    const getEventStart = (e: CalendarDragEvent, cursorGrabAt: number) => {
       const isHzl = config.horizontal;
       const { clientX, clientY } = e;
       // currentTarget is the cell DOM node, whereas target is whatever DOM node we drop the event on.
       const { top, left } = (e.currentTarget as HTMLElement).getBoundingClientRect();
-      const cursorGrabAt = ~~e.dataTransfer!.getData('cursor-grab-at');
 
       if (isHzl) {
         const x = clientX - left - cursorGrabAt;
@@ -107,6 +116,7 @@ export function createCalendarDragSession(
       e: CalendarDragEvent,
       transferData: { duration?: number; start?: Date; end?: Date },
       cellDate: Date,
+      grabAt = ~~e.dataTransfer!.getData('cursor-grab-at'),
     ) => {
       // If no duration calculate it from event end - event start
       // before we modify the start and end.
@@ -116,7 +126,7 @@ export function createCalendarDragSession(
         config.timeStep;
 
       // Force the start of the event at previous midnight minimum.
-      let startTimeMinutes = Math.max(getEventStart(e), 0);
+      let startTimeMinutes = Math.max(getEventStart(e, grabAt), 0);
 
       // On drop, snap to time every X minutes if the option is on.
       if (config.snapToInterval) {
@@ -135,6 +145,43 @@ export function createCalendarDragSession(
     // Convert milliseconds to minutes.
     const deltaMinutes = (date1?: Date, date2?: Date) =>
       Math.round(((date2?.getTime() ?? NaN) - (date1?.getTime() ?? NaN)) / 60000);
+
+    const scheduleTarget = (e: CalendarDragEvent) =>
+      (e.target as HTMLElement).closest<HTMLElement>('[data-schedule]');
+
+    const dropSchedule = (e: CalendarDragEvent) => {
+      const schedule = scheduleTarget(e)?.dataset.schedule;
+      return schedule
+        ? (config.schedules?.find((item) => String(item.id) === schedule)?.id ?? schedule)
+        : undefined;
+    };
+
+    const isDropBlocked = (
+      start: Date,
+      end: Date,
+      schedule: CalendarId | undefined | null,
+      allDay: boolean,
+    ) =>
+      !allDay &&
+      config.time &&
+      !!config.specialHoursDisallowed?.hasAny &&
+      eventRangeViolatesAllowEvents({
+        start,
+        end,
+        schedule,
+        disallowed: config.specialHoursDisallowed,
+        hasSchedules: !!config.schedules?.length,
+      });
+
+    const formatTime = (minutes: number) => {
+      const hour = Math.floor(minutes / 60);
+      const minute = String(minutes % 60).padStart(2, '0');
+      if (config.twelveHour) {
+        const meridiem = hour % 24 < 12 ? calendar.texts?.am || 'AM' : calendar.texts?.pm || 'PM';
+        return `${hour % 12 || 12}:${minute} ${meridiem}`;
+      }
+      return `${String(hour).padStart(2, '0')}:${minute}`;
+    };
 
     /**
      * On event drag start, only possible if editableEvent is true.
@@ -186,11 +233,17 @@ export function createCalendarDragSession(
 
       dragging.eventId = event._.id;
       dragging.fromCalendar = calendarUid;
+      previewSource = {
+        duration: cleanEvent._.duration,
+        grabAt: ~~(config.horizontal ? e.offsetX : e.offsetY),
+        schedule: event.schedule,
+      };
       dragging.removeSource = () => {
         if (disposed) return;
         // Moving is governed by drag eligibility, independently of the delete control.
         const index = config.events.findIndex((item) => item._.id === event._.id);
         if (index === -1) return;
+        eventsManager.clearUndo();
         config.events.splice(index, 1);
         emit('update:events', config.events);
         emit('event-delete', event);
@@ -230,6 +283,7 @@ export function createCalendarDragSession(
      */
     const eventDragEnd = (e: CalendarDragEvent, event: CalendarEvent) => {
       clearDragHover();
+      previewSource = undefined;
       dragging.eventId = null;
 
       clearDragVisual();
@@ -276,6 +330,7 @@ export function createCalendarDragSession(
 
       // Un-highlight the previous cell.
       if (dragOverCell.el) dragOverCell.cell!.highlighted = false;
+      clearPreview();
 
       Object.assign(dragOverCell, {
         el: target,
@@ -306,11 +361,73 @@ export function createCalendarDragSession(
      * @param {Date} cellDate The hovered cell starting date.
      * @param {Number|String} schedule The optional schedule being hovered if any.
      */
-    const cellDragOver = (e: CalendarDragEvent, cell: CalendarCell) => {
+    const cellDragOver = (e: CalendarDragEvent, cell: CalendarCell, allDay = false) => {
       const { schedule } = cell;
       e.preventDefault();
       cell.highlighted = true;
       if (schedule || schedule === 0) cell.highlightedSchedule = schedule;
+
+      // Native drag data can only be read at drop, so preview internal drags from the session.
+      if (!previewSource) return;
+      const range = allDay
+        ? { start: cell.start, end: cell.end }
+        : computeNewEventStartEnd(e, previewSource, cell.start, previewSource.grabAt);
+      const target = e.currentTarget as HTMLElement;
+      const lane = scheduleTarget(e);
+      const container = lane && target.contains(lane) ? lane : target;
+      const destination = dropSchedule(e) ?? previewSource.schedule ?? null;
+      const blocked = isDropBlocked(range.start, range.end, destination, allDay);
+      const overlap =
+        !blocked &&
+        eventsManager.getEventsInRange(range.start, range.end, {
+          excludeIds:
+            dragging.fromCalendar === calendarUid && dragging.eventId !== null
+              ? [dragging.eventId]
+              : [],
+          schedule: destination,
+          background: false,
+          exactTime: config.time && !allDay,
+          allDay,
+        }).length > 0;
+      if (!preview || preview.parentElement !== container) {
+        clearPreview();
+        preview = target.ownerDocument.createElement('div');
+        preview.className = `${prefixCls}__drop-preview`;
+        preview.setAttribute('role', 'status');
+        const label = target.ownerDocument.createElement('span');
+        label.className = `${prefixCls}__drop-preview-label`;
+        preview.append(label);
+        container.append(preview);
+      }
+      const nextDay = new Date(cell.start).setHours(24, 0, 0, 0);
+      const start =
+        range.start.getTime() >= nextDay
+          ? 1440
+          : range.start.getHours() * 60 + range.start.getMinutes();
+      const end =
+        range.end.getTime() >= nextDay ? 1440 : range.end.getHours() * 60 + range.end.getMinutes();
+      const time =
+        allDay || !config.time
+          ? calendar.texts?.allDay || 'All day'
+          : `${formatTime(start)} – ${formatTime(end)}`;
+      const label = blocked
+        ? `${time} · ${calendar.texts?.dropBlocked || 'Unavailable time'}`
+        : overlap
+          ? `${time} · ${calendar.texts?.dropOverlap || 'Overlapping event'}`
+          : time;
+      const previewLabel = preview.firstElementChild!;
+      if (previewLabel.textContent !== label) previewLabel.textContent = label;
+      preview.dataset.conflict = blocked ? 'blocked' : overlap ? 'overlap' : '';
+      if (!allDay && config.time && ['day', 'days', 'week'].includes(view.id)) {
+        const from = Math.max(0, Math.min(100, minutesToPercentage(start, config)));
+        const to = Math.max(from, Math.min(100, minutesToPercentage(end, config)));
+        Object.assign(
+          preview.style,
+          config.horizontal
+            ? { left: `${from}%`, right: 'auto', width: `${to - from}%` }
+            : { top: `${from}%`, height: `${to - from}%` },
+        );
+      }
     };
 
     /**
@@ -325,6 +442,7 @@ export function createCalendarDragSession(
       e.preventDefault();
 
       if ((e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) return;
+      if (preview && (e.currentTarget as HTMLElement).contains(preview)) clearPreview();
 
       cell.highlightedSchedule = null;
 
@@ -354,6 +472,7 @@ export function createCalendarDragSession(
       const external = sourceCalendar !== calendarUid;
       // Needed to prevent navigation to the text set in dataTransfer from eventDragStart().
       e.preventDefault();
+      clearPreview();
 
       clearTimeout(dragOverCell.timeout); // Clear the timer if dropping before it fires.
       Object.assign(dragOverCell, { el: null, cell: null, timeout: undefined });
@@ -378,14 +497,7 @@ export function createCalendarDragSession(
         ({ start: newStart, end: newEnd } = computeNewEventStartEnd(e, incomingEvent, cell.start));
 
       // Can drop on any DOM node, but look for a `schedule` in the ancestors and apply it if any.
-      let { schedule: rawSchedule } =
-        (e.target as HTMLElement).closest<HTMLElement>('[data-schedule]')?.dataset || {};
-      let newSchedule: CalendarId | undefined;
-      // Dataset are always strings.
-      if (rawSchedule !== undefined && String(rawSchedule).length) {
-        newSchedule =
-          config.schedules?.find((s) => String(s.id) === String(rawSchedule))?.id ?? rawSchedule;
-      }
+      const newSchedule = dropSchedule(e);
 
       let onAcceptedDrop: (modifiedEvent: boolean | CalendarEvent | void) => void = () => {};
 
@@ -400,6 +512,7 @@ export function createCalendarDragSession(
           event._.dragging = false;
 
           onAcceptedDrop = (modifiedEvent) => {
+            const before: Partial<CalendarEvent> = { ...event!, schedule: event!.schedule };
             event!.start = newStart;
             event!.end = newEnd;
             event!.allDay = allDay;
@@ -407,8 +520,12 @@ export function createCalendarDragSession(
             // Allow event to be modified by the external handler except for the _ property.
             if (modifiedEvent && typeof modifiedEvent === 'object') {
               const { _, ...cleanModifiedEvent } = modifiedEvent;
+              for (const key of Object.keys(cleanModifiedEvent)) {
+                if (!Object.hasOwn(before, key)) before[key] = undefined;
+              }
               Object.assign(event!, cleanModifiedEvent);
             }
+            eventsManager.recordEventChange(event!, before);
           };
         } else {
           // Case where events are fetched from the backend and removed from the array when not in the view.
@@ -440,7 +557,7 @@ export function createCalendarDragSession(
           },
         } as CalendarEvent;
         onAcceptedDrop = (modifiedEvent) => {
-          event = eventsManager.createEvent(event!);
+          event = eventsManager.createEvent(event!, !removeSource);
           // Allow event to be modified by the external handler except for the _ property.
           if (modifiedEvent && typeof modifiedEvent === 'object') {
             const { _, ...cleanModifiedEvent } = modifiedEvent;
@@ -455,25 +572,12 @@ export function createCalendarDragSession(
           : event?.schedule !== undefined
             ? event.schedule
             : incomingEvent?.schedule;
-      const hasSchedules = !!(config.schedules && config.schedules.length);
-
       // Step 4: Call the external event drop handler if any, to ask for drop approval.
       // Then update the event in the events array (source of truth).
       // ----------------------------------------------------
       let acceptDrop: boolean | CalendarEvent | void = true;
       const { drop: dropEventHandler } = config.eventListeners.event;
-      if (
-        !allDay &&
-        config.time &&
-        config.specialHoursDisallowed?.hasAny &&
-        eventRangeViolatesAllowEvents({
-          start: newStart,
-          end: newEnd,
-          schedule: scheduleForCheck,
-          disallowed: config.specialHoursDisallowed,
-          hasSchedules,
-        })
-      ) {
+      if (isDropBlocked(newStart, newEnd, scheduleForCheck, allDay)) {
         acceptDrop = false;
       } else if (dropEventHandler) {
         // acceptDrop may be false, true or a modified event object.
@@ -499,11 +603,17 @@ export function createCalendarDragSession(
       if (disposed) return;
       if (acceptDrop !== false) {
         onAcceptedDrop(acceptDrop);
-        if (event && external) removeSource?.();
+        if (event && external && removeSource) {
+          eventsManager.clearUndo();
+          removeSource();
+        }
       }
 
       // Refresh event metadata so the index and display reflect the new position.
-      if (event && acceptDrop !== false) eventsManager.refreshEventMeta(event);
+      if (event && acceptDrop !== false) {
+        event._.settledAt = Date.now();
+        eventsManager.refreshEventMeta(event);
+      }
 
       cell.highlighted = false;
       cell.highlightedSchedule = null;

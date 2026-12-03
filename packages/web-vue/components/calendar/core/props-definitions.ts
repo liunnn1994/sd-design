@@ -234,10 +234,10 @@ export const props = {
    */
   watchRealTime: { type: Boolean, default: calendarPropDefaults.watchRealTime }, // More expensive, so only trigger on demand.
   /**
-   * @zh 在月视图中以单独一列显示周数
-   * @en Show the week numbers in a column on month view
+   * @zh 在周视图和多日视图的标题，以及月视图的周数列中显示周数
+   * @en Show ISO week numbers in the week and multi-day titles and in the month view gutter
    */
-  weekNumbers: { type: Boolean, default: calendarPropDefaults.weekNumbers }, // Show the weeks numbers in a column on month view.
+  weekNumbers: { type: Boolean, default: calendarPropDefaults.weekNumbers },
   /**
    * @zh 日期选择器使用的极小尺寸，截断文案并使用特定样式
    * @en Extra small size for date pickers, truncates texts and uses specific styles

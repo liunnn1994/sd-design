@@ -11,6 +11,7 @@
       <div v-if="config.viewsBar" :class="`${prefixCls}__views-bar`">
         <button
           v-for="(obj, id) in config.availableViews"
+          :aria-pressed="view.id === id"
           @click="view.switch(id)"
           :class="[
             `${prefixCls}__view-button`,
@@ -57,8 +58,11 @@
                 v-on="titleEventHandlers"
                 :class="`${prefixCls}__title`"
                 >{{ view.title
-                }}<small v-if="view.titleWeekInfo"
-                  >&nbsp;{{ view.titleWeekInfo.text }} {{ view.titleWeekInfo.number }}</small
+                }}<small v-if="config.weekNumbers && view.titleWeekInfo"
+                  >&nbsp;{{ view.titleWeekInfo.text }} {{ view.titleWeekInfo.number
+                  }}<template v-if="view.titleWeekInfo.endNumber !== undefined"
+                    >–{{ view.titleWeekInfo.endNumber }}</template
+                  ></small
                 ></component
               >
             </div>

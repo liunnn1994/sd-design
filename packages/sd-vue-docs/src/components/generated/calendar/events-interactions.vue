@@ -161,15 +161,15 @@
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 11, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 13, 0),
       title: '团队例会',
-      backgroundColor: '#3b82f6',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-blue-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 12, 30),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 13, 30),
       title: '医生预约',
-      backgroundColor: '#57cea9cc',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-green-2))',
+      color: 'var(--sd-color-text-1)',
     },
   ]);
 
@@ -180,15 +180,15 @@
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 9, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 10, 0),
       title: '事件 1',
-      backgroundColor: '#3b82f6',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-blue-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 14, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 15, 0),
       title: '事件 2',
-      backgroundColor: '#10b981',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-green-2))',
+      color: 'var(--sd-color-text-1)',
     },
   ]);
   const onVModelEventCreate = ({
@@ -202,8 +202,8 @@
     resolve({
       ...event,
       title: event.title || `事件 ${eventCounter.value}`,
-      backgroundColor: event.backgroundColor || '#f59e0b',
-      color: event.color || '#fff',
+      backgroundColor: event.backgroundColor || 'rgb(var(--sd-orange-2))',
+      color: event.color || 'var(--sd-color-text-1)',
     });
   };
 
@@ -228,8 +228,8 @@
           )
         : new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0), // will be adjusted
       title: `事件 ${eventCounter.value}`,
-      backgroundColor: '#f59e0b',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-orange-2))',
+      color: 'var(--sd-color-text-1)',
     });
   };
 
@@ -241,22 +241,22 @@
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 11, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 13, 0),
       title: '可拖拽事件',
-      backgroundColor: '#3b82f6',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-blue-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 12, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 14, 0),
       title: '另一个事件',
-      backgroundColor: '#10b981',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-green-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2, 10, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2, 12, 0),
       title: '固定事件',
-      backgroundColor: '#8b5cf6',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-purple-2))',
+      color: 'var(--sd-color-text-1)',
       draggable: false,
       deletable: false,
       resizable: false,
@@ -264,21 +264,28 @@
   ]);
 
   // ---------- 响应性 ----------
-  const colors = ['crimson', 'cornflowerblue', 'darkgreen', 'blueviolet', 'darkmagenta', 'teal'];
+  const colors = [
+    'rgb(var(--sd-red-2))',
+    'rgb(var(--sd-blue-2))',
+    'rgb(var(--sd-green-2))',
+    'rgb(var(--sd-purple-2))',
+    'rgb(var(--sd-magenta-2))',
+    'rgb(var(--sd-cyan-2))',
+  ];
   const reactiveEvents = ref([
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 11, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 12, 30),
       title: '事件 A',
-      backgroundColor: 'crimson',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-red-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 14, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 15, 30),
       title: '事件 B',
-      backgroundColor: 'cornflowerblue',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-blue-2))',
+      color: 'var(--sd-color-text-1)',
     },
   ]);
   let colorInterval: ReturnType<typeof setInterval> | null = null;
@@ -304,15 +311,15 @@
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 11, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 13, 0),
       title: '事件 1',
-      backgroundColor: '#3b82f6',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-blue-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 14, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 15, 0),
       title: '事件 2',
-      backgroundColor: '#10b981',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-green-2))',
+      color: 'var(--sd-color-text-1)',
     },
   ]);
   const onEventDrop = ({

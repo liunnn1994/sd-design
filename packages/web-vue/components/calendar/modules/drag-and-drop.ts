@@ -9,7 +9,15 @@ const createDragAndDrop = createCalendarDragSession((state) => reactive(state) a
 export function useDragAndDrop(
   calendar: Pick<
     CalendarState,
-    'config' | 'view' | 'eventsManager' | 'emit' | 'uid' | 'dateUtils' | 'prefixCls' | 'touch'
+    | 'config'
+    | 'view'
+    | 'eventsManager'
+    | 'emit'
+    | 'uid'
+    | 'dateUtils'
+    | 'prefixCls'
+    | 'touch'
+    | 'texts'
   >,
 ) {
   return createDragAndDrop(calendar, { onDispose: onBeforeUnmount });

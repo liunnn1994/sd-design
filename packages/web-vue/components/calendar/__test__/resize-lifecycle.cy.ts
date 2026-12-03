@@ -42,11 +42,15 @@ describe('Calendar resize lifecycle', () => {
     });
     cy.wrap(approveResize).should('have.been.calledOnce');
     cy.get('.sd-calendar').should('have.class', 'sd-calendar--resizing-event');
+    cy.get('.sd-calendar__event--resizing').should(($event) => {
+      expect(getComputedStyle($event[0], '::after').borderTopStyle).to.equal('dashed');
+    });
     cy.document().trigger('pointercancel', {
       eventConstructor: 'PointerEvent',
       pointerType: 'touch',
     });
     cy.get('.sd-calendar').should('not.have.class', 'sd-calendar--resizing-event');
+    cy.get('.sd-calendar__event-settlement').should('not.exist');
     cy.then(() => {
       resolveResize(true);
       return Cypress.Promise.delay(0);
@@ -162,6 +166,7 @@ describe('Calendar resize lifecycle', () => {
     });
     cy.wrap(approveResize).should('have.been.calledOnce');
     cy.then(() => Cypress.Promise.delay(0));
+    cy.get('.sd-calendar__event-settlement').should('exist');
     cy.get('.sd-calendar__event-end')
       .invoke('text')
       .then((finalEnd) => {
@@ -171,6 +176,8 @@ describe('Calendar resize lifecycle', () => {
         });
       });
     cy.get('.sd-calendar').should('not.have.class', 'sd-calendar--resizing-event');
+    cy.get('@vue').then(({ wrapper }) => expect(wrapper.vm.view.undo()).to.equal(true));
+    cy.get('.sd-calendar__event-end').should('contain.text', '11:00');
   });
 
   for (const callback of ['onEventResize', 'onEventResizeEnd']) {

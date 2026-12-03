@@ -330,7 +330,7 @@ export function createCalendarCellInteraction(
       listeners.dragenter = (e: DragEvent) => dnd.cellDragEnter(e, adapter.info);
       listeners.dragover = (e: DragEvent) => {
         e.preventDefault(); // Explicitly prevent default to allow drop in Firefox.
-        dnd.cellDragOver(e, adapter.info);
+        dnd.cellDragOver(e, adapter.info, props.allDay);
       };
       listeners.dragleave = (e: DragEvent) => dnd.cellDragLeave(e, adapter.info);
       listeners.drop = (e: DragEvent) => dnd.cellDragDrop(e, adapter.info, props.allDay);

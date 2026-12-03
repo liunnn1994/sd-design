@@ -131,6 +131,18 @@ function mathHost() {
   } satisfies CalendarViewMathHost;
 }
 
+test('Calendar days title shows the ISO week range across a year boundary', () => {
+  const host = {
+    ...mathHost(),
+    viewId: 'days',
+    firstCellDate: date('2020-12-30'),
+    lastCellDate: date('2021-01-03'),
+  };
+  assert.deepEqual(getCalendarWeekTitle(host), { text: 'Week', number: 53 });
+  host.lastCellDate = date('2021-01-04');
+  assert.deepEqual(getCalendarWeekTitle(host), { text: 'Week', number: 53, endNumber: 1 });
+});
+
 function fixture() {
   const settings = config();
   const notifications: unknown[][] = [];

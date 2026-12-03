@@ -158,8 +158,8 @@
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 11, 30),
       title: '牙科检查',
       class: 'event-health',
-      backgroundColor: '#57cea9cc',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-green-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 12, 0),
@@ -192,32 +192,32 @@
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate()),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate()),
       title: '舞蹈课',
-      backgroundColor: '#ff6666d9',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-red-2))',
+      color: 'var(--sd-color-text-1)',
       class: 'event-sport',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1),
       title: '高尔夫球',
-      backgroundColor: '#fd9c42d9',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-orange-2))',
+      color: 'var(--sd-color-text-1)',
       class: 'event-leisure',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2),
       title: '购物',
-      backgroundColor: '#57cea9cc',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-green-2))',
+      color: 'var(--sd-color-text-1)',
       class: 'event-health',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 3),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 3),
       title: '医生预约',
-      backgroundColor: '#3b82f6cc',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-blue-2))',
+      color: 'var(--sd-color-text-1)',
     },
   ];
 
@@ -235,8 +235,8 @@
       allDay: allDayOn.value,
       title: '休假! 🎉',
       class: 'event-yellow',
-      backgroundColor: '#ffc85abf',
-      color: '#222',
+      backgroundColor: 'rgb(var(--sd-gold-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)
@@ -248,15 +248,15 @@
       allDay: allDayOn.value,
       title: '纪念日 ❤️',
       class: 'event-pink',
-      backgroundColor: '#ff3a8fb3',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-magenta-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 10, 30),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 11, 30),
       title: '牙科预约',
-      backgroundColor: '#57cea9cc',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-green-2))',
+      color: 'var(--sd-color-text-1)',
       class: 'event-health',
     },
   ]);
@@ -274,8 +274,14 @@
     ),
     end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + (i % 5), 9 + (i % 6), 0),
     title: `事件 ${i + 1}`,
-    backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'][i % 5],
-    color: '#fff',
+    backgroundColor: [
+      'rgb(var(--sd-blue-2))',
+      'rgb(var(--sd-green-2))',
+      'rgb(var(--sd-orange-2))',
+      'rgb(var(--sd-purple-2))',
+      'rgb(var(--sd-red-2))',
+    ][i % 5],
+    color: 'var(--sd-color-text-1)',
     class: ['event-meeting', 'event-leisure', 'event-health', 'event-sport', 'event-pink'][i % 5],
   }));
 
@@ -287,40 +293,40 @@
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 14, 0),
       title: '大型评审会',
       class: 'event-health',
-      backgroundColor: '#57cea9cc',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-green-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 14, 0),
       title: '项目讨论',
       class: 'event-meeting',
-      backgroundColor: '#64c8ffcc',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-blue-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 14, 0),
       title: '方案评审',
       class: 'event-sport',
-      backgroundColor: '#ff6666d9',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-red-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 11, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 13, 0),
       title: '客户电话',
       class: 'event-meeting',
-      backgroundColor: '#3b82f6',
-      color: '#fff',
+      backgroundColor: 'rgb(var(--sd-blue-2))',
+      color: 'var(--sd-color-text-1)',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 12, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 14, 0),
       title: '设计评审',
       class: 'event-yellow',
-      backgroundColor: '#ffc85abf',
-      color: '#222',
+      backgroundColor: 'rgb(var(--sd-gold-2))',
+      color: 'var(--sd-color-text-1)',
     },
   ];
 
@@ -331,67 +337,67 @@
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2, 12, 0),
       title: '马拉松比赛',
       class: 'event-sport',
-      backgroundColor: 'rgba(255, 185, 185, 0.8)',
-      color: '#c55656',
+      backgroundColor: 'rgb(var(--sd-red-2))',
+      color: 'rgb(var(--sd-red-9))',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 10, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 10, 25),
       title: '喝水！',
       class: 'event-health',
-      backgroundColor: 'rgba(200, 248, 233, 0.8)',
-      color: '#219671',
+      backgroundColor: 'rgb(var(--sd-green-2))',
+      color: 'rgb(var(--sd-green-9))',
     },
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 8, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate() + 3, 21, 0),
       title: '印度之旅',
       class: 'event-leisure',
-      backgroundColor: 'rgba(255, 202, 154, 0.8)',
-      color: '#b57335',
+      backgroundColor: 'rgb(var(--sd-orange-2))',
+      color: 'rgb(var(--sd-orange-9))',
     },
   ];
 </script>
 
 <style lang="css">
   .sd-calendar__event.event-health {
-    background-color: #57cea9cc;
-    border-color: #90d2be;
-    color: #fff;
+    background-color: rgb(var(--sd-green-2));
+    border-color: rgb(var(--sd-green-4));
+    color: var(--sd-color-text-1);
   }
   .sd-calendar__event.event-sport {
-    background-color: #ff6666d9;
-    border-color: #eb5252;
-    color: #fff;
+    background-color: rgb(var(--sd-red-2));
+    border-color: rgb(var(--sd-red-4));
+    color: var(--sd-color-text-1);
   }
   .sd-calendar__event.event-leisure {
-    background-color: #fd9c42d9;
-    border-color: #e9882e;
-    color: #fff;
+    background-color: rgb(var(--sd-orange-2));
+    border-color: rgb(var(--sd-orange-4));
+    color: var(--sd-color-text-1);
   }
   .sd-calendar__event.event-meeting {
-    background-color: #64c8ffcc;
-    border-color: #50b4eb;
-    color: #fff;
+    background-color: rgb(var(--sd-blue-2));
+    border-color: rgb(var(--sd-blue-4));
+    color: var(--sd-color-text-1);
   }
   .sd-calendar__event.event-pink {
-    background-color: #ff3a8fb3;
-    border-color: #eb267b;
-    color: #fff;
+    background-color: rgb(var(--sd-magenta-2));
+    border-color: rgb(var(--sd-magenta-4));
+    color: var(--sd-color-text-1);
   }
   .sd-calendar__event.event-yellow {
-    background-color: #ffc85abf;
-    border-color: #ffc356;
+    background-color: rgb(var(--sd-gold-2));
+    border-color: rgb(var(--sd-gold-4));
   }
   .sd-calendar__event.event-lunch {
     background: repeating-linear-gradient(
       45deg,
       transparent,
       transparent 10px,
-      rgba(0, 0, 0, 0.04) 10px,
-      rgba(0, 0, 0, 0.04) 20px
+      rgba(var(--sd-gray-6), 0.04) 10px,
+      rgba(var(--sd-gray-6), 0.04) 20px
     );
     border: none;
-    color: #666;
+    color: var(--sd-color-text-2);
   }
 </style>

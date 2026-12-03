@@ -4,6 +4,34 @@
 $calendar-prefix-cls: string.unquote('#{theme.$prefix}-calendar');
 $calendar-css-prefix: string.unquote('--#{theme.$prefix}-calendar');
 
+.#{$calendar-prefix-cls}__drop-preview {
+  position: absolute;
+  z-index: 4;
+  color: var(#{theme.$sd-cssvars-prefix}-color-text-1);
+  font-size: 12px;
+  background-color: var(#{theme.$sd-cssvars-prefix}-color-primary-light-1);
+  border: 1px dashed #{theme.$color-primary-6};
+  corner-shape: theme.$corner-shape;
+  border-radius: #{theme.$radius-small};
+  pointer-events: none;
+  inset: 0;
+
+  &-label {
+    display: block;
+    padding: 2px 4px;
+  }
+
+  &[data-conflict='overlap'] {
+    background-color: var(#{theme.$sd-cssvars-prefix}-color-warning-light-1);
+    border-color: #{theme.$color-warning-6};
+  }
+
+  &[data-conflict='blocked'] {
+    background-color: var(#{theme.$sd-cssvars-prefix}-color-danger-light-1);
+    border-color: #{theme.$color-danger-6};
+  }
+}
+
 // Styles from event.vue
 .#{$calendar-prefix-cls}__event {
   position: absolute;
@@ -22,6 +50,35 @@ $calendar-css-prefix: string.unquote('--#{theme.$prefix}-calendar');
 
   &--resizing {
     z-index: 100;
+
+    &::after {
+      position: absolute;
+      border: 1px dashed currentcolor;
+      corner-shape: inherit;
+      border-radius: inherit;
+      content: '';
+      pointer-events: none;
+      inset: -1px;
+    }
+  }
+
+  &-settlement {
+    position: absolute;
+    color: var(#{$calendar-css-prefix}-primary-color, #{theme.$color-primary-6});
+    border: 2px solid currentcolor;
+    corner-shape: inherit;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    inset: -2px;
+
+    @supports (color: rgb(from currentcolor r g b / 100%)) {
+      border-color: rgb(from currentcolor r g b / 100%);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: calendar-event-settlement 650ms ease-out;
+    }
   }
 
   &--dragging-ghost {
@@ -40,16 +97,27 @@ $calendar-css-prefix: string.unquote('--#{theme.$prefix}-calendar');
 
   &-resizer {
     position: absolute;
+    display: grid;
+    place-items: center;
     height: 8px;
-    background-color: var(#{$calendar-css-prefix}-contrast-color);
     cursor: ns-resize;
     touch-action: none;
-    opacity: 0.1;
-    transition: 0.25s;
     inset: auto 0 0;
 
-    &:hover {
-      opacity: 0.25;
+    &::after {
+      width: 28%;
+      max-width: 32px;
+      height: 3px;
+      background-color: currentcolor;
+      corner-shape: round;
+      border-radius: 99em;
+      opacity: 0.35;
+      content: '';
+    }
+
+    .#{$calendar-prefix-cls}__event:hover &::after,
+    .#{$calendar-prefix-cls}__event--resizing &::after {
+      opacity: 0.75;
     }
 
     .#{$calendar-prefix-cls}--horizontal &,
@@ -58,23 +126,81 @@ $calendar-css-prefix: string.unquote('--#{theme.$prefix}-calendar');
       height: auto;
       cursor: ew-resize;
       inset: 0 0 0 auto;
+
+      &::after {
+        width: 3px;
+        height: 28%;
+        max-height: 32px;
+      }
+    }
+  }
+
+  &-delete {
+    position: absolute;
+    inset-block-start: -4px;
+    inset-inline-end: -4px;
+    width: 24px;
+    height: 24px;
+    padding: 4px;
+    color: var(#{theme.$sd-cssvars-prefix}-color-text-2);
+    background-color: var(#{theme.$sd-cssvars-prefix}-color-bg-2);
+    background-clip: content-box;
+    border: 0;
+    corner-shape: round;
+    border-radius: 50%;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      color: #{theme.$color-danger-6};
+      background-color: var(#{theme.$sd-cssvars-prefix}-color-danger-light-1);
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentcolor;
+      outline-offset: -2px;
+    }
+
+    &::before,
+    &::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 8px;
+      border-top: 1.5px solid currentcolor;
+      content: '';
+    }
+
+    &::before {
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    &::after {
+      transform: translate(-50%, -50%) rotate(-45deg);
     }
   }
 }
 
-[class*='-calendar-delete-btn-enter-active'] {
-  transition: 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+@keyframes calendar-event-settlement {
+  from {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+
+  to {
+    transform: scale(1.045);
+    opacity: 0;
+  }
 }
 
-[class*='-calendar-delete-btn-enter-from'] {
-  transform: scale(0.5) rotate(-90deg);
-}
+@media (prefers-reduced-motion: no-preference) {
+  [class*='-calendar-delete-btn-enter-active'],
+  [class*='-calendar-delete-btn-leave-active'] {
+    transition: opacity 120ms ease-out;
+  }
 
-[class*='-calendar-delete-btn-enter-to'] {
-  transform: scale(1);
-}
-
-[class*='-calendar-delete-btn-leave-active'] {
-  transform: scale(0.5);
-  transition: 0.3s ease-in-out;
+  [class*='-calendar-delete-btn-enter-from'],
+  [class*='-calendar-delete-btn-leave-to'] {
+    opacity: 0;
+  }
 }

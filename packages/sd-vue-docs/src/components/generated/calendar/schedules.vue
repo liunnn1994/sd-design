@@ -102,13 +102,13 @@
 
 <style lang="css">
   .sd-calendar__schedule.room--a {
-    background-color: rgba(59, 130, 246, 0.18);
+    background-color: rgba(var(--sd-blue-6), 0.18);
   }
   .sd-calendar__schedule.room--b {
-    background-color: rgba(16, 185, 129, 0.18);
+    background-color: rgba(var(--sd-green-6), 0.18);
   }
   .sd-calendar__schedule.room--c {
-    background-color: rgba(245, 158, 11, 0.18);
+    background-color: rgba(var(--sd-orange-6), 0.18);
   }
   .sd-calendar__schedule--heading {
     font-size: 14px;
@@ -116,55 +116,55 @@
   }
 
   .sd-calendar__special-hours.open-all-day {
-    background-color: rgba(99, 102, 241, 0.12);
+    background-color: rgba(var(--sd-purple-6), 0.12);
   }
   .sd-calendar__special-hours.open-morning {
-    background-color: rgba(250, 204, 21, 0.16);
+    background-color: rgba(var(--sd-gold-6), 0.16);
   }
   .sd-calendar__special-hours.open-half-day {
-    background-color: rgba(239, 68, 68, 0.12);
+    background-color: rgba(var(--sd-red-6), 0.12);
   }
   .sd-calendar__special-hours.room-a-full {
-    background-color: rgba(59, 130, 246, 0.14);
+    background-color: rgba(var(--sd-blue-6), 0.14);
   }
   .sd-calendar__special-hours.room-c-am {
-    background-color: rgba(245, 158, 11, 0.16);
+    background-color: rgba(var(--sd-orange-6), 0.16);
   }
   .sd-calendar__special-hours.room-c-pm {
-    background-color: rgba(245, 158, 11, 0.08);
+    background-color: rgba(var(--sd-orange-6), 0.08);
   }
   .sd-calendar__special-hours.room-b-am {
-    background-color: rgba(16, 185, 129, 0.14);
+    background-color: rgba(var(--sd-green-6), 0.14);
   }
 
   .sd-calendar__event.event-meeting {
-    background-color: rgba(59, 130, 246, 0.78);
-    border-color: rgba(59, 130, 246, 0.55);
-    color: #fff;
+    background-color: rgb(var(--sd-blue-2));
+    border-color: rgb(var(--sd-blue-4));
+    color: var(--sd-color-text-1);
   }
   .sd-calendar__event.event-review {
-    background-color: rgba(99, 102, 241, 0.78);
-    border-color: rgba(99, 102, 241, 0.55);
-    color: #fff;
+    background-color: rgb(var(--sd-purple-2));
+    border-color: rgb(var(--sd-purple-4));
+    color: var(--sd-color-text-1);
   }
   .sd-calendar__event.event-design {
-    background-color: rgba(16, 185, 129, 0.78);
-    border-color: rgba(16, 185, 129, 0.55);
-    color: #fff;
+    background-color: rgb(var(--sd-green-2));
+    border-color: rgb(var(--sd-green-4));
+    color: var(--sd-color-text-1);
   }
   .sd-calendar__event.event-standup {
-    background-color: rgba(20, 184, 166, 0.78);
-    border-color: rgba(20, 184, 166, 0.55);
-    color: #fff;
+    background-color: rgb(var(--sd-cyan-2));
+    border-color: rgb(var(--sd-cyan-4));
+    color: var(--sd-color-text-1);
   }
   .sd-calendar__event.event-private {
-    background-color: rgba(245, 158, 11, 0.78);
-    border-color: rgba(245, 158, 11, 0.55);
-    color: #fff;
+    background-color: rgb(var(--sd-orange-2));
+    border-color: rgb(var(--sd-orange-4));
+    color: var(--sd-color-text-1);
   }
   .sd-calendar__event.event-demo {
-    background-color: rgba(239, 68, 68, 0.78);
-    border-color: rgba(239, 68, 68, 0.55);
-    color: #fff;
+    background-color: rgb(var(--sd-red-2));
+    border-color: rgb(var(--sd-red-4));
+    color: var(--sd-color-text-1);
   }
 </style>

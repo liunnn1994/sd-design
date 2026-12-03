@@ -21,7 +21,7 @@
         );
         expect(transfer.getData('event')).to.contain('Move me');
       });
-  const dropOn = (id: string, index = 2) =>
+  const dropOn = (id: string, index = 2, expectedPreview?: string) =>
     cy
       .get(`[data-testid="${id}"] .sd-calendar__body > .sd-calendar__cell`)
       .eq(index)
@@ -38,6 +38,11 @@
         };
         element.dispatchEvent(new win.DragEvent('dragenter', options));
         element.dispatchEvent(new win.DragEvent('dragover', options));
+        if (expectedPreview) {
+          expect(element.querySelector('.sd-calendar__drop-preview')?.textContent).to.equal(
+            expectedPreview,
+          );
+        }
         element.dispatchEvent(new win.DragEvent('drop', options));
         source.dispatchEvent(
           new win.DragEvent('dragend', { bubbles: true, dataTransfer: transfer }),
@@ -47,16 +52,95 @@
     beforeEach(() => cy.visit('/calendar.html?fixture=drag'));
     it('moves an event to another day with metadata and duration updated', () => {
       startDrag();
-      dropOn('source');
+      dropOn('source', 2, '11:00 – 12:00');
       cy.get('[data-testid="source"] [data-testid="drag-events"]').should(
         'have.text',
         'Move me:2026-11-04 11:00-12:00',
       );
       cy.get('[data-testid="source"] [data-testid="drag-count"]').should('have.text', '1');
+      cy.get('[data-testid="source"] .sd-calendar__event-settlement').should(
+        'have.css',
+        'color',
+        'rgba(27, 130, 75, 0.2)',
+      );
       cy.get('[data-testid="source"] [data-testid="drag-log"]')
         .should('contain.text', 'event-drag-start')
         .and('contain.text', 'event-drag-end')
         .and('contain.text', 'event-dropped');
+      cy.get('.sd-calendar__drop-preview').should('not.exist');
+      cy.get('[data-testid="source"]').contains('button', 'Undo').click();
+      cy.get('[data-testid="source"] [data-testid="drag-events"]').should(
+        'have.text',
+        'Move me:2026-11-03 10:00-11:00',
+      );
+    });
+    it('previews overlap without changing whether the drop may be accepted', () => {
+      cy.get('[data-testid="target"]').contains('button', 'Show conflict').click();
+      cy.get('[data-testid="target"] [data-testid="drag-events"]').should(
+        'contain.text',
+        'Existing',
+      );
+      startDrag();
+      dropOn('target', 2, '11:00 – 12:00 · Overlapping event');
+      cy.get('.sd-calendar__drop-preview').should('not.exist');
+      cy.get('[data-testid="target"] [data-testid="drag-count"]').should('have.text', '2');
+    });
+    for (const horizontal of [true, false]) {
+      it(
+        horizontal
+          ? 'aligns the RTL horizontal preview with the actual drop'
+          : 'fits the exact duration of a short preview at the end of the grid',
+        () => {
+          cy.visit(`/calendar.html?fixture=drag&${horizontal ? 'rtl' : 'short'}`);
+          startDrag();
+          const time = horizontal ? '11:00 – 12:00' : '13:45 – 14:00';
+          cy.get('[data-testid="target"] .sd-calendar__body > .sd-calendar__cell')
+            .eq(2)
+            .then(([cell]) => {
+              const win = cell.ownerDocument.defaultView!;
+              const rect = cell.getBoundingClientRect();
+              const options = {
+                bubbles: true,
+                cancelable: true,
+                dataTransfer: transfer,
+                clientX: rect.left + cell.clientWidth * (horizontal ? 0.4 : 0.5),
+                clientY: rect.top + cell.clientHeight * (horizontal ? 0.5 : 0.95),
+              };
+              cell.dispatchEvent(new win.DragEvent('dragover', options));
+              const preview = cell.querySelector('.sd-calendar__drop-preview')!;
+              expect(preview.textContent).to.equal(time);
+              const bounds = preview.getBoundingClientRect();
+              if (horizontal) {
+                expect(bounds.left, 'physical preview start').to.be.closeTo(options.clientX, 1);
+                expect(bounds.width).to.be.closeTo(cell.clientWidth * 0.2, 1);
+              } else {
+                expect(bounds.height, '15-minute outline').to.be.closeTo(
+                  cell.clientHeight * 0.05,
+                  1,
+                );
+                expect(bounds.bottom).to.be.closeTo(rect.bottom, 1);
+              }
+              cell.dispatchEvent(new win.DragEvent('drop', options));
+              source.dispatchEvent(
+                new win.DragEvent('dragend', { bubbles: true, dataTransfer: transfer }),
+              );
+            });
+          cy.get('[data-testid="target"] [data-testid="drag-events"]').should(
+            'have.text',
+            `Move me:2026-11-04 ${time.replace(' – ', '-')}`,
+          );
+        },
+      );
+    }
+    it('previews unavailable time and keeps the event at its original location', () => {
+      cy.get('[data-testid="target"]').contains('button', 'Block target time').click();
+      startDrag();
+      dropOn('target', 2, '11:00 – 12:00 · Unavailable time');
+      cy.get('.sd-calendar__drop-preview').should('not.exist');
+      cy.get('[data-testid="source"] [data-testid="drag-events"]').should(
+        'have.text',
+        'Move me:2026-11-03 10:00-11:00',
+      );
     });
     it('moves between real event stores without requiring deletion permission', () => {
       startDrag();

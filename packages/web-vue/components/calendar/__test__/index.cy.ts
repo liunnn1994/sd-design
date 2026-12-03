@@ -23,12 +23,13 @@ describe('Calendar', () => {
     cy.get('.calendar-header-slot').should('contain.text', '自定义头部');
   });
 
-  it('renders overlap stack classes when stackEvents is enabled', () => {
+  it('renders overlap stacks and raises the card being resized above its neighbors', () => {
     cy.mount(Calendar, {
       props: {
         view: 'week',
         viewDate: '2025-01-08',
         stackEvents: true,
+        editableEvents: { resize: true },
         events: overlapEvents,
         timeFrom: 9 * 60,
         timeTo: 18 * 60,
@@ -44,6 +45,23 @@ describe('Calendar', () => {
         $body.find('.sd-calendar__event--stack-2-2').length > 0;
       expect(hasStack, 'expected a stack-N-M class on an event').to.equal(true);
     });
+    cy.get('.sd-calendar__event-resizer').first().trigger('pointerdown', {
+      eventConstructor: 'PointerEvent',
+      isPrimary: true,
+      button: 0,
+      force: true,
+    });
+    cy.get('.sd-calendar__event--resizing').should(($resizing) => {
+      const card = $resizing[0];
+      const win = card.ownerDocument.defaultView!;
+      const other = card.parentElement!.querySelector(
+        '.sd-calendar__event:not(.sd-calendar__event--resizing)',
+      )!;
+      expect(Number(win.getComputedStyle(card).zIndex)).to.be.greaterThan(
+        Number(win.getComputedStyle(other).zIndex),
+      );
+    });
+    cy.document().trigger('pointerup', { eventConstructor: 'PointerEvent' });
   });
 
   describe('views & navigation', () => {
@@ -53,9 +71,11 @@ describe('Calendar', () => {
       });
       cy.get('.sd-calendar').should('have.class', 'sd-calendar--week-view');
       cy.get('.sd-calendar__view-button').should('have.length', 6);
+      cy.get('.sd-calendar__view-button[aria-pressed="true"]').should('have.text', 'Week');
       // Buttons are ordered: day, days, week, month, year, years.
       cy.get('.sd-calendar__view-button').eq(3).click();
       cy.get('.sd-calendar').should('have.class', 'sd-calendar--month-view');
+      cy.get('.sd-calendar__view-button[aria-pressed="true"]').should('have.text', 'Month');
       cy.get('@vue').should(({ wrapper }) => {
         expect(wrapper.emitted('update:view')).to.deep.equal([['month']]);
         const payload = wrapper.emitted('view-change').pop()[0];
@@ -377,7 +397,7 @@ describe('Calendar', () => {
   });
 
   describe('editable events', () => {
-    it('creates an event by dragging on a cell when editableEvents is on', () => {
+    it('creates an event by dragging and undoes it after a confirmed save', () => {
       // The minutes are derived from the real cell height at drag time.
       const dragTimes = { startMinutes: 0, endMinutes: 0 };
       cy.mount(Calendar, {
@@ -431,7 +451,8 @@ describe('Calendar', () => {
       cy.get('.sd-calendar__event').should('exist');
       cy.get('@vue').should(({ wrapper }) => {
         expect(wrapper.emitted('event-created')).to.have.length(1);
-        const ev = wrapper.emitted('event-created')[0][0];
+        const [ev, confirmSaved] = wrapper.emitted('event-created')[0];
+        expect(confirmSaved).to.be.a('function');
         // The component computes minutes through its own float percentage pipeline, which can
         // land one minute off the derivation here at rounding boundaries: allow +/- 2 minutes.
         expect(ev.start.getHours() * 60 + ev.start.getMinutes()).to.be.closeTo(
@@ -440,6 +461,24 @@ describe('Calendar', () => {
         );
         expect(ev.end.getHours() * 60 + ev.end.getMinutes()).to.be.closeTo(dragTimes.endMinutes, 2);
       });
+      cy.get('@vue').then(({ wrapper }) => {
+        const [draft, confirmSaved] = wrapper.emitted('event-created')[0];
+        confirmSaved.begin();
+        expect(wrapper.vm.view.canUndo).to.equal(false);
+        expect(wrapper.vm.view.undo()).to.equal(false);
+        const saved = confirmSaved.commit({
+          ...draft,
+          id: 'saved-meeting',
+          title: 'Saved meeting',
+        });
+        expect(wrapper.vm.view.canUndo).to.equal(false);
+        return wrapper.setProps({
+          events: [saved],
+        });
+      });
+      cy.get('.sd-calendar__event-title').should('have.text', 'Saved meeting');
+      cy.get('@vue').then(({ wrapper }) => expect(wrapper.vm.view.undo()).to.equal(true));
+      cy.get('.sd-calendar__event').should('not.exist');
     });
 
     it('shows the delete button on event double click and emits on deletion', () => {
@@ -455,8 +494,10 @@ describe('Calendar', () => {
       });
       // Events are absolutely positioned inside a scrollable grid: force the double click.
       cy.get('.sd-calendar__event').dblclick({ force: true });
-      cy.get('.sd-calendar__event-delete').should('exist');
-      cy.get('.sd-calendar__event-delete').should('have.text', 'Delete');
+      cy.get('button.sd-calendar__event-delete')
+        .should('have.attr', 'aria-label', 'Delete')
+        .and('have.css', 'width', '24px')
+        .and('have.css', 'height', '24px');
       cy.get('.sd-calendar__event-delete').click({ force: true });
       cy.get('.sd-calendar__event').should('not.exist');
       cy.get('@vue').should(({ wrapper }) => {

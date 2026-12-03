@@ -552,7 +552,7 @@ test('cell dragover/drop forward live cell identity and all-day state', (t) => {
   const e = new Event('dragover', { cancelable: true });
   state.listeners.dragover(e);
   assert.equal(e.defaultPrevented, true);
-  assert.deepEqual(over.mock.calls[0].arguments, [e, state.info]);
+  assert.deepEqual(over.mock.calls[0].arguments, [e, state.info, false]);
   state.props.allDay = true;
   state.listeners.drop(e);
   assert.deepEqual(drop.mock.calls[0].arguments, [e, state.info, true]);
