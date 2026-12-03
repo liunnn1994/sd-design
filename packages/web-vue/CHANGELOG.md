@@ -1,3 +1,11 @@
+## [8.2.2](https://github.com/liunnn1994/sd-design/compare/web-vue-v8.2.1...web-vue-v8.2.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **basic-crud-table:** restore pagination after a failed fetch ([158f5a7](https://github.com/liunnn1994/sd-design/commit/158f5a7115e36f02b53e8ad66b197abb18c43d01))
+* **switch:** associate switches with form labels ([f9de8df](https://github.com/liunnn1994/sd-design/commit/f9de8df3d652feabed568385ba1b8d09db253336))
+
 ## [8.2.1](https://github.com/liunnn1994/sd-design/compare/web-vue-v8.2.0...web-vue-v8.2.1) (2026-12-03)
 
 
