@@ -1,3 +1,10 @@
+## [8.2.1](https://github.com/liunnn1994/sd-design/compare/web-vue-v8.2.0...web-vue-v8.2.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **table:** keep headers on one line and scroll on overflow ([a967207](https://github.com/liunnn1994/sd-design/commit/a96720756f553e9b62a9242c61e8d7c8309b35ce))
+
 # [8.2.0](https://github.com/liunnn1994/sd-design/compare/web-vue-v8.1.0...web-vue-v8.2.0) (2026-12-03)
 
 
