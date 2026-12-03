@@ -107,6 +107,33 @@ describe('BasicCrudTable async boundaries', () => {
     cy.get('@vue').should(({ wrapper }) => expect(wrapper.vm.fetchData).to.deep.equal([rows[1]]));
   });
 
+  it('returns to the displayed page if the next page fails to load', () => {
+    const error = new Error('page unavailable');
+    const fetchTableApi = cy
+      .stub()
+      .onFirstCall()
+      .resolves({ data: [rows[0]], total: 2 })
+      .onSecondCall()
+      .rejects(error)
+      .onThirdCall()
+      .resolves({ data: [rows[1]], total: 2 });
+    const onError = cy.spy();
+    cy.mount(BasicCrudTable, {
+      props: { columns, fetchTableApi, onError, tableProps: { pagination: { pageSize: 1 } } },
+    });
+
+    cy.contains('[role="cell"]', 'First').should('be.visible');
+    cy.get('[aria-label="下一页"]').click();
+    cy.wrap(onError).should('have.been.calledWith', error);
+    cy.get('.sd-pagination-item-active').should('have.text', '1');
+    cy.contains('[role="cell"]', 'First').should('be.visible');
+
+    cy.get('[aria-label="下一页"]').click();
+    cy.wrap(fetchTableApi).should('have.been.calledWithMatch', { current: 2, pageSize: 1 });
+    cy.get('.sd-pagination-item-active').should('have.text', '2');
+    cy.contains('[role="cell"]', 'Second').should('be.visible');
+  });
+
   it('keeps loading while the newest request is pending and suppresses stale errors', () => {
     const oldRequest = deferred<unknown>();
     const latest = deferred<unknown>();

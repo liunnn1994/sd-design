@@ -20,6 +20,7 @@ function Fixture() {
   ]);
   const api = useRef<BasicCrudTableInstance<Person>>(null);
   const requests = useRef<((value: unknown) => void)[]>([]);
+  const failedPageOnce = useRef(false);
   const [requestCount, setRequestCount] = useState(0);
   const [lastParams, setLastParams] = useState('');
   const [events, setEvents] = useState<string[]>([]);
@@ -163,6 +164,10 @@ function Fixture() {
               setRequestCount((count) => count + 1);
               if (query.has('deferred'))
                 return await new Promise((resolve) => requests.current.push(resolve));
+              if (query.has('failed-page') && params.current === 2 && !failedPageOnce.current) {
+                failedPageOnce.current = true;
+                throw new Error('Page unavailable');
+              }
               const data = database.current.filter((row) =>
                 row.name.toLowerCase().includes(String(params.q ?? '').toLowerCase()),
               );

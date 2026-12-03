@@ -223,6 +223,30 @@ test('superseded API failure neither clears current loading nor emits an error',
   assert.deepEqual(f.state.tableData, [{ id: 2 }]);
   assert.equal(f.state.loading, false);
 });
+test('rejected pagination shows the page and page size of the retained rows', async () => {
+  const f = table();
+  const rows = [{ id: 1 }];
+  const failure = new Error('page unavailable');
+  f.props({ fetchTableApi: () => ({ data: rows, total: 80 }) });
+  await f.foundation.handleFetchData();
+
+  f.props({ fetchTableApi: () => Promise.reject(failure) });
+  await f.foundation.handlePageChange(4);
+  await f.foundation.handlePageSizeChange(10);
+
+  assert.equal(f.state.current, 3);
+  assert.equal(f.state.pageSize, 20);
+  assert.equal(f.state.tableData, rows);
+  assert.deepEqual(f.events.slice(-2), [
+    ['error', failure],
+    ['error', failure],
+  ]);
+
+  f.props({ fetchTableApi: () => ({ data: [{ id: 2 }], total: 80 }) });
+  await f.foundation.handlePageChange(4);
+  assert.equal(f.state.current, 4);
+  assert.deepEqual(f.state.tableData, [{ id: 2 }]);
+});
 test('superseding a pending transformer prevents stale publication', async () => {
   const f = table(),
     transform = deferred<Row[]>();

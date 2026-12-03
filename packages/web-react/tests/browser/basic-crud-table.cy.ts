@@ -34,6 +34,18 @@ describe('React BasicCrudTable integrated view', () => {
     cy.contains('button', 'Read instance').click();
     cy.get('[data-testid="instance"]').should('contain.text', '"name":"Gamma"');
   });
+  it('retains the displayed page after a failed pagination request', () => {
+    cy.visit('/basic-crud-table.html?failed-page');
+    firstRow().should('contain.text', 'Alpha');
+    cy.get('.sd-pagination-item').contains('2').click();
+    cy.get('[data-testid="events"]').should('contain.text', 'Page unavailable');
+    cy.get('[aria-current="page"]').should('have.text', '1');
+    firstRow().should('contain.text', 'Alpha');
+
+    cy.get('.sd-pagination-item').contains('2').click();
+    cy.get('[aria-current="page"]').should('have.text', '2');
+    firstRow().should('contain.text', 'Beta');
+  });
   it('sorts remotely and separates toolbar-only, table-only and complete resets', () => {
     cy.visit('/basic-crud-table.html');
     firstRow().should('contain.text', 'Alpha');

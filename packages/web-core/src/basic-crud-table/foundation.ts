@@ -76,6 +76,7 @@ export function createBasicCrudTableFoundation<Row extends Record<string, unknow
   },
 ) {
   let fetchRequestId = 0;
+  let displayedPagination = { current: state.current, pageSize: state.pageSize };
   function isObjectResult(value: unknown): value is Exclude<BasicCrudTableDataResult<Row>, Row[]> {
     return (
       !!value && typeof value === 'object' && Array.isArray((value as { data?: unknown }).data)
@@ -92,6 +93,7 @@ export function createBasicCrudTableFoundation<Row extends Record<string, unknow
   async function handleFetchData(fetchParams: UnknownRecord = state.params) {
     if (isNil(state.props.fetchTableApi)) return;
     const requestId = ++fetchRequestId;
+    const requestedPagination = { current: state.current, pageSize: state.pageSize };
     state.loading = true;
     try {
       const requestParams = state.props.fetchExcludeEmptyValues
@@ -111,9 +113,14 @@ export function createBasicCrudTableFoundation<Row extends Record<string, unknow
         state.tableData = result.data;
         state.total = result.total ?? result.count ?? result.data.length;
       } else return;
+      displayedPagination = requestedPagination;
       callbacks.tableFetched(state.tableData, result);
     } catch (error) {
-      if (requestId === fetchRequestId) callbacks.error(error);
+      if (requestId === fetchRequestId) {
+        state.current = displayedPagination.current;
+        state.pageSize = displayedPagination.pageSize;
+        callbacks.error(error);
+      }
     } finally {
       if (requestId === fetchRequestId) state.loading = false;
     }
