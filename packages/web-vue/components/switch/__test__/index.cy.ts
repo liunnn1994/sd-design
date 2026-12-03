@@ -1,5 +1,6 @@
 import { defineComponent, h, ref } from 'vue';
 
+import Form, { FormItem } from '../../form';
 import Switch from '../index';
 
 describe('Switch', () => {
@@ -20,6 +21,24 @@ describe('Switch', () => {
     cy.get('button').should('have.attr', 'aria-checked', 'true');
     cy.get('button').click();
     cy.get('button').should('have.attr', 'aria-checked', 'false');
+  });
+
+  it('associates the form label with the switch and toggles it on label click', () => {
+    cy.mount(
+      defineComponent({
+        setup: () => () =>
+          h(Form, { model: { enabled: false } }, () =>
+            h(FormItem, { field: 'enabled', label: 'Enable notifications' }, () => h(Switch)),
+          ),
+      }),
+    );
+
+    cy.contains('label', 'Enable notifications').should(($label) => {
+      const label = $label[0] as HTMLLabelElement;
+      expect(label.control).to.equal(label.ownerDocument.querySelector('[role="switch"]'));
+    });
+    cy.contains('label', 'Enable notifications').click();
+    cy.get('[role="switch"]').should('have.attr', 'aria-checked', 'true');
   });
 
   it('auto enters loading until the controlled modelValue updates', () => {

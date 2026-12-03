@@ -1,5 +1,6 @@
 <template>
   <button
+    :id="formItemCtx.fieldId"
     type="button"
     role="switch"
     :aria-checked="computedCheck"
@@ -231,7 +232,7 @@
   const { disabled, size, modelValue } = toRefs(props);
   const prefixCls = getPrefixCls('switch');
   const { mergedSize: configSize } = useSize(size);
-  const { mergedDisabled, mergedSize, eventHandlers } = useFormItem({
+  const { formItemCtx, mergedDisabled, mergedSize, eventHandlers } = useFormItem({
     disabled,
     size: configSize,
   });
