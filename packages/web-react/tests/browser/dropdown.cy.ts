@@ -27,8 +27,13 @@ describe('React dropdown', () => {
 
   it('focuses dropdown options, skips disabled items and selects zero values by keyboard', () => {
     cy.contains('button', '打开菜单测试').click();
-    cy.contains('[role="menuitem"]', '零值选项').should('be.focused').type('{uparrow}');
-    cy.contains('[role="menuitem"]', '更多操作').should('be.focused').type('{downarrow}');
+    cy.contains('[role="menuitem"]', '零值选项').should('be.focused');
+    cy.press('ArrowUp');
+    cy.contains('[role="menuitem"]', '更多操作')
+      .should('be.focused')
+      .and('have.css', 'outline-style', 'solid')
+      .and('have.css', 'outline-width', '2px')
+      .type('{downarrow}');
     cy.contains('[role="menuitem"]', '零值选项').should('be.focused').type('{downarrow}');
     cy.contains('[role="menuitem"]', '回退文本').should('be.focused').type('{downarrow}');
     cy.contains('[role="menuitem"]', '更多操作').should('be.focused').type('{home}');

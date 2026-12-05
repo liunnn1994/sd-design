@@ -224,8 +224,12 @@ describe('Dropdown', () => {
     cy.get('[role="menuitem"]').eq(0).focus();
     cy.get('[role="menuitem"]').eq(0).should('have.focus');
     // ArrowDown 跳过禁用项 → 第三项
-    cy.get('.sd-dropdown-list').trigger('keydown', { key: 'ArrowDown' });
-    cy.contains('[role="menuitem"]', 'Option 3').should('have.focus');
+    cy.press('ArrowDown');
+    cy.contains('[role="menuitem"]', 'Option 3')
+      .should('have.focus')
+      .and('have.css', 'outline-style', 'solid')
+      .and('have.css', 'outline-width', '2px');
+    cy.contains('[role="menuitem"]', 'Option 2').should('have.css', 'outline-style', 'none');
   });
 
   it('supports controlled popupVisible and emits update:popupVisible on trigger click', () => {

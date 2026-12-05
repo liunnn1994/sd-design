@@ -64,6 +64,11 @@ $dropdown-prefix-cls: string.unquote('#{theme.$prefix}-dropdown');
         background-color theme.$transition-duration-1 theme.$transition-timing-function-standard;
     }
 
+    &:not(#{&}-disabled):focus-visible {
+      outline: 2px solid rgb(var(#{theme.$sd-cssvars-prefix}-primary-6));
+      outline-offset: -2px;
+    }
+
     // disabled
     &-disabled {
       color: $dropdown-option-color-text_disabled;
