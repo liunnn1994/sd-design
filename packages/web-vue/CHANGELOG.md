@@ -1,3 +1,10 @@
+## [8.2.4](https://github.com/liunnn1994/sd-design/compare/web-vue-v8.2.3...web-vue-v8.2.4) (2026-12-05)
+
+
+### Bug Fixes
+
+* **dropdown:** show keyboard focus outline ([f593935](https://github.com/liunnn1994/sd-design/commit/f593935f6ca892780fd2d3e29d4595d29cc0c7c6))
+
 ## [8.2.3](https://github.com/liunnn1994/sd-design/compare/web-vue-v8.2.2...web-vue-v8.2.3) (2026-12-03)
 
 
