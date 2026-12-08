@@ -263,6 +263,21 @@ describe('Pagination', () => {
     });
   });
 
+  it('labels a custom current size and inserts it in numeric order', () => {
+    cy.mount(Pagination, {
+      props: { total: 100, pageSize: 7, showPageSize: true, pageSizeOptions: [20, 5, 10, 5] },
+    });
+    cy.get('.sd-pagination-options .sd-select-view').should('contain.text', '7 条/页').click();
+    cy.get<HTMLElement>('.sd-select-option:visible').should(($options) => {
+      expect([...$options].map((option) => option.innerText.trim())).to.deep.equal([
+        '5 条/页',
+        '7 条/页',
+        '10 条/页',
+        '20 条/页',
+      ]);
+    });
+  });
+
   it('changing the page size emits pageSize events and keeps the first item visible', () => {
     cy.mount(Pagination, {
       props: { total: 100, defaultCurrent: 3, showPageSize: true },

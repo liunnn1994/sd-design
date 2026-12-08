@@ -546,12 +546,17 @@ export function Select(props: SelectProps) {
       </Tag>
     );
   };
+  const listboxAttrs = {
+    'id': virtualProps?.listAttrs?.id || `${prefix}-listbox-${uid}`,
+    'aria-multiselectable': multiple || undefined,
+  };
   const popupContent = (
     <SelectDropdown
       ref={dropdown}
       loading={loading}
       spinProps={{ ...config.selectSpinProps, ...spinProps }}
       empty={validInfos.length === 0}
+      listAttrs={listboxAttrs}
       scrollbar={scrollbar}
       header={header}
       footer={footer}
@@ -562,7 +567,12 @@ export function Select(props: SelectProps) {
       onReachBottom={onDropdownReachBottom}
       virtualList={
         virtualProps && (
-          <VirtualList {...virtualProps} ref={virtual} items={valid}>
+          <VirtualList
+            {...virtualProps}
+            ref={virtual}
+            items={valid}
+            listAttrs={{ ...virtualProps.listAttrs, ...listboxAttrs, role: 'listbox' }}
+          >
             {({ item }) => render(item)}
           </VirtualList>
         )
@@ -643,6 +653,8 @@ export function Select(props: SelectProps) {
                 inputAttrs={{
                   'role': 'combobox',
                   'aria-expanded': visible,
+                  'aria-controls':
+                    visible && !loading && validInfos.length > 0 ? listboxAttrs.id : undefined,
                   'aria-autocomplete': mergedSearch ? 'list' : 'none',
                   'aria-activedescendant': local.current.active
                     ? optionId(local.current.active)

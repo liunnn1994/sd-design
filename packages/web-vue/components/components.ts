@@ -154,6 +154,7 @@ declare module 'vue' {
     SdStep: SDVue['Step'];
     SdSwitch: SDVue['Switch'];
     SdTable: SDVue['Table'];
+    SdTableV2: SDVue['TableV2'];
     SdThead: SDVue['Thead'];
     SdTd: SDVue['Td'];
     SdTh: SDVue['Th'];

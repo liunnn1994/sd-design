@@ -3,6 +3,17 @@ import { defineComponent, h } from 'vue';
 import Progress from '../index';
 
 describe('Progress render boundaries', () => {
+  // Cypress Author, 2026-12-04
+  it('renders a repeating fraction without a numeric boundary warning', () => {
+    cy.window().then((win) => {
+      cy.spy(win.console, 'warn').as('warn');
+    });
+    cy.mount(Progress, { props: { percent: 7 / 9 } });
+    cy.get('[role="progressbar"]').should('have.attr', 'aria-valuenow', '77.77777777777779');
+    cy.contains('77.77777777777779%').should('be.visible');
+    cy.get('@warn').should('not.have.been.calledWithMatch', /beyond boundary/);
+  });
+
   it('gives separate circle gradients unique ids and references', () => {
     cy.mount(
       defineComponent({

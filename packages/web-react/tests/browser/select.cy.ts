@@ -31,6 +31,11 @@ describe('React Select', () => {
     cy.get('.sd-select-dropdown:visible').should(($el) =>
       expect($el[0].getBoundingClientRect().width).to.be.closeTo(180, 1),
     );
+    cy.get('.sd-select-dropdown:visible [role="listbox"]')
+      .should('have.attr', 'id')
+      .then((id) => {
+        cy.get('[data-testid="select-class-width"] input').should('have.attr', 'aria-controls', id);
+      });
   });
 
   it('removes background, border and shadow in both single and multiple mode', () => {
@@ -335,7 +340,11 @@ describe('React Select', () => {
 
   it('opens virtual selections at the active row and inherits loading and empty renderers', () => {
     cy.get('[data-testid="select-virtual"]').click();
-    cy.get('[data-testid="select-virtual"] input');
+    cy.get('.sd-select-dropdown:visible [role="listbox"]')
+      .should('have.attr', 'id')
+      .then((id) => {
+        cy.get('[data-testid="select-virtual"] input').should('have.attr', 'aria-controls', id);
+      });
     cy.contains('.sd-select-dropdown:visible [role="option"]', 'Choice 400')
       .should('be.visible')
       .should('have.attr', 'aria-selected', 'true');
@@ -356,6 +365,7 @@ describe('React Select', () => {
     cy.contains('.sd-select-dropdown:visible', 'Empty header').should('be.visible');
     cy.contains('.sd-select-dropdown:visible', 'Empty footer').should('be.visible');
     cy.get('.sd-select-dropdown:visible .sd-virtual-list').should('not.exist');
+    cy.get('[data-testid="select-provider-empty"] input').should('not.have.attr', 'aria-controls');
   });
 
   it('validates Select FormItem after value changes and clears the error on selection', () => {

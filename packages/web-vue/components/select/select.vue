@@ -63,6 +63,7 @@
           :spin-props="mergedSpinProps"
           :empty="validOptionInfos.length === 0"
           :virtual-list="Boolean(resolvedVirtualListProps)"
+          :list-attrs="listboxAttrs"
           :scrollbar="props.scrollbar"
           :show-header-on-empty="props.showHeaderOnEmpty"
           :show-footer-on-empty="props.showFooterOnEmpty"
@@ -79,6 +80,11 @@
               v-bind="resolvedVirtualListProps"
               ref="virtualListRef"
               :items="validOptions"
+              :list-attrs="{
+                ...resolvedVirtualListProps?.listAttrs,
+                ...listboxAttrs,
+                role: 'listbox',
+              }"
             >
               <template #item="{ item }">
                 <ReuseOption :option-info="item" />
@@ -686,6 +692,16 @@
   // 避免同页多个 sd-select 选项 key 相同时产生重复 id / 错误的 aria-activedescendant 解析。
   const optionInstanceUid = getCurrentInstance()!.uid;
   const optionId = (key: string) => `${optionPrefixCls}-${optionInstanceUid}-${key}`;
+  const listboxAttrs = computed(() => {
+    const customId = resolvedVirtualListProps.value?.listAttrs?.id;
+    return {
+      'id':
+        typeof customId === 'string' && customId
+          ? customId
+          : `${prefixCls}-listbox-${optionInstanceUid}`,
+      'aria-multiselectable': props.multiple || undefined,
+    };
+  });
 
   const isOptionVisible = (optionInfo: SelectOptionInfo) =>
     isValidOption(optionInfo, {
@@ -752,6 +768,10 @@
   const comboboxInputAttrs = computed<Record<string, unknown>>(() => ({
     'role': 'combobox',
     'aria-expanded': computedPopupVisible.value,
+    'aria-controls':
+      computedPopupVisible.value && !props.loading && validOptionInfos.value.length > 0
+        ? listboxAttrs.value.id
+        : undefined,
     'aria-autocomplete': mergedAllowSearch.value ? 'list' : 'none',
     'aria-activedescendant': activeKey.value ? optionId(activeKey.value) : undefined,
   }));

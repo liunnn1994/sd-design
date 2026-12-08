@@ -273,6 +273,14 @@ test('Progress line keeps unbounded widths, exact displayed percentages and grad
   assert.equal(model.getBarStyle().width, '-20%');
 });
 
+test('Progress converts fractional and scientific notation values without integer overflow warnings', (t) => {
+  const warn = t.mock.method(console, 'warn');
+  assert.equal(getProgressText(7 / 9), '77.77777777777779%');
+  assert.equal(getProgressPercent(1e-22), 1e-20);
+  assert.equal(getProgressPercent(-1.5), -150);
+  assert.equal(warn.mock.callCount(), 0);
+});
+
 test('Progress line strokes override each size default until the explicit width is removed', () => {
   for (const [size, height] of [
     ['small', '3px'],

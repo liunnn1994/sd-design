@@ -1,6 +1,23 @@
 describe('React progress', () => {
   beforeEach(() => cy.visit('/progress.html'));
 
+  // Cypress Author, 2026-12-04
+  it('renders a repeating fraction without a numeric boundary warning', () => {
+    cy.window().then((win) => {
+      cy.spy(win.console, 'warn').as('warn');
+    });
+    cy.contains('button', 'Mount Progress').click();
+    cy.contains('button', 'Set repeating fraction').click();
+    const line = '[data-testid="progress-line"]';
+    cy.get(`${line} [role="progressbar"]`).should(
+      'have.attr',
+      'aria-valuenow',
+      '77.77777777777779',
+    );
+    cy.get(`${line} .sd-progress-line-text`).should('have.text', '77.77777777777779%');
+    cy.get('@warn').should('not.have.been.calledWithMatch', /beyond boundary/);
+  });
+
   it('renders Progress line dimensions, gradients, animation, custom text and native refs', () => {
     cy.contains('button', 'Mount Progress').click();
     cy.get('[data-testid="progress-line"] [role="progressbar"]').should(

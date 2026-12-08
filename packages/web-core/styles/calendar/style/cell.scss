@@ -117,6 +117,12 @@ $calendar-css-prefix: string.unquote('--#{theme.$prefix}-calendar');
   height: 0;
   border-color: rgb(255 0 0 / 60%);
   border-top: 1px solid;
+  pointer-events: none;
+
+  // Custom current-time content can still contain interactive controls.
+  > * {
+    pointer-events: auto;
+  }
 
   &::before {
     position: absolute;
@@ -132,7 +138,7 @@ $calendar-css-prefix: string.unquote('--#{theme.$prefix}-calendar');
     right: 1px;
     font-size: 10px;
     opacity: 0.7;
-    pointer-events: none; // Let interactions go through on events.
+    pointer-events: none;
   }
 }
 

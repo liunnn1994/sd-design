@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react';
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from 'react';
 
 import { createSelectDropdownFoundation } from '@sdata/web-core/select/dropdown';
 import { useImperativeHandle, useRef, useState } from 'react';
@@ -20,6 +20,7 @@ export interface SelectDropdownProps {
   spinProps?: SpinProps;
   empty?: boolean;
   virtualList?: ReactNode;
+  listAttrs?: ComponentPropsWithoutRef<'ul'>;
   bottomOffset?: number;
   scrollbar?: boolean | ScrollbarProps;
   header?: ReactNode;
@@ -38,6 +39,7 @@ export function SelectDropdown({
   spinProps,
   empty,
   virtualList,
+  listAttrs,
   bottomOffset = 0,
   scrollbar = true,
   header,
@@ -117,7 +119,7 @@ export function SelectDropdown({
             foundation.handleScroll(event);
           }}
         >
-          <ul role="listbox" className={`${prefix}-list`}>
+          <ul {...listAttrs} role="listbox" className={`${prefix}-list`}>
             {children}
           </ul>
         </Scrollbar>

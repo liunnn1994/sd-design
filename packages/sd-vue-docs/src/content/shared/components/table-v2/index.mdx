@@ -1,0 +1,177 @@
+---
+title: 表格 TableV2
+description: 基于 TanStack Table v9 的数据表格，提供排序、筛选、分组聚合、服务端分页和行虚拟滚动。
+---
+
+### 基本用法
+
+传入 `data` 和 `columns` 即可使用。用 `accessorKey` 读取字段，也可以用 `accessorFn` 计算列值。表格默认占满容器，未指定 `size` 的列自动分配剩余空间。表头默认单行显示，溢出时使用 Ellipsis，悬停可查看完整内容。设置 `meta.headerWrap` 允许表头换行，设置 `meta.ellipsis` 截断数据单元格。
+
+<Demo id="table-v2/basic" />
+
+### 单元格中的组件
+
+通过列定义的 `cell` 渲染 Link、Tag 和 Progress。点击「查看」打开当前行的 Popover 备注。状态筛选和进度排序使用原始列值，标签颜色和进度条只负责显示。
+
+<Demo id="table-v2/cell-components" />
+
+### 行内编辑与弹窗操作
+
+在 Input 中改任务名，通过 Switch 启停任务。点击「改配额」，在 Modal 中输入工时并保存，当前行的 NumberFlow 会更新。删除前会显示 Popconfirm，可以用「恢复示例数据」重试。
+
+<Demo id="table-v2/editing" />
+
+### 排序、筛选与行操作
+
+在列上开启 `enableSorting` 和 `enableColumnFilter`，可使用表头自带的排序按钮和筛选弹层。按住 Shift 点击排序按钮可追加排序条件。默认筛选列出当前列的数据值，可搜索选项、全选当前结果或多选，点击确定后应用。使用自定义 `filterFn` 时可自定义筛选内容。选择列支持本页全选，也可以通过 `rowSelection="radio"` 切换为单选。通过 `rowKey` 指定稳定的业务主键，确保替换数据后仍能识别同一条记录。
+
+<Demo id="table-v2/interactive" />
+
+### 全表搜索与自定义筛选
+
+在搜索框输入「研发」可跨列搜索。打开「项目数量」的筛选菜单，勾选「至少 3 个项目」可进一步缩小结果。列使用 `filterFn: 'inNumberRange'`，自定义复选框通过 `column.setFilterValue` 写入区间，取消勾选即可清除该列条件。
+
+<Demo id="table-v2/filter" />
+
+### 行单选与选中状态
+
+使用 `rowSelection="radio"` 启用单选，通过 `options.enableRowSelection` 禁止选择设计团队成员。工具栏通过实例读取选中行并提供清空操作。
+
+<Demo id="table-v2/selection" />
+
+### 树形数据
+
+点击「文档站」左侧的展开按钮查看子任务。开启 `expandable`，通过 `options.getSubRows` 返回子行，并为每一级数据提供稳定的 `rowKey`。
+
+<Demo id="table-v2/tree" />
+
+### 数据分组与聚合
+
+点击分组名称可展开成员明细，也可通过工具栏恢复普通列表。用 `initialState.grouping` 设置初始分组，`aggregationFn` 对组内记录计数或求和，`aggregatedCell` 自定义聚合结果的显示。点击「追加研发项目」可同时查看分组小计和 NumberFlow 总数更新。
+
+<Demo id="table-v2/grouping" />
+
+### 列拖拽排序与显隐
+
+启用 `columnDraggable` 后，按住表头的六点手柄拖动，蓝线提示插入位置，松手时表头、数据和表尾一起移动。也可以聚焦手柄，按 Alt + ← 或 Alt + → 移动。分组表头内的列在同组重排，固定列在各自的固定区内重排。
+
+工具栏可将项目列移到首位、切换团队列的显隐或恢复默认设置。使用 `options.state.columnOrder` 和 `options.onColumnOrderChange` 可受控管理普通列顺序。固定区内的顺序由 `columnPinning` 状态管理。
+
+<Demo id="table-v2/columns" />
+
+### 固定表头与左右列
+
+横向滚动时，编号和状态列分别固定在两侧，边缘阴影提示后方还有滚动内容。纵向滚动时，表头保持可见。实例也支持通过 `column.pin('start')` 或 `column.pin('end')` 动态固定列。
+
+<Demo id="table-v2/pinning" />
+
+### 行置顶与置底
+
+将李明置顶或置底，再滚动表格观察固定行。用 `row.pin('top')` 固定在表头下方，`row.pin('bottom')` 固定在视口底边，`row.pin(false)` 恢复原有顺序。
+
+<Demo id="table-v2/row-pinning" />
+
+### 拖拽行排序
+
+按住六点手柄拖动，蓝线提示松手后的插入位置。鼠标靠近滚动视口的上下边缘时可继续滚动，移到目标行后松手。聚焦手柄也可按 Alt + ↑ 或 Alt + ↓ 移动行。设置稳定的 `rowKey`，并把回调提供的新顺序写回数据。
+
+同一父行下的子行可以相互重排。清除列排序和分组后可恢复手动排序，已固定的行由固定状态决定位置。
+
+<Demo id="table-v2/drag-sort" />
+
+### 分组表头与受控分页
+
+列定义可嵌套以生成分组表头，`footer` 用于渲染表尾。示例使用 `options.state.pagination` 和 `options.onPaginationChange` 由外部管理当前页，并通过 `initialState.columnPinning` 固定首列。需要从服务端读取数据时，可以分别开启 `manualPagination`、`manualSorting`、`manualFiltering`。服务端分页时将总条数传给 `options.rowCount`。
+
+<Demo id="table-v2/controlled" />
+
+### 服务端分页、排序与搜索
+
+示例用内存数据模拟接口。更改页码、排序或搜索条件后，表格进入加载状态，响应返回当前页和匹配总数。启用 `manualPagination`、`manualSorting` 和 `manualFiltering` 后，表格使用传入的结果和 `rowCount`。修改搜索或排序时从第一页重新开始。
+
+<Demo id="table-v2/manual" />
+
+### 合并单元格与选区
+
+设置 `spanRows` 可合并相邻且值相同的单元格，设置 `spanColumns` 可指定横向跨度。通过 `options.enableCellSelection` 开启选区后，可以用鼠标拖选，或用方向键移动、Shift 加方向键扩展选区。
+
+<Demo id="table-v2/cells" />
+
+### 尺寸、边框与列宽
+
+这个示例使用小尺寸、斑马纹和单元格边框。拖动表头右侧的手柄调整列宽，双击恢复，也可以聚焦手柄后用左右方向键调整。表头换行和单元格省略可分别配置。工具栏按钮可切换加载状态。
+
+<Demo id="table-v2/appearance" />
+
+### 大数据行虚拟滚动
+
+滚动浏览 10,000 条工单。拖动六点手柄可重排行或列。拖动表头右侧分隔线可调整列宽，双击可恢复默认宽度。也可以展开子工单、勾选行、选择单元格、按状态筛选或按编号排序。团队列紧跟工单名称时，父工单名称横向合并。同一工单下相邻子行的团队名纵向合并。
+
+示例使用稳定的 `rowKey` 和 `options.autoResetExpanded: false`，让每个工单在拖拽换序后保留原来的展开或折叠状态。
+
+用 `scroll.y` 设置滚动区域高度，`virtualListProps.itemSize` 设置固定行高，`overscan` 设置预渲染行数。表格对完整的行模型排序和筛选，渲染窗口会保留与可见行相交的完整合并区间。使用可变高度的详情渲染时，表格使用完整渲染。
+
+<Demo id="table-v2/virtual" />
+
+## API
+
+| 属性 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `data` | 原始行数据。刷新时传入新的数组引用 | `readonly T[]` | 必填 |
+| `columns` | TanStack 列定义，支持 `header`、`cell`、`footer` 和嵌套列 | `readonly TableV2Column<T>[]` | 必填 |
+| `rowKey` | 行标识字段或返回唯一字符串的函数 | `keyof T \| (row, index) => string` | TanStack 行索引 |
+| `options` | TanStack 表格选项，包括初始状态、受控状态及对应回调 | `TableV2Options<T>` | — |
+| `pagination` | 展示分页控件和启用客户端分页 | `boolean` | `true` |
+| `rowSelection` | 多选或单选 | `boolean \| 'radio'` | `false` |
+| `expandable` | 展示展开列。树形数据通过 `options.getSubRows` 获取子行 | `boolean` | 提供详情渲染时开启 |
+| `draggable` | 启用拖拽手柄。对象可设置手柄列的标题和宽度 | `boolean \| TableV2Draggable` | `false` |
+| `columnDraggable` | 启用表头的列拖拽手柄，支持 Alt + ← 或 Alt + → 移动 | `boolean` | `false` |
+| `columnResizable` | 调整列宽，手柄支持拖动、左右方向键及双击重置 | `boolean` | `false` |
+| `stickyHeader` | 在表格滚动区域中固定表头 | `boolean` | 设置 `scroll.y` 时开启 |
+| `scroll` | 表格最小宽度和滚动区域最大高度，数字以像素计。剩余宽度无法分给其他列时，表格仍保持最小宽度，末尾固定列仍贴住滚动区域边缘 | `{ x?: number \| string; y?: number \| string }` | — |
+| `virtualListProps` | 固定行高虚拟滚动。需设置 `scroll.y`，行高至少 32px，预渲染行数默认 5 | `{ itemSize: number; overscan?: number }` | — |
+| `bordered` | 边框，可分别设置外边框、表头和表体 | `boolean \| { wrapper?, cell?, headerCell?, bodyCell? }` | `true` |
+| `hoverable` / `stripe` | 行悬停效果和斑马纹 | `boolean` | `true` / `false` |
+| `size` | 表格尺寸 | `'mini' \| 'small' \| 'medium' \| 'large'` | `'large'` |
+| `loading` | 显示加载状态 | `boolean` | `false` |
+| `ariaLabel` | 表格和滚动区域的无障碍名称 | `string` | — |
+
+### 列定义
+
+通过 `createTableV2ColumnHelper<T>()` 可为访问器和渲染回调推导数据类型，再用 helper 的 `columns()` 组合不同值类型的列。列的 `meta.align` 设置对齐方式。为需要精确控制宽度的列设置 `size`、`minSize` 和 `maxSize`。
+
+通过 TanStack 实例访问 `setGlobalFilter`、`setColumnVisibility`、`setColumnOrder` 和 `setGrouping`。分组列可设置 `aggregationFn` 和 `aggregatedCell`。用 `options.initialState` 提供默认值，受控的状态项同时提供相应的 `on…Change` 回调。
+
+<Framework only="vue">
+
+### 插槽和实例
+
+| 插槽 | 参数 | 用法 |
+| --- | --- | --- |
+| `toolbar` | `{ table }` | 使用表格实例实现搜索、列显隐等工具 |
+| `filter` | `{ column: TableV2ColumnInstance<T> }` | 自定义列筛选弹层，可调用 `column.setFilterValue(value)` |
+| `expandedRow` | `{ row }` | 自定义展开详情，`row` 是原始数据 |
+| `empty` | — | 自定义空状态 |
+
+组件模板 ref 暴露 `table`，类型为 `TableV2Instance<T>`。
+
+`row-order-change` 事件返回 `TableV2RowOrderChange<T>`。顶层重排时将 `rows` 写回 `data`，子行重排时将它写回 `parent` 的子行。也可读取移动的 `row` 及其同层下标 `oldIndex`、`newIndex`。回调中的 `rows` 包含当前层的完整记录。
+
+</Framework>
+
+<Framework only="react">
+
+### 渲染属性
+
+| 渲染函数 | 参数 | 用法 |
+| --- | --- | --- |
+| `renderToolbar` | `table` | 使用表格实例实现搜索、列显隐等工具 |
+| `renderFilter` | `column: TableV2ColumnInstance<T>` | 自定义列筛选弹层，可调用 `column.setFilterValue(value)` |
+| `renderExpandedRow` | `row` | 自定义展开详情，`row` 是原始数据 |
+| `renderEmpty` | — | 自定义空状态 |
+
+组件 ref 提供 `TableV2Instance<T>`。
+
+`onRowOrderChange` 接收 `TableV2RowOrderChange<T>`。顶层重排时将 `rows` 写回 `data`，子行重排时将它写回 `parent` 的子行。也可读取移动的 `row` 及其同层下标 `oldIndex`、`newIndex`。回调中的 `rows` 包含当前层的完整记录。
+
+</Framework>

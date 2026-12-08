@@ -14,7 +14,9 @@
         .should(($el) => expect($el[0].style.left).to.equal('50%'));
       cy.get('.sd-calendar__cell-events-count').should('not.exist');
       cy.get('.sd-calendar__special-hours').should('have.text', 'Default hours');
-      cy.get('.sd-calendar__now-line').should('have.text', '11:30');
+      cy.get('.sd-calendar__now-line')
+        .should('have.text', '11:30')
+        .and('have.css', 'pointer-events', 'none');
       cy.contains('button', 'Month view').click();
       cy.get('.sd-calendar__cell-events-count').should('have.text', '2');
       cy.get('.sd-calendar__event').should('not.exist');

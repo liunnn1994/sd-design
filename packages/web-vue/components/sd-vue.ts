@@ -91,6 +91,7 @@ import Statistic, { Countdown } from './statistic';
 import Steps, { Step } from './steps';
 import Switch from './switch';
 import Table, { Thead, Td, Th, Tr, Tbody, TableColumn } from './table';
+import TableV2 from './table-v2';
 import Tabs, { TabPane } from './tabs';
 import Tag from './tag';
 import TagGroup from './tag-group';
@@ -143,6 +144,7 @@ const components: Record<string, Plugin> = {
   Popover,
   Statistic,
   Table,
+  TableV2,
   Tabs,
   Tag,
   TagGroup,

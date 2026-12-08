@@ -27,7 +27,7 @@ export function startDrag(selector: string) {
   cy.get('.sortable-fallback').should('exist');
 }
 
-export function moveDrag(selector: string, position = 0.5, end = true) {
+export function moveDrag(selector: string, position = 0.5, end = true, horizontal = 0.5) {
   cy.get(selector)
     .filter((_, element) => !element.closest('.sortable-fallback'))
     .last()
@@ -37,7 +37,7 @@ export function moveDrag(selector: string, position = 0.5, end = true) {
         getComputedStyle(element).display === 'contents' ? element.firstElementChild! : element
       ).getBoundingClientRect();
       const point = {
-        clientX: rect.left + rect.width / 2,
+        clientX: rect.left + rect.width * horizontal,
         clientY: rect.top + rect.height * position,
       };
       cy.document().trigger('pointermove', {

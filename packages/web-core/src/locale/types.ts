@@ -245,6 +245,14 @@ export interface SdLang {
     okText: string;
     resetText: string;
     scrollRegion?: string;
+    dragHandle?: string;
+    rowMoved?: string;
+    columnDragHandle?: string;
+    columnMoved?: string;
+    filterSearch?: string;
+    filterSelectAll?: string;
+    filterNoMatches?: string;
+    filterEmptyValue?: string;
   };
   upload: {
     start: string;

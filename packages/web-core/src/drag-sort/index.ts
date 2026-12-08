@@ -14,11 +14,13 @@ export function createDragSort(
   options: {
     draggable: string;
     handle: string;
+    scroll?: HTMLElement | false;
     onStart: (item: HTMLElement, event: DragEvent) => void;
     onOver: (item: HTMLElement | undefined, event: DragEvent) => void;
     onEnd: (event: DragEvent, cancelled: boolean) => void;
   },
 ) {
+  const scrollElement = options.scroll || undefined;
   let active = false;
   let fallbackElement: HTMLElement | null = null;
   let cancelled = false;
@@ -26,6 +28,7 @@ export function createDragSort(
   let restoreLayout: (() => void) | undefined;
   let lastEvent: DragEvent;
   let animationFrame = 0;
+  let scrollFrame = 0;
   const rowAnimations = new Set<Animation>();
   const originalEvent = (event: SortableEvent) =>
     (event as SortableEvent & { originalEvent: Event }).originalEvent;
@@ -102,6 +105,13 @@ export function createDragSort(
     }
   }
 
+  function refreshTarget() {
+    cancelAnimationFrame(scrollFrame);
+    scrollFrame = requestAnimationFrame(() => {
+      if (active) over(lastEvent);
+    });
+  }
+
   function cleanup() {
     if (active) document.body.removeAttribute(dragCursor);
     active = false;
@@ -112,6 +122,8 @@ export function createDragSort(
     document.removeEventListener('pointermove', over, true);
     document.removeEventListener('touchmove', over, true);
     document.removeEventListener('keydown', keydown, true);
+    scrollElement?.removeEventListener('scroll', refreshTarget);
+    cancelAnimationFrame(scrollFrame);
   }
 
   function measureRows() {
@@ -161,6 +173,7 @@ export function createDragSort(
     // A body-level clone survives recycling of the source virtual row.
     forceFallback: true,
     fallbackOnBody: true,
+    ...(options.scroll !== undefined && { scroll: options.scroll, bubbleScroll: false }),
     onMove: () => false,
     dragoverBubble: false,
     dropBubble: false,
@@ -177,6 +190,18 @@ export function createDragSort(
       document.body.setAttribute(dragCursor, '');
       window.getSelection()?.removeAllRanges();
       fallbackElement = document.querySelector<HTMLElement>('.sortable-fallback');
+      if (fallbackElement && getComputedStyle(event.item).display === 'table-row') {
+        const widths = Array.from(
+          event.item.children,
+          (cell) => cell.getBoundingClientRect().width,
+        );
+        fallbackElement.style.display = 'flex';
+        Array.from(fallbackElement.children).forEach((cell, index) => {
+          (cell as HTMLElement).style.flex = `0 0 ${widths[index]}px`;
+        });
+        fallbackElement.inert = true;
+        fallbackElement.setAttribute('aria-hidden', 'true');
+      }
       cancelled = false;
       lastEvent = dragEvent('dragstart', originalEvent(event));
       options.onStart(event.item, lastEvent);
@@ -184,6 +209,7 @@ export function createDragSort(
       document.addEventListener('pointermove', over, true);
       document.addEventListener('touchmove', over, { capture: true, passive: false });
       document.addEventListener('keydown', keydown, true);
+      scrollElement?.addEventListener('scroll', refreshTarget, { passive: true });
     },
     onEnd(event) {
       const release = originalEvent(event);
@@ -237,6 +263,7 @@ export function createDragSort(
   root.setAttribute(dragSortRoot, '');
   root.addEventListener('pointerdown', prepare, true);
   return {
+    animate: animateReorder,
     destroy() {
       root.removeEventListener('pointerdown', prepare, true);
       root.removeAttribute(dragSortRoot);

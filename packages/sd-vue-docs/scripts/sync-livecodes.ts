@@ -8,7 +8,7 @@ import { buildVueHtmlData } from './build-vue-html-data.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const version = 'v49';
-const preparedVersion = `${version}-docs-6`;
+const preparedVersion = `${version}-docs-7`;
 const checksum = 'e8ede45a372217283222f68ec0f0234d6d73524add88bb0b7a547f70d9fe9864';
 const archive = resolve(root, `node_modules/.cache/livecodes/${version}.tar.gz`);
 const destination = resolve(root, 'public/vendor/livecodes');
@@ -87,6 +87,20 @@ const initialModel = 'Ke(E,e.value,l(d,"monaco"))';
 if (!monacoCode.includes(initialModel)) throw new Error('LiveCodes Monaco model creation changed');
 // Preserve TSX when choosing the model's file extension; Monaco's language ID is only "typescript".
 await writeFile(monacoPath, monacoCode.replace(initialModel, 'Ke(E,e.value,d)'));
+const vueCompilerBundle = (await readdir(resolve(destination, 'livecodes'))).find((file) =>
+  /^lang-vue-compiler\..*\.js$/.test(file),
+);
+if (!vueCompilerBundle) throw new Error('LiveCodes Vue compiler bundle missing');
+const vueCompilerPath = resolve(destination, 'livecodes', vueCompilerBundle);
+const vueCompiler = await readFile(vueCompilerPath, 'utf8');
+const reverseVueBlocks = 'return o.replace(new RegExp(m,"g"),()=>p.pop()||"")';
+if (!vueCompiler.includes(reverseVueBlocks))
+  throw new Error('LiveCodes Vue block handling changed');
+// The compiler collects replacements in source order. Keep scoped slot templates in place.
+await writeFile(
+  vueCompilerPath,
+  vueCompiler.replace(reverseVueBlocks, `p.reverse();${reverseVueBlocks}`),
+);
 await writeFile(
   resolve(destination, 'livecodes/sd-vue-language.js'),
   `import setupVue from 'https://cdn.jsdelivr.net/npm/@live-codes/monaco-languages@0.2.0/dist/vue.js';

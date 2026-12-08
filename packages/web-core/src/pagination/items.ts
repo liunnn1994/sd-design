@@ -90,8 +90,14 @@ export function createPageOptionsFoundation(
   onChange: (value: number) => void,
 ) {
   const getModelValue = () => state.pageSize ?? undefined;
-  const getOptions = () =>
-    state.sizeOptions.map((value) => ({ value, label: `${value} ${countPerPage()}` }));
+  const getOptions = () => {
+    const sizes = new Set(state.sizeOptions.flat());
+    const current = getModelValue();
+    if (current !== undefined) sizes.add(current);
+    return [...sizes]
+      .sort((left, right) => left - right)
+      .map((value) => ({ value, label: `${value} ${countPerPage()}` }));
+  };
   const handleChange = (value: unknown) => {
     if (typeof value !== 'number') {
       return;

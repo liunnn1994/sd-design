@@ -29,6 +29,7 @@ export function ProgressFixture() {
           <button onClick={() => setPercent(percent === 1 ? 0.25 : 1)}>
             Toggle Progress percent
           </button>
+          <button onClick={() => setPercent(7 / 9)}>Set repeating fraction</button>
           <button onClick={() => setMini(!mini)}>Toggle Progress mini</button>
           <button onClick={() => setSteps(steps ? 0 : 4)}>Toggle Progress steps</button>
           <button onClick={() => setDanger(!danger)}>Toggle Progress danger</button>

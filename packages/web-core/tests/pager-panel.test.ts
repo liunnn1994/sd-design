@@ -327,25 +327,27 @@ test('PageOptions keeps nullable model fallback, zero and NaN', () => {
   state.pageSize = NaN;
   assert.equal(Number.isNaN(api.getModelValue()), true);
 });
-test('PageOptions translates each existing array item and retains holes', () => {
-  const options = new Array<number>(3);
-  options[0] = 10;
-  options[2] = 20;
-  let calls = 0;
-  const state = { sizeOptions: options },
+test('PageOptions labels the current custom size and sorts and deduplicates options', () => {
+  const options = [50, 10, 20, 10];
+  const state = { pageSize: 2, sizeOptions: options },
     api = createPageOptionsFoundation(
       state,
-      () => `locale${++calls}`,
+      () => '条/页',
       () => {},
     );
-  const expected = new Array<{ value: number; label: string }>(3);
-  expected[0] = { value: 10, label: '10 locale1' };
-  expected[2] = { value: 20, label: '20 locale2' };
-  assert.deepEqual(api.getOptions(), expected);
-  assert.equal(calls, 2);
-  state.sizeOptions = [];
-  assert.deepEqual(api.getOptions(), []);
-  assert.equal(calls, 2);
+  assert.deepEqual(
+    api.getOptions(),
+    [2, 10, 20, 50].map((value) => ({
+      value,
+      label: `${value} 条/页`,
+    })),
+  );
+  assert.deepEqual(options, [50, 10, 20, 10]);
+  state.pageSize = 20;
+  assert.deepEqual(
+    api.getOptions().map(({ value }) => value),
+    [10, 20, 50],
+  );
 });
 test('TreeSelect projection retains key array identity and fresh opposite arrays', () => {
   const keys: TreeNodeKey[] = [0, 'a'],

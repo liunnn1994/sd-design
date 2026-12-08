@@ -52,6 +52,7 @@
     "@lexical/list": "^0.53.0",
     "@lexical/markdown": "^0.53.0",
     "@lexical/rich-text": "^0.53.0",
+    "@tanstack/table-core": "9.3.1",
     "@types/qrcode": "^1.5.6",
     "@videojs/html": "^10.7.0",
     "@zag-js/rect-utils": "1.48.0",

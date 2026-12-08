@@ -692,6 +692,17 @@ export type {
   SwitchValue,
 } from './switch';
 export { default as Table, Thead, Td, Th, Tr, Tbody, TableColumn } from './table';
+export { default as TableV2, createTableV2ColumnHelper } from './table-v2';
+export type {
+  TableV2Column,
+  TableV2ColumnInstance,
+  TableV2ColumnMeta,
+  TableV2Draggable,
+  TableV2Instance,
+  TableV2Options,
+  TableV2Props,
+  TableV2RowOrderChange,
+} from './table-v2';
 export type {
   TableBorder,
   TableChangeExtra,

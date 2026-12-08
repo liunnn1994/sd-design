@@ -1,4 +1,7 @@
-export function createPointerDrag(move: (event: PointerEvent) => void, end?: () => void) {
+export function createPointerDrag(
+  move: (event: PointerEvent) => void,
+  end?: (event: PointerEvent | MouseEvent) => void,
+) {
   let active: { target: HTMLElement; id: number } | undefined;
 
   function stop() {
@@ -31,7 +34,7 @@ export function createPointerDrag(move: (event: PointerEvent) => void, end?: () 
     )
       return;
     stop();
-    end?.();
+    end?.(event);
   }
 
   function onDetachedCapture(event: PointerEvent) {

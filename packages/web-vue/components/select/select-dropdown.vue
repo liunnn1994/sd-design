@@ -19,7 +19,7 @@
       disable-horizontal
       @scroll="handleScroll"
     >
-      <ul role="listbox" :class="`${prefixCls}-list`">
+      <ul v-bind="listAttrs" role="listbox" :class="`${prefixCls}-list`">
         <slot />
       </ul>
     </Scrollbar>
@@ -30,7 +30,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { PropType } from 'vue';
+  import type { HTMLAttributes, PropType } from 'vue';
   import { computed, toRefs, inject, ref, useSlots } from 'vue';
 
   import { createSelectDropdownFoundation } from '@sdata/web-core/select/dropdown';
@@ -53,6 +53,7 @@
     spinProps: Object as PropType<SpinProps>,
     empty: Boolean,
     virtualList: Boolean,
+    listAttrs: Object as PropType<HTMLAttributes>,
     bottomOffset: {
       type: Number,
       default: 0,

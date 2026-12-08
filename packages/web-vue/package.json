@@ -152,6 +152,7 @@
   "dependencies": {
     "@floating-ui/vue": "^2.0.1",
     "@sdata/web-core": "workspace:^",
+    "@tanstack/vue-table": "9.3.1",
     "@vueuse/core": "catalog:",
     "cropperjs": "^2.3.1",
     "dayjs": "^1.11.23",

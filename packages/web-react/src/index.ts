@@ -862,6 +862,17 @@ export {
 } from './tree-select/index.js';
 export { Upload, type UploadProps, type UploadInstance } from './upload/index.js';
 export { Table, TableColumn, Tbody, Thead, Tr, Td, Th } from './table/index.js';
+export { TableV2, createTableV2ColumnHelper } from './table-v2/index.js';
+export type {
+  TableV2Column,
+  TableV2ColumnInstance,
+  TableV2ColumnMeta,
+  TableV2Draggable,
+  TableV2Instance,
+  TableV2Options,
+  TableV2Props,
+  TableV2RowOrderChange,
+} from './table-v2/index.js';
 export type { TheadProps, TbodyProps, TableRowRenderData } from './table/index.js';
 export type {
   TableProps,

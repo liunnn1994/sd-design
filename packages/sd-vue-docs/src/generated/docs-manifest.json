@@ -988,6 +988,29 @@
     ]
   },
   {
+    "source": "components/table-v2/index.mdx",
+    "slug": "components/table-v2",
+    "demos": [
+      "table-v2/basic",
+      "table-v2/cell-components",
+      "table-v2/editing",
+      "table-v2/interactive",
+      "table-v2/filter",
+      "table-v2/selection",
+      "table-v2/tree",
+      "table-v2/grouping",
+      "table-v2/columns",
+      "table-v2/pinning",
+      "table-v2/row-pinning",
+      "table-v2/drag-sort",
+      "table-v2/controlled",
+      "table-v2/manual",
+      "table-v2/cells",
+      "table-v2/appearance",
+      "table-v2/virtual"
+    ]
+  },
+  {
     "source": "components/table/index.mdx",
     "slug": "components/table",
     "demos": [

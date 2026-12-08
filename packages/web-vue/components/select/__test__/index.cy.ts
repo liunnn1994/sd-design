@@ -62,9 +62,30 @@ describe('Select', () => {
     open();
     cy.get('.sd-select-view').should('have.attr', 'aria-expanded', 'true');
     // 弹层是 listbox，选项是 option，选中项 aria-selected=true
-    cy.get('.sd-select-dropdown-list').should('have.attr', 'role', 'listbox');
+    cy.get('.sd-select-dropdown-list[role="listbox"]')
+      .and('have.attr', 'id')
+      .then((id) => {
+        cy.get('input[role="combobox"]').should('have.attr', 'aria-controls', id);
+      });
     cy.get('.sd-select-option').should('have.attr', 'role', 'option');
     cy.contains('.sd-select-option', 'Shanghai').should('have.attr', 'aria-selected', 'true');
+  });
+
+  it('links a virtual multi-select popup to its combobox', () => {
+    cy.mount(Select, {
+      props: {
+        options: Array.from({ length: 80 }, (_, index) => `Option ${index}`),
+        multiple: true,
+        virtualListProps: { height: 180, listAttrs: { id: 'custom-options' } },
+      },
+    });
+    cy.get('input[role="combobox"]').should('not.have.attr', 'aria-controls');
+    open();
+    cy.get('input[role="combobox"]').should('have.attr', 'aria-controls', 'custom-options');
+    cy.get('#custom-options[role="listbox"]')
+      .should('be.visible')
+      .and('have.attr', 'aria-multiselectable', 'true');
+    cy.get('#custom-options [role="option"]').should('have.length.lessThan', 80);
   });
 
   it('puts combobox role + aria-activedescendant on the input', () => {

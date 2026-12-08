@@ -1,5 +1,3 @@
-import NP from 'number-precision';
-
 import type { Size, Status } from '../_utils/constant.js';
 
 import { isObject } from '../_utils/is.js';
@@ -7,7 +5,12 @@ import { isObject } from '../_utils/is.js';
 export const PROGRESS_TYPES = ['line', 'circle'] as const;
 export type ProgressType = (typeof PROGRESS_TYPES)[number];
 type ProgressColor = string | Record<string, unknown>;
-export const getProgressPercent = (percent: number) => NP.times(percent, 100);
+export function getProgressPercent(percent: number) {
+  if (!Number.isFinite(percent)) return percent;
+  // Shift the decimal exponent without converting the significand to an integer.
+  const [significand, exponent = '0'] = String(percent).split('e');
+  return Number(`${significand}e${Number(exponent) + 2}`);
+}
 export const getProgressText = (percent: number) => `${getProgressPercent(percent)}%`;
 
 export interface ProgressOptions {
