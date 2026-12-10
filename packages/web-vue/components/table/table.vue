@@ -1,2126 +1,1106 @@
-<template>
-  <VNodeRenderer :content="render()" />
-</template>
+<script setup lang="ts" generic="T extends RowData">
+  import type { TableDragState } from '@sdata/web-core/table/drag';
+  import type { TableFeatures } from '@sdata/web-core/table/foundation';
+  import type {
+    TableColumnInstance,
+    TableInstance,
+    TableRowOrderChange,
+    TableScrollTarget,
+    TableSummaryRow,
+  } from '@sdata/web-core/table/types';
+  import type { Cell, Row, RowData } from '@tanstack/vue-table';
 
-<script setup lang="ts">
-  import type { ComponentPublicInstance, CSSProperties, PropType, Slot, VNodeChild } from 'vue';
   import {
     computed,
     inject,
-    onBeforeUnmount,
-    onBeforeUpdate,
-    onMounted,
-    provide,
-    reactive,
-    ref,
-    shallowReactive,
-    toRef,
-    useSlots,
+    mergeProps,
+    nextTick,
+    onScopeDispose,
+    shallowRef,
+    useTemplateRef,
     watch,
-    watchEffect,
-    createVNode as _createVNode,
-    isVNode as _isVNode,
-    Fragment as _Fragment,
-    mergeProps as _mergeProps,
   } from 'vue';
 
-  import { getDragRowRect } from '@sdata/web-core/drag-sort/index';
   import {
-    collectRawKeys,
-    collectRowKeys,
-    filterRows,
-    getRecordKey,
-    getSummaryData as summarizeRows,
-    pageRows,
-    processRows,
-    reorderRows,
-    sortRows,
-    wrapRows,
-  } from '@sdata/web-core/table/data';
-  import { createTableDragFoundation } from '@sdata/web-core/table/drag';
-  import { createTableChangeFoundation } from '@sdata/web-core/table/interaction';
-  import { getTableFixedColumns, getTableOperations } from '@sdata/web-core/table/layout';
+    findTableCell,
+    getTableTabStop,
+    handleTableCellKeydown,
+    startTableCellSelection,
+  } from '@sdata/web-core/table/cell-selection';
+  import { canDragTableColumn, connectTableColumnDrag } from '@sdata/web-core/table/column-drag';
+  import {
+    createTableColumnResize,
+    resetTableHeaderSize,
+    resizeTableHeaderByKey,
+  } from '@sdata/web-core/table/column-resize';
+  import { canReorderTableRows, connectTableDragSort } from '@sdata/web-core/table/drag';
+  import {
+    dragColumnId,
+    expansionColumnId,
+    getTableBodyCells,
+    getTableClasses,
+    getTableCheckboxState,
+    getTablePageCheckboxState,
+    toggleTableCheckbox,
+    getTableColumns,
+    getTableColumnStyle,
+    getTableFooterGroups,
+    getTableSummaryRows,
+    getTableHeaderCells,
+    getTableHeaderPosition,
+    getTableHeaderSortAttrs,
+    getTableHeaderText,
+    createTableOptionsResolver,
+    createTableLazyRows,
+    connectTableScrollbar,
+    scrollToTableRow,
+    getTablePinClass,
+    getTableRowSections,
+    getTableDetailRowIndices,
+    getTableBodySections,
+    initialTableViewport,
+    measureTableViewport,
+    observeTableViewport,
+    getTableRowWindow,
+    getTableMeasuredOffsets,
+    observeTableRowHeights,
+    getTableLayout,
+    getTablePaginationClasses,
+    selectionColumnId,
+  } from '@sdata/web-core/table/foundation';
+  import { FlexRender, useTable } from '@tanstack/vue-table';
+  import { createReusableTemplate } from '@vueuse/core';
 
-  import type {
-    ScrollIntoViewOptions,
-    VirtualListProps,
-    VirtualListRef,
-  } from '../_components/virtual-list/interface';
-  import type { Size } from '../_utils/constant';
-  import type { BaseType } from '../_utils/types';
-  import type { SpinProps } from '../spin';
-  import type {
-    TableBorder,
-    TableChangeExtra,
-    TableColumnData,
-    TableComponents,
-    TableData,
-    TableDataWithRaw,
-    TableDraggable,
-    TableExpandable,
-    TableOperationColumn,
-    TablePagePosition,
-    TableRowSelection,
-  } from './interface';
+  import type { TableProps } from './types';
 
-  import ResizeObserver from '../_components/resize-observer.vue';
-  import VirtualList from '../_components/virtual-list';
-  import { useChildrenComponents } from '../_hooks/use-children-components';
-  import { useComponentRef } from '../_hooks/use-component-ref';
-  import useDragSort from '../_hooks/use-drag-sort';
-  import { useScrollbar } from '../_hooks/use-scrollbar';
-  import { debounce } from '../_utils/debounce';
   import { getPrefixCls } from '../_utils/global-config';
-  import { isFunction, isNumber, isObject, isString } from '../_utils/is';
-  import { omit } from '../_utils/omit';
+  import Checkbox from '../checkbox';
   import { configProviderInjectionKey } from '../config-provider/context';
+  import { PerformantEllipsis } from '../ellipsis';
   import Empty from '../empty';
+  import IconCaretDown from '../icon/icon-caret-down';
+  import IconCaretUp from '../icon/icon-caret-up';
+  import IconDragDotVertical from '../icon/icon-drag-dot-vertical';
   import IconMinus from '../icon/icon-minus';
   import IconPlus from '../icon/icon-plus';
+  import IconRight from '../icon/icon-right';
   import { useI18n } from '../locale';
-  import Pagination, { PaginationProps } from '../pagination';
-  import Scrollbar, { ScrollbarProps } from '../scrollbar';
+  import Pagination from '../pagination';
+  import Radio from '../radio';
   import Spin from '../spin';
-  import { tableInjectionKey } from './context';
-  import { useColumnResize } from './hooks/use-column-resize';
-  import { useExpand } from './hooks/use-expand';
-  import { useFilter } from './hooks/use-filter';
-  import { usePagination } from './hooks/use-pagination';
-  import { useRowSelection } from './hooks/use-row-selection';
-  import { useSorter } from './hooks/use-sorter';
-  import { useSpan } from './hooks/use-span';
-  import OperationTd from './table-operation-td.vue';
-  import OperationTh from './table-operation-th.vue';
-  import Tbody from './table-tbody.vue';
-  import Td from './table-td.vue';
-  import Th from './table-th.vue';
-  import Thead from './table-thead.vue';
-  import Tr from './table-tr.vue';
-  import { getGroupColumns, getTableGridLayout, mapRawTableData } from './utils';
-  function _isSlot(s: unknown) {
+  import ColumnFilter from './column-filter.vue';
+
+  defineOptions({ name: 'Table' });
+  const props = withDefaults(defineProps<TableProps<T>>(), {
+    bordered: undefined,
+    hoverable: undefined,
+    stripe: undefined,
+    expandable: undefined,
+    stickyHeader: undefined,
+    columnResizable: undefined,
+    pagination: undefined,
+    showHeader: undefined,
+    filterIconAlignLeft: undefined,
+    hideExpandButtonOnEmpty: undefined,
+    showEmptyTree: undefined,
+    scrollbar: undefined,
+  });
+  const slots = defineSlots<{
+    toolbar?: (scope: { table: TableInstance<T> }) => unknown;
+    expandedRow?: (scope: { row: T }) => unknown;
+    empty?: () => unknown;
+    append?: () => unknown;
+    footer?: () => unknown;
+    paginationLeft?: () => unknown;
+    paginationRight?: () => unknown;
+    dragHandleIcon?: () => unknown;
+    summaryCell?: (scope: {
+      record: TableSummaryRow;
+      column: TableColumnInstance<T>;
+      rowIndex: number;
+    }) => unknown;
+    expandIcon?: (scope: { row: T; expanded: boolean }) => unknown;
+    filterIcon?: (scope: { column: TableColumnInstance<T> }) => unknown;
+    filter?: (scope: { column: TableColumnInstance<T> }) => unknown;
+  }>();
+  const emit = defineEmits<{ rowOrderChange: [change: TableRowOrderChange<T>] }>();
+
+  const [DefinePagination, ReusePagination] = createReusableTemplate();
+  const config = inject(configProviderInjectionKey, undefined);
+  const pagination = computed(() => props.pagination ?? config?.table?.pagination ?? true);
+  const pagePosition = computed(() => props.pagePosition ?? config?.table?.pagePosition ?? 'br');
+  const indentSize = computed(() => props.indentSize ?? config?.table?.indentSize ?? 16);
+  const showHeader = computed(() => props.showHeader ?? config?.table?.showHeader ?? true);
+  const filterIconAlignLeft = computed(
+    () => props.filterIconAlignLeft ?? config?.table?.filterIconAlignLeft ?? false,
+  );
+  const hideExpandButtonOnEmpty = computed(
+    () => props.hideExpandButtonOnEmpty ?? config?.table?.hideExpandButtonOnEmpty ?? false,
+  );
+  const showEmptyTree = computed(
+    () => props.showEmptyTree ?? config?.table?.showEmptyTree ?? false,
+  );
+  const summaryText = computed(() => props.summaryText ?? config?.table?.summaryText);
+  const scrollbar = computed(() => props.scrollbar ?? config?.table?.scrollbar ?? false);
+  const stickyHeader = computed(() => props.stickyHeader ?? config?.table?.stickyHeader);
+  const stickyTop = computed(() => {
+    const sticky =
+      stickyHeader.value ??
+      (props.scroll?.y !== undefined ||
+        props.scroll?.maxHeight !== undefined ||
+        props.virtualListProps?.height !== undefined);
+    return typeof sticky === 'number' ? sticky : sticky ? 0 : undefined;
+  });
+  const hasStickyHeader = computed(() => showHeader.value && stickyTop.value !== undefined);
+  const headerInset = computed(() =>
+    hasStickyHeader.value ? Math.max(0, stickyTop.value ?? 0) : 0,
+  );
+  const isLoading = computed(() => !!props.loading);
+  const loadingProps = computed(() => ({
+    ...config?.tableSpinProps,
+    ...(typeof props.loading === 'object' ? props.loading : undefined),
+    ...props.spinProps,
+  }));
+  const paginationProps = computed(() =>
+    typeof pagination.value === 'object' ? pagination.value : undefined,
+  );
+  const pageOnTop = computed(() => pagePosition.value.startsWith('t'));
+  const { t } = useI18n();
+  const prefix = getPrefixCls('table');
+  const scrollbarPrefix = getPrefixCls('scrollbar');
+  const classes = computed(() =>
+    getTableClasses(prefix, {
+      bordered: props.bordered ?? config?.table?.bordered,
+      hoverable: props.hoverable ?? config?.table?.hoverable,
+      stripe: props.stripe ?? config?.table?.stripe,
+      size: props.size ?? config?.size,
+      stickyHeader: hasStickyHeader.value,
+    }),
+  );
+  const loadedVersion = shallowRef(0);
+  const pendingVersion = shallowRef(0);
+  const lazyRows = createTableLazyRows<T>((changedData) => {
+    if (changedData) loadedVersion.value++;
+    pendingVersion.value++;
+  });
+  const tableData = computed(() =>
+    loadedVersion.value ? lazyRows.getData(props.data, props.loadMore) : props.data,
+  );
+  const hasDetails = computed(() => !!slots.expandedRow || !!showEmptyTree.value);
+  const selection = computed(() =>
+    typeof props.rowSelection === 'object' ? props.rowSelection : undefined,
+  );
+  const radioSelection = computed(
+    () => props.rowSelection === 'radio' || selection.value?.type === 'radio',
+  );
+  const columns = computed(() =>
+    getTableColumns(
+      {
+        columns: props.columns,
+        rowSelection: props.rowSelection,
+        expandable:
+          props.expandable ?? (!!slots.expandedRow || !!props.loadMore || !!showEmptyTree.value),
+        draggable: props.draggable,
+      },
+      hasDetails.value ? hasDetail : undefined,
+    ),
+  );
+  const optionsResolver = createTableOptionsResolver<T>();
+  const columnResize = createTableColumnResize<T>();
+  onScopeDispose(columnResize.dispose);
+  const options = computed(() =>
+    optionsResolver.resolve(
+      {
+        data: tableData.value,
+        columns: props.columns,
+        rowKey: props.rowKey,
+        rowSelection: props.rowSelection,
+        draggable: props.draggable,
+        expandable: props.expandable,
+        pagination: pagination.value !== false,
+        columnResizable: props.columnResizable ?? config?.table?.columnResizable,
+        options: lazyRows.configure(
+          props.data,
+          props.options,
+          props.loadMore,
+          props.isLeaf,
+          hideExpandButtonOnEmpty.value,
+          !!slots.expandedRow,
+          showEmptyTree.value,
+        ),
+      },
+      columns.value,
+      hasDetails.value ? hasDetail : undefined,
+    ),
+  );
+  // The Vue adapter enumerates the current options and tracks reads of each value.
+  const liveOptions = new Proxy({} as typeof options.value, {
+    ownKeys: () => Reflect.ownKeys(options.value),
+    get: (_, key) => Reflect.get(options.value, key),
+    has: (_, key) => Reflect.has(options.value, key),
+    getOwnPropertyDescriptor: (_, key) => Object.getOwnPropertyDescriptor(options.value, key),
+  });
+  const table = useTable(liveOptions);
+  optionsResolver.connect(table);
+  watch(
+    options,
+    () => {
+      optionsResolver.syncOperationPinning();
+      lazyRows.syncExpanded(table, props.isLeaf);
+    },
+    { flush: 'post', immediate: true },
+  );
+  defineExpose({ table, scrollIntoView });
+
+  const viewportSize = shallowRef(initialTableViewport);
+  const viewportWidth = computed(() => viewportSize.value.width);
+  const layout = computed(() =>
+    getTableLayout(table, props.scroll?.x, viewportWidth.value, props.scroll?.minWidth),
+  );
+  const leafColumns = computed(() => layout.value.tracks.map(({ column }) => column));
+  const headerGroups = computed(() =>
+    table.getHeaderGroups().map((group) => ({
+      id: group.id,
+      headers: getTableHeaderCells(
+        group.headers.filter((header) => header.rowSpan > 0),
+        layout.value.gap?.index,
+      ).map((cell) =>
+        cell
+          ? {
+              ...cell,
+              position: getTableHeaderPosition(prefix, cell.header, layout.value.positions),
+              canDrag: props.columnDraggable && canDragTableColumn(cell.header.column),
+            }
+          : { header: null, colSpan: 1, position: null, canDrag: false },
+      ),
+    })),
+  );
+  const footerGroups = computed(() =>
+    getTableFooterGroups(table).map((group) => ({
+      id: group.id,
+      headers: getTableHeaderCells(group.headers, layout.value.gap?.index).map((cell) =>
+        cell
+          ? {
+              ...cell,
+              position: getTableHeaderPosition(prefix, cell.header, layout.value.positions),
+            }
+          : { header: null, colSpan: 1, position: null },
+      ),
+    })),
+  );
+  const sections = computed(() => getTableRowSections(table));
+  const summaries = computed(() =>
+    getTableSummaryRows(
+      table,
+      { ...props, summaryText: summaryText.value },
+      layout.value.gap?.index,
+    ),
+  );
+  const rowCount = computed(
+    () => sections.value.top.length + sections.value.center.length + sections.value.bottom.length,
+  );
+  const viewport = useTemplateRef<HTMLDivElement>('viewport');
+  const dragState = shallowRef<TableDragState | null>(null);
+  const dragMessage = shallowRef('');
+  const columnDragState = shallowRef<TableDragState | null>(null);
+  watch(
+    [viewport, scrollbar],
+    ([element, settings], _, onCleanup) => {
+      if (element && settings) {
+        const dispose = connectTableScrollbar(element, settings, scrollbarPrefix);
+        if (dispose) onCleanup(dispose);
+      }
+    },
+    { flush: 'post' },
+  );
+  let columnDragDriver: ReturnType<typeof connectTableColumnDrag<T>> | undefined;
+  watch(
+    [viewport, showHeader, () => props.columnDraggable, () => props.components?.thead],
+    ([element, showHeader, enabled], _, onCleanup) => {
+      if (!element || !showHeader || !enabled) return;
+      const head = element.querySelector<HTMLTableSectionElement>(':scope > table > thead');
+      if (!head) return;
+      const driver = connectTableColumnDrag(
+        element,
+        head,
+        prefix,
+        () => table,
+        (state) => {
+          columnDragState.value = state;
+        },
+        (label, position) => {
+          dragMessage.value = t('table.columnMoved', label, position);
+        },
+      );
+      columnDragDriver = driver;
+      onCleanup(() => {
+        driver.destroy();
+        columnDragDriver = undefined;
+      });
+    },
+    { flush: 'post' },
+  );
+  const canReorder = computed(() => !!props.draggable && canReorderTableRows(table));
+  let dragDriver: ReturnType<typeof connectTableDragSort<T>> | undefined;
+  watch(
+    [viewport, () => !!props.draggable],
+    ([element, enabled], _, onCleanup) => {
+      if (!element || !enabled) return;
+      const driver = connectTableDragSort(
+        element,
+        prefix,
+        () => table,
+        (state) => {
+          dragState.value = state;
+        },
+        (change, id) => {
+          emit('rowOrderChange', change);
+          dragMessage.value = t('table.rowMoved', id, change.newIndex + 1);
+        },
+      );
+      dragDriver = driver;
+      onCleanup(() => {
+        driver.destroy();
+        dragDriver = undefined;
+      });
+    },
+    { flush: 'post' },
+  );
+  function measureViewport() {
+    if (viewport.value) {
+      viewportSize.value = measureTableViewport(
+        viewport.value,
+        viewportSize.value,
+        !!props.virtualListProps,
+      );
+    }
+  }
+  watch(
+    [viewport, () => !!props.virtualListProps, showHeader],
+    ([element], _, onCleanup) => {
+      if (element) onCleanup(observeTableViewport(element, measureViewport));
+    },
+    { flush: 'post' },
+  );
+  const heights = shallowRef<ReadonlyMap<string, number>>(new Map());
+  const measured = computed(
+    () =>
+      props.virtualListProps?.estimatedSize !== undefined ||
+      props.virtualListProps?.minItemSize !== undefined,
+  );
+  const offsets = computed(() =>
+    measured.value && props.virtualListProps
+      ? getTableMeasuredOffsets(sections.value.center, props.virtualListProps, heights.value)
+      : undefined,
+  );
+  watch(
+    [viewport, measured, () => props.data],
+    ([element, enabled], _, onCleanup) => {
+      if (element && enabled)
+        onCleanup(
+          observeTableRowHeights(element, (next) => {
+            heights.value = next;
+          }),
+        );
+    },
+    { flush: 'post' },
+  );
+  const maxHeight = computed(() => {
+    const height = props.scroll?.maxHeight ?? props.scroll?.y ?? props.virtualListProps?.height;
+    return typeof height === 'number' ? `${height}px` : height;
+  });
+  const rowWindow = computed(() =>
+    getTableRowWindow(
+      table,
+      sections.value.center,
+      maxHeight.value === undefined ? undefined : props.virtualListProps,
+      { ...viewportSize.value, header: viewportSize.value.header + headerInset.value },
+      hasDetails.value,
+      hasStickyHeader.value,
+      offsets.value,
+    ),
+  );
+  function hasDetail(row: Row<TableFeatures, T>) {
     return (
-      typeof s === 'function' ||
-      (Object.prototype.toString.call(s) === '[object Object]' && !_isVNode(s))
+      row.getIsExpanded() &&
+      !row.getIsGrouped() &&
+      (!!slots.expandedRow || (!!showEmptyTree.value && lazyRows.isEmpty(row)))
     );
   }
-  const DEFAULT_BORDERED = {
-    wrapper: true,
-    cell: false,
-    headerCell: false,
-    bodyCell: false,
-  };
-  defineOptions({
-    name: 'Table',
-  });
-  const props = defineProps({
-    /**
-     * @zh 表格的列描述信息
-     * @en Column info of the table
-     */
-    columns: {
-      type: Array as PropType<TableColumnData[]>,
-      default: () => [],
-    },
-    /**
-     * @zh 表格的数据
-     * @en Table data
-     */
-    data: {
-      type: Array as PropType<TableData[] | undefined>,
-      default: () => [],
-    },
-    /**
-     * @zh 是否显示边框
-     * @en Whether to show the border
-     */
-    bordered: {
-      type: [Boolean, Object] as PropType<boolean | TableBorder>,
-      default: () => inject(configProviderInjectionKey, undefined)?.table?.bordered ?? true,
-    },
-    /**
-     * @zh 是否显示选中效果
-     * @en Whether to show the hover effect
-     */
-    hoverable: {
-      type: Boolean,
-      default: () => inject(configProviderInjectionKey, undefined)?.table?.hoverable ?? true,
-    },
-    /**
-     * @zh 是否开启斑马纹效果
-     * @en Whether to enable the stripe effect
-     */
-    stripe: {
-      type: Boolean,
-      default: () => inject(configProviderInjectionKey, undefined)?.table?.stripe ?? false,
-    },
-    /**
-     * @zh 表格的大小
-     * @en The size of the table
-     * @values 'mini','small','medium','large'
-     * @defaultValue 'large'
-     */
-    size: {
-      type: String as PropType<Size>,
-      default: () => inject(configProviderInjectionKey, undefined)?.size ?? 'large',
-    },
-    /**
-     * @zh 表格的 table-layout 属性设置为 fixed，设置为 fixed 后，表格的宽度不会被内容撑开超出 100%。
-     * @en The table-layout property of the table is set to fixed. After it is set to fixed, the width of the table will not be stretched beyond 100% by the content.
-     */
-    tableLayoutFixed: {
-      type: Boolean,
-      default: () =>
-        inject(configProviderInjectionKey, undefined)?.table?.tableLayoutFixed ?? false,
-    },
-    /**
-     * @zh 是否为加载中状态
-     * @en Whether it is loading state
-     */
-    loading: {
-      type: [Boolean, Object] as PropType<boolean | SpinProps>,
-      default: false,
-    },
-    /**
-     * @zh 传递给加载中 Spin 的属性
-     * @en Props passed to the loading Spin
-     */
-    spinProps: {
-      type: Object as PropType<SpinProps>,
-    },
-    /**
-     * @zh 表格的行选择器配置
-     * @en Table row selector configuration
-     */
-    rowSelection: {
-      type: Object as PropType<TableRowSelection>,
-    },
-    /**
-     * @zh 表格的展开行配置
-     * @en Expand row configuration of the table
-     */
-    expandable: {
-      type: Object as PropType<TableExpandable>,
-    },
-    /**
-     * @zh 表格的滚动属性配置。`2.13.0` 版本增加字符型值的支持。`2.20.0` 版本增加 `minWidth`,`maxHeight` 的支持。
-     * @en Scrolling attribute configuration of the table. The `2.13.0` version adds support for character values. `2.20.0` version adds support for `minWidth`, `maxHeight`.
-     */
-    scroll: {
-      type: Object as PropType<
-        | {
-            x?: number | string;
-            y?: number | string;
-            minWidth?: number | string;
-            maxHeight?: number | string;
-          }
-        | undefined
-      >,
-    },
-    /**
-     * @zh 分页的属性配置
-     * @en Pagination properties configuration
-     */
-    pagination: {
-      type: [Boolean, Object] as PropType<boolean | PaginationProps>,
-      default: () => inject(configProviderInjectionKey, undefined)?.table?.pagination ?? true,
-    },
-    /**
-     * @zh 分页选择器的位置
-     * @en The position of the page selector
-     * @values 'tl','top',tr','bl','bottom','br'
-     */
-    pagePosition: {
-      type: String as PropType<TablePagePosition>,
-      default: () => inject(configProviderInjectionKey, undefined)?.table?.pagePosition ?? 'br',
-    },
-    /**
-     * @zh 树形表格的缩进距离
-     * @en The indentation distance of the tree table
-     */
-    indentSize: {
-      type: Number,
-      default: () => inject(configProviderInjectionKey, undefined)?.table?.indentSize ?? 16,
-    },
-    /**
-     * @zh 表格行 `key` 的取值字段
-     * @en Value field of table row `key`
-     */
-    rowKey: {
-      type: [String, Function] as PropType<string | ((record: TableData) => BaseType)>,
-      default: 'key',
-    },
-    /**
-     * @zh 是否显示表头
-     * @en Whether to show the header
-     */
-    showHeader: {
-      type: Boolean,
-      default: () => inject(configProviderInjectionKey, undefined)?.table?.showHeader ?? true,
-    },
-    /**
-     * @zh 传递虚拟列表属性，传入此参数以开启虚拟滚动 [VirtualListProps](#VirtualListProps)
-     * @en Pass the virtual list attribute, pass in this parameter to turn on virtual scrolling [VirtualListProps](#VirtualListProps)
-     * @type VirtualListProps
-     */
-    virtualListProps: {
-      type: Object as PropType<VirtualListProps>,
-    },
-    /**
-     * @zh 单元格合并方法（索引从数据项开始计数）
-     * @en Cell merge method (The index starts counting from the data item)
-     * @version 2.10.0
-     */
-    spanMethod: {
-      type: Function as PropType<
-        (data: {
-          record: TableData;
-          column: TableColumnData | TableOperationColumn;
-          rowIndex: number;
-          columnIndex: number;
-        }) => {
-          rowspan?: number;
-          colspan?: number;
-        } | void
-      >,
-    },
-    /**
-     * @zh 是否让合并方法的索引包含所有
-     * @en Whether to make the index of the span method contain all
-     * @version 2.18.0
-     */
-    spanAll: {
-      type: Boolean,
-      default: false,
-    },
-    /**
-     * @zh 自定义组件插槽映射，按插槽名指定要渲染的组件
-     * @en Custom component slot map, specifying the component rendered for a slot name
-     */
-    components: {
-      type: Object as PropType<TableComponents>,
-    },
-    /**
-     * @zh 数据懒加载函数，传入时开启懒加载功能
-     * @en Data lazy loading function, open the lazy loading function when it is passed in
-     * @version 2.13.0
-     */
-    loadMore: {
-      type: Function as PropType<
-        (record: TableData, done: (children?: TableData[]) => void) => void
-      >,
-    },
-    /**
-     * @zh 筛选图标是否左对齐
-     * @en Whether the filter icon is aligned to the left
-     * @version 2.13.0
-     */
-    filterIconAlignLeft: {
-      type: Boolean,
-      default: () =>
-        inject(configProviderInjectionKey, undefined)?.table?.filterIconAlignLeft ?? false,
-    },
-    /**
-     * @zh 是否在子树为空时隐藏展开按钮
-     * @en Whether to hide expand button when subtree is empty
-     * @version 2.14.0
-     */
-    hideExpandButtonOnEmpty: {
-      type: Boolean,
-      default: () =>
-        inject(configProviderInjectionKey, undefined)?.table?.hideExpandButtonOnEmpty ?? false,
-    },
-    /**
-     * @zh 表格行元素的类名。`2.34.0` 版本增加函数值支持
-     * @en The class name of the table row element. The `2.34.0` version adds support for function values.
-     * @version 2.16.0
-     */
-    rowClass: {
-      type: [String, Array, Object, Function] as PropType<
-        | import('../_utils/types').ClassName
-        | ((record: TableData, rowIndex: number) => import('../_utils/types').ClassName)
-      >,
-    },
-    /**
-     * @zh 表格拖拽排序的配置
-     * @en Table drag and drop sorting configuration
-     * @version 2.16.0
-     */
-    draggable: {
-      type: Object as PropType<TableDraggable>,
-    },
-    /**
-     * @zh 是否显示行号，可传入对象自定义展示
-     * @en Whether to show row numbers; accepts an object for custom rendering
-     */
-    rowNumber: {
-      type: [Boolean, Object],
-    },
-    /**
-     * @zh 是否允许调整列宽
-     * @en Whether to allow the column width to be adjusted
-     * @version 2.16.0
-     */
-    columnResizable: {
-      type: Boolean,
-      default: () => inject(configProviderInjectionKey, undefined)?.table?.columnResizable ?? false,
-    },
-    /**
-     * @zh 显示表尾总结行
-     * @en Show footer summary row
-     * @version 2.21.0
-     */
-    summary: {
-      type: [Boolean, Function] as PropType<
-        boolean | ((params: { columns: TableColumnData[]; data: TableData[] }) => TableData[])
-      >,
-    },
-    /**
-     * @zh 总结行的首列文字
-     * @en The first column of text in the summary line
-     * @version 2.21.0
-     */
-    summaryText: {
-      type: String,
-      default: () => inject(configProviderInjectionKey, undefined)?.table?.summaryText ?? 'Summary',
-    },
-    /**
-     * @zh 总结行的单元格合并方法
-     * @en Cell Merge Method for Summarizing Rows
-     * @version 2.21.0
-     */
-    summarySpanMethod: {
-      type: Function as PropType<
-        (data: {
-          record: TableData;
-          column: TableColumnData | TableOperationColumn;
-          rowIndex: number;
-          columnIndex: number;
-        }) => {
-          rowspan?: number;
-          colspan?: number;
-        } | void
-      >,
-    },
-    /**
-     * @zh 已选择的行（受控模式）优先于 `rowSelection`
-     * @en Selected row (controlled mode) takes precedence over `rowSelection`
-     * @version 2.25.0
-     */
-    selectedKeys: {
-      type: Array as PropType<(string | number)[]>,
-    },
-    /**
-     * @zh 默认已选择的行（非受控模式）优先于 `rowSelection`
-     * @en The selected row by default (uncontrolled mode) takes precedence over `rowSelection`
-     * @version 2.25.0
-     */
-    defaultSelectedKeys: {
-      type: Array as PropType<(string | number)[]>,
-    },
-    /**
-     * @zh 显示的展开行、子树（受控模式）优先于 `expandable`
-     * @en Displayed Expanded Row, Subtree (Controlled Mode) takes precedence over `expandable`
-     * @version 2.25.0
-     */
-    expandedKeys: {
-      type: Array as PropType<(string | number)[]>,
-    },
-    /**
-     * @zh 默认显示的展开行、子树（非受控模式）优先于 `expandable`
-     * @en Expand row, Subtree displayed by default (Uncontrolled mode) takes precedence over `expandable`
-     * @version 2.25.0
-     */
-    defaultExpandedKeys: {
-      type: Array as PropType<(string | number)[]>,
-    },
-    /**
-     * @zh 是否默认展开所有的行
-     * @en Whether to expand all rows by default
-     * @version 2.25.0
-     */
-    defaultExpandAllRows: {
-      type: Boolean,
-      default: false,
-    },
-    /**
-     * @zh 是否开启表头吸顶
-     * @en Whether to open the sticky header
-     * @version 2.30.0
-     */
-    stickyHeader: {
-      type: [Boolean, Number],
-      default: () => inject(configProviderInjectionKey, undefined)?.table?.stickyHeader ?? false,
-    },
-    /**
-     * @zh 是否开启虚拟滚动条
-     * @en Whether to enable virtual scroll bar
-     * @version 2.38.0
-     */
-    scrollbar: {
-      type: [Object, Boolean] as PropType<boolean | ScrollbarProps>,
-      default: () => inject(configProviderInjectionKey, undefined)?.table?.scrollbar ?? true,
-    },
-    /**
-     * @zh 是否展示空子树
-     * @en Whether to display empty subtrees
-     * @version 2.51.0
-     */
-    showEmptyTree: {
-      type: Boolean,
-      default: () => inject(configProviderInjectionKey, undefined)?.table?.showEmptyTree ?? false,
-    },
-  });
-  const emit = defineEmits({
-    'update:selectedKeys': (_rowKeys: (string | number)[]) => true,
-    'update:expandedKeys': (_rowKeys: (string | number)[]) => true,
-    /**
-     * @zh 点击展开行时触发
-     * @en Triggered when a row is clicked to expand
-     * @param {string | number} rowKey
-     * @param {TableData} record
-     */
-    'expand': (_rowKey: string | number, _record: TableData) => true,
-    /**
-     * @zh 已展开的数据行发生改变时触发
-     * @en Triggered when the expanded data row changes
-     * @param {(string | number)[]} rowKeys
-     */
-    'expandedChange': (_rowKeys: (string | number)[]) => true,
-    /**
-     * @zh 点击行选择器时触发
-     * @en Triggered when the row selector is clicked
-     * @param {string | number[]} rowKeys
-     * @param {string | number} rowKey
-     * @param {TableData} record
-     */
-    'select': (_rowKeys: (string | number)[], _rowKey: string | number, _record: TableData) => true,
-    /**
-     * @zh 点击全选选择器时触发
-     * @en Triggered when the select all selector is clicked
-     * @param {boolean} checked
-     */
-    'selectAll': (_checked: boolean) => true,
-    /**
-     * @zh 已选择的数据行发生改变时触发
-     * @en Triggered when the selected data row changes
-     * @param {(string | number)[]} rowKeys
-     */
-    'selectionChange': (_rowKeys: (string | number)[]) => true,
-    /**
-     * @zh 排序规则发生改变时触发
-     * @en Triggered when the collation changes
-     * @param {string} dataIndex
-     * @param {string} direction
-     */
-    'sorterChange': (_dataIndex: string, _direction: string) => true,
-    /**
-     * @zh 过滤选项发生改变时触发
-     * @en Triggered when the filter options are changed
-     * @param {string} dataIndex
-     * @param {string[]} filteredValues
-     */
-    'filterChange': (_dataIndex: string, _filteredValues: string[]) => true,
-    /**
-     * @zh 表格分页发生改变时触发
-     * @en Triggered when the table pagination changes
-     * @param {number} page
-     */
-    'pageChange': (_page: number) => true,
-    /**
-     * @zh 表格每页数据数量发生改变时触发
-     * @en Triggered when the number of data per page of the table changes
-     * @param {number} pageSize
-     */
-    'pageSizeChange': (_pageSize: number) => true,
-    /**
-     * @zh 表格数据发生变化时触发
-     * @en Triggered when table data changes
-     * @param {TableData[]} data
-     * @param {TableChangeExtra} extra
-     * @param {TableData[]} currentData
-     * @version 2.40.0 增加 currentData
-     */
-    'change': (_data: TableData[], _extra: TableChangeExtra, _currentData: TableDataWithRaw[]) =>
-      true,
-    /**
-     * @zh 单元格 hover 进入时触发
-     * @en Triggered when hovering into a cell
-     * @param {TableData} record
-     * @param {TableColumnData} column
-     * @param {Event} ev
-     */
-    'cellMouseEnter': (_record: TableData, _column: TableColumnData, _ev: Event) => true,
-    /**
-     * @zh 单元格 hover 退出时触发
-     * @en Triggered when hovering out of a cell
-     * @param {TableData} record
-     * @param {TableColumnData} column
-     * @param {Event} ev
-     */
-    'cellMouseLeave': (_record: TableData, _column: TableColumnData, _ev: Event) => true,
-    /**
-     * @zh 点击单元格时触发
-     * @en Triggered when a cell is clicked
-     * @param {TableData} record
-     * @param {TableColumnData} column
-     * @param {Event} ev
-     */
-    'cellClick': (_record: TableData, _column: TableColumnData, _ev: Event) => true,
-    /**
-     * @zh 点击行数据时触发
-     * @en Triggered when row data is clicked
-     * @param {TableData} record
-     * @param {Event} ev
-     */
-    'rowClick': (_record: TableData, _ev: Event) => true,
-    /**
-     * @zh 点击表头数据时触发
-     * @en Triggered when the header data is clicked
-     * @param {TableColumnData} column
-     * @param {Event} ev
-     */
-    'headerClick': (_column: TableColumnData, _ev: Event) => true,
-    /**
-     * @zh 调整列宽时触发
-     * @en Triggered when column width is adjusted
-     * @param {string} dataIndex
-     * @param {number} width
-     * @version 2.28.0
-     */
-    'columnResize': (_dataIndex: string, _width: number) => true,
-    /**
-     * @zh 双击行数据时触发
-     * @en Triggered when row data is double clicked
-     * @param {TableData} record
-     * @param {Event} ev
-     */
-    'rowDblclick': (_record: TableData, _ev: Event) => true,
-    /**
-     * @zh 双击单元格时触发
-     * @en Triggered when a cell is double clicked
-     * @param {TableData} record
-     * @param {TableColumnData} column
-     * @param {Event} ev
-     */
-    'cellDblclick': (_record: TableData, _column: TableColumnData, _ev: Event) => true,
-    /**
-     * @zh 右击行数据时触发
-     * @en Triggered when row data is right clicked
-     * @param {TableData} record
-     * @param {Event} ev
-     */
-    'rowContextmenu': (_record: TableData, _ev: Event) => true,
-    /**
-     * @zh 右击单元格时触发
-     * @en Triggered when a cell is right clicked
-     * @param {TableData} record
-     * @param {TableColumnData} column
-     * @param {Event} ev
-     */
-    'cellContextmenu': (_record: TableData, _column: TableColumnData, _ev: Event) => true,
-  });
-  /**
-   * @zh 表格列定义。启用时会屏蔽 columns 属性
-   * @en Table column definitions. When enabled, the columns attribute is masked
-   * @slot columns
-   */
-  /**
-   * @zh 展开行图标
-   * @en Expand row icon
-   * @slot expand-icon
-   * @binding {boolean} expanded
-   * @binding {TableData} record
-   */
-  /**
-   * @zh 展开行内容
-   * @en Expand row content
-   * @slot expand-row
-   * @binding {TableData} record
-   */
-  /**
-   * @zh 表格底部
-   * @en Table Footer
-   * @slot footer
-   */
-  /**
-   * @zh 拖拽锚点图标
-   * @en Drag handle icon
-   * @slot drag-handle-icon
-   * @version 2.16.0
-   */
-  /**
-   * @zh 自定义 tbody 元素
-   * @en Custom tbody element
-   * @slot tbody
-   * @version 2.16.0
-   */
-  /**
-   * @zh 自定义 tr 元素
-   * @en Custom tr element
-   * @slot tr
-   * @binding {TableData} record
-   * @binding {number} rowIndex
-   * @version 2.16.0
-   */
-  /**
-   * @zh 自定义 td 元素
-   * @en Custom td element
-   * @slot td
-   * @binding {TableColumnData} column
-   * @binding {TableData} record
-   * @binding {number} rowIndex
-   * @version 2.16.0
-   */
-  /**
-   * @zh 分页器左侧内容
-   * @en Content on the left side of the pagination
-   * @slot pagination-left
-   * @version 2.18.0
-   */
-  /**
-   * @zh 分页器右侧内容
-   * @en Content on the right side of the pagination
-   * @slot pagination-right
-   * @version 2.18.0
-   */
-  /**
-   * @zh 总结行
-   * @en Summary row cell
-   * @slot summary-cell
-   * @binding {TableColumnData} column
-   * @binding {TableData} record
-   * @binding {number} rowIndex
-   * @version 2.23.0
-   */
-  /**
-   * @zh 空白展示
-   * @en Empty
-   * @slot empty
-   */
-  /**
-   * @zh 自定义 thead 元素
-   * @en Custom thead element
-   * @slot thead
-   * @version 2.26.0
-   */
-  /**
-   * @zh 自定义 th 元素
-   * @en Custom th element
-   * @slot th
-   * @binding {TableColumnData} column
-   * @version 2.26.0
-   */
-  const slots = useSlots();
-  // Slot additions/removals must also invalidate cells reading slots through injection.
-  const cellSlots = shallowReactive({ ...slots });
-  onBeforeUpdate(() => {
-    for (const name of Object.keys(cellSlots)) {
-      if (!slots[name]) delete cellSlots[name];
-    }
-    Object.assign(cellSlots, slots);
-  });
-  const VNodeRenderer = ({ content }: { content: VNodeChild }) => content;
-  const columns = toRef(props, 'columns');
-  const rowKey = toRef(props, 'rowKey');
-  const rowSelection = toRef(props, 'rowSelection');
-  const expandable = toRef(props, 'expandable');
-  const loadMore = toRef(props, 'loadMore');
-  const filterIconAlignLeft = toRef(props, 'filterIconAlignLeft');
-  const selectedKeys = toRef(props, 'selectedKeys');
-  const defaultSelectedKeys = toRef(props, 'defaultSelectedKeys');
-  const expandedKeys = toRef(props, 'expandedKeys');
-  const defaultExpandedKeys = toRef(props, 'defaultExpandedKeys');
-  const defaultExpandAllRows = toRef(props, 'defaultExpandAllRows');
-  const spanMethod = toRef(props, 'spanMethod');
-  const summarySpanMethod = toRef(props, 'summarySpanMethod');
-  const scrollbar = toRef(props, 'scrollbar');
-  const showEmptyTree = toRef(props, 'showEmptyTree');
-  const prefixCls = getPrefixCls('table');
-  const virtualListPrefixCls = getPrefixCls('virtual-list');
-  const configCtx = inject(configProviderInjectionKey, undefined);
-  const bordered = computed(() => {
-    if (isObject(props.bordered)) {
-      return {
-        ...DEFAULT_BORDERED,
-        ...props.bordered,
-      };
-    }
-    return {
-      ...DEFAULT_BORDERED,
-      wrapper: props.bordered,
-    };
-  });
-  const { children, components: columnComponents } = useChildrenComponents('TableColumn');
-  const checkStrictly = computed(() => rowSelection.value?.checkStrictly ?? true);
-  const { t } = useI18n();
-  const { scrollbarProps: configuredScrollbarProps } = useScrollbar(scrollbar);
-  const scrollbarProps = computed(() => ({
-    ...configuredScrollbarProps.value,
-    scrollRegionLabel: configuredScrollbarProps.value.scrollRegionLabel ?? t('table.scrollRegion'),
-  }));
-  const displayScrollbar = computed(() => scrollbar.value !== false);
-
-  // whether to scroll
-  const isScroll = computed(() => {
-    const x = Boolean(props.scroll?.x || props.scroll?.minWidth);
-    const y = Boolean(props.scroll?.y || props.scroll?.maxHeight);
-    return {
-      x,
-      y,
-    };
-  });
-
-  const summaryRef = ref<HTMLElement>();
-  const thRefs = ref<Record<string, HTMLElement>>(Object.create(null));
-  const virtualListRef = ref<VirtualListRef | null>(null);
-  const { componentRef: contentComRef, elementRef: contentRef } = useComponentRef('containerRef');
-  const { componentRef: tbodyComRef, elementRef: tbodyRef } = useComponentRef('containerRef');
-  const { elementRef: virtualRef } = useComponentRef('viewportRef');
-  const { componentRef: theadComRef, elementRef: theadRef } = useComponentRef('containerRef');
-  const containerElement = computed(() => {
-    if (splitTable.value) {
-      if (isVirtualList.value) {
-        return virtualRef.value;
-      }
-      return tbodyRef.value;
-    }
-    return contentRef.value;
-  });
-  const splitTable = computed(
-    () =>
-      isScroll.value.y ||
-      props.stickyHeader !== false ||
-      isVirtualList.value ||
-      (isScroll.value.x && flattenData.value.length === 0),
+  const detailIndices = computed(() =>
+    rowWindow.value && hasDetails.value
+      ? getTableDetailRowIndices(sections.value, hasDetail)
+      : undefined,
   );
-  const slotColumnMap = reactive(new Map<number, TableColumnData>());
-  const slotColumns = ref<TableColumnData[]>();
-  watch([columnComponents, slotColumnMap], ([componentIds, slotColumnMap]) => {
-    if (componentIds.length > 0) {
-      const columns: TableColumnData[] = [];
-      componentIds.forEach((id) => {
-        const column = slotColumnMap.get(id);
-        if (column) columns.push(column);
-      });
-      slotColumns.value = columns;
-    } else {
-      slotColumns.value = undefined;
-    }
-  });
-
-  // 拆解分组后的数据表头信息
-  const dataColumnMap = new Map<string, TableColumnData>();
-  const dataColumns = ref<TableColumnData[]>([]);
-  const groupColumns = ref<TableColumnData[][]>([]);
-  const { resizingColumn, columnWidth, handleThPointerDown, stopResize } = useColumnResize(
-    thRefs,
-    emit,
-  );
+  const indexedRowCount = computed(() => detailIndices.value?.count ?? rowCount.value);
+  const bodySections = computed(() => getTableBodySections(sections.value, rowWindow.value));
+  let pendingScroll: (TableScrollTarget & { key: string }) | undefined;
+  let correctedHeights: ReadonlyMap<string, number> | undefined;
+  const scrollHeaderHeight = () =>
+    hasStickyHeader.value ? viewportSize.value.header + (stickyTop.value ?? 0) : 0;
   watch(
-    () => props.columnResizable,
-    (resizable) => {
-      if (!resizable) stopResize();
-    },
-  );
-  watch(
-    [columns, slotColumns, columnWidth],
-    ([columns, slotColumns]) => {
-      const result = getGroupColumns(slotColumns ?? columns ?? [], dataColumnMap, columnWidth);
-      dataColumns.value = result.dataColumns;
-      groupColumns.value = result.groupColumns;
-      if (resizingColumn.value && !dataColumnMap.has(resizingColumn.value)) stopResize();
-    },
-    {
-      immediate: true,
-      deep: true,
-    },
-  );
-  const isPaginationTop = computed(() => ['tl', 'top', 'tr'].includes(props.pagePosition));
-  const showPagination = computed(
-    () =>
-      props.pagination !== false &&
-      ((typeof props.pagination === 'object' && (props.pagination.total ?? 0) > 0) ||
-        flattenData.value.length > 0 ||
-        sortedData.value.length > 0),
-  );
-  const hasLeftFixedColumn = ref(false);
-  const hasRightFixedColumn = ref(false);
-  const hasLeftFixedDataColumns = ref(false);
-  watchEffect(() => {
-    const fixed = getTableFixedColumns({
-      get rowSelection() {
-        return props.rowSelection;
-      },
-      get expandable() {
-        return props.expandable;
-      },
-      get draggable() {
-        return props.draggable;
-      },
-      get columns() {
-        return dataColumns.value;
-      },
-    });
-    if (fixed.left !== hasLeftFixedColumn.value) {
-      hasLeftFixedColumn.value = fixed.left;
-    }
-    if (fixed.right !== hasRightFixedColumn.value) {
-      hasRightFixedColumn.value = fixed.right;
-    }
-    if (fixed.leftData !== hasLeftFixedDataColumns.value) {
-      hasLeftFixedDataColumns.value = fixed.leftData;
-    }
-  });
-  const hasEllipsis = computed(() => {
-    for (const col of dataColumns.value) {
-      if (col.ellipsis) {
-        return true;
+    [bodySections, heights],
+    () => {
+      const target = pendingScroll;
+      if (!viewport.value || !target || !heights.value.has(target.key)) return;
+      const windowMeasured = () => rowWindow.value?.rows.every((row) => heights.value.has(row.id));
+      if (correctedHeights === heights.value) {
+        if (windowMeasured()) pendingScroll = undefined;
+        return;
       }
-    }
-    return false;
-  });
-  const tableChange = createTableChangeFoundation<TableData, TableDataWithRaw>(
-    {
-      get page() {
-        return page.value;
-      },
-      get pageSize() {
-        return pageSize.value;
-      },
-      get sorter() {
-        return computedSorter.value;
-      },
-      get filters() {
-        return computedFilters.value;
-      },
-      get dragTarget() {
-        return dragState.data;
-      },
-      get rawData() {
-        return flattenRawData.value;
-      },
-      get sortedData() {
-        return sortedData.value;
-      },
-      get onlyCurrent() {
-        return onlyCurrent.value;
-      },
-    },
-    {
-      setFilters: (filters) => {
-        _filters.value = filters;
-      },
-      setSorter: (sorter) => {
-        _sorter.value = sorter;
-      },
-      onFilterChange: (field, values) => emit('filterChange', field, values),
-      onSorterChange: (field, direction) => emit('sorterChange', field, direction),
-      onChange: (data, extra, current) => emit('change', data, extra, current),
-      changePage: (value) => handlePageChange(value),
-      changePageSize: (value) => handlePageSizeChange(value),
-      clearSelected: () => clearSelected(),
-    },
-  );
-  const {
-    change: handleChange,
-    filter: handleFilterChange,
-    sort: handleSorterChange,
-  } = tableChange;
-  const { _filters, computedFilters, resetFilters, clearFilters } = useFilter({
-    columns: dataColumns,
-    onFilterChange: handleFilterChange,
-  });
-  const { _sorter, computedSorter, resetSorters, clearSorters } = useSorter({
-    columns: dataColumns,
-    onSorterChange: handleSorterChange,
-  });
-  const allRowKeys = computed(() => collectRawKeys(props.data, rowKey.value));
-  const currentAllRowKeys = computed(() => collectRowKeys(flattenData.value));
-  const currentAllEnabledRowKeys = computed(() => collectRowKeys(flattenData.value, true));
-  const {
-    selectedRowKeys,
-    currentSelectedRowKeys,
-    handleSelect,
-    handleSelectAllLeafs,
-    handleSelectAll,
-    select,
-    selectAll,
-    clearSelected,
-  } = useRowSelection({
-    selectedKeys,
-    defaultSelectedKeys,
-    rowSelection,
-    currentAllRowKeys,
-    currentAllEnabledRowKeys,
-    emit,
-  });
-  const { expandedRowKeys, handleExpand, expand, expandAll } = useExpand({
-    expandedKeys,
-    defaultExpandedKeys,
-    defaultExpandAllRows,
-    expandable,
-    allRowKeys,
-    emit,
-  });
-  const lazyLoadData = reactive(new Map<BaseType, TableData[]>());
-  const addLazyLoadData = (children: TableData[] | undefined, record: TableDataWithRaw) => {
-    if (children) {
-      lazyLoadData.set(record.key, children);
-    }
-  };
-  const dragRoot = ref<HTMLElement>();
-  const dragState = reactive({
-    dragging: false,
-    committing: false,
-    sourceKey: undefined as TableDataWithRaw['key'] | undefined,
-    sourcePath: [] as number[],
-    targetPath: [] as number[],
-    dropAfter: false,
-    data: {} as TableData,
-  });
-  const tableDrag = createTableDragFoundation<TableDataWithRaw>(dragState, {
-    get draggable() {
-      return props.draggable;
-    },
-    get sortedData() {
-      return sortedData.value;
-    },
-    onChange: () => handleChange('drag'),
-  });
-  useDragSort(dragRoot, {
-    draggable: '[data-table-drag-path]',
-    handle: `.${prefixCls}-drag-handle`,
-    onStart(item) {
-      tableDrag.start(JSON.parse(item.dataset.tableDragPath!));
-    },
-    onOver(item, event) {
-      if (item)
-        tableDrag.over(
-          JSON.parse(item.dataset.tableDragPath!),
-          event.clientY,
-          getDragRowRect(item),
-        );
-      else tableDrag.over([]);
-    },
-    onEnd(_event, cancelled) {
-      tableDrag.end(cancelled);
-    },
-  });
-  const processedData = computed(() =>
-    processRows(props.data ?? [], {
-      rowKey: props.rowKey,
-      loadMore: Boolean(props.loadMore),
-      hideExpandButtonOnEmpty: props.hideExpandButtonOnEmpty,
-      lazyLoadData,
-    }),
-  );
-  const validData = computed(() =>
-    filterRows(processedData.value, computedFilters.value, dataColumnMap),
-  );
-  const sortedData = computed(() => {
-    const data = sortRows(validData.value, computedSorter.value, dataColumnMap);
-    return dragState.committing
-      ? reorderRows(data, dragState.sourcePath, dragState.targetPath)
-      : data;
-  });
-  const { page, pageSize, handlePageChange, handlePageSizeChange } = usePagination(props, emit);
-  const onlyCurrent = computed(() => rowSelection.value?.onlyCurrent ?? false);
-  watch(page, tableChange.pageStateChanged);
-  const flattenData = computed(() =>
-    pageRows(sortedData.value, page.value, pageSize.value, Boolean(props.pagination)),
-  );
-  const flattenRawData = computed(() => mapRawTableData(flattenData.value));
-  const getSummaryData = () =>
-    summarizeRows(dataColumns.value, flattenData.value, props.summaryText);
-  const getTableDataWithRaw = (data?: TableData[]): TableDataWithRaw[] =>
-    wrapRows(data, props.rowKey);
-  const summaryData = computed(() => {
-    if (props.summary) {
-      if (isFunction(props.summary)) {
-        return getTableDataWithRaw(
-          props.summary({
-            columns: dataColumns.value,
-            data: flattenRawData.value,
-          }),
-        );
+      const previousTop = viewport.value.scrollTop;
+      if (
+        scrollToTableRow(
+          viewport.value,
+          table,
+          sections.value.center,
+          target,
+          undefined,
+          scrollHeaderHeight(),
+        )
+      ) {
+        correctedHeights = heights.value;
+        if (viewport.value.scrollTop !== previousTop) measureViewport();
+        else if (windowMeasured()) pendingScroll = undefined;
       }
-      return getTableDataWithRaw([getSummaryData()]);
-    }
-    return [];
-  });
-  const containerScrollLeft = ref(0);
-  const alignLeft = ref(true);
-  const alignRight = ref(true);
-  const setAlignPosition = () => {
-    let _alignLeft = true;
-    let _alignRight = true;
-    const scrollContainer = containerElement.value;
-    if (scrollContainer) {
-      _alignLeft = containerScrollLeft.value === 0;
-      _alignRight =
-        Math.ceil(containerScrollLeft.value + scrollContainer.offsetWidth) >=
-        scrollContainer.scrollWidth;
-    }
-    if (_alignLeft !== alignLeft.value) {
-      alignLeft.value = _alignLeft;
-    }
-    if (_alignRight !== alignRight.value) {
-      alignRight.value = _alignRight;
-    }
-  };
-  const getTableScrollCls = () => {
-    if (alignLeft.value && alignRight.value) {
-      return `${prefixCls}-scroll-position-both`;
-    }
-    if (alignLeft.value) {
-      return `${prefixCls}-scroll-position-left`;
-    }
-    if (alignRight.value) {
-      return `${prefixCls}-scroll-position-right`;
-    }
-    return `${prefixCls}-scroll-position-middle`;
-  };
-  const getTableFixedCls = () => {
-    const cls: string[] = [];
-    if (hasLeftFixedColumn.value) {
-      cls.push(`${prefixCls}-has-fixed-col-left`);
-    }
-    if (hasRightFixedColumn.value) {
-      cls.push(`${prefixCls}-has-fixed-col-right`);
-    }
-    return cls;
-  };
-  const handleScroll = (e: Event) => {
-    if ((e.target as HTMLDivElement).scrollLeft !== containerScrollLeft.value) {
-      containerScrollLeft.value = (e.target as HTMLDivElement).scrollLeft;
-    }
-    setAlignPosition();
-  };
-  const onTbodyScroll = (e: Event) => {
-    handleScroll(e);
-    const { scrollLeft } = e.target as HTMLDivElement;
-    if (theadRef.value) {
-      theadRef.value.scrollLeft = scrollLeft;
-    }
-    if (summaryRef.value) {
-      summaryRef.value.scrollLeft = scrollLeft;
-    }
-  };
-  const handleRowClick = (record: TableDataWithRaw, ev: Event) => {
-    emit('rowClick', record.raw, ev);
-  };
-  const handleRowDblclick = (record: TableDataWithRaw, ev: Event) => {
-    emit('rowDblclick', record.raw, ev);
-  };
-  const handleRowContextMenu = (record: TableDataWithRaw, ev: Event) => {
-    emit('rowContextmenu', record.raw, ev);
-  };
-  const handleCellClick = (record: TableDataWithRaw, column: TableColumnData, ev: Event) => {
-    emit('cellClick', record.raw, column, ev);
-  };
-  const handleCellMouseEnter = debounce(
-    (record: TableDataWithRaw, column: TableColumnData, ev: Event) => {
-      emit('cellMouseEnter', record.raw, column, ev);
     },
-    30,
+    { flush: 'post' },
   );
-  const handleCellMouseLeave = debounce(
-    (record: TableDataWithRaw, column: TableColumnData, ev: Event) => {
-      emit('cellMouseLeave', record.raw, column, ev);
-    },
-    30,
-  );
-  onBeforeUnmount(() => {
-    handleCellMouseEnter.cancel();
-    handleCellMouseLeave.cancel();
+  const page = computed(() => table.atoms.pagination.get());
+  watch([() => page.value.pageIndex, () => page.value.pageSize], () => {
+    if (selection.value?.onlyCurrent) table.setRowSelection({});
   });
-  const handleCellDblclick = (record: TableDataWithRaw, column: TableColumnData, ev: Event) => {
-    emit('cellDblclick', record.raw, column, ev);
-  };
-  const handleCellContextmenu = (record: TableDataWithRaw, column: TableColumnData, ev: Event) => {
-    emit('cellContextmenu', record.raw, column, ev);
-  };
-  const handleHeaderClick = (column: TableColumnData, ev: Event) => {
-    emit('headerClick', column, ev);
-  };
-  const operations = computed<TableOperationColumn[]>(() =>
-    getTableOperations<TableOperationColumn['title']>({
-      get hasLeftFixedColumn() {
-        return hasLeftFixedColumn.value;
-      },
-      get hasRightFixedColumn() {
-        return hasRightFixedColumn.value;
-      },
-      get hasLeftFixedDataColumns() {
-        return hasLeftFixedDataColumns.value;
-      },
-      get draggable() {
-        return props.draggable;
-      },
-      get expandable() {
-        return props.expandable;
-      },
-      get rowSelection() {
-        return props.rowSelection;
-      },
-      get operations() {
-        return props.components?.operations;
-      },
-    }),
+  const tabStop = computed(() =>
+    getTableTabStop(
+      table,
+      bodySections.value.flatMap(({ rows }) => rows),
+    ),
   );
-  const tableGridLayout = computed(() =>
-    getTableGridLayout(dataColumns.value, operations.value, columnWidth),
+  const columnCount = computed(() =>
+    Math.max(1, leafColumns.value.length + Number(!!layout.value.gap)),
   );
-  const getTableElementStyle = (base?: CSSProperties): CSSProperties =>
-    ({
-      ...base,
-      '--sd-table-grid-template': tableGridLayout.value.template,
-    }) as CSSProperties;
-  const tableElementStyle = computed(() => {
-    const { x, minWidth } = props.scroll ?? {};
-    const tracks = `${tableGridLayout.value.minWidth}px`;
-    const configured = isNumber(minWidth) ? `${minWidth}px` : minWidth;
-    return getTableElementStyle({
-      width: isNumber(x) ? `${x}px` : x,
-      minWidth: `max(100%, ${tracks}${configured ? `, ${configured}` : ''})`,
-    });
-  });
-  const addColumn = (id: number, column: TableColumnData) => {
-    slotColumnMap.set(id, column);
-  };
-  const removeColumn = (id: number) => {
-    slotColumnMap.delete(id);
-  };
-  provide(
-    tableInjectionKey,
-    reactive({
-      loadMore,
-      addLazyLoadData,
-      slots: cellSlots,
-      sorter: computedSorter,
-      filters: computedFilters,
-      filterIconAlignLeft,
-      resizingColumn,
-      checkStrictly,
-      currentAllEnabledRowKeys,
-      currentSelectedRowKeys,
-      addColumn,
-      removeColumn,
-      onSelectAll: handleSelectAll,
-      onSelect: handleSelect,
-      onSelectAllLeafs: handleSelectAllLeafs,
-      onSorterChange: handleSorterChange,
-      onFilterChange: handleFilterChange,
-      onThPointerDown: handleThPointerDown,
-    }),
-  );
-  const cls = computed(() => [
-    prefixCls,
-    `${prefixCls}-size-${props.size}`,
-    {
-      [`${prefixCls}-border`]: bordered.value.wrapper,
-      [`${prefixCls}-border-cell`]: bordered.value.cell,
-      [`${prefixCls}-border-header-cell`]: !bordered.value.cell && bordered.value.headerCell,
-      [`${prefixCls}-border-body-cell`]: !bordered.value.cell && bordered.value.bodyCell,
-      [`${prefixCls}-stripe`]: props.stripe,
-      [`${prefixCls}-hover`]: props.hoverable,
-      [`${prefixCls}-dragging`]: dragState.dragging,
-      [`${prefixCls}-type-selection`]: Boolean(props.rowSelection),
-      [`${prefixCls}-empty`]: props.data && flattenData.value.length === 0,
-      [`${prefixCls}-layout-fixed`]:
-        props.tableLayoutFixed || isScroll.value.x || splitTable.value || hasEllipsis.value,
-    },
-  ]);
-  const paginationCls = computed(() => [
-    `${prefixCls}-pagination`,
-    {
-      [`${prefixCls}-pagination-left`]: props.pagePosition === 'tl' || props.pagePosition === 'bl',
-      [`${prefixCls}-pagination-center`]:
-        props.pagePosition === 'top' || props.pagePosition === 'bottom',
-      [`${prefixCls}-pagination-right`]: props.pagePosition === 'tr' || props.pagePosition === 'br',
-      [`${prefixCls}-pagination-top`]: isPaginationTop.value,
-    },
-  ]);
-  const tableCls = computed(() => {
-    const cls = getTableFixedCls();
-    cls.push(getTableScrollCls());
-    if (splitTable.value) {
-      cls.push(`${prefixCls}-scroll-y`);
-    }
-    return cls;
-  });
-  const tableVirtualListProps = computed(() => {
-    if (!props.virtualListProps) {
-      return {};
-    }
-    const {
-      items: _items,
-      data: _data,
-      keyField: _keyField,
-      itemKey: _itemKey,
-      listTag: _listTag,
-      itemTag: _itemTag,
-      listClass: _listClass,
-      itemClass: _itemClass,
-      listAttrs: _listAttrs,
-      listStyle: _listStyle,
-      contentWrapperAttrs: _contentWrapperAttrs,
-      contentAttrs: _contentAttrs,
-      component: _component,
-      paddingPosition: _paddingPosition,
-      isStaticItemHeight,
-      fixedSize,
-      ...rest
-    } = props.virtualListProps as VirtualListProps & {
-      data?: unknown[];
-      itemKey?: string;
-      listClass?: unknown;
-      itemClass?: unknown;
-      isStaticItemHeight?: boolean;
-      paddingPosition?: 'content' | 'list';
-    };
+
+  function cellSelectionAttrs(cell: Cell<TableFeatures, T>) {
+    if (!cell.getCanSelect()) return;
     return {
-      prerender: 20,
-      ...rest,
-      fixedSize: fixedSize ?? isStaticItemHeight,
+      'aria-selected': cell.getIsSelected(),
+      'data-sd-cell': cell.id,
+      'tabindex': tabStop.value === cell.id ? 0 : -1,
+      'onMousedown': (event: MouseEvent) =>
+        !event.defaultPrevented &&
+        startTableCellSelection(cell, event, event.currentTarget as HTMLTableCellElement),
+      'onMouseenter': (event: MouseEvent) =>
+        !event.defaultPrevented && cell.getSelectionExtendHandler()?.(event),
+      'onKeydown': (event: KeyboardEvent) =>
+        !event.defaultPrevented &&
+        handleTableCellKeydown(
+          cell,
+          event,
+          event.currentTarget as HTMLTableCellElement,
+          focusVirtualRow,
+        ),
     };
-  });
-  const isVirtualList = computed(() => Boolean(props.virtualListProps));
-  const thWidth = ref<Record<string, number>>(Object.create(null));
-  const getThWidth = () => {
-    const width: Record<string, number> = Object.create(null);
-    for (const key of Object.keys(thRefs.value)) {
-      width[key] = thRefs.value[key].offsetWidth;
-    }
-    thWidth.value = width;
-  };
-  const hasScrollBar = ref(false);
-  const isTbodyHasScrollBar = () => {
-    if (tbodyRef.value) {
-      return tbodyRef.value.offsetWidth > tbodyRef.value.clientWidth;
-    }
-    return false;
-  };
-  const handleTbodyResize = () => {
-    const _hasScrollBar = isTbodyHasScrollBar();
-    if (hasScrollBar.value !== _hasScrollBar) {
-      hasScrollBar.value = _hasScrollBar;
-    }
-    setAlignPosition();
-    getThWidth();
-  };
-  onMounted(() => {
-    hasScrollBar.value = isTbodyHasScrollBar();
-    getThWidth();
-  });
-  const mergedSpinProps = computed(() => ({
-    ...configCtx?.tableSpinProps,
-    ...props.spinProps,
-    ...(isObject(props.loading)
-      ? props.loading
-      : {
-          loading: props.loading,
-        }),
-  }));
-  const renderEmpty = () => {
-    return _createVNode(
-      Tr,
-      {
-        empty: true,
-      },
-      {
-        default: () => [
-          _createVNode(
-            Td,
-            {
-              colSpan: dataColumns.value.length + operations.value.length,
-            },
-            {
-              default: () => [
-                slots.empty?.() ??
-                  configCtx?.slots.empty?.({
-                    component: 'table',
-                  }) ??
-                  _createVNode(Empty, null, null),
-              ],
-            },
-          ),
-        ],
-      },
-    );
-  };
-  const renderExpandContent = (record: TableDataWithRaw) => {
-    if (record.expand) {
-      return isFunction(record.expand) ? record.expand() : record.expand;
-    }
-    if (slots['expand-row']) {
-      return slots['expand-row']({
-        record: record.raw,
-      });
-    }
-    if (props.expandable?.expandedRowRender) {
-      return props.expandable.expandedRowRender(record.raw);
-    }
-    return undefined;
-  };
-  const allColumns = computed(() =>
-    ([] as (TableColumnData | TableOperationColumn)[]).concat(operations.value, dataColumns.value),
-  );
-  const spanColumns = computed(() => (props.spanAll ? allColumns.value : dataColumns.value));
-  const { tableSpan, removedCells } = useSpan({
-    spanMethod,
-    data: flattenData,
-    columns: spanColumns,
-  });
-  const { tableSpan: tableSummarySpan, removedCells: removedSummaryCells } = useSpan({
-    spanMethod: summarySpanMethod,
-    data: summaryData,
-    columns: allColumns,
-  });
-  const getVirtualColumnStyle = (name: string | undefined) => {
-    if (!isVirtualList.value || !name || !thWidth.value[name]) {
-      return undefined;
-    }
-    return {
-      width: `${thWidth.value[name]}px`,
-    };
-  };
-  const renderSummaryRow = (record: TableDataWithRaw, rowIndex: number) => {
-    return _createVNode(
-      Tr,
-      {
-        key: `table-summary-${rowIndex}`,
-        class: [
-          `${prefixCls}-tr-summary`,
-          isFunction(props.rowClass) ? props.rowClass(record.raw, rowIndex) : props.rowClass,
-        ],
-        onClick: (ev: Event) => handleRowClick(record, ev),
-      },
-      {
-        default: () => [
-          operations.value.map((operation, index) => {
-            const cellId = `${rowIndex}-${index}-${record.key}`;
-            const [rowspan, colspan] = tableSummarySpan.value[cellId] ?? [1, 1];
-            if (removedSummaryCells.value.includes(cellId)) {
-              return null;
+  }
+
+  function scrollIntoView(target: TableScrollTarget) {
+    pendingScroll = undefined;
+    correctedHeights = undefined;
+    if (
+      viewport.value &&
+      scrollToTableRow(
+        viewport.value,
+        table,
+        sections.value.center,
+        target,
+        rowWindow.value?.offsetAt,
+        scrollHeaderHeight(),
+        offsets.value
+          ? (key, align) => {
+              pendingScroll = { key, align };
             }
-            const style = getVirtualColumnStyle(operation.name);
-            return _createVNode(
-              OperationTd,
-              {
-                style: style,
-                operationColumn: operation,
-                operations: operations.value,
-                record: record,
-                rowSpan: rowspan,
-                colSpan: colspan,
-                summary: true,
-              },
-              null,
-            );
-          }),
-          dataColumns.value.map((column, index) => {
-            const cellId = `${rowIndex}-${operations.value.length + index}-${record.key}`;
-            const [rowspan, colspan] = tableSummarySpan.value[cellId] ?? [1, 1];
-            if (removedSummaryCells.value.includes(cellId)) {
-              return null;
-            }
-            const style = getVirtualColumnStyle(column.dataIndex);
-            return _createVNode(
-              Td,
-              {
-                key: `td-${cellId}`,
-                style: style,
-                rowIndex: rowIndex,
-                record: record,
-                column: column,
-                operations: operations.value,
-                dataColumns: dataColumns.value,
-                rowSpan: rowspan,
-                colSpan: colspan,
-                summary: true,
-                onClick: (ev: Event) => handleCellClick(record, column, ev),
-                onDblclick: (ev: Event) => handleCellDblclick(record, column, ev),
-                onMouseenter: (ev: Event) => handleCellMouseEnter(record, column, ev),
-                onMouseleave: (ev: Event) => handleCellMouseLeave(record, column, ev),
-                onContextmenu: (ev: Event) => handleCellContextmenu(record, column, ev),
-              },
-              {
-                td: slots.td,
-                cell: slots['summary-cell'],
-              },
-            );
-          }),
-        ],
-        tr: slots.tr,
-      },
+          : undefined,
+      )
+    )
+      measureViewport();
+  }
+
+  function pendingLoad(row: Row<TableFeatures, T>) {
+    void pendingVersion.value;
+    return lazyRows.isPending(row);
+  }
+
+  function focusVirtualRow(row: Row<TableFeatures, T>, cellId: string) {
+    if (!viewport.value || !rowWindow.value) return;
+    const index = sections.value.center.indexOf(row);
+    if (index < 0) return;
+    viewport.value.scrollTop =
+      rowWindow.value.offsetAt(index) + (hasStickyHeader.value ? 0 : viewportSize.value.header);
+    measureViewport();
+    void nextTick(() =>
+      findTableCell(viewport.value?.querySelector(':scope > table'), cellId)?.focus(),
     );
-  };
-  const renderSummary = () => {
-    if (summaryData.value && summaryData.value.length > 0) {
-      return _createVNode(
-        'div',
-        {
-          class: `${prefixCls}-tfoot-content`,
-        },
-        [summaryData.value.map((data, index) => renderSummaryRow(data, index))],
-      );
-    }
-    return null;
-  };
-  const renderExpandBtn = (record: TableDataWithRaw, stopPropagation = true) => {
-    const currentKey = record.key;
-    const expanded = expandedRowKeys.value.includes(currentKey);
-    return _createVNode(
-      'button',
-      {
-        type: 'button',
-        class: `${prefixCls}-expand-btn`,
-        onClick: (ev: Event) => {
-          handleExpand(currentKey, record.raw);
-          if (stopPropagation) {
-            ev.stopPropagation();
-          }
-        },
-      },
-      [
-        slots['expand-icon']?.({
-          expanded,
-          record: record.raw,
-        }) ??
-          props.expandable?.icon?.(expanded, record.raw) ??
-          (expanded ? _createVNode(IconMinus, null, null) : _createVNode(IconPlus, null, null)),
-      ],
-    );
-  };
-  const renderExpand = (
-    record: TableDataWithRaw,
-    {
-      indentSize,
-      indexPath,
-      allowDrag,
-      expandContent,
-    }: {
-      indentSize: number;
-      indexPath: number[];
-      allowDrag: boolean;
-      expandContent: import('vue').VNodeChild;
-    },
-  ) => {
-    if (record.hasSubtree) {
-      if (record.children?.length === 0 && showEmptyTree.value) {
-        return renderEmpty();
-      }
-      return record.children?.map((item, index) =>
-        renderRecord(item, index, {
-          indentSize,
-          indexPath,
-          allowDrag,
-        }),
-      );
-    }
-    if (expandContent) {
-      const scrollContainer = containerElement.value;
-      return _createVNode(
-        Tr,
-        {
-          'key': `${record.key}-expand`,
-          'expand': true,
-          'data-drag-sort-key': props.draggable
-            ? JSON.stringify([record.key, 'expand'])
-            : undefined,
-        },
-        {
-          default: () => [
-            _createVNode(
-              Td,
-              {
-                isFixedExpand: hasLeftFixedColumn.value || hasRightFixedColumn.value,
-                containerWidth: scrollContainer?.clientWidth,
-                colSpan: dataColumns.value.length + operations.value.length,
-              },
-              _isSlot(expandContent)
-                ? expandContent
-                : {
-                    default: () => [expandContent],
-                  },
-            ),
-          ],
-        },
-      );
-    }
-    return null;
-  };
-  const renderRecord = (
-    record: TableDataWithRaw,
-    rowIndex: number,
-    {
-      indentSize = 0,
-      indexPath,
-      allowDrag = true,
-    }: {
-      indentSize?: number;
-      indexPath?: number[];
-      allowDrag?: boolean;
-    } = {},
-  ): VNodeChild => {
-    const currentKey = record.key;
-    const currentPath = indexPath
-      ? indexPath.concat(rowIndex)
-      : [
-          props.pagination && sortedData.value.length > pageSize.value
-            ? (page.value - 1) * pageSize.value + rowIndex
-            : rowIndex,
-        ];
-    const expandContent = renderExpandContent(record);
-    const showExpand = expandedRowKeys.value.includes(currentKey);
-    const isDragTarget = dragState.sourceKey === record.key;
-    const isDropTarget =
-      dragState.dragging &&
-      !isDragTarget &&
-      currentPath.toString() === dragState.targetPath.toString();
-    return _createVNode(_Fragment, null, [
-      _createVNode(
-        Tr,
-        _mergeProps({
-          'key': currentKey,
-          'data-table-drag-path':
-            props.draggable && allowDrag ? JSON.stringify(currentPath) : undefined,
-          'data-drag-sort-key': props.draggable ? JSON.stringify(currentKey) : undefined,
-          'data-table-drop-after': (isDropTarget && dragState.dropAfter) || undefined,
-          'class': [
-            {
-              [`${prefixCls}-tr-drag`]: isDragTarget,
-              [`${prefixCls}-tr-drop-target`]: isDropTarget,
-            },
-            isFunction(props.rowClass) ? props.rowClass(record.raw, rowIndex) : props.rowClass,
-          ],
-          'rowIndex': rowIndex,
-          'record': record,
-          'checked': props.rowSelection && selectedRowKeys.value?.includes(currentKey),
-          'onClick': (ev: Event) => handleRowClick(record, ev),
-          'onDblclick': (ev: Event) => handleRowDblclick(record, ev),
-          'onContextmenu': (ev: Event) => handleRowContextMenu(record, ev),
-        }),
-        {
-          default: () => [
-            operations.value.map((operation, index) => {
-              const cellId = `${rowIndex}-${index}-${record.key}`;
-              const [rowspan, colspan] = props.spanAll
-                ? (tableSpan.value[cellId] ?? [1, 1])
-                : [1, 1];
-              if (props.spanAll && removedCells.value.includes(cellId)) {
-                return null;
-              }
-              const style = getVirtualColumnStyle(operation.name);
-              return _createVNode(
-                OperationTd,
-                _mergeProps({
-                  key: `operation-td-${index}`,
-                  style: style,
-                  operationColumn: operation,
-                  operations: operations.value,
-                  record: record,
-                  hasExpand: Boolean(expandContent),
-                  selectedRowKeys: currentSelectedRowKeys.value,
-                  rowSpan: rowspan,
-                  colSpan: colspan,
-                  renderExpandBtn: renderExpandBtn,
-                }),
-                {
-                  'drag-handle-icon': slots['drag-handle-icon'],
-                },
-              );
-            }),
-            dataColumns.value.map((column, index) => {
-              const cellId = `${rowIndex}-${props.spanAll ? operations.value.length + index : index}-${record.key}`;
-              const [rowspan, colspan] = tableSpan.value[cellId] ?? [1, 1];
-              if (removedCells.value.includes(cellId)) {
-                return null;
-              }
-              const extraProps =
-                index === 0
-                  ? {
-                      showExpandBtn: record.hasSubtree,
-                      indentSize: record.hasSubtree ? indentSize - 20 : indentSize,
-                    }
-                  : {};
-              const style = getVirtualColumnStyle(column.dataIndex);
-              return _createVNode(
-                Td,
-                _mergeProps(
-                  {
-                    key: `td-${index}`,
-                    style: style,
-                    rowIndex: rowIndex,
-                    record: record,
-                    column: column,
-                    operations: operations.value,
-                    dataColumns: dataColumns.value,
-                    rowSpan: rowspan,
-                    renderExpandBtn: renderExpandBtn,
-                    colSpan: colspan,
-                  },
-                  extraProps,
-                  {
-                    onClick: (ev: Event) => handleCellClick(record, column, ev),
-                    onDblclick: (ev: Event) => handleCellDblclick(record, column, ev),
-                    onMouseenter: (ev: Event) => handleCellMouseEnter(record, column, ev),
-                    onMouseleave: (ev: Event) => handleCellMouseLeave(record, column, ev),
-                    onContextmenu: (ev: Event) => handleCellContextmenu(record, column, ev),
-                  },
-                ),
-                {
-                  td: slots.td,
-                },
-              );
-            }),
-          ],
-          tr: slots.tr,
-        },
-      ),
-      showExpand &&
-        renderExpand(record, {
-          indentSize: indentSize + props.indentSize,
-          indexPath: currentPath,
-          allowDrag: allowDrag && !isDragTarget,
-          expandContent,
-        }),
-    ]);
-  };
-  const renderBody = () => {
-    const hasSubData = flattenData.value.some((record) => Boolean(record.hasSubtree));
-    return _createVNode(Tbody, null, {
-      default: () => [
-        flattenData.value.length > 0
-          ? flattenData.value.map((record, index) =>
-              renderRecord(record, index, {
-                indentSize: hasSubData ? 20 : 0,
-              }),
-            )
-          : renderEmpty(),
-      ],
-      tbody: slots.tbody,
-    });
-  };
-  const setThRef = (
-    key: string | undefined,
-    instance: Element | ComponentPublicInstance | null,
-  ) => {
-    const element =
-      instance && 'getThElement' in instance && typeof instance.getThElement === 'function'
-        ? instance.getThElement()
-        : instance && '$el' in instance
-          ? instance.$el
-          : instance;
-    if (key) {
-      if (element instanceof HTMLElement) thRefs.value[key] = element;
-      else delete thRefs.value[key];
-    }
-  };
-  const renderHeader = () =>
-    _createVNode(Thead, null, {
-      default: () => [
-        groupColumns.value.map((row, index) =>
-          _createVNode(
-            Tr,
-            {
-              key: `header-row-${index}`,
-            },
-            {
-              default: () => [
-                index === 0 &&
-                  operations.value.map((operation, index) =>
-                    _createVNode(
-                      OperationTh,
-                      {
-                        key: `operation-th-${index}`,
-                        ref: (ins: Element | ComponentPublicInstance | null) =>
-                          setThRef(operation.name, ins),
-                        operationColumn: operation,
-                        operations: operations.value,
-                        selectAll: Boolean(
-                          operation.name === 'selection-checkbox' &&
-                          props.rowSelection?.showCheckedAll,
-                        ),
-                        rowSpan: groupColumns.value.length,
-                      },
-                      null,
-                    ),
-                  ),
-                row.map((column, index) => {
-                  const resizable =
-                    props.columnResizable && Boolean(column.dataIndex) && index < row.length - 1;
-                  return _createVNode(
-                    Th,
-                    {
-                      key: `th-${index}`,
-                      ref: (ins: Element | ComponentPublicInstance | null) =>
-                        setThRef(column.dataIndex, ins),
-                      column: column,
-                      operations: operations.value,
-                      dataColumns: dataColumns.value,
-                      resizable: resizable,
-                      onClick: (ev: Event) => handleHeaderClick(column, ev),
-                    },
-                    {
-                      th: slots.th,
-                    },
-                  );
-                }),
-              ],
-            },
-          ),
-        ),
-      ],
-      thead: slots.thead,
-    });
-  const renderContent = () => {
-    if (splitTable.value) {
-      const top = isNumber(props.stickyHeader) ? `${props.stickyHeader}px` : undefined;
-      const isStringScrollY = isString(props.scroll?.y);
-      const bodyMaxHeight = isNumber(props.scroll?.y) ? `${props.scroll?.y}px` : '100%';
-      const { outerStyle: bodyOuterStyle, ...bodyScrollbarRestProps } = scrollbarProps.value;
-      const bodyBaseStyle = isStringScrollY
-        ? {
-            height: bodyMaxHeight,
-            minHeight: 0,
-          }
-        : {
-            maxHeight: bodyMaxHeight,
-            minHeight: 0,
-          };
-      const bodyScrollbarOuterStyle = Array.isArray(bodyOuterStyle)
-        ? [bodyBaseStyle, ...bodyOuterStyle]
-        : bodyOuterStyle
-          ? [bodyBaseStyle, bodyOuterStyle]
-          : bodyBaseStyle;
-      const bodyComponentStyle = isStringScrollY
-        ? {
-            height: bodyMaxHeight,
-          }
-        : {
-            maxHeight: bodyMaxHeight,
-          };
-      const BodyComponent = displayScrollbar.value ? Scrollbar : 'div';
-      return _createVNode(_Fragment, null, [
-        props.showHeader &&
-          _createVNode(
-            'div',
-            {
-              ref: theadComRef,
-              class: [
-                `${prefixCls}-header`,
-                {
-                  [`${prefixCls}-header-sticky`]: props.stickyHeader !== false,
-                },
-              ],
-              style: {
-                top,
-              },
-            },
-            [
-              _createVNode(
-                'div',
-                {
-                  class: `${prefixCls}-element`,
-                  style: tableElementStyle.value,
-                },
-                [renderHeader()],
-              ),
-            ],
-          ),
-        _createVNode(
-          ResizeObserver,
-          {
-            onResize: handleTbodyResize,
-          },
-          {
-            default: () => [
-              isVirtualList.value && flattenData.value.length
-                ? _createVNode(
-                    VirtualList,
-                    _mergeProps(
-                      {
-                        ref: (ins: Element | import('vue').ComponentPublicInstance | null) => {
-                          if (ins && '$el' in ins) {
-                            virtualListRef.value = ins as unknown as VirtualListRef;
-                            tbodyRef.value = ins.$el;
-                            virtualRef.value = ins.$el.querySelector?.(
-                              `.${virtualListPrefixCls}-scroller`,
-                            );
-                          } else {
-                            virtualListRef.value = null;
-                            tbodyRef.value = undefined;
-                            virtualRef.value = undefined;
-                          }
-                        },
-                        class: `${prefixCls}-body`,
-                        items: flattenData.value,
-                        keyField: 'key',
-                        listTag: 'div',
-                        itemTag: 'div',
-                        listClass: `${prefixCls}-element`,
-                        listStyle: tableElementStyle.value,
-                        itemClass: `${prefixCls}-virtual-item`,
-                        height: bodyMaxHeight,
-                      },
-                      tableVirtualListProps.value,
-                      {
-                        scrollbar: displayScrollbar.value ? scrollbarProps.value : false,
-                        onScroll: onTbodyScroll,
-                      },
-                    ),
-                    {
-                      item: ({ item, index }: { item?: TableDataWithRaw; index: number }) =>
-                        item ? renderRecord(item, index) : null,
-                    },
-                  )
-                : _createVNode(
-                    BodyComponent,
-                    _mergeProps(
-                      {
-                        ref: tbodyComRef,
-                        class: `${prefixCls}-body`,
-                        style: displayScrollbar.value
-                          ? bodyComponentStyle
-                          : { ...bodyComponentStyle, overflow: 'auto' },
-                      },
-                      displayScrollbar.value
-                        ? {
-                            outerStyle: bodyScrollbarOuterStyle,
-                            ...bodyScrollbarRestProps,
-                          }
-                        : {},
-                      {
-                        onScroll: onTbodyScroll,
-                      },
-                    ),
-                    {
-                      default: () => [
-                        _createVNode(
-                          'div',
-                          {
-                            class: `${prefixCls}-element`,
-                            style: tableElementStyle.value,
-                          },
-                          [renderBody()],
-                        ),
-                      ],
-                    },
-                  ),
-            ],
-          },
-        ),
-        summaryData.value &&
-          summaryData.value.length > 0 &&
-          _createVNode(
-            'div',
-            {
-              ref: summaryRef,
-              class: `${prefixCls}-tfoot`,
-              style: {
-                overflow: 'hidden',
-              },
-            },
-            [
-              _createVNode(
-                'div',
-                {
-                  class: `${prefixCls}-element`,
-                  style: tableElementStyle.value,
-                },
-                [renderSummary()],
-              ),
-            ],
-          ),
-      ]);
-    }
-    return _createVNode(
-      ResizeObserver,
-      {
-        onResize: () => setAlignPosition(),
-      },
-      {
-        default: () => [
-          _createVNode(
-            'div',
-            {
-              class: `${prefixCls}-element`,
-              style: tableElementStyle.value,
-            },
-            [
-              props.showHeader && renderHeader(),
-              renderBody(),
-              summaryData.value && summaryData.value.length > 0 && renderSummary(),
-            ],
-          ),
-        ],
-      },
-    );
-  };
-  const renderTable = (content?: Slot) => {
-    const style = props.scroll?.maxHeight
-      ? {
-          maxHeight: props.scroll.maxHeight,
-        }
-      : undefined;
-    const Component = displayScrollbar.value && !splitTable.value ? Scrollbar : 'div';
-    const { outerStyle: contentOuterStyle, ...contentScrollbarRestProps } = scrollbarProps.value;
-    const contentScrollbarOuterStyle = Array.isArray(contentOuterStyle)
-      ? [
-          {
-            height: '100%',
-          },
-          ...contentOuterStyle,
-        ]
-      : contentOuterStyle
-        ? [
-            {
-              height: '100%',
-            },
-            contentOuterStyle,
-          ]
-        : {
-            height: '100%',
-          };
-    return _createVNode(_Fragment, null, [
-      _createVNode(
-        'div',
-        {
-          class: [`${prefixCls}-container`, tableCls.value],
-        },
-        [
-          _createVNode(
-            Component,
-            _mergeProps(
-              {
-                ref: contentComRef,
-                class: [
-                  `${prefixCls}-content`,
-                  {
-                    [`${prefixCls}-content-scroll-x`]: !splitTable.value,
-                  },
-                ],
-                style:
-                  displayScrollbar.value || splitTable.value
-                    ? style
-                    : { ...style, overflow: 'auto' },
-              },
-              scrollbar.value && !splitTable.value
-                ? {
-                    outerStyle: contentScrollbarOuterStyle,
-                    ...contentScrollbarRestProps,
-                  }
-                : {},
-              {
-                onScroll: handleScroll,
-              },
-            ),
-            {
-              default: () => [
-                content
-                  ? _createVNode(
-                      'div',
-                      {
-                        class: `${prefixCls}-element`,
-                      },
-                      [content()],
-                    )
-                  : renderContent(),
-              ],
-            },
-          ),
-        ],
-      ),
-      slots.footer &&
-        _createVNode(
-          'div',
-          {
-            class: `${prefixCls}-footer`,
-          },
-          [slots.footer()],
-        ),
-    ]);
-  };
-  const renderPagination = () => {
-    const paginationProps = isObject(props.pagination)
-      ? omit(props.pagination, ['current', 'pageSize', 'defaultCurrent', 'defaultPageSize'])
-      : {};
-    return _createVNode(
-      'div',
-      {
-        class: paginationCls.value,
-      },
-      [
-        slots['pagination-left']?.(),
-        _createVNode(
-          Pagination,
-          _mergeProps(
-            {
-              total: validData.value.length,
-              current: page.value,
-              pageSize: pageSize.value,
-              onChange: tableChange.page,
-              onPageSizeChange: tableChange.pageSize,
-            },
-            paginationProps,
-          ),
-          null,
-        ),
-        slots['pagination-right']?.(),
-      ],
-    );
-  };
-  const style = computed<CSSProperties | undefined>(() => {
-    if (isString(props.scroll?.y)) {
-      return {
-        height: props.scroll?.y,
-      };
-    }
-    return undefined;
-  });
-  const render = () => {
-    if (slots.default) {
-      return _createVNode(
-        'div',
-        {
-          class: cls.value,
-          role: 'table',
-        },
-        [renderTable(slots.default)],
-      );
-    }
-    children.value = slots.columns?.();
-    return _createVNode(
-      'div',
-      {
-        ref: dragRoot,
-        class: cls.value,
-        style: style.value,
-        role: 'table',
-      },
-      [
-        children.value,
-        _createVNode(Spin, mergedSpinProps.value, {
-          default: () => [
-            showPagination.value && isPaginationTop.value && renderPagination(),
-            renderTable(),
-            showPagination.value && !isPaginationTop.value && renderPagination(),
-          ],
-        }),
-      ],
-    );
-  };
-  defineExpose({
-    selectAll,
-    select,
-    expandAll,
-    expand,
-    resetFilters,
-    clearFilters,
-    resetSorters,
-    clearSorters,
-    scrollIntoView: (options: ScrollIntoViewOptions) => virtualListRef.value?.scrollTo(options),
-  });
+  }
 </script>
+
+<template>
+  <div :class="[classes, dragState && `${prefix}-dragging`]" :aria-busy="isLoading">
+    <span v-if="draggable || columnDraggable" :class="`${prefix}-grid-sr-only`" role="status">{{
+      dragMessage
+    }}</span>
+    <div v-if="slots.toolbar" :class="`${prefix}-grid-toolbar`"
+      ><slot name="toolbar" :table="table"
+    /></div>
+    <DefinePagination>
+      <div
+        v-if="pagination && table.getRowCount() > 0"
+        :class="getTablePaginationClasses(prefix, pagePosition)"
+      >
+        <slot name="paginationLeft" />
+        <Pagination
+          show-total
+          show-page-size
+          v-bind="paginationProps"
+          :total="table.getRowCount()"
+          :current="page.pageIndex + 1"
+          :page-size="page.pageSize"
+          @change="(current) => table.setPageIndex(current - 1)"
+          @page-size-change="table.setPageSize"
+        />
+        <slot name="paginationRight" />
+      </div>
+    </DefinePagination>
+    <ReusePagination v-if="pageOnTop" />
+    <Spin v-bind="loadingProps" :loading="isLoading" :class="`${prefix}-grid-content`">
+      <div :class="[`${prefix}-container`, scrollbar && scrollbarPrefix]">
+        <div
+          ref="viewport"
+          :class="`${prefix}-grid-viewport`"
+          role="region"
+          :aria-label="
+            ariaLabel ??
+            (typeof scrollbar === 'object' ? scrollbar.scrollRegionLabel : undefined) ??
+            t('table.scrollRegion')
+          "
+          tabindex="0"
+          :style="{
+            maxHeight,
+            scrollPaddingBlockStart: hasStickyHeader
+              ? `${viewportSize.header + (stickyTop ?? 0)}px`
+              : undefined,
+          }"
+          :data-scroll-left="viewportSize.left"
+          :data-scroll-right="viewportSize.right"
+          :data-direction="viewportSize.rtl ? 'rtl' : 'ltr'"
+          @scroll.passive="measureViewport"
+        >
+          <div aria-hidden="true" style="overflow: hidden">
+            <div :style="layout.probeStyle" />
+          </div>
+          <table
+            :class="`${prefix}-grid-element`"
+            :aria-label="ariaLabel"
+            :style="{
+              ...layout.style,
+              '--sd-table-grid-header-inset': headerInset ? `${headerInset}px` : undefined,
+              '--sd-table-grid-item-size':
+                rowWindow?.itemSize !== undefined ? `${rowWindow.itemSize}px` : undefined,
+              '--sd-table-grid-min-item-size':
+                typeof virtualListProps?.minItemSize === 'number'
+                  ? `${virtualListProps.minItemSize}px`
+                  : virtualListProps?.minItemSize,
+              '--sd-table-grid-sticky-offset': hasStickyHeader
+                ? `${viewportSize.header + (stickyTop ?? 0)}px`
+                : undefined,
+            }"
+            :aria-rowcount="
+              rowWindow && rowCount
+                ? (showHeader ? headerGroups.length : 0) +
+                  indexedRowCount +
+                  footerGroups.length +
+                  summaries.length +
+                  Number(!!slots.append)
+                : undefined
+            "
+            :role="table.options.enableCellSelection ? 'grid' : undefined"
+            :aria-multiselectable="table.options.enableCellSelection ? true : undefined"
+          >
+            <colgroup>
+              <template v-for="({ column, width }, index) in layout.tracks" :key="column.id">
+                <col
+                  v-if="layout.gap?.index === index"
+                  :style="{ width: `${layout.gap.width}px` }"
+                />
+                <col :style="{ width: `${width}px` }" />
+              </template>
+            </colgroup>
+            <component
+              :is="components?.thead ?? 'thead'"
+              v-if="showHeader"
+              :style="{ top: typeof stickyHeader === 'number' ? `${stickyHeader}px` : undefined }"
+            >
+              <component
+                :is="components?.tr ?? 'tr'"
+                v-for="(group, index) in headerGroups"
+                :key="group.id"
+                :class="`${prefix}-tr`"
+                :aria-rowindex="rowWindow && rowCount ? index + 1 : undefined"
+              >
+                <template
+                  v-for="{ header, colSpan, position, canDrag } in group.headers"
+                  :key="header?.id"
+                >
+                  <component :is="components?.td ?? 'td'" v-if="!header" aria-hidden="true" />
+                  <component
+                    :is="components?.th ?? 'th'"
+                    v-else
+                    v-bind="{
+                      ...getHeaderProps?.(header.column),
+                      ...getTableHeaderSortAttrs(header.column),
+                    }"
+                    :colspan="colSpan"
+                    :rowspan="header.rowSpan"
+                    :scope="header.column.columns.length ? 'colgroup' : 'col'"
+                    :data-table-drag-column="canDrag ? header.column.id : undefined"
+                    :data-column-drag-source="
+                      columnDragState?.source === header.column.id || undefined
+                    "
+                    :data-column-drop="
+                      columnDragState?.target === header.column.id
+                        ? columnDragState.after
+                          ? 'after'
+                          : 'before'
+                        : undefined
+                    "
+                    :class="[
+                      `${prefix}-th`,
+                      position.className,
+                      filterIconAlignLeft &&
+                        header.column.getCanFilter() &&
+                        `${prefix}-grid-filter-start`,
+                      header.column.getCanSort() && `${prefix}-grid-sortable`,
+                      (header.column.id === selectionColumnId ||
+                        header.column.id === dragColumnId) &&
+                        `${prefix}-operation`,
+                      header.column.getCanResize() && `${prefix}-grid-resizable`,
+                      header.column.getIsSorted() && `${prefix}-col-sorted`,
+                      header.column.getIsResizing() && `${prefix}-th-resizing`,
+                    ]"
+                    :style="position.style"
+                  >
+                    <button
+                      v-if="canDrag"
+                      type="button"
+                      :class="`${prefix}-grid-column-drag-handle`"
+                      :aria-label="t('table.columnDragHandle', getTableHeaderText(header.column))"
+                      aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight"
+                      @keydown="columnDragDriver?.keydown($event, header.column.id)"
+                    >
+                      <IconDragDotVertical aria-hidden="true" />
+                    </button>
+                    <component
+                      :is="header.column.getCanSort() ? 'button' : 'div'"
+                      :type="header.column.getCanSort() ? 'button' : undefined"
+                      @click="header.column.getToggleSortingHandler()?.($event)"
+                      :class="[
+                        `${prefix}-cell`,
+                        header.column.getCanSort() &&
+                          `${prefix}-cell-with-sorter ${prefix}-grid-sort-button`,
+                        `${prefix}-cell-align-${position.style.textAlign ?? 'left'}`,
+                        header.column.getCanFilter() &&
+                          (filterIconAlignLeft
+                            ? `${prefix}-grid-filter-left`
+                            : `${prefix}-cell-with-end-filter`),
+                      ]"
+                    >
+                      <template v-if="header.column.id === selectionColumnId">
+                        <Checkbox
+                          v-if="!radioSelection && (selection?.showCheckedAll ?? !selection)"
+                          uninject-group-context
+                          v-bind="getTablePageCheckboxState(table)"
+                          @change="(value) => table.toggleAllPageRowsSelected(value === true)"
+                        >
+                          <span :class="`${prefix}-grid-sr-only`">Select page rows</span>
+                        </Checkbox>
+                        <FlexRender :header="header" />
+                      </template>
+                      <template v-else>
+                        <component
+                          :is="
+                            header.column.columnDef.meta?.headerWrap ? 'span' : PerformantEllipsis
+                          "
+                          :class="[
+                            `${prefix}-th-title`,
+                            header.column.columnDef.meta?.headerWrap && `${prefix}-th-title-wrap`,
+                          ]"
+                        >
+                          <FlexRender :header="header" />
+                        </component>
+                        <span
+                          v-if="header.column.getCanSort()"
+                          :class="[`${prefix}-sorter`, `${prefix}-sorter-icon`]"
+                          aria-hidden="true"
+                        >
+                          <IconCaretUp
+                            :class="
+                              header.column.getIsSorted() === 'asc' && `${prefix}-grid-sort-active`
+                            "
+                          />
+                          <IconCaretDown
+                            :class="
+                              header.column.getIsSorted() === 'desc' && `${prefix}-grid-sort-active`
+                            "
+                          />
+                        </span>
+                      </template>
+                    </component>
+                    <ColumnFilter
+                      v-if="header.column.getCanFilter()"
+                      :column="header.column"
+                      :prefix="prefix"
+                    >
+                      <template v-if="slots.filterIcon" #icon
+                        ><slot name="filterIcon" :column="header.column"
+                      /></template>
+                      <template v-if="slots.filter" #default
+                        ><slot name="filter" :column="header.column"
+                      /></template>
+                    </ColumnFilter>
+                    <button
+                      v-if="header.column.getCanResize()"
+                      type="button"
+                      :class="`${prefix}-column-handle`"
+                      aria-label="Resize column"
+                      @pointerdown="
+                        columnResize.start(
+                          $event,
+                          $event.currentTarget as HTMLElement,
+                          header,
+                          layout,
+                          props.options?.columnResizeDirection,
+                        )
+                      "
+                      @dblclick="resetTableHeaderSize(header)"
+                      @keydown="
+                        resizeTableHeaderByKey(
+                          $event,
+                          header,
+                          layout,
+                          props.options?.columnResizeDirection,
+                        )
+                      "
+                    />
+                  </component>
+                </template>
+              </component>
+            </component>
+            <component
+              :is="components?.tbody ?? 'tbody'"
+              v-for="section in bodySections"
+              :key="section.kind"
+              :data-table-section="section.kind"
+              :class="[
+                rowWindow?.itemSize !== undefined && `${prefix}-grid-window`,
+                measured && `${prefix}-grid-measured`,
+                section.kind !== 'center' && `${prefix}-grid-pinned-${section.kind}`,
+              ]"
+            >
+              <component
+                :is="components?.tr ?? 'tr'"
+                v-if="!rowCount"
+                :class="[`${prefix}-tr`, `${prefix}-tr-empty`]"
+              >
+                <component
+                  :is="components?.td ?? 'td'"
+                  :class="`${prefix}-td`"
+                  :colspan="columnCount"
+                >
+                  <slot name="empty"><Empty /></slot>
+                </component>
+              </component>
+              <component
+                :is="components?.tr ?? 'tr'"
+                v-for="(height, index) in section.before"
+                :key="index"
+                aria-hidden="true"
+                ><component
+                  :is="components?.td ?? 'td'"
+                  :colspan="columnCount"
+                  :style="{ height: `${height}px` }"
+              /></component>
+              <template v-for="(row, index) in section.rows" :key="row.id">
+                <component
+                  :is="components?.tr ?? 'tr'"
+                  v-bind="getRowProps?.(row.original, section.first + index)"
+                  :class="[
+                    `${prefix}-tr`,
+                    row.getIsSelected() && `${prefix}-tr-checked`,
+                    dragState?.source === row.id && `${prefix}-tr-drag`,
+                    dragState?.target === row.id && `${prefix}-tr-drop-target`,
+                  ]"
+                  :data-table-row="row.id"
+                  :data-table-drag-row="canReorder && !row.getIsPinned() ? row.id : undefined"
+                  :data-drag-sort-key="draggable ? JSON.stringify([row.id]) : undefined"
+                  :data-table-drop-after="
+                    dragState?.target === row.id && dragState.after ? true : undefined
+                  "
+                  :aria-rowindex="
+                    rowWindow &&
+                    (showHeader ? headerGroups.length : 0) +
+                      (detailIndices?.indices.get(row.id) ?? section.first + index) +
+                      1
+                  "
+                >
+                  <template v-for="cell in getTableBodyCells(row, !!layout.gap)" :key="cell?.id">
+                    <component :is="components?.td ?? 'td'" v-if="!cell" aria-hidden="true" />
+                    <component
+                      :is="components?.td ?? 'td'"
+                      v-else
+                      v-bind="
+                        mergeProps(
+                          { ...getCellProps?.(row.original, cell.column, section.first + index) },
+                          cellSelectionAttrs(cell) ?? {},
+                        )
+                      "
+                      :colspan="cell.getColSpan()"
+                      :rowspan="cell.getRowSpan()"
+                      :class="[
+                        `${prefix}-td`,
+                        getTablePinClass(prefix, cell.column),
+                        cell.getIsGrouped() && `${prefix}-grid-grouped`,
+                        cell.column.id === dragColumnId && `${prefix}-grid-drag-cell`,
+                        (cell.column.id === selectionColumnId ||
+                          cell.column.id === expansionColumnId ||
+                          cell.column.id === dragColumnId) &&
+                          `${prefix}-operation`,
+                      ]"
+                      :style="getTableColumnStyle(cell.column, layout.positions)"
+                    >
+                      <div
+                        :class="[
+                          `${prefix}-cell`,
+                          `${prefix}-cell-align-${cell.column.columnDef.meta?.align ?? 'left'}`,
+                        ]"
+                      >
+                        <button
+                          v-if="cell.column.id === dragColumnId"
+                          type="button"
+                          :class="`${prefix}-drag-handle`"
+                          :aria-label="t('table.dragHandle', row.id)"
+                          aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+                          :disabled="!canReorder || !!row.getIsPinned()"
+                          @keydown="dragDriver?.keydown($event, row.id)"
+                          ><slot name="dragHandleIcon"
+                            ><IconDragDotVertical aria-hidden="true" /></slot
+                        ></button>
+                        <template v-else-if="cell.column.id === selectionColumnId">
+                          <Radio
+                            v-if="radioSelection"
+                            uninject-group-context
+                            :model-value="row.getIsSelected() ? row.id : ''"
+                            :value="row.id"
+                            :disabled="!row.getCanSelect()"
+                            @change="row.toggleSelected(true)"
+                          >
+                            <span :class="`${prefix}-grid-sr-only`">Select row {{ row.id }}</span>
+                          </Radio>
+                          <Checkbox
+                            v-else
+                            uninject-group-context
+                            v-bind="getTableCheckboxState(row)"
+                            :disabled="!row.getCanSelect()"
+                            @change="(value) => toggleTableCheckbox(row, value === true)"
+                          >
+                            <span :class="`${prefix}-grid-sr-only`">Select row {{ row.id }}</span>
+                          </Checkbox>
+                        </template>
+                        <div
+                          v-else-if="cell.column.id === expansionColumnId"
+                          :style="{ marginInlineStart: `${row.depth * indentSize}px` }"
+                        >
+                          <button
+                            v-if="row.getCanExpand()"
+                            :class="`${prefix}-expand-btn`"
+                            type="button"
+                            :aria-label="row.getIsExpanded() ? 'Collapse row' : 'Expand row'"
+                            :aria-expanded="row.getIsExpanded()"
+                            :aria-busy="pendingLoad(row) || undefined"
+                            :aria-disabled="pendingLoad(row) || undefined"
+                            @click="lazyRows.toggle(row, loadMore, isLeaf)"
+                          >
+                            <slot
+                              name="expandIcon"
+                              :row="row.original"
+                              :expanded="row.getIsExpanded()"
+                            >
+                              <IconMinus v-if="row.getIsExpanded()" />
+                              <IconPlus v-else />
+                            </slot>
+                          </button>
+                        </div>
+                        <component
+                          :is="
+                            cell.column.columnDef.meta?.ellipsis ||
+                            cell.column.columnDef.meta?.tooltip
+                              ? PerformantEllipsis
+                              : 'span'
+                          "
+                          v-else
+                          v-bind="
+                            cell.column.columnDef.meta?.tooltip !== undefined
+                              ? { tooltip: cell.column.columnDef.meta.tooltip }
+                              : undefined
+                          "
+                          :class="[`${prefix}-td-content`]"
+                        >
+                          <button
+                            v-if="cell.getIsGrouped()"
+                            type="button"
+                            :class="`${prefix}-grid-group-toggle`"
+                            :aria-expanded="row.getIsExpanded()"
+                            @click="row.toggleExpanded()"
+                          >
+                            <IconRight aria-hidden="true" />
+                            <span><FlexRender :cell="cell" /> ({{ row.subRows.length }})</span>
+                          </button>
+                          <FlexRender v-else :cell="cell" />
+                        </component>
+                      </div>
+                    </component>
+                  </template>
+                </component>
+                <component
+                  :is="components?.tr ?? 'tr'"
+                  v-if="hasDetail(row)"
+                  :aria-rowindex="
+                    detailIndices &&
+                    (showHeader ? headerGroups.length : 0) + detailIndices.indices.get(row.id)! + 2
+                  "
+                  :class="[`${prefix}-tr`, `${prefix}-tr-expand`]"
+                  data-table-detail
+                  :data-drag-sort-key="draggable ? JSON.stringify([row.id, 'detail']) : undefined"
+                >
+                  <component
+                    :is="components?.td ?? 'td'"
+                    :class="`${prefix}-td`"
+                    :colspan="columnCount"
+                  >
+                    <div :class="`${prefix}-cell`">
+                      <slot v-if="slots.expandedRow" name="expandedRow" :row="row.original" />
+                      <slot v-else name="empty"><Empty /></slot>
+                    </div>
+                  </component>
+                </component>
+              </template>
+              <component :is="components?.tr ?? 'tr'" v-if="section.after" aria-hidden="true"
+                ><component
+                  :is="components?.td ?? 'td'"
+                  :colspan="columnCount"
+                  :style="{ height: `${section.after}px` }"
+              /></component>
+            </component>
+            <component :is="components?.tbody ?? 'tbody'" v-if="slots.append">
+              <component
+                :is="components?.tr ?? 'tr'"
+                :class="`${prefix}-tr`"
+                :aria-rowindex="
+                  rowWindow && rowCount
+                    ? (showHeader ? headerGroups.length : 0) + indexedRowCount + 1
+                    : undefined
+                "
+                ><component
+                  :is="components?.td ?? 'td'"
+                  :colspan="columnCount"
+                  :class="`${prefix}-td`"
+                  ><slot name="append" /></component
+              ></component>
+            </component>
+            <tfoot v-if="footerGroups.length || summaries.length" :class="`${prefix}-grid-summary`">
+              <component
+                :is="components?.tr ?? 'tr'"
+                v-for="(group, index) in footerGroups"
+                :key="group.id"
+                :class="[`${prefix}-tr`, `${prefix}-tr-summary`]"
+                :aria-rowindex="
+                  rowWindow && rowCount
+                    ? (showHeader ? headerGroups.length : 0) +
+                      indexedRowCount +
+                      Number(!!slots.append) +
+                      index +
+                      1
+                    : undefined
+                "
+              >
+                <template
+                  v-for="{ header: footer, colSpan, position } in group.headers"
+                  :key="footer?.id"
+                >
+                  <component :is="components?.td ?? 'td'" v-if="!footer" aria-hidden="true" />
+                  <component
+                    :is="components?.td ?? 'td'"
+                    v-else
+                    v-bind="getFooterProps?.(footer.column)"
+                    :colspan="colSpan"
+                    :class="[`${prefix}-td`, position.className]"
+                    :style="position.style"
+                  >
+                    <div :class="`${prefix}-cell`">
+                      <FlexRender v-if="!footer.isPlaceholder" :footer="footer" />
+                    </div>
+                  </component>
+                </template>
+              </component>
+              <component
+                :is="components?.tr ?? 'tr'"
+                v-for="({ record, cells }, index) in summaries"
+                :key="index"
+                :class="[`${prefix}-tr`, `${prefix}-tr-summary`]"
+                :aria-rowindex="
+                  rowWindow && rowCount
+                    ? (showHeader ? headerGroups.length : 0) +
+                      indexedRowCount +
+                      Number(!!slots.append) +
+                      footerGroups.length +
+                      index +
+                      1
+                    : undefined
+                "
+              >
+                <template v-for="cell in cells" :key="cell?.column.id">
+                  <component :is="components?.td ?? 'td'" v-if="!cell" aria-hidden="true" />
+                  <component
+                    :is="components?.td ?? 'td'"
+                    v-else
+                    v-bind="getFooterProps?.(cell.column)"
+                    :rowspan="cell.rowSpan"
+                    :colspan="cell.colSpan"
+                    :class="[
+                      `${prefix}-td`,
+                      getTablePinClass(
+                        prefix,
+                        cell.column,
+                        cell.column.getIsPinned() === 'start' ? cell.lastColumn : cell.column,
+                      ),
+                    ]"
+                    :style="getTableColumnStyle(cell.column, layout.positions, cell.lastColumn)"
+                  >
+                    <div :class="`${prefix}-cell`">
+                      <slot
+                        name="summaryCell"
+                        :record="record"
+                        :column="cell.column"
+                        :row-index="index"
+                        >{{ cell.value }}</slot
+                      >
+                    </div>
+                  </component>
+                </template>
+              </component>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </Spin>
+    <div v-if="slots.footer" :class="`${prefix}-footer`"><slot name="footer" /></div>
+    <ReusePagination v-if="!pageOnTop" />
+  </div>
+</template>

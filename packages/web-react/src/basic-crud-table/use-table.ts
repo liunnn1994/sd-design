@@ -46,7 +46,7 @@ export function useCrudTable<Row extends TableData>(
   options: CrudTableOptions<Row>,
   toolbar: RefObject<ToolbarInstance | null>,
   modal: RefObject<CrudModalInstance<Row> | null>,
-  table: RefObject<TableInstance | null>,
+  table: RefObject<TableInstance<Row> | null>,
 ) {
   const current = useRef(options);
   current.current = options;
@@ -79,7 +79,7 @@ export function useCrudTable<Row extends TableData>(
       10,
     ),
     total: 0,
-    sorter: {} as UnknownRecord,
+    sorter: {} as BasicCrudTableFoundationState<Row>['sorter'],
     fetchData: undefined as unknown,
     customDeleteConfirmContent: undefined as string | undefined,
     pendingDeleteRow: undefined as Row | undefined,
@@ -202,7 +202,7 @@ export function useCrudTable<Row extends TableData>(
         error: (error) => current.current.onError?.(error),
         afterRender,
         resetToolbar: () => toolbar.current?.reset(false),
-        clearTableSorters: () => table.current?.clearSorters(),
+        clearTableSorters: () => table.current?.resetSorting(true),
         openModal: (row) => modal.current?.open(row),
       },
     ),

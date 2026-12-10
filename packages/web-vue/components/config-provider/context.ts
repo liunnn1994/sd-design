@@ -12,7 +12,7 @@ import type { PaginationProps } from '../pagination';
 import type { PaginationSelectProps } from '../pagination/interface';
 import type { ScrollbarProps } from '../scrollbar';
 import type { SpinProps as SpinOwnProps } from '../spin/interface';
-import type { TableBorder, TablePagePosition } from '../table/interface';
+import type { TableProps, TablePagePosition } from '../table';
 import type { SDThemeNormalized, SdThemeMode } from './theme';
 
 type SpinProps = SpinOwnProps & PublicProps;
@@ -83,10 +83,9 @@ export interface ConfigProviderColorPicker {
 }
 
 export interface ConfigProviderTable {
-  bordered?: boolean | TableBorder;
+  bordered?: TableProps<Record<string, unknown>>['bordered'];
   hoverable?: boolean;
   stripe?: boolean;
-  tableLayoutFixed?: boolean;
   pagination?: boolean | PaginationProps;
   pagePosition?: TablePagePosition;
   indentSize?: number;

@@ -1,310 +1,540 @@
-import { h, reactive, ref } from 'vue';
+import { defineComponent, h, shallowRef } from 'vue';
 
-import type { TableColumnData, TableData } from '../interface';
+import type { TableColumn, TableOptions, TableScrollTarget } from '..';
 
-import ConfigProvider from '../../config-provider';
-import Table from '../table.vue';
+import Table, { createTableColumnHelper } from '..';
+import DetailsDemo from '../../../../sd-vue-docs/src/components/generated/table/details.vue';
+import VariableDemo from '../../../../sd-vue-docs/src/components/generated/table/variable.vue';
+import VirtualDemo from '../../../../sd-vue-docs/src/components/generated/table/virtual.vue';
+import { moveDrag, startDrag } from '../../../../web-core/tests/browser/drag-sort';
+import {
+  checkTableDetails,
+  checkTableScrollTarget,
+  checkTableVariableRows,
+} from '../../../../web-core/tests/browser/table-details';
+import {
+  getTableRegressionFixture,
+  testTableRegressions,
+} from '../../../../web-core/tests/browser/table-regressions';
+import '../style';
 
-const demoData: TableData[] = [
-  { key: '1', name: 'Jane Doe1', age: 1 },
-  { key: '2', name: 'Jane Doe2', age: 2 },
-  { key: '3', name: 'Jane Doe3', age: 3 },
-  { key: '4', name: 'Jane Doe4', age: 4 },
-  { key: '5', name: 'Jane Doe5', age: 5 },
+const initial = [
+  { id: 'a', name: 'Ada', rank: 3 },
+  { id: 'b', name: 'Grace', rank: 1 },
+  { id: 'c', name: 'Linus', rank: 2 },
 ];
-const demoColumns: TableColumnData[] = [
-  { title: 'Name', dataIndex: 'name' },
-  { title: 'Age', dataIndex: 'age' },
-];
+function customTableComponent(tag: 'tbody' | 'tr' | 'td', marker: string) {
+  return defineComponent({
+    inheritAttrs: false,
+    setup:
+      (_, { attrs, slots }) =>
+      () =>
+        h(tag, { ...attrs, [marker]: '' }, slots.default?.()),
+  });
+}
+const customTableComponents = {
+  tbody: customTableComponent('tbody', 'data-custom-body'),
+  tr: customTableComponent('tr', 'data-custom-row'),
+  td: customTableComponent('td', 'data-custom-cell'),
+};
+const column = createTableColumnHelper<(typeof initial)[number]>();
+const columns: TableColumn<(typeof initial)[number]>[] = column.columns([
+  column.accessor('name', {
+    header: 'A very long member display name',
+    size: 110,
+    enableColumnFilter: true,
+  }),
+  column.group({
+    id: 'stats',
+    header: 'Statistics',
+    columns: [column.accessor('rank', { header: 'Rank', enableSorting: true, footer: 'Total' })],
+  }),
+]);
 
 describe('Table', () => {
-  it('renders correctly after deleting data on the last page', () => {
-    const data = reactive(structuredClone(demoData));
-    const columns = structuredClone(demoColumns);
-    const current = ref(5);
-    const pagination = reactive({
-      current,
-      onChange: (value: number) => {
-        current.value = value;
-      },
-      pageSize: 1,
-    });
-    cy.mount(Table, { props: { columns, data, pagination } });
-    cy.get('.sd-table-td-content').first().should('have.text', 'Jane Doe5');
-    cy.then(() => {
-      data.pop();
-    });
-    cy.get('.sd-table-td-content').first().should('have.text', 'Jane Doe4');
+  it('keeps loaded tasks together when paging and updates the filtered hours total', () => {
+    cy.mount(DetailsDemo);
+    checkTableDetails();
   });
 
-  it('renders a virtual body and supports scrollIntoView', () => {
-    const data = Array.from({ length: 50 }, (_, index) => ({
-      key: `${index + 1}`,
-      name: `Jane Doe${index + 1}`,
-      age: index + 1,
-    }));
-    cy.mount(Table, {
-      props: {
-        columns: structuredClone(demoColumns),
-        data,
-        pagination: false,
-        virtualListProps: { height: 200, itemSize: 32 },
-      },
-    });
-    cy.get('.sd-virtual-list-scroller').should('exist');
-    cy.get('.sd-table-body.sd-virtual-list').should('exist');
-    cy.get('.sd-table-element.sd-virtual-list-content').should(($el) => {
-      expect(Number.parseFloat(($el[0] as HTMLElement).style.height)).to.be.greaterThan(0);
-    });
+  it('scrolls to a virtual row by key', () => {
+    cy.mount(VirtualDemo);
+    checkTableScrollTarget();
   });
 
-  it('supports a sticky header at offset 0', () => {
-    const data = Array.from({ length: 10 }, (_, index) => ({
-      key: `${index + 1}`,
-      name: `Jane Doe${index + 1}`,
-      age: index + 1,
-    }));
-    cy.mount(Table, {
-      props: {
-        columns: structuredClone(demoColumns),
-        data,
-        pagination: false,
-        stickyHeader: 0,
-        virtualListProps: { height: 200, itemSize: 32 },
-      },
-    });
-    cy.get('.sd-table-header').should('have.class', 'sd-table-header-sticky');
-    cy.get('.sd-table-header').should(($el) => {
-      expect(($el[0] as HTMLElement).style.top).to.equal('0px');
-    });
+  it('measures variable rows and expanded details in a bounded window', () => {
+    cy.mount(VariableDemo);
+    checkTableVariableRows();
   });
 
-  it('sorts on header click', () => {
-    const data = reactive(structuredClone(demoData));
-    const columns = structuredClone(demoColumns);
-    columns[1].sortable = { sortDirections: ['ascend', 'descend'] };
-    const handleChange = cy.spy().as('handleChange');
-    cy.mount(Table, {
-      props: { columns, data, onChange: handleChange, pagination: { pageSize: 2 } },
-    });
-    cy.get('.sd-table-cell-with-sorter').click();
-    cy.get('@handleChange').should((spy) => {
-      const [sorted, extra, currentDataSource] = spy.firstCall.args as [
-        TableData[],
-        { sorter?: { direction?: string } },
-        TableData[],
-      ];
-      expect(sorted[0].key).to.equal('1');
-      expect(extra.sorter?.direction).to.equal('ascend');
-      expect(currentDataSource.length).to.equal(5);
-    });
-    cy.get('.sd-table-cell-with-sorter').click();
-    cy.get('@handleChange').should((spy) => {
-      const [sorted, extra] = spy.secondCall.args as [
-        TableData[],
-        { sorter?: { direction?: string } },
-      ];
-      expect(sorted[0].key).to.equal('5');
-      expect(extra.sorter?.direction).to.equal('descend');
-    });
+  testTableRegressions((name) => {
+    cy.viewport(1000, 680);
+    const fixture = getTableRegressionFixture(name);
+    const { nestedDetail } = fixture;
+    const clientSort = shallowRef(false);
+    cy.mount(
+      defineComponent(() => {
+        const pin = shallowRef<boolean>();
+        const selection = shallowRef<Record<string, true>>({ '1': true });
+        const props = shallowRef(fixture.props);
+        const loads = shallowRef(0);
+        const onRowSelectionChange: NonNullable<
+          TableOptions<(typeof fixture.props.data)[number]>['onRowSelectionChange']
+        > = (update) => {
+          selection.value = typeof update === 'function' ? update(selection.value) : update;
+        };
+        const instance = shallowRef<{
+          scrollIntoView: (target: TableScrollTarget) => void;
+        }>();
+        return () =>
+          h(
+            Table,
+            {
+              ...props.value,
+              ...(fixture.dataUpdates && {
+                loadMore: (...args: Parameters<NonNullable<typeof props.value.loadMore>>) => {
+                  loads.value++;
+                  props.value.loadMore!(...args);
+                },
+              }),
+              ...(fixture.replaceComponents && { components: customTableComponents }),
+              ref: (value) => {
+                instance.value = value as typeof instance.value;
+              },
+              ...(fixture.toggleFixed &&
+                pin.value !== undefined && {
+                  rowSelection: { fixed: pin.value, title: 'Selection' },
+                }),
+              options: clientSort.value
+                ? { enableCellSelection: true }
+                : fixture.controlledSelection
+                  ? {
+                      ...props.value.options,
+                      state: { rowSelection: selection.value },
+                      onRowSelectionChange,
+                    }
+                  : props.value.options,
+              dir: fixture.rtl ? 'rtl' : undefined,
+              style: { width: fixture.width ? `${fixture.width}px` : undefined },
+            },
+            {
+              ...(fixture.detail && { expandedRow: ({ row }) => `Detail ${row.id}` }),
+              ...(fixture.replaceComponents && { append: () => 'Appended row' }),
+              ...(nestedDetail && {
+                expandedRow: () => h(Table, nestedDetail),
+              }),
+              ...(fixture.showSelection && {
+                toolbar: ({ table }) => [
+                  h(
+                    'output',
+                    { 'aria-label': 'Selected rows' },
+                    table
+                      .getSelectedRowModel()
+                      .flatRows.map(({ id }) => id)
+                      .join(',') || 'None',
+                  ),
+                  name === 'groupedSelection' && [
+                    h('button', { onClick: () => table.setGrouping([]) }, 'Clear grouping'),
+                    h(
+                      'output',
+                      { 'aria-label': 'Selected row IDs' },
+                      table.getSelectedRowIds().join(',') || 'None',
+                    ),
+                    h(
+                      'output',
+                      { 'aria-label': 'Some rows selected' },
+                      String(table.getIsSomeRowsSelected()),
+                    ),
+                  ],
+                  name === 'filteredLinkedSelection' && [
+                    h(
+                      'button',
+                      { onClick: () => table.toggleAllPageRowsSelected(true) },
+                      'Select page through instance',
+                    ),
+                    h(
+                      'button',
+                      { onClick: () => table.toggleAllPageRowsSelected() },
+                      'Toggle page through instance',
+                    ),
+                  ],
+                  name === 'strictSelection' && [
+                    h(
+                      'output',
+                      { 'aria-label': 'All page rows selected' },
+                      String(table.getIsAllPageRowsSelected()),
+                    ),
+                    h(
+                      'output',
+                      { 'aria-label': 'Some page rows selected' },
+                      String(table.getIsSomePageRowsSelected()),
+                    ),
+                  ],
+                  fixture.controlledSelection &&
+                    h(
+                      'output',
+                      { 'aria-label': 'Controlled selection' },
+                      Object.keys(selection.value).join(',') || 'None',
+                    ),
+                ],
+              }),
+              ...(fixture.scrollTarget !== undefined && {
+                toolbar: () =>
+                  (['start', 'end', 'nearest'] as const).map((align) =>
+                    h(
+                      'button',
+                      {
+                        onClick: () =>
+                          instance.value!.scrollIntoView({ ...fixture.scrollTarget, align }),
+                      },
+                      `Scroll to ${align}`,
+                    ),
+                  ),
+              }),
+              ...(fixture.toggleFixed && {
+                toolbar: () =>
+                  h(
+                    'button',
+                    {
+                      onClick: () => {
+                        pin.value = !pin.value;
+                      },
+                    },
+                    'Toggle operation pinning',
+                  ),
+              }),
+              ...(fixture.controls && {
+                toolbar: ({ table }) => [
+                  h(
+                    'button',
+                    {
+                      onClick: () => {
+                        clientSort.value = true;
+                      },
+                    },
+                    'Client sort',
+                  ),
+                  h(
+                    'button',
+                    { onClick: () => table.getColumn('name')!.toggleVisibility(false) },
+                    'Hide names',
+                  ),
+                ],
+              }),
+              ...(fixture.dataUpdates && {
+                toolbar: ({ table }) => [
+                  h('output', { 'aria-label': 'Load requests' }, String(loads.value)),
+                  h(
+                    'output',
+                    { 'aria-label': 'All rows expanded' },
+                    String(table.getIsAllRowsExpanded()),
+                  ),
+                  h(
+                    'output',
+                    { 'aria-label': 'Some rows expanded' },
+                    String(table.getIsSomeRowsExpanded()),
+                  ),
+                  h(
+                    'button',
+                    { onClick: () => table.setExpanded(true) },
+                    'Expand all through instance',
+                  ),
+                  h(
+                    'button',
+                    { onClick: () => table.toggleAllRowsExpanded() },
+                    'Toggle all through instance',
+                  ),
+                  h(
+                    'button',
+                    { onClick: table.getToggleAllRowsExpandedHandler() },
+                    'Toggle all through handler',
+                  ),
+                  h('output', { 'aria-label': 'Expanded depth' }, String(table.getExpandedDepth())),
+                  ...Object.entries(fixture.dataUpdates!).map(([label, update]) =>
+                    h(
+                      'button',
+                      {
+                        onClick: () => {
+                          props.value = { ...props.value, ...update(props.value.data) };
+                        },
+                      },
+                      label,
+                    ),
+                  ),
+                ],
+              }),
+            },
+          );
+      }),
+    );
   });
 
-  it('sorts from the keyboard and exposes an operable sorter control', () => {
-    const data = reactive(structuredClone(demoData));
-    const columns = structuredClone(demoColumns);
-    columns[1].sortable = { sortDirections: ['ascend', 'descend'] };
-    cy.mount(Table, { props: { columns, data, pagination: false } });
-
-    cy.get('.sd-table-cell-with-sorter')
-      .should('have.attr', 'role', 'button')
-      .and('have.attr', 'tabindex', '0')
-      .focus()
-      .trigger('keydown', { key: 'Enter' });
-    cy.get('.sd-table-th').eq(1).should('have.attr', 'aria-sort', 'ascending');
-    cy.get('.sd-table-td').eq(1).should('have.text', '1');
-
-    cy.get('.sd-table-cell-with-sorter').trigger('keydown', { key: ' ' });
-    cy.get('.sd-table-th').eq(1).should('have.attr', 'aria-sort', 'descending');
-    cy.get('.sd-table-td').eq(1).should('have.text', '5');
-  });
-
-  it('exposes table grid semantics (table/rowgroup/row/columnheader/cell)', () => {
-    const data = structuredClone(demoData);
-    const columns: TableColumnData[] = [
-      { title: 'Name', dataIndex: 'name' },
-      { title: 'Age', dataIndex: 'age', sortable: { sortDirections: ['ascend', 'descend'] } },
-    ];
-    cy.mount(Table, { props: { data, columns } });
-    cy.get('.sd-table').should('have.attr', 'role', 'table');
-    cy.get('.sd-table-thead').should('have.attr', 'role', 'rowgroup');
-    cy.get('.sd-table-tbody').should('have.attr', 'role', 'rowgroup');
-    cy.get('.sd-table-tr').first().should('have.attr', 'role', 'row');
-    cy.get('.sd-table-th').first().should('have.attr', 'role', 'columnheader');
-    cy.get('.sd-table-td').first().should('have.attr', 'role', 'cell');
-    // 可排序列（未排序时）aria-sort=none
-    cy.get('.sd-table-th').eq(1).should('have.attr', 'aria-sort', 'none');
-  });
-
-  it('merges ConfigProvider tableSpinProps with local spinProps', () => {
+  it('reorders grouped and pinned columns within their own region', () => {
+    cy.viewport(900, 600);
+    const groupedColumns = column.columns([
+      column.accessor('id', { header: 'ID', footer: 'ID footer' }),
+      column.accessor('name', { header: 'Name', footer: 'Name footer' }),
+      column.group({
+        id: 'stats',
+        header: 'Statistics',
+        columns: [
+          column.accessor('rank', { header: 'Rank', footer: 'Rank footer' }),
+          column.accessor((row) => row.rank * 2, {
+            id: 'double',
+            header: 'Double',
+            footer: 'Double footer',
+          }),
+        ],
+      }),
+    ]);
+    const order = shallowRef<string[]>([]);
     cy.mount(() =>
-      h(
-        ConfigProvider,
-        {
-          spinProps: { size: 12, tip: 'Global tip' },
-          tableSpinProps: { size: 31, tip: 'Table tip' },
+      h(Table, {
+        data: initial,
+        columns: groupedColumns,
+        pagination: false,
+        columnDraggable: true,
+        style: { width: '600px' },
+        options: {
+          initialState: { columnPinning: { start: ['id', 'name'], end: [] } },
+          state: { columnOrder: order.value },
+          onColumnOrderChange: (updater) => {
+            order.value = typeof updater === 'function' ? updater(order.value) : updater;
+          },
         },
-        () =>
+      }),
+    );
+    const header = (id: string) => `thead [data-table-drag-column="${id}"]`;
+    const grip = (id: string) => `${header(id)} button[aria-keyshortcuts]`;
+    cy.get('th[scope="colgroup"] button[aria-keyshortcuts]').should('not.exist');
+    cy.get(grip('name')).focus().type('{alt}{rightarrow}');
+    cy.contains('tbody tr', 'Ada').find('td').first().should('have.text', 'a');
+    cy.get(grip('name')).type('{alt}{leftarrow}');
+    cy.contains('tbody tr', 'Ada').find('td').first().should('have.text', 'Ada');
+    cy.get(header('name')).should('have.class', 'sd-table-col-fixed-left');
+    cy.window().then((win) => cy.spy(win.Element.prototype, 'animate').as('columnAnimation'));
+    startDrag(grip('rank'));
+    moveDrag(header('double'), 0.5, false, 0.75);
+    cy.get(header('double')).should('have.attr', 'data-column-drop', 'after');
+    moveDrag(header('double'), 0.5, true, 0.75);
+    cy.contains('tbody tr', 'Ada').find('td').last().should('have.text', '3');
+    cy.get('tfoot td').last().should('have.text', 'Rank footer');
+    cy.get('@columnAnimation').should('have.been.called');
+    cy.then(() => expect(order.value).to.deep.equal(['id', 'name', 'double', 'rank']));
+  });
+
+  it('commits a virtual row drop after the source scrolls out of the window', () => {
+    const data = shallowRef(Array.from({ length: 200 }, (_, id) => ({ id, name: `Row ${id}` })));
+    const change = cy.spy().as('rowOrderChange');
+    cy.mount(() =>
+      h(Table, {
+        data: data.value,
+        columns: [{ accessorKey: 'name', header: 'Name' }],
+        rowKey: 'id',
+        draggable: true,
+        pagination: false,
+        scroll: { y: 240 },
+        virtualListProps: { itemSize: 40 },
+        onRowOrderChange: (order) => {
+          change(order);
+          data.value = order.rows;
+        },
+      }),
+    );
+    const viewport = '.sd-table-grid-viewport';
+    cy.window().then((win) => cy.spy(win.Element.prototype, 'animate').as('rowAnimation'));
+    startDrag(`${viewport} [data-table-drag-row="1"] .sd-table-drag-handle`);
+    cy.get(viewport).scrollTo(0, 2000);
+    cy.get(`${viewport} [data-table-drag-row="1"]`).should('not.exist');
+    const target = `${viewport} [data-table-drag-row="52"]`;
+    moveDrag(target, 0.25, false);
+    cy.get(target).should('have.class', 'sd-table-tr-drop-target');
+    moveDrag(target, 0.25);
+    cy.get('@rowOrderChange').should('have.been.calledOnce');
+    cy.get('@rowAnimation').should('have.been.called');
+    cy.then(() => {
+      expect(data.value.slice(50, 54).map((row) => row.id)).to.deep.equal([51, 1, 52, 53]);
+      expect(data.value).to.have.length(200);
+    });
+  });
+  it('renders semantic headers and updates filtering, sorting, selection and detail rows', () => {
+    const data = shallowRef(initial);
+    cy.mount(
+      defineComponent(
+        () => () =>
+          h(
+            Table,
+            {
+              columns,
+              data: data.value,
+              pagination: false,
+              rowKey: 'id',
+              rowSelection: true,
+              columnResizable: true,
+              style: { width: '390px' },
+            },
+            {
+              expandedRow: ({ row }: { row: (typeof initial)[number] }) => `Detail for ${row.name}`,
+            },
+          ),
+      ),
+    );
+
+    cy.get('.sd-table-grid-viewport').should(([viewport]) => {
+      expect(viewport!.scrollWidth).to.equal(viewport!.clientWidth);
+    });
+    cy.contains('th', 'A very long member display name')
+      .should('have.attr', 'rowspan', '2')
+      .find('.sd-table-th-title.sd-ellipsis')
+      .should('have.css', 'text-overflow', 'ellipsis')
+      .and('have.css', 'white-space', 'nowrap')
+      .then(([title]) => {
+        expect(title!.scrollWidth).to.be.greaterThan(title!.clientWidth);
+      });
+    cy.contains('th', 'Statistics').should('have.attr', 'scope', 'colgroup');
+    cy.contains('th', 'Rank')
+      .find('[aria-label="Resize column"]')
+      .should(([handle]) => {
+        const button = handle!.getBoundingClientRect();
+        expect(button.left + button.width / 2).to.be.closeTo(
+          handle!.closest('th')!.getBoundingClientRect().right,
+          0.5,
+        );
+      });
+    cy.contains('button', 'Rank').click().parent().should('have.attr', 'aria-sort', 'ascending');
+    cy.get('tbody tr').first().should('contain.text', 'Grace');
+    cy.get('tbody tr').first().find('input[type=checkbox]').check({ force: true });
+    cy.get('tbody tr').first().should('have.class', 'sd-table-tr-checked');
+    cy.get('tbody tr').first().find('[aria-label="Expand row"]').click();
+    cy.contains('Detail for Grace').should('be.visible');
+    cy.get('[aria-label="Filter A very long member display name"]').click();
+    cy.get('[role=dialog] input[aria-label="在筛选选项中搜索"]').type('Ada');
+    cy.get('[role=dialog]').contains('label', '全选').click();
+    cy.get('tbody tr').should('have.length', 4);
+    cy.get('[role=dialog]').contains('button', '确定').click();
+    cy.get('tbody tr').should('have.length', 1).and('contain.text', 'Ada');
+    cy.then(() => {
+      data.value = [{ id: 'a', name: 'Ada', rank: 4 }];
+    });
+    cy.get('tbody tr').should('contain.text', 'Ada').and('contain.text', '4');
+    cy.get('tfoot tr').should('have.length', 1).and('contain.text', 'Total');
+  });
+
+  it('applies server pagination state and reactive row counts', () => {
+    const page = shallowRef({ pageIndex: 0, pageSize: 10 });
+    const rowCount = shallowRef(25);
+    cy.mount(
+      defineComponent(
+        () => () =>
           h(Table, {
-            columns: demoColumns,
-            data: demoData,
-            loading: true,
-            spinProps: { tip: 'Local tip' },
+            columns,
+            data: [initial[page.value.pageIndex]!],
+            options: {
+              manualPagination: true,
+              rowCount: rowCount.value,
+              state: { pagination: page.value },
+              onPaginationChange: (update) => {
+                page.value = typeof update === 'function' ? update(page.value) : update;
+              },
+            },
           }),
       ),
     );
-    cy.get('.sd-spin-icon').should('have.css', 'font-size', '31px');
-    cy.get('.sd-spin-tip').should('have.text', 'Local tip');
+    cy.contains('.sd-pagination', '25').should('exist');
+    cy.contains('.sd-pagination-item', '2').click();
+    cy.get('tbody').should('contain.text', 'Grace').and('not.contain.text', 'Ada');
+    cy.then(() => {
+      rowCount.value = 32;
+    });
+    cy.contains('.sd-pagination', '32').should('exist');
   });
 
-  it('emits select/selectionChange/update:selectedKeys when a row checkbox is clicked', () => {
-    cy.mount(Table, {
-      props: {
-        'columns': structuredClone(demoColumns),
-        'data': structuredClone(demoData),
-        'rowSelection': { type: 'checkbox' },
-        'onSelect': cy.spy().as('onSelect'),
-        'onSelectionChange': cy.spy().as('onSelectionChange'),
-        'onUpdate:selectedKeys': cy.spy().as('onUpdateSelectedKeys'),
-      },
-    });
-    cy.get('.sd-table-tbody .sd-table-operation.sd-table-checkbox .sd-checkbox').first().click();
-    cy.get('.sd-table-tbody .sd-table-tr')
-      .first()
-      .should('have.class', 'sd-table-tr-checked')
-      .find('.sd-checkbox')
-      .should('have.class', 'sd-checkbox-checked');
-    cy.get('@onSelect').should((spy) => {
-      const [rowKeys, rowKey] = spy.firstCall.args as [string[], string];
-      expect(rowKeys).to.deep.equal(['1']);
-      expect(rowKey).to.equal('1');
-    });
-    cy.get('@onSelectionChange').should((spy) => {
-      expect(spy.firstCall.args[0]).to.deep.equal(['1']);
-    });
-    cy.get('@onUpdateSelectedKeys').should((spy) => {
-      expect(spy.firstCall.args[0]).to.deep.equal(['1']);
-    });
+  it('honors cancellation from caller-provided cell mouse and keyboard handlers', () => {
+    cy.mount(
+      defineComponent(
+        () => () =>
+          h(Table, {
+            columns: [
+              { accessorKey: 'name', header: 'Name' },
+              { accessorKey: 'rank', header: 'Rank' },
+            ],
+            data: initial,
+            pagination: false,
+            options: { enableCellSelection: true },
+            getCellProps: () => ({
+              onMousedown: (event: MouseEvent) => event.preventDefault(),
+              onKeydown: (event: KeyboardEvent) => event.preventDefault(),
+            }),
+          }),
+      ),
+    );
+    cy.get('[data-sd-cell]').first().as('first').trigger('mousedown', { button: 0 });
+    cy.get('[data-sd-cell][aria-selected="true"]').should('not.exist');
+    cy.get('@first').focus();
+    cy.press(Cypress.Keyboard.Keys.RIGHT);
+    cy.get('@first').should('have.focus');
   });
 
-  it('selects all enabled rows from the header checkbox and skips disabled rows', () => {
-    const data: TableData[] = [
-      { key: '1', name: 'Jane Doe1', age: 1 },
-      { key: '2', name: 'Jane Doe2', age: 2, disabled: true },
-      { key: '3', name: 'Jane Doe3', age: 3 },
-    ];
-    cy.mount(Table, {
-      props: {
-        columns: structuredClone(demoColumns),
-        data,
-        rowSelection: { type: 'checkbox', showCheckedAll: true },
-        onSelectAll: cy.spy().as('onSelectAll'),
-        onSelectionChange: cy.spy().as('onSelectAllChange'),
-      },
-    });
-    cy.get('.sd-table').should(($table) => {
-      const header = $table[0].querySelector<HTMLElement>('.sd-table-thead .sd-checkbox');
-      const row = $table[0].querySelector<HTMLElement>('.sd-table-tbody .sd-checkbox');
-      expect(header).to.not.equal(null);
-      expect(row).to.not.equal(null);
-      expect(header!.getBoundingClientRect().width).to.equal(row!.getBoundingClientRect().width);
-      expect(header!.getBoundingClientRect().left).to.equal(row!.getBoundingClientRect().left);
-    });
-    cy.get('.sd-table-thead .sd-table-operation.sd-table-checkbox .sd-checkbox').click();
-    cy.get('.sd-table-tbody .sd-checkbox-checked').should('have.length', 2);
-    cy.get('@onSelectAll').should((spy) => {
-      expect(spy.firstCall.args[0]).to.equal(true);
-    });
-    cy.get('@onSelectAllChange').should((spy) => {
-      expect(spy.firstCall.args[0]).to.deep.equal(['1', '3']);
-    });
+  it('allows keyboard selection and skips covered cells', () => {
+    cy.mount(
+      defineComponent(
+        () => () =>
+          h(Table, {
+            columns: [
+              { accessorKey: 'team', header: 'Team', spanRows: true },
+              { accessorKey: 'name', header: 'Name' },
+            ],
+            data: [
+              { team: 'Design', name: 'Ada' },
+              { team: 'Design', name: 'Grace' },
+            ],
+            pagination: false,
+            options: { enableCellSelection: true },
+          }),
+      ),
+    );
+    cy.get('[role=grid]')
+      .contains('td', 'Design')
+      .should('have.attr', 'rowspan', '2')
+      .focus()
+      .type('{enter}{rightarrow}');
+    cy.focused().should('have.text', 'Ada').and('have.attr', 'aria-selected', 'true');
+    cy.get('tbody tr').last().find('td').should('have.length', 1);
   });
 
-  it('marks the header checkbox indeterminate for partial selection', () => {
-    cy.mount(Table, {
-      props: {
-        columns: structuredClone(demoColumns),
-        data: structuredClone(demoData),
-        rowSelection: { type: 'checkbox', showCheckedAll: true },
-        defaultSelectedKeys: ['1'],
-      },
+  it('keeps the visible row window bounded when scrolling and sorting', () => {
+    const data = Array.from({ length: 1500 }, (_, index) => ({ id: index + 1 }));
+    cy.mount(
+      defineComponent(
+        () => () =>
+          h(Table, {
+            data,
+            columns: [{ accessorKey: 'id', header: 'ID', enableSorting: true }],
+            rowKey: 'id',
+            pagination: false,
+            scroll: { y: 240 },
+            virtualListProps: { itemSize: 40 },
+            options: { enableCellSelection: true },
+          }),
+      ),
+    );
+    cy.get('.sd-table-grid-viewport').as('viewport');
+    cy.get('table').should('have.attr', 'aria-rowcount', '1501');
+    cy.get('tbody tr[aria-rowindex]').should(($rows) => {
+      expect($rows.length).to.be.within(6, 20);
+      expect($rows[0]!.getBoundingClientRect().height).to.be.closeTo(40, 0.1);
     });
-    cy.get('.sd-table-thead .sd-checkbox').should('have.class', 'sd-checkbox-indeterminate');
-    cy.get('.sd-table-tbody .sd-table-operation .sd-checkbox').first().click();
-    cy.get('.sd-table-thead .sd-checkbox').should('not.have.class', 'sd-checkbox-indeterminate');
-  });
-
-  it('supports radio selection replacing the previous choice', () => {
-    cy.mount(Table, {
-      props: {
-        columns: structuredClone(demoColumns),
-        data: structuredClone(demoData),
-        rowSelection: { type: 'radio' },
-        onSelect: cy.spy().as('onRadioSelect'),
-      },
-    });
-    cy.get('.sd-table-tbody .sd-table-operation.sd-table-radio .sd-radio').first().click();
-    cy.get('.sd-radio-checked').should('have.length', 1);
-    cy.get('.sd-table-tbody .sd-table-operation.sd-table-radio .sd-radio').eq(1).click();
-    cy.get('.sd-radio-checked').should('have.length', 1);
-    cy.get('@onRadioSelect').should((spy) => {
-      expect(spy.secondCall.args[0]).to.deep.equal(['2']);
-      expect(spy.secondCall.args[1]).to.equal('2');
-    });
-  });
-
-  it('keeps controlled selectedKeys unchanged in the UI while emitting updates', () => {
-    cy.mount(Table, {
-      props: {
-        'columns': structuredClone(demoColumns),
-        'data': structuredClone(demoData),
-        'rowSelection': { type: 'checkbox' },
-        'selectedKeys': ['1'],
-        'onUpdate:selectedKeys': cy.spy().as('onControlledUpdate'),
-      },
-    });
-    cy.get('.sd-table-tbody .sd-checkbox-checked').should('have.length', 1);
-    cy.get('.sd-table-tbody .sd-table-operation .sd-checkbox').first().click();
-    cy.get('@onControlledUpdate').should((spy) => {
-      expect(spy.firstCall.args[0]).to.deep.equal([]);
-    });
-    cy.get('.sd-table-tbody .sd-checkbox-checked').should('have.length', 1);
-  });
-
-  it('checks rows from defaultSelectedKeys without emitting select events', () => {
-    cy.mount(Table, {
-      props: {
-        columns: structuredClone(demoColumns),
-        data: structuredClone(demoData),
-        rowSelection: { type: 'checkbox' },
-        defaultSelectedKeys: ['2', '4'],
-      },
-    });
-    cy.get('.sd-table-tbody .sd-checkbox-checked').should('have.length', 2);
-    cy.get('@vue').should(({ wrapper }) => {
-      expect(wrapper.emitted('select')).to.equal(undefined);
-    });
-  });
-
-  it('applies ellipsis and align classes on cells', () => {
-    const columns: TableColumnData[] = [
-      { title: 'Name', dataIndex: 'name', ellipsis: true, align: 'center' },
-    ];
-    cy.mount(Table, { props: { columns, data: structuredClone(demoData), pagination: false } });
-    cy.get('.sd-table-tbody .sd-table-td-content')
-      .first()
-      .should('have.class', 'sd-table-text-ellipsis');
-    cy.get('.sd-table-tbody .sd-table-cell')
-      .first()
-      .should('have.class', 'sd-table-cell-align-center');
+    cy.get('@viewport').scrollTo('bottom');
+    cy.get('tbody tr[aria-rowindex="1501"]').should('have.text', '1500');
+    cy.get('@viewport').scrollTo('top');
+    cy.contains('button', 'ID').click().click();
+    cy.get('tbody tr[aria-rowindex="2"]').should('have.text', '1500');
+    cy.contains('tbody td', /^1500$/)
+      .focus()
+      .type('{enter}');
+    for (let offset = 1; offset <= 16; offset++) {
+      cy.focused().type('{downarrow}');
+      cy.focused().should('have.text', String(1500 - offset));
+    }
   });
 });

@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import type { TableColumnData, TableData } from '@sdata/web-react';
+import type { TableColumn, TableData } from '@sdata/web-react';
 
 import { BasicCrudTable } from '@sdata/web-react';
 import { useState } from 'react';
@@ -17,7 +17,7 @@ export default function Example() {
     { key: 1, name: '初始记录' },
     { key: 2, name: '另一条记录' },
   ]);
-  const columns: TableColumnData[] = [{ title: '名称', dataIndex: 'name' }];
+  const columns: TableColumn[] = [{ header: '名称', accessorKey: 'name' }];
   function addRow() {
     const key = rows.length + 1;
     setRows([...rows, { key, name: `新增记录 ${key}` }]);

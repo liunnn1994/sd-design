@@ -1,11 +1,11 @@
 import { defineComponent, h, ref } from 'vue';
 
-import type { TableColumnData, TableData } from '../../table';
+import type { TableColumn, TableData } from '../../table';
 
 import { configProviderInjectionKey } from '../../config-provider/context';
 import BasicCrudTable from '../basic-crud-table.vue';
 
-const columns: TableColumnData[] = [{ title: '名称', dataIndex: 'name' }];
+const columns: TableColumn[] = [{ header: '名称', accessorKey: 'name' }];
 
 describe('BasicCrudTable', () => {
   it('透传 spinProps 到列表加载遮罩', () => {
@@ -113,7 +113,7 @@ describe('BasicCrudTable', () => {
     });
     // 行为：表格内容（20 行）超出可视区——body 被约束在剩余空间内，
     // scrollHeight > clientHeight 说明多出的行进入内部滚动，而非把组件撑高
-    cy.get('.sd-table-body [data-overlayscrollbars-viewport]').should(($body) => {
+    cy.get('.sd-table-grid-viewport[data-overlayscrollbars-viewport]').should(($body) => {
       expect($body[0].scrollHeight, '表格内部存在溢出/可滚动').to.be.greaterThan(
         $body[0].clientHeight,
       );
@@ -315,8 +315,8 @@ describe('BasicCrudTable', () => {
     });
     cy.contains('重置').should('not.exist');
     cy.contains('新建').click();
-    cy.get('.sd-modal input').type('新记录');
-    cy.get('.sd-modal-footer').contains('确定').click();
+    cy.get('.sd-modal input:visible').type('新记录');
+    cy.get('.sd-modal-footer:visible').contains('确定').click();
     cy.wrap(createApi).should('have.been.calledWithMatch', { name: '新记录' });
     cy.wrap(fetchTableApi).should('have.callCount', 2);
   });
@@ -334,8 +334,8 @@ describe('BasicCrudTable', () => {
     });
     cy.contains('监控项').should('be.visible');
     cy.contains('编辑').click();
-    cy.get('.sd-modal input').should('have.value', '监控项');
-    cy.get('.sd-modal-footer').contains('确定').click();
+    cy.get('.sd-modal input:visible').should('have.value', '监控项');
+    cy.get('.sd-modal-footer:visible').contains('确定').click();
     cy.wrap(updateApi).should('have.been.calledWithMatch', { name: '监控项' });
     cy.wrap(fetchTableApi).should('have.callCount', 2);
     cy.get('@vue').should(({ wrapper }) => {
@@ -360,7 +360,7 @@ describe('BasicCrudTable', () => {
       },
     });
     cy.contains('编辑').click();
-    cy.get('.sd-modal input').should('have.value', '转换后的名称');
+    cy.get('.sd-modal input:visible').should('have.value', '转换后的名称');
     cy.wrap(detailApi).should('have.been.calledWithMatch', { key: 1 });
     cy.wrap(valueTransformer).should('have.been.calledWithMatch', { name: '详情名称' });
   });
@@ -379,8 +379,8 @@ describe('BasicCrudTable', () => {
       },
     });
     cy.contains('新建').click();
-    cy.get('.sd-modal input').type('新记录');
-    cy.get('.sd-modal-footer').contains('确定').click();
+    cy.get('.sd-modal input:visible').type('新记录');
+    cy.get('.sd-modal-footer:visible').contains('确定').click();
     cy.wrap(createApi).should('not.have.been.called');
     cy.get('@vue').should(({ wrapper }) => {
       expect(wrapper.emitted('modalSuccess')).to.equal(undefined);
@@ -544,8 +544,8 @@ describe('BasicCrudTable', () => {
   });
 
   it('排序变更时携带 sort_by 参数重新请求', () => {
-    const sortableColumns: TableColumnData[] = [
-      { title: '名称', dataIndex: 'name', sortable: { sortDirections: ['ascend', 'descend'] } },
+    const sortableColumns: TableColumn[] = [
+      { header: '名称', accessorKey: 'name', enableSorting: true },
     ];
     const fetchTableApi = cy.stub().resolves({ data: [{ key: 1, name: '监控项' }], total: 1 });
     cy.mount(BasicCrudTable, { props: { columns: sortableColumns, fetchTableApi } });
@@ -569,9 +569,7 @@ describe('BasicCrudTable', () => {
     }));
     cy.mount(BasicCrudTable, {
       props: {
-        columns: [
-          { title: '名称', dataIndex: 'name', sortable: { sortDirections: ['ascend', 'descend'] } },
-        ],
+        columns: [{ header: '名称', accessorKey: 'name', enableSorting: true }],
         fetchTableApi,
         resetPageOnSort: false,
         tableProps: { pagination: { defaultPageSize: 1 } },
@@ -626,16 +624,16 @@ describe('BasicCrudTable', () => {
     });
     cy.mount(BasicCrudTable, {
       props: {
-        columns: [{ title: '名称', dataIndex: 'name', sortable: { sortDirections: ['ascend'] } }],
+        columns: [{ header: '名称', accessorKey: 'name', enableSorting: true }],
         fetchTableApi,
         sortMode: 'local',
         tableProps: { ref: tableRef, pagination: { defaultPageSize: 2, defaultCurrent: 2 } },
       },
     }).then(({ wrapper }) => {
-      const firstRow = () => cy.get('.sd-table-tbody .sd-table-tr').first();
+      const firstRow = () => cy.get('[data-table-section="center"] [data-table-row]').first();
       firstRow().should('contain.text', 'Zebra');
       cy.wrap(tableRef).should('have.been.calledWithMatch', {
-        clearSorters: Cypress.sinon.match.func,
+        table: Cypress.sinon.match.object,
       });
       cy.get('.sd-table-cell-with-sorter').click();
       firstRow().should('contain.text', 'Apple');
@@ -733,7 +731,7 @@ describe('BasicCrudTable', () => {
     cy.get('@vue').then(({ wrapper }) => {
       (wrapper.vm as unknown as { edit(row: TableData): void }).edit({ key: 1, name: '监控项' });
     });
-    cy.get('.sd-modal input').should('have.value', '监控项');
+    cy.get('.sd-modal input:visible').should('have.value', '监控项');
     cy.get('@vue').should(({ wrapper }) => {
       expect((wrapper.vm as unknown as { isCreate: boolean }).isCreate).to.equal(false);
       expect(wrapper.emitted('edit')?.length).to.equal(1);
@@ -866,7 +864,7 @@ describe('BasicCrudTable', () => {
           BasicCrudTable,
           {
             title: '监控列表',
-            columns: [{ title: '名称', dataIndex: 'name', slotName: 'name-col' }],
+            columns: [{ header: '名称', accessorKey: 'name', id: 'name-col' }],
             tableData: [{ key: 1, name: '监控项' }],
             fetchTableOnMounted: false,
           },
@@ -913,7 +911,7 @@ describe('BasicCrudTable', () => {
       expect(spy.lastCall.args[0]).to.equal(true);
     });
 
-    cy.get('.sd-modal-footer').contains('取消').click();
+    cy.get('.sd-modal-footer:visible').contains('取消').click();
     // 取消按钮只更新 modalVisible；modalClose 仅在弹窗 close 事件时发出
     cy.get('@onUpdateModalVisible').should((spy) => {
       expect(spy.lastCall.args[0]).to.equal(false);

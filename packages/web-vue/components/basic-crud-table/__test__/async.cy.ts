@@ -2,7 +2,7 @@ import { defineComponent, ref } from 'vue';
 
 import BasicCrudTable from '../basic-crud-table.vue';
 
-const columns = [{ title: '名称', dataIndex: 'name' }];
+const columns = [{ header: '名称', accessorKey: 'name' }];
 const rows = [
   { key: 1, name: 'First' },
   { key: 2, name: 'Second' },
@@ -122,16 +122,16 @@ describe('BasicCrudTable async boundaries', () => {
       props: { columns, fetchTableApi, onError, tableProps: { pagination: { pageSize: 1 } } },
     });
 
-    cy.contains('[role="cell"]', 'First').should('be.visible');
+    cy.contains('.sd-table-grid td', 'First').should('be.visible');
     cy.get('[aria-label="下一页"]').click();
     cy.wrap(onError).should('have.been.calledWith', error);
     cy.get('.sd-pagination-item-active').should('have.text', '1');
-    cy.contains('[role="cell"]', 'First').should('be.visible');
+    cy.contains('.sd-table-grid td', 'First').should('be.visible');
 
     cy.get('[aria-label="下一页"]').click();
     cy.wrap(fetchTableApi).should('have.been.calledWithMatch', { current: 2, pageSize: 1 });
     cy.get('.sd-pagination-item-active').should('have.text', '2');
-    cy.contains('[role="cell"]', 'Second').should('be.visible');
+    cy.contains('.sd-table-grid td', 'Second').should('be.visible');
   });
 
   it('keeps loading while the newest request is pending and suppresses stale errors', () => {
@@ -199,12 +199,12 @@ describe('BasicCrudTable async boundaries', () => {
     });
     cy.contains('.sd-table-tr', 'First').contains('编辑').click();
     cy.contains('.sd-table-tr', 'Second').contains('编辑').click();
-    cy.get('.sd-modal input').should('have.value', 'Second');
+    cy.get('.sd-modal input:visible').should('have.value', 'Second');
     cy.then(() => {
       detail.resolve(rows[0]);
       return Cypress.Promise.delay(0);
     });
-    cy.get('.sd-modal input').should('have.value', 'Second');
+    cy.get('.sd-modal input:visible').should('have.value', 'Second');
   });
 
   it('does not overwrite a new create form with pending edit details', () => {
@@ -220,12 +220,12 @@ describe('BasicCrudTable async boundaries', () => {
     });
     cy.contains('.sd-table-tr', 'First').contains('编辑').click();
     cy.contains('button', '新建').click();
-    cy.get('.sd-modal input').type('New draft');
+    cy.get('.sd-modal input:visible').type('New draft');
     cy.then(() => {
       detail.resolve(rows[0]);
       return Cypress.Promise.delay(0);
     });
-    cy.get('.sd-modal input').should('have.value', 'New draft');
+    cy.get('.sd-modal input:visible').should('have.value', 'New draft');
     cy.get('.sd-modal-title').should('contain.text', '创建');
   });
 
@@ -245,11 +245,11 @@ describe('BasicCrudTable async boundaries', () => {
       },
     });
     cy.contains('button', '新建').click();
-    cy.get('.sd-modal input').type('Retry');
+    cy.get('.sd-modal input:visible').type('Retry');
     cy.get('.sd-modal-footer').contains('确定').click();
     cy.wrap(onError).should('have.been.calledWith', error);
     cy.wrap(createApi).should('not.have.been.called');
-    cy.get('.sd-modal input').should('have.value', 'Retry');
+    cy.get('.sd-modal input:visible').should('have.value', 'Retry');
     cy.get('.sd-modal-footer').contains('确定').click();
     cy.wrap(createApi).should('have.been.calledWithMatch', { name: 'Retry' });
     cy.get('.sd-modal').should('not.be.visible');
@@ -280,7 +280,7 @@ describe('BasicCrudTable async boundaries', () => {
     cy.mount(
       defineComponent({
         components: { BasicCrudTable },
-        setup: () => ({ active: ref(false), columns: [{ ...columns[0], slotName: 'name' }], rows }),
+        setup: () => ({ active: ref(false), columns: [{ ...columns[0], id: 'name' }], rows }),
         template:
           '<button @click="active = !active">Toggle slot</button><BasicCrudTable :columns="columns" :table-data="rows" :fetch-table-on-mounted="false"><template v-if="active" #table__name="{ record }"><span class="custom-cell">Custom {{ record.name }}</span></template></BasicCrudTable>',
       }),

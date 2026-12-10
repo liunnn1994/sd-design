@@ -326,10 +326,6 @@ export const docsSidebar = [
             label: '表格 Table',
           },
           {
-            slug: 'components/table-v2',
-            label: '表格 TableV2',
-          },
-          {
             slug: 'components/basic-crud-table',
             label: '基础增删改查表格 BasicCrudTable',
           },

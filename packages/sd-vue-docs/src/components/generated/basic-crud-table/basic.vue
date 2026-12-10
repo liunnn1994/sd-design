@@ -9,12 +9,12 @@
   />
 </template>
 <script setup lang="ts">
-  import type { TableColumnData } from '@sdata/web-vue';
+  import type { TableColumn } from '@sdata/web-vue';
 
-  const columns: TableColumnData[] = [
-    { title: '姓名', dataIndex: 'name' },
-    { title: '角色', dataIndex: 'role' },
-    { title: '状态', dataIndex: 'status' },
+  const columns: TableColumn[] = [
+    { header: '姓名', accessorKey: 'name' },
+    { header: '角色', accessorKey: 'role' },
+    { header: '状态', accessorKey: 'status' },
   ];
 
   async function fetchUsers() {

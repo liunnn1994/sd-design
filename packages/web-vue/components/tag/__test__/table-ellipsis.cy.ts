@@ -20,11 +20,11 @@ describe('Tag ellipsis in Table', () => {
             ],
             columns: [
               {
-                title: '标签',
-                dataIndex: 'label',
-                width: 160,
-                ellipsis: columnEllipsis,
-                render: ({ record }) =>
+                header: '标签',
+                accessorKey: 'label',
+                size: 160,
+                meta: { ellipsis: columnEllipsis },
+                cell: ({ row }) =>
                   h(
                     Tag,
                     {
@@ -32,10 +32,10 @@ describe('Tag ellipsis in Table', () => {
                       ellipsisPerformant: performant,
                       ellipsisTooltip: { popupDelay: 0, popupAnimation: false },
                     },
-                    { default: () => record.label, icon: () => h('span', '★') },
+                    { default: () => row.original.label, icon: () => h('span', '★') },
                   ),
               },
-              { title: '其他列', dataIndex: 'key', width: 160 },
+              { header: '其他列', accessorKey: 'key', size: 160 },
             ],
           },
         });

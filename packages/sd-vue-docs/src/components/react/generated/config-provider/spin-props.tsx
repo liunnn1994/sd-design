@@ -13,8 +13,8 @@ function formatValue(value: unknown): string {
 export default function Example() {
   const [loading, setLoading] = useState(false);
   const columns = [
-    { title: '姓名', dataIndex: 'name' },
-    { title: '角色', dataIndex: 'role' },
+    { header: '姓名', accessorKey: 'name' },
+    { header: '角色', accessorKey: 'role' },
   ];
   const data = [{ key: '1', name: '张三', role: '管理员' }];
 

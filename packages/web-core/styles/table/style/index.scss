@@ -8,7 +8,7 @@
 @use './token.scss' as token;
 @use './token.scss' as *;
 @use './filters-popup.scss' as *;
-@use './table-v2.scss';
+@use './grid.scss';
 
 $table-prefix-cls: string.unquote('#{theme.$prefix}-table');
 

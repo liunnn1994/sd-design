@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import type { JsonFormSchema, TableColumnData } from '@sdata/web-react';
+import type { JsonFormSchema, TableColumn } from '@sdata/web-react';
 
 import { BasicCrudTable, Link, Popconfirm, Tag } from '@sdata/web-react';
 import { useState } from 'react';
@@ -30,10 +30,10 @@ export default function Example() {
     { key: 1, id: 1, name: '告警规则 A', level: '严重', enabled: true },
     { key: 2, id: 2, name: '告警规则 B', level: '警告', enabled: false },
   ]);
-  const columns: TableColumnData[] = [
-    { title: '规则名称', dataIndex: 'name' },
-    { title: '级别', dataIndex: 'level' },
-    { title: '状态', dataIndex: 'enabled', slotName: 'enabled', align: 'center' },
+  const columns: TableColumn[] = [
+    { header: '规则名称', accessorKey: 'name' },
+    { header: '级别', accessorKey: 'level' },
+    { header: '状态', accessorKey: 'enabled', meta: { align: 'center' } },
   ];
   const formSchemas: JsonFormSchema<string>[] = [
     { field: 'name', label: '规则名称', type: 'input', required: true },

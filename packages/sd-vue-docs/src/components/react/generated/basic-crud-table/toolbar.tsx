@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import type { JsonFormSchema, TableColumnData } from '@sdata/web-react';
+import type { JsonFormSchema, TableColumn } from '@sdata/web-react';
 
 import { BasicCrudTable, Button } from '@sdata/web-react';
 import { useState } from 'react';
@@ -35,10 +35,10 @@ export default function Example() {
       },
     },
   ];
-  const columns: TableColumnData[] = [
-    { title: '设备', dataIndex: 'name' },
-    { title: '状态', dataIndex: 'status' },
-    { title: 'IP', dataIndex: 'ip' },
+  const columns: TableColumn[] = [
+    { header: '设备', accessorKey: 'name' },
+    { header: '状态', accessorKey: 'status' },
+    { header: 'IP', accessorKey: 'ip' },
   ];
   const formSchemas: JsonFormSchema<string>[] = [
     { field: 'name', label: '设备名称', type: 'input', required: true },

@@ -1,7 +1,8 @@
 import type { DiffPreviewPane } from 'markstream-core';
 
 export { buildDiffPreviewPanes, createDiffMatchCache } from 'markstream-core';
-export type { DiffPreviewCollapseOptions, DiffPreviewLine, DiffPreviewPane } from 'markstream-core';
+export type { DiffPreviewLine, DiffPreviewPane } from 'markstream-core';
+export type DiffPreviewCollapseOptions = import('markstream-core').DiffPreviewCollapseOptions;
 
 export interface MarkdownPreDiffRow {
   rowHeight: number;

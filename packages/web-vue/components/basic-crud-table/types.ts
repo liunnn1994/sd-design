@@ -4,22 +4,26 @@ import type {
 } from '@sdata/web-core/basic-crud-table/types';
 import type { UnknownRecord } from 'type-fest';
 
+import type { PublicProps } from 'vue';
+
 import type { ButtonProps } from '../button';
 import type { JsonFormProps } from '../json-form';
 import type { LinkProps } from '../link';
 import type ModalComponent from '../modal/modal.vue';
+import type { PaginationProps } from '../pagination';
 import type { SpinProps } from '../spin';
-import type { TableColumnData, TableData, TableInstance } from '../table';
+import type { TableColumn, TableColumnInstance, TableData, TableProps } from '../table';
 import type { ToolbarProps } from '../toolbar';
 
 export type MaybePromise<T> = T | Promise<T>;
 
 export type BasicCrudTableDataResult<TData extends TableData = TableData> = CoreDataResult<TData>;
 
-export type BasicCrudTableTableProps = Omit<
-  TableInstance['$props'],
-  'columns' | 'data' | 'onChange' | 'onPageChange' | 'onPageSizeChange'
->;
+export type BasicCrudTableTableProps<Row extends TableData = TableData> = Omit<
+  TableProps<Row>,
+  'columns' | 'data' | 'pagination'
+> &
+  PublicProps & { pagination?: boolean | PaginationProps };
 
 export type BasicCrudTableToolbarProps = Omit<ToolbarProps, 'loading' | 'searchBtn' | 'resetBtn'>;
 
@@ -44,12 +48,12 @@ export interface BasicCrudTableProps<TRow extends TableData = TableData> {
    * @zh 表格列
    * @en Table columns
    */
-  columns: TableColumnData[];
+  columns: TableColumn<TRow>[];
   /**
    * @zh Table 专属属性
    * @en Props forwarded only to Table
    */
-  tableProps?: BasicCrudTableTableProps;
+  tableProps?: BasicCrudTableTableProps<TRow>;
   /**
    * @zh Toolbar 专属属性
    * @en Props forwarded only to Toolbar
@@ -225,7 +229,7 @@ export type BasicCrudTableModalSubmitContext<TRow extends TableData = TableData>
 
 export type BasicCrudTableActionSlotProps<TRow extends TableData = TableData> = {
   record: TRow;
-  column: TableColumnData;
+  column: TableColumnInstance<TRow>;
   rowIndex: number;
 };
 

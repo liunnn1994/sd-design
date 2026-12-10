@@ -1284,70 +1284,26 @@ test('Descriptions preserves compound items and Vue render types around generic 
   }
 });
 
-test('Table column hooks retain live Vue refs and portable deep declarations', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const { effectScope, isRef, reactive, ref } = await import('vue');
-  const { useColumnFilter } = await import('../es/table/hooks/use-column-filter.js');
-  const { useColumnSorter } = await import('../es/table/hooks/use-column-sorter.js');
-  const scope = effectScope();
-  scope.run(() => {
-    const column = ref({ dataIndex: 'name', sortable: { sortDirections: ['ascend' as const] } });
-    const context = reactive({ filters: { name: ['native'] } });
-    const filter = useColumnFilter({ column, tableCtx: context });
-    const sorter = useColumnSorter({ column, tableCtx: context });
-    for (const value of [
-      filter.columnFilterValue,
-      filter.filterPopupVisible,
-      filter.isFilterActive,
-      filter.isMultipleFilter,
-      sorter.sortOrder,
-      sorter.hasSorter,
-      sorter.hasAscendBtn,
-      sorter.hasDescendBtn,
-      sorter.nextSortOrder,
-    ])
-      assert.equal(isRef(value), true);
-    assert.deepEqual(filter.columnFilterValue.value, ['native']);
-    filter.handleRadioFilterChange('changed');
-    assert.deepEqual(filter.columnFilterValue.value, ['changed']);
-    assert.deepEqual(context.filters.name, ['native']);
-    assert.equal(sorter.nextSortOrder.value, 'ascend');
-  });
-  scope.stop();
-  for (const name of ['filter', 'sorter']) {
-    const declaration = await readFile(
-      new URL(`../es/table/hooks/use-column-${name}.d.ts`, import.meta.url),
-      'utf8',
-    );
-    assert.match(declaration, /Ref/);
-    assert.doesNotMatch(declaration, /ColumnFilterState|ColumnSorterState|node_modules/);
-  }
-});
-
-test('Legacy input and column-resize hooks retain inert SSR refs and portable declarations', async () => {
+test('Legacy input hooks retain inert SSR refs and portable declarations', async () => {
   const { readFile } = await import('node:fs/promises');
   const { createSSRApp, defineComponent, h, isRef, ref } = await import('vue');
   const { renderToString } = await import('vue/server-renderer');
   const { useInput } = await import('../es/_hooks/use-input.js');
-  const { useColumnResize } = await import('../es/table/hooks/use-column-resize.js');
   const html = await renderToString(
     createSSRApp(
       defineComponent({
         setup() {
           const input = useInput({ defaultValue: ref('native'), emit() {} });
-          const resize = useColumnResize(ref({}), () => {});
           assert.equal(isRef(input.inputRef), true);
           assert.equal(isRef(input._value), true);
           assert.equal(isRef(input.computedValue), true);
-          assert.equal(isRef(resize.resizingColumn), true);
-          assert.equal(Object.getPrototypeOf(resize.columnWidth), null);
           return () => h('span', input.computedValue.value);
         },
       }),
     ),
   );
   assert.equal(html, '<span>native</span>');
-  for (const file of ['_hooks/use-input', 'table/hooks/use-column-resize']) {
+  for (const file of ['_hooks/use-input']) {
     const declaration = await readFile(new URL(`../es/${file}.d.ts`, import.meta.url), 'utf8');
     assert.match(declaration, /Ref/);
     assert.doesNotMatch(declaration, /LegacyInputState|ColumnResizeState|node_modules/);
@@ -1437,15 +1393,13 @@ test('Legacy pagination and cursor hooks preserve SSR refs, local release state 
   const { renderToString } = await import('vue/server-renderer');
   const { usePagination: useShared } = await import('../es/_hooks/use-pagination.js');
   const { usePagination: useList } = await import('../es/list/use-pagination.js');
-  const { usePagination: useTable } = await import('../es/table/hooks/use-pagination.js');
   const { useCursor } = await import('../es/_hooks/use-cursor.js');
   const scope = effectScope();
   scope.run(() => {
     const options = reactive<{ current?: number; pageSize?: number }>({ current: 1, pageSize: 2 });
     const shared = useShared({ pagination: options }, { emit() {} });
     const list = useList({ paginationProps: options }, { emit() {} });
-    const table = useTable({ pagination: options }, () => {});
-    for (const api of [shared, list, { ...table, current: table.page }]) {
+    for (const api of [shared, list]) {
       assert.equal(isRef(api.current), true);
       api.handlePageChange(9);
       assert.equal(api.current.value, 1);
@@ -1453,7 +1407,6 @@ test('Legacy pagination and cursor hooks preserve SSR refs, local release state 
     delete options.current;
     assert.equal(shared.current.value, 9);
     assert.equal(list.current.value, 9);
-    assert.equal(table.page.value, 9);
     const [record, restore] = useCursor(ref());
     record();
     restore();
@@ -1492,12 +1445,7 @@ test('Legacy pagination and cursor hooks preserve SSR refs, local release state 
     }),
   );
   assert.equal(html, '<span>4|6</span>');
-  for (const file of [
-    '_hooks/use-pagination',
-    'list/use-pagination',
-    'table/hooks/use-pagination',
-    '_hooks/use-cursor',
-  ]) {
+  for (const file of ['_hooks/use-pagination', 'list/use-pagination', '_hooks/use-cursor']) {
     const declaration = await readFile(new URL(`../es/${file}.d.ts`, import.meta.url), 'utf8');
     assert.doesNotMatch(declaration, /LegacyPaginationState|paginationState|node_modules/);
   }
@@ -2106,13 +2054,17 @@ test('Grid column and Space artifacts retain portable sizing and Vue slot contra
 test('Table cell and Breadcrumb artifacts preserve selection, slots and public declarations', async () => {
   const { h } = await import('vue');
   const { renderToString } = await import('vue/server-renderer');
-  const { Table, Breadcrumb } = await import('../es/index.js');
+  const { Table, Breadcrumb, createTableColumnHelper } = await import('../es/index.js');
+  const deep = await import('../es/table/index.js');
+  assert.equal(Table, deep.default);
+  assert.equal(createTableColumnHelper, deep.createTableColumnHelper);
   const html = await renderToString(
     h('main', [
-      h(Table, {
-        data: [{ key: 0, name: 'Zero', isLeaf: true }],
-        columns: [{ dataIndex: 'name' }],
-        selectedKeys: [0],
+      h(Table<{ key: number; name: string }>, {
+        data: [{ key: 0, name: 'Zero' }],
+        columns: [{ accessorKey: 'name', header: 'Name' }],
+        rowKey: 'key',
+        options: { initialState: { rowSelection: { '0': true } } },
         rowSelection: { type: 'checkbox' },
         pagination: false,
       }),
@@ -2128,13 +2080,7 @@ test('Table cell and Breadcrumb artifacts preserve selection, slots and public d
   assert.match(html, /href="#\/a"/);
   assert.match(html, />B<\/span>/);
   const { readFile } = await import('node:fs/promises');
-  for (const file of [
-    'table/table-td',
-    'table/table-operation-th',
-    'table/table-operation-td',
-    'breadcrumb/breadcrumb',
-    'breadcrumb/breadcrumb-item',
-  ]) {
+  for (const file of ['table/table', 'breadcrumb/breadcrumb', 'breadcrumb/breadcrumb-item']) {
     const declaration = await readFile(new URL(`../es/${file}.vue.d.ts`, import.meta.url), 'utf8');
     assert.doesNotMatch(
       declaration,
@@ -2301,14 +2247,13 @@ test('root Table/Tree/TreeSelect/Upload views retain their entries while consumi
     ['tree/drag', core.treeDrag, 'createTreeDragFoundation'],
     ['tree-select/interaction', core.treeSelectInteraction, 'createTreeSelectInteraction'],
     ['tree-select/presentation', core.treeSelectPresentation, 'getTreeSelectViewValues'],
-    ['table/interaction', core.tableInteraction, 'createTableChangeFoundation'],
-    ['table/drag', core.tableDrag, 'createTableDragFoundation'],
+    ['table/foundation', core.table, 'createTableColumnHelper'],
     ['upload/files', core.uploadFiles, 'previewUploadFile'],
   ] as const) {
     assert.equal(Reflect.get(shared, member), (await import(`@sdata/web-core/${module}`))[member]);
   }
   for (const [kind, name, module] of [
-    ['table', 'Table', 'table/interaction'],
+    ['table', 'Table', 'table/foundation'],
     ['tree', 'Tree', 'tree/drag'],
     ['tree-select', 'TreeSelect', 'tree-select/interaction'],
     ['upload', 'Upload', 'upload/files'],

@@ -15,7 +15,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { TableColumnData, TableData } from '@sdata/web-vue';
+  import type { TableColumn, TableData } from '@sdata/web-vue';
 
   import { ref } from 'vue';
 
@@ -23,7 +23,7 @@
     { key: 1, name: '初始记录' },
     { key: 2, name: '另一条记录' },
   ]);
-  const columns: TableColumnData[] = [{ title: '名称', dataIndex: 'name' }];
+  const columns: TableColumn[] = [{ header: '名称', accessorKey: 'name' }];
 
   function addRow() {
     const key = rows.value.length + 1;

@@ -12,7 +12,7 @@ describe('BasicCrudTable pending submission lifecycle', () => {
     const updateApi = cy.stub().resolves();
     cy.mount(BasicCrudTable, {
       props: {
-        columns: [{ title: 'Name', dataIndex: 'name' }],
+        columns: [{ header: 'Name', accessorKey: 'name' }],
         tableData: [{ key: 1, name: 'Original' }],
         fetchTableOnMounted: false,
         beforeModalSubmit,

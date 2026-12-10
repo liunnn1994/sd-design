@@ -24,7 +24,7 @@ describe('BasicCrudTable on-demand styles', () => {
 
     mount(BasicCrudTable, {
       props: {
-        columns: [{ title: 'Name', dataIndex: 'name' }],
+        columns: [{ header: 'Name', accessorKey: 'name' }],
         tableData: [{ key: 1, name: 'Item' }],
         fetchTableOnMounted: false,
         loading: true,

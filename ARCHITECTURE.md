@@ -302,7 +302,7 @@ token 目录生成器与 Sass 工具归 core 所有，Vue 保留原工具入口�
 
 Clamp 的字素/单词边界、候选搜索、富文本处理、原子项流布局、DOM 测量驱动和多行重算控制器位于 `web-core/src/clamp`。Vue 适配器提供响应式状态、调度器、插槽、DOM 引用和生命周期绑定；布局批处理通过注入调度函数保持 Vue 的 post-flush 时序。源码基于 vue-clamp 1.7.2 的 MIT 实现拆分，两包均携带原授权与固定来源提交。默认精确裁剪继续使用原生 CSS 或真实 DOM 测量；Pretext 的文本排版模型不能覆盖任意富文本与插槽几何，因此没有将其当作四个组件的直接替代。
 
-Table 的筛选/排序状态规则和行选择流程通过 Adapter 读取当前状态、提交状态和发送事件。Vue hooks 保留受控/非受控状态、computed 与默认值监听。行数据建模、筛选/排序、同级拖放、分页切片、汇总、固定列和分组表头布局、单元格合并及展开也归 core 管理；Vue 保留作用域插槽/列组件解析、响应式封装、DOM 测量与事件绑定。CI 使用 Vite 暴露的 Oxc、Vue SFC 和 PostCSS SCSS 解析器发现 Vue/Core 组件依赖，选择改动组件及其传递依赖者的测试；共享工具、全局样式、生成器和测试基础设施变化仍运行全量组件测试。清单和锁文件按根工具链及 Vue/Core 的实际依赖快照比较，忽略仅文档依赖、开发命令和发布版本号变化；另行执行 Foundation 与样式/类型入口契约检查。
+Table 的筛选、排序、行选择、汇总、列布局和虚拟窗口通过 TanStack Table v9 与 Core 基础层实现。Vue、React 适配器分别维护响应式状态、渲染、DOM 测量和生命周期。CI 使用 Vite 暴露的 Oxc、Vue SFC 和 PostCSS SCSS 解析器发现 Vue/Core 组件依赖，选择改动组件及其传递依赖者的测试；共享工具、全局样式、生成器和测试基础设施变化仍运行全量组件测试。清单和锁文件按根工具链及 Vue/Core 的实际依赖快照比较，忽略仅文档依赖、开发命令和发布版本号变化；另行执行 Foundation 与样式/类型入口契约检查。
 
 Tree 的建模引擎维护同一原始对象多次出现时的 key 缓存、字段映射、父子路径和不透明渲染数据；查询层计算默认展开、可见/过渡节点和公开勾选策略。Foundation 处理选择、勾选、展开、批量命令及加载去重/清理，并经 Adapter 读取受控状态、回写动画状态和发送事件；键盘层只生成动作，Vue 执行 DOM 聚焦和滚动。TreeSelect 的标签优先级、路径/fallback、搜索祖先保留和选择提交流程也位于 core；Vue 保留 props/refs 监听、100ms 搜索防抖、nextTick、插槽和浮层焦点。旧公开类型继续透传 Vue 图标函数，core 不导入 VNode/Ref。
 
@@ -450,7 +450,7 @@ core/ellipsis 通过原生 trigger/测量状态端口管理克隆、边框/分�
 
 core/descriptions 以泛型数据项、span 读取端口与实时 column getter 分组，返回保留原项身份/索引的行包装；DescLayout/DescItemData 为共享模型，Vue RenderData 保留接口并适配 DescData | VNode。Vue 执行响应式断点、VNode 判断、插槽与 RenderFunction 求值，继续保留其原选择优先级。
 
-列控制器通过 column/context 与 computed/ref getter/setter 读取筛选和排序状态；factory 创建方法时不读取状态，Vue 保留原初始化顺序、Ref 容器和 watch 接线。core 保留 context 回调 receiver、草稿数组/事件身份、通知与关闭顺序，完整 Vue TableColumn/Context 渲染类型留在适配层。
+表格列的筛选、排序、显隐、固定和宽度状态使用 TanStack Table v9 的列实例与状态接口。列定义由 Core 提供通用类型，各框架定义自己的渲染内容。
 
 兼容输入控制器保留独立事件命名与 composition/change 基线，通过原生 input/值状态和渲染提交驱动恢复受控内容；主 Input 协议不被替换。列宽控制器拥有原生窗口监听和宽度发布，Vue 提供 th refs、resizing Ref、null-prototype 响应式宽度记录与卸载生命周期，旧深 hooks 返回保持。
 
@@ -492,7 +492,7 @@ pagination/items 共享普通页码、方向/省略跳页的派生与事件规�
 
 grid/column 提供 flex 值解析、含零值的断点类映射和 gutter 半间距；Vue 保留 Row 注入、响应式断点订阅、可见性与缓存样式合成。space/foundation 提供尺寸映射、双向 gap 和默认对齐，使用 getter 端口保持重复读取与短路顺序；Vue 保留 Comment 过滤、VNode/key 映射、插槽、RTL 注入与类投影。两处均为普通计算函数，无额外状态机或 Vue 依赖。
 
-table/cell 接收可写 loading 与当前 record 端口、原 Table 上下文和操作列的缓存派生，负责懒加载 Promise/去重、头部选择计数及树/普通选择路由。保留原回调 receiver、可选调用的参数读取、异步完成时的当前 record 和错误行为。breadcrumb/foundation 处理路径累积、customUrl/空值回退与 total/maxCount/index 折叠；Vue 负责插槽可用性、VNode 渲染、条目总数同步和下拉状态生命周期。
+Table 的异步子树加载和表头/操作列选择规则由 `table/foundation` 管理。breadcrumb/foundation 处理路径累积、customUrl/空值回退与 total/maxCount/index 折叠；Vue 负责插槽可用性、VNode 渲染、条目总数同步和下拉状态生命周期。
 
 date-picker/header 的标题 Foundation 共享模式选择与语言格式回退，保持两次 value 读取、format 方法在翻译前查找及原 receiver。PageHeader/Carousel/Upload 复用既有 Core onActivate，Vue 仅做事件名与参数映射；Upload 可选动作仍在读按键前守卫，实际动作仍以零参数调用。WeekPanel 已直接调用 Core 周运算；TimeColumn 的元素映射/滚动调度和 MenuInline 的展开视图投影/上下文调用保留在 Vue。
 
@@ -508,7 +508,7 @@ Core、Vue、React 使用独立版本协议：`release.yml` 由 `main` 的每次
 
 Clamp 的四个 Foundation 还管理测量内核之外的完整流程：Inline 持有宽度/字形提示历史、测量失效与取消；Line 持有行拟合缓存、原生/测量选择和提交；RichLine 持有可见/探测游标、克隆安全回退、密度提示和探测树同步；Wrap 持有宽度历史、分块物化与增长/收缩验证及最终计数收敛。控制器只读取结构化 value cell、属性 getter 和调度端口，不导入 Vue；Vue 保留 ref/computed、VNode/slot、post-flush 队列、nextTick 实现和生命周期接线。Wrap 的 itemKey 函数/字段/索引回退也由 Core 共享，原回调 receiver、继承字段和假值 key 语义保持。`TextClampLayoutInput.simpleLineFit` 显式接纳 undefined，以匹配已有调用与严格 optional 类型消费。
 
-根组件继续遵守同一边界：table/interaction 在局部写入和特定事件后读取聚合 payload，分页先执行原页码/尺寸动作，再通知 change；onlyCurrent 的选择清理由页码变化触发。table/drag 保持同级路径、同步 committing 重排和原异常传播，table/layout 保持操作列顺序、不透明标题和自定义 operations 回调身份。DOM dataset 解码、原生拖放驱动、滚动/表头测量和 VNode 渲染留给 Vue 适配器。
+Table 使用 `table/foundation` 构建 TanStack 实例及共享行列模型。拖拽位于 `table/drag` 与 `table/column-drag`，DOM 测量和渲染由 Vue、React 适配器负责。
 
 tree/drag 持有四分之一高度位置判定、自身/后代拒绝与 start/over/drop/leave/end 顺序；Vue 提供延迟 DOM 几何读取和普通状态 cell，事件载荷保留原节点。tree-select/interaction 不建立第二套受控状态，只通过实时 getter 和写入端口执行输入去重、只读提示、四个可见性别名及关闭时 blur；原选择提交仍使用 tree-select/foundation。tree-select/presentation 管理叶节点/回调选择策略、closable/option、标量与数组及标签投影，回调 cell 保持原 receiver。upload/files 在匹配预览 URL 后先写 current、visible，再通知 preview；无匹配或未启用仍保留原 preview 通知。
 

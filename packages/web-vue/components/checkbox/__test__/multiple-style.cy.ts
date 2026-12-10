@@ -49,7 +49,7 @@ describe('Shared multiple-selection checkbox layout', () => {
     'Transfer': () => h(Transfer, { data: options }),
     'Table': () =>
       h(Table, {
-        columns: [{ title: 'Name', dataIndex: 'label' }],
+        columns: [{ header: 'Name', accessorKey: 'label' }],
         data: options.map((option) => ({ ...option, key: option.value })),
         rowSelection: { type: 'checkbox', showCheckedAll: true },
       }),

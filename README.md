@@ -239,7 +239,7 @@ Toolbar 的初始快照/重置、搜索键盘规则、展开/溢出和 schema �
 
 BloomMenu 的开关/弹层同步、关闭计时、原生测量与焦点、网格/中心定位和 motion 配置数据位于 core 的 `bloom-menu`。Vue 保留 Trigger/Floating UI、motion-v 引擎、slots/refs/computed 和调度；菜单项图标通过泛型保留 Vue Component 类型，旧公开入口保持。
 
-BasicCrudTable 的列表请求、分页/排序/筛选、删除流程和弹窗详情/校验/提交位于 core 的 `basic-crud-table`。Vue 保留表格/工具栏/表单/弹窗实例、模型与参数缓存、插槽、国际化及渲染同步，原公开入口与 API 保持。
+BasicCrudTable 在 Core 管理列表请求、分页、排序和删除，以及弹窗校验及提交。Vue 与 React 使用相同的 Table 列契约，分别接入渲染和生命周期。
 
 ModelSelector 的项/组注册、过滤、键盘导航、快捷键匹配、选择和分组展开位于 core 的 `model-selector`，标签文本观察也由原生驱动处理。Vue 保留模型所有权、computed/watch、注入上下文、VueUse 键盘监听和别名表，以及弹窗、插槽与图标资源接入。
 
@@ -265,15 +265,15 @@ Ellipsis / PerformantEllipsis 的测量、等待/兜底、展开规则和首次�
 
 Descriptions 的 span 行分组、末项补列和按侧对齐规则位于 core/descriptions；Vue 保留 VNode/RenderFunction、插槽选择和样式投影。
 
-Table 列筛选草稿/同步/确认/重置和列排序状态/通知接入 core/table/column-filter、column-sorter；旧 Vue hooks 保留原 Ref/computed 与方法返回。
+Table 的筛选草稿、列排序与列宽交互由 Core 的 `table/filter`、`table/foundation` 和 `table/column-resize` 提供。
 
-通用 useInput 的兼容输入协议与 Table 列宽拖动接入 core/text-input/legacy、table/column-resize；Vue 保留 Ref/响应式记录、nextTick/watch 和卸载接线。
+通用 useInput 的兼容输入协议由 core/text-input/legacy 提供，Vue 保留 Ref/响应式记录、nextTick/watch 和卸载接线。
 
 高度过渡、SelectView 原生焦点守卫及日期/范围时间草稿规则由 web-core 提供；web-vue 保留 Transition、插槽、Ref 与生命周期适配，原深入口及公开协议继续兼容。
 
 locale 的语言模型/数据、注册/回退/插值与纯前缀规则位于 web-core；web-vue 保留响应式 Map/Ref、ConfigProvider 注入、App 安装及旧语言深入口和可声明合并接口。
 
-兼容分页 hooks 的初始化/受控值/事件规则和原生光标恢复由 web-core 提供，web-vue 保留原 Ref/tuple 接口；Input/Textarea 的 DOM/nextTick 接线及 Table/List 分页消费方式不变。
+兼容分页 hooks 的初始化/受控值/事件规则和原生光标恢复由 web-core 提供，web-vue 保留原 Ref/tuple 接口；Input/Textarea 的 DOM/nextTick 接线及 List 分页接线由 Vue Adapter 维护。
 
 Tree 勾选状态、通用弹层别名状态和容器解析由 web-core 提供；web-vue 保留原 Ref/computed、watch/watchEffect、挂载及 Teleport 渲染，现有 hooks 深入口不变。
 
@@ -301,13 +301,13 @@ Markdown 自有图片请求/fallback 与 HTML token/建树/实体规则分别由
 
 GridCol 的 flex 解析、断点类与 gutter 计算由 Core grid/column 共享；Space 的尺寸映射、双向间距和默认对齐由 space/foundation 共享。Vue 保留响应式断点监听、computed 缓存、VNode/插槽与 DOM 渲染，原组件用法不变。
 
-Table 单元格懒加载与操作列选择派生/路由位于 Core table/cell；Breadcrumb 的累计路径、URL 回退和条目折叠位于 breadcrumb/foundation。Vue 保留原插槽、渲染回调、状态缓存与生命周期接线，公开组件 API 不变。
+Table 的树形行懒加载、选择和展开由 Core 的 `table/foundation` 提供。Breadcrumb 的累计路径、URL 回退和条目折叠位于 `breadcrumb/foundation`。
 
 日期面板标题的模式/语言格式回退由 Core date-picker/header 共享；PageHeader、Carousel 与 Upload 图标操作复用 Core 的键盘激活工具。Vue 保留事件名映射、原载荷和组件模板。
 
 Tooltip/Popover 的可见性回退由 Core trigger/compat-state 共享，保留重复通知及受控释放后的本地请求。Vue 继续维护初始 ref、computed 和原事件映射，公开用法不变。
 
-Table 根组件的查询/分页通知、同级拖放提交与固定/操作列规则由 Core table/interaction、table/drag 和 table/layout 共享；Tree 的拖放判定与事件清理由 tree/drag 共享。TreeSelect 的输入/可见性事件与选择投影位于 tree-select/interaction、tree-select/presentation；Upload 的预览 URL、索引和通知顺序位于 upload/files。Vue 保留原受控状态接线、DOM 测量、组件实例、插槽与渲染，公开组件 API 不变。
+Table 的 TanStack Table v9 实例、列宽、虚拟窗口和行拖放规则由 Core 的 `table` 模块共享，Vue 与 React 各自绑定 DOM、生命周期与渲染。Tree 的拖放判定与事件清理由 tree/drag 共享。TreeSelect 的输入/可见性事件与选择投影位于 tree-select/interaction、tree-select/presentation，Upload 的预览 URL、索引和通知顺序位于 upload/files。
 
 ## 首页本地 AI 示例
 

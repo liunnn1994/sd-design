@@ -8,4 +8,6 @@ import '../../spin/style';
 import '../../trigger/style';
 import '../../scrollbar/style';
 import '../../_components/auto-tooltip/style';
+import '../../input/style';
+import '../../ellipsis/style';
 import './index.scss';

@@ -320,12 +320,8 @@ test('paging and sorting retain request order, search emits after fetch', async 
   await f.foundation.handlePageChange(5);
   await f.foundation.handlePageSizeChange(50);
   f.state.current = 2;
-  await f.foundation.handleTableChange([], {
-    type: 'sorter',
-    sorter: { field: 'name', direction: 'descend' },
-  });
-  await f.foundation.handleTableChange([], { type: 'filter' });
-  await f.foundation.handleTableChange([], { type: 'sorter' });
+  await f.foundation.handleSortChange('-name');
+  await f.foundation.handleSortChange(undefined);
   await f.foundation.handleSearch();
   assert.deepEqual(requests, [
     { current: 5, pageSize: 20 },
@@ -389,10 +385,7 @@ test('local sorting does not start a request or invalidate the pending page', as
     },
   });
   const page = f.foundation.handlePageChange(2);
-  await f.foundation.handleTableChange([], {
-    type: 'sorter',
-    sorter: { field: 'name', direction: 'descend' },
-  });
+  await f.foundation.handleSortChange('-name');
   response.resolve([{ id: 2 }]);
   await page;
   assert.deepEqual(requests, [{ current: 2, pageSize: 20 }]);
@@ -412,10 +405,7 @@ test('keeps the current page on sort and the sort on reset when requested', asyn
     },
   });
   await f.foundation.handlePageChange(2);
-  await f.foundation.handleTableChange([], {
-    type: 'sorter',
-    sorter: { field: 'name', direction: 'descend' },
-  });
+  await f.foundation.handleSortChange('-name');
   await f.foundation.handleReset({ pageSize: 50, preserveSort: true });
   assert.deepEqual(requests, [
     { current: 2, pageSize: 20 },

@@ -46,7 +46,7 @@ import {
   RelativeTime,
   TypographyParagraph,
   TypographyText,
-  type TableColumnData,
+  type TableColumn,
 } from '@sdata/web-react';
 import { useState } from 'react';
 
@@ -146,23 +146,24 @@ export default function ThemeWorkspacePage({
     (row) =>
       `${row.name} ${row.key}`.includes(search) && (filter === 'all' || row.state === filter),
   );
-  const columns: TableColumnData[] = [
+  const columns: TableColumn<(typeof rows)[number]>[] = [
     {
-      title: '交付任务',
-      dataIndex: 'name',
-      width: 220,
-      render: ({ record }) => (
+      header: '交付任务',
+      accessorKey: 'name',
+      size: 220,
+      cell: ({ row: { original: record } }) => (
         <Space direction="vertical" size={2}>
           <Link onClick={() => setDrawer(true)}>{String(record.name)}</Link>
           <TypographyText type="secondary">{record.key}</TypographyText>
         </Space>
       ),
     },
-    { title: '负责人', dataIndex: 'owner', width: 90 },
+    { header: '负责人', accessorKey: 'owner', size: 90 },
     {
-      title: '状态',
-      width: 90,
-      render: ({ record }) => (
+      header: '状态',
+      accessorKey: 'state',
+      size: 90,
+      cell: ({ row: { original: record } }) => (
         <Badge
           status={stateOf(String(record.state)).status}
           text={stateOf(String(record.state)).label}
@@ -170,9 +171,10 @@ export default function ThemeWorkspacePage({
       ),
     },
     {
-      title: '进度',
-      width: 150,
-      render: ({ record }) => (
+      header: '进度',
+      accessorKey: 'percent',
+      size: 150,
+      cell: ({ row: { original: record } }) => (
         <Progress
           percent={Number(record.percent)}
           status={stateOf(String(record.state)).status}
@@ -180,11 +182,12 @@ export default function ThemeWorkspacePage({
         />
       ),
     },
-    { title: '截止', dataIndex: 'date', width: 75 },
+    { header: '截止', accessorKey: 'date', size: 75 },
     {
-      title: '操作',
-      width: 75,
-      render: () => (
+      header: '操作',
+      id: 'action',
+      size: 75,
+      cell: () => (
         <Button type="text" size="small" onClick={() => setDrawer(true)}>
           详情
         </Button>
@@ -341,7 +344,8 @@ export default function ThemeWorkspacePage({
                   scroll={mobile ? { x: 760 } : undefined}
                   columns={columns}
                   data={filtered}
-                  pagination={{ pageSize: 4 }}
+                  options={{ initialState: { pagination: { pageIndex: 0, pageSize: 4 } } }}
+                  rowKey="key"
                   rowSelection={{ type: 'checkbox', showCheckedAll: true }}
                   bordered={false}
                   stripe

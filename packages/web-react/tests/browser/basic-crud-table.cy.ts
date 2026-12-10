@@ -7,17 +7,17 @@ describe('React BasicCrudTable integrated view', () => {
     cy.get('.sd-basic-crud-table').should(($root) => {
       expect($root[0].offsetHeight).to.be.closeTo($root[0].parentElement!.offsetHeight, 1);
     });
-    cy.get('.sd-table-body [data-overlayscrollbars-viewport]')
+    cy.get('.sd-table-grid-viewport[data-overlayscrollbars-viewport]')
       .should(($viewport) => {
         expect($viewport[0].scrollHeight).to.be.greaterThan($viewport[0].clientHeight);
       })
       .scrollTo('bottom');
-    cy.contains('.sd-table-body .sd-table-tr', 'Person 19')
+    cy.contains('[data-table-section="center"] [data-table-row]', 'Person 19')
       .find('.sd-table-cell')
       .first()
       .should('be.visible');
   });
-  const firstRow = () => cy.get('.sd-table-tbody .sd-table-tr').first();
+  const firstRow = () => cy.get('[data-table-section="center"] [data-table-row]').first();
   const filter = () => cy.get('.sd-toolbar input');
   const modalName = () => cy.get('.sd-modal input');
   it('fetches, searches and exposes the actual current rows through its ref', () => {
@@ -49,7 +49,7 @@ describe('React BasicCrudTable integrated view', () => {
   it('sorts remotely and separates toolbar-only, table-only and complete resets', () => {
     cy.visit('/basic-crud-table.html');
     firstRow().should('contain.text', 'Alpha');
-    cy.contains('.sd-table-th', 'Name').click().click();
+    cy.contains('button.sd-table-grid-sort-button', 'Name').click().click();
     firstRow().should('contain.text', 'Gamma');
     cy.get('[data-testid="params"]').should('contain.text', '"sort_by":"-name"');
     filter().type('Beta{enter}');
@@ -92,7 +92,7 @@ describe('React BasicCrudTable integrated view', () => {
     firstRow().should('contain.text', 'Alpha');
     cy.contains('.sd-pagination-item', /^2$/).click();
     firstRow().should('contain.text', 'Beta');
-    cy.contains('.sd-table-th', 'Name').click().click();
+    cy.contains('button.sd-table-grid-sort-button', 'Name').click().click();
     cy.get('[data-testid="params"]')
       .should('contain.text', '"current":2')
       .and('contain.text', '"sort_by":"-name"');
@@ -118,7 +118,7 @@ describe('React BasicCrudTable integrated view', () => {
     cy.get('[data-testid="requests"]')
       .invoke('text')
       .then((count) => {
-        cy.contains('.sd-table-th', 'Name').click().click();
+        cy.contains('button.sd-table-grid-sort-button', 'Name').click().click();
         firstRow().should('contain.text', 'Beta');
         cy.get('[data-testid="requests"]').should('have.text', count);
         cy.contains('button', 'Reset table to two rows per page').click();
@@ -127,7 +127,7 @@ describe('React BasicCrudTable integrated view', () => {
         cy.contains('button', 'Reset table only').click();
         cy.get('[data-testid="requests"]').should('have.text', String(Number(count) + 2));
         firstRow().should('contain.text', 'Alpha');
-        cy.contains('.sd-table-th', 'Name').click().click();
+        cy.contains('button.sd-table-grid-sort-button', 'Name').click().click();
         firstRow().should('contain.text', 'Beta');
         cy.contains('button', 'Reset all').click();
         cy.get('[data-testid="requests"]').should('have.text', String(Number(count) + 3));

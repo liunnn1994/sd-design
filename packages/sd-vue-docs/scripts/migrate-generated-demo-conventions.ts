@@ -2029,127 +2029,6 @@ function applyTransferTypeFixes(scriptContent: string) {
   return nextContent;
 }
 
-function applyTableTypeFixes(scriptContent: string) {
-  let nextContent = ensureImportSpecifiers(
-    scriptContent,
-    '@sdata/web-vue',
-    [
-      'TableChangeExtra',
-      'TableColumnData',
-      'TableData',
-      'TableExpandable',
-      'TableLoadMore',
-      'TableRowKey',
-      'TableRowSelection',
-      'TableSpanMethod',
-      'TableSpanMethodContext',
-      'TableSummary',
-      'TableSummaryContext',
-    ],
-    true,
-  );
-
-  nextContent = nextContent.replace(
-    /const\s+columns\s*=\s*reactive\(\[/g,
-    'const columns = reactive<TableColumnData[]>([',
-  );
-  nextContent = nextContent.replace(
-    /const\s+columns\s*=\s*\[/g,
-    'const columns: TableColumnData[] = [',
-  );
-  nextContent = nextContent.replace(
-    /const\s+data\s*=\s*reactive\(\[/g,
-    'const data = reactive<TableData[]>([',
-  );
-  nextContent = nextContent.replace(/const\s+data\s*=\s*\[/g, 'const data: TableData[] = [');
-  nextContent = nextContent.replace(
-    /const\s+data\s*=\s*ref\(\[/g,
-    'const data = ref<TableData[]>([',
-  );
-  nextContent = nextContent.replace(
-    /const\s+data\s*=\s*reactive\(\s*Array\(/g,
-    'const data = reactive<TableData[]>(Array(',
-  );
-  nextContent = nextContent.replace(
-    /const\s+expandable\s*=\s*reactive\(\{/g,
-    'const expandable = reactive<TableExpandable>({',
-  );
-  nextContent = nextContent.replace(
-    /const\s+expandable\s*=\s*\{/g,
-    'const expandable: TableExpandable = {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+rowSelection\s*=\s*\{/g,
-    'const rowSelection: TableRowSelection = {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+rowSelection\s*=\s*reactive\(\{/g,
-    'const rowSelection = reactive<TableRowSelection>({',
-  );
-  nextContent = nextContent.replace(
-    /const\s+options\s*=\s*\{/g,
-    'const options: Record<string, string[]> = {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+expandedKeys\s*=\s*ref\(\[\]\);/g,
-    'const expandedKeys = ref<string[]>([]);',
-  );
-  nextContent = nextContent.replace(
-    /const\s+tableHostRef\s*=\s*ref\(\);/g,
-    'const tableHostRef = ref<HTMLElement | null>(null);',
-  );
-  nextContent = nextContent.replace(
-    /const\s+summary\s*=\s*\(\{\s*columns\s*,\s*data\s*\}\)\s*=>\s*\{/g,
-    'const summary: TableSummary = ({ columns, data }: TableSummaryContext) => {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+spanMethod\s*=\s*\(\{\s*rowIndex\s*,\s*columnIndex\s*\}\)\s*=>\s*\{/g,
-    'const spanMethod: TableSpanMethod = ({ rowIndex, columnIndex }: TableSpanMethodContext) => {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+dataSpanMethod\s*=\s*\(\{\s*record\s*,\s*column\s*\}\)\s*=>\s*\{/g,
-    'const dataSpanMethod: TableSpanMethod = ({ record, column }: TableSpanMethodContext) => {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+spanMethodAll\s*=\s*\(\{\s*rowIndex\s*,\s*columnIndex\s*\}\)\s*=>\s*\{/g,
-    'const spanMethodAll: TableSpanMethod = ({ rowIndex, columnIndex }: TableSpanMethodContext) => {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+getColorClass\s*=\s*\(([A-Za-z_$][\w$]*)\s*,\s*([A-Za-z_$][\w$]*)\)\s*=>\s*\{/g,
-    'const getColorClass = ($1: TableColumnData, $2: TableData) => {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+loadMore\s*=\s*\((record)\s*,\s*(done)\)\s*=>\s*\{/g,
-    'const loadMore: TableLoadMore = ($1, $2) => {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+getRowKey\s*=\s*\((record)\)\s*=>\s*record\.id;/g,
-    "const getRowKey: TableRowKey = (record: TableData) => String(record.id ?? '');",
-  );
-  nextContent = nextContent.replace(
-    /const\s+handleChange\s*=\s*\((_data)\)\s*=>\s*\{/g,
-    'const handleChange = ($1: TableData[]) => {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+handleChange\s*=\s*\((rowIndex)\)\s*=>\s*\{/g,
-    'const handleChange = ($1: number) => {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+handleChange\s*=\s*\(([A-Za-z_$][\w$]*)\s*,\s*([A-Za-z_$][\w$]*)\s*,\s*([A-Za-z_$][\w$]*)\)\s*=>\s*\{/g,
-    'const handleChange = ($1: TableData[], $2: TableChangeExtra, $3: TableData[]) => {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+scrollTableToRow\s*=\s*async\s*\((row)\)\s*=>\s*\{/g,
-    'const scrollTableToRow = async ($1: number) => {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+expandAndScrollToRow\s*=\s*async\s*\((row)\)\s*=>\s*\{/g,
-    'const expandAndScrollToRow = async ($1: number) => {',
-  );
-
-  return nextContent;
-}
-
 function applySelectTypeFixes(scriptContent: string) {
   let nextContent = ensureImportSpecifiers(
     scriptContent,
@@ -2833,10 +2712,6 @@ function applyTypedScriptSetupFixes(source: string, relativePath: string) {
 
   if (relativePath.includes('/transfer/')) {
     nextScriptContent = applyTransferTypeFixes(nextScriptContent);
-  }
-
-  if (relativePath.includes('/table/')) {
-    nextScriptContent = applyTableTypeFixes(nextScriptContent);
   }
 
   if (relativePath.includes('/select/')) {

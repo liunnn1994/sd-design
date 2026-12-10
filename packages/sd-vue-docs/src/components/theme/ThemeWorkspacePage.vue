@@ -1,7 +1,9 @@
-<script setup lang="ts">
-  import type { SdThemeConfig, TableColumnData } from '@sdata/web-vue';
+<script setup lang="tsx">
+  import type { SdThemeConfig, TableColumn } from '@sdata/web-vue';
 
   import { computed, reactive, shallowRef } from 'vue';
+
+  import { Badge, Button, Link, Progress, Space, TypographyText } from '@sdata/web-vue';
 
   import { workspaceTimelineTimes } from './timeline-times';
 
@@ -87,15 +89,49 @@
         (filter.value === 'all' || row.state === filter.value),
     ),
   );
-  const columns: TableColumnData[] = [
-    { title: '交付任务', dataIndex: 'name', slotName: 'task', width: 220 },
-    { title: '负责人', dataIndex: 'owner', width: 90 },
-    { title: '状态', slotName: 'state', width: 90 },
-    { title: '进度', slotName: 'progress', width: 150 },
-    { title: '截止', dataIndex: 'date', width: 75 },
-    { title: '操作', slotName: 'action', width: 75 },
-  ];
   const stateOf = (value: string) => states[value as keyof typeof states] ?? states.running;
+  const columns: TableColumn<(typeof rows.value)[number]>[] = [
+    {
+      header: '交付任务',
+      accessorKey: 'name',
+      size: 220,
+      cell: ({ row: { original: record } }) => (
+        <Space direction="vertical" size={2}>
+          <Link onClick={() => (drawer.value = true)}>{record.name}</Link>
+          <TypographyText class="sd:text-neutral-6">{record.key}</TypographyText>
+        </Space>
+      ),
+    },
+    { header: '负责人', accessorKey: 'owner', size: 90 },
+    {
+      header: '状态',
+      accessorKey: 'state',
+      size: 90,
+      cell: ({ row: { original: record } }) => (
+        <Badge status={stateOf(record.state).status} text={stateOf(record.state).label} />
+      ),
+    },
+    {
+      header: '进度',
+      accessorKey: 'percent',
+      size: 150,
+      cell: ({ row: { original: record } }) => (
+        <Progress percent={record.percent} status={stateOf(record.state).status} size="small" />
+      ),
+    },
+    { header: '截止', accessorKey: 'date', size: 75 },
+    {
+      header: '操作',
+      id: 'action',
+      size: 75,
+      cell: () => (
+        <Button type="text" size="small" onClick={() => (drawer.value = true)}>
+          详情
+        </Button>
+      ),
+    },
+  ];
+  const tableOptions = { initialState: { pagination: { pageIndex: 0, pageSize: 4 } } };
   function createTask() {
     attempted.value = true;
     if (!form.name.trim()) return;
@@ -239,36 +275,12 @@
               :scroll="mobile ? { x: 760 } : undefined"
               :columns="columns"
               :data="filtered"
-              :pagination="{ pageSize: 4 }"
+              :options="tableOptions"
+              row-key="key"
               :row-selection="{ type: 'checkbox', showCheckedAll: true }"
               :bordered="false"
               stripe
-            >
-              <template #task="{ record }"
-                ><sd-space direction="vertical" :size="2"
-                  ><sd-link @click="drawer = true">{{ record.name }}</sd-link
-                  ><sd-typography-text type="secondary">{{
-                    record.key
-                  }}</sd-typography-text></sd-space
-                ></template
-              >
-              <template #state="{ record }"
-                ><sd-badge
-                  :status="stateOf(record.state).status"
-                  :text="stateOf(record.state).label"
-              /></template>
-              <template #progress="{ record }"
-                ><sd-progress
-                  :percent="record.percent"
-                  :status="stateOf(record.state).status"
-                  size="small"
-              /></template>
-              <template #action
-                ><sd-button type="text" size="small" @click="drawer = true"
-                  >详情</sd-button
-                ></template
-              >
-            </sd-table>
+            />
           </sd-tab-pane>
           <sd-tab-pane key="activity" title="交付动态">
             <sd-timeline>

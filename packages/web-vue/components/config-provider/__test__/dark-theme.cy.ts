@@ -86,7 +86,7 @@ describe('深色主题语义与继承', () => {
                       h(Button, { id: 'loading-button', loading: true }, () => '加载中'),
                       h(Select, { id: 'dark-select', options: ['发布', '归档'] }),
                       h(Table, {
-                        columns: [{ title: '名称', dataIndex: 'name' }],
+                        columns: [{ header: '名称', accessorKey: 'name' }],
                         data: [{ key: '1', name: '发布任务' }],
                         pagination: false,
                       }),

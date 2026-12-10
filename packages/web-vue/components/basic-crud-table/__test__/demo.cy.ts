@@ -8,7 +8,7 @@ runDemoTests('basic-crud-table', demos, (demoName) => {
   cy.get('.sd-basic-crud-table').should('exist');
   if (demoName === 'full-height') {
     cy.get('.sd-basic-crud-table').should('have.class', 'sd-basic-crud-table-full-height');
-    cy.get('.sd-table-container').should('have.class', 'sd-table-scroll-y');
+    cy.get('.sd-table-grid-viewport').should('have.attr', 'data-overlayscrollbars-viewport');
     cy.contains('查询').should('be.visible');
     cy.contains('新建').should('be.visible');
     cy.contains('编辑').should('be.visible');

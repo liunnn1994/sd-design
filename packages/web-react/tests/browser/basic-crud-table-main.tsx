@@ -120,10 +120,10 @@ function Fixture() {
             style={{ maxWidth: 900 }}
             columns={[
               {
-                title: 'Name',
-                dataIndex: 'name',
-                slotName: query.has('slots') ? 'person' : undefined,
-                sortable: { sortDirections: ['ascend', 'descend'] },
+                header: 'Name',
+                accessorKey: 'name',
+                id: query.has('slots') ? 'person' : 'name',
+                enableSorting: true,
               },
             ]}
             tableProps={{

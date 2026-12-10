@@ -359,7 +359,7 @@ RichTextEditor 声明必须保留公开实例方法、props/slots，并且不含
 
 修改 Descriptions 时验证 span 换行与最后一项补足、原始数据索引、响应式列数与动态插槽；不要额外规范化历史 span/column 数值。旧 DescItemData/RenderData 接口和 Vue 渲染类型保持兼容。
 
-修改 Table 列控制时验证相等外部筛选不替换草稿、不同外部值同步、确认通知后关闭、重置先清空再通知、受控排序拒绝/接受和动态字段/方向；回调异常保持原顺序与传播。
+修改 Table 列控制后验证受控状态的接收与拒绝、筛选弹层、键盘排序和列宽操作，并覆盖固定列、RTL 和虚拟滚动。
 
 修改兼容 useInput 时覆盖 InputLabel 自定义事件、IME、拒绝模型后的原生值恢复及 focus/blur/Enter 顺序；列宽拖动覆盖 mouseup/contextmenu/卸载监听清理、ceil/40px 下限、原型样式字段与实时 header 元素。
 
@@ -367,7 +367,7 @@ RichTextEditor 声明必须保留公开实例方法、props/slots，并且不含
 
 Core 可独立使用 locale/foundation、locale/types、locale/lang/zh-cn、locale/lang/en-us 和 config/prefix；现有 Vue addI18nMessages/useLocale/getLocale、语言深导入及前缀工具继续使用原路径。
 
-Core 的 pagination/legacy 和 text-input/cursor 可直接接入普通状态/原生 input 或 textarea；现有 Vue 通用/List/Table usePagination 与 useCursor 深入口保持原参数和返回结构。
+Core 的 pagination/legacy 和 text-input/cursor 可直接接入普通状态/原生 input 或 textarea；现有 Vue 通用/List usePagination 与 useCursor 深入口保持原参数和返回结构。
 
 Core 的 tree/checked-state、trigger/compat-state 和 trigger/teleport-container 接收实时状态端口；容器解析需要 DOM，隐藏状态同步可在服务端调用。Vue 用户继续使用原 useCheckedState/useTrigger/useTeleportContainer；测试覆盖受控勾选释放、空半选覆盖、四个别名事件顺序以及隐藏期间延迟切换容器。
 
@@ -397,7 +397,7 @@ web-core/cascader/option 可独立复用选项级规则；模型使用已有 Cas
 
 Core 的 grid/column、space/foundation 提供普通对象即可调用的列布局和间距计算；Vue 的 Row、Col、Space 继续使用原入口与 API。
 
-Core 的 table/cell、breadcrumb/foundation 可独立调用懒加载、选择状态、路径与折叠规则。现有 Vue Table、Breadcrumb 及子组件无需改动接入方式。
+Core 的 `table/foundation` 实现表格共享规则，`breadcrumb/foundation` 提供面包屑路径与折叠规则。
 
 日期标题可使用 date-picker/header 的 createDatePanelHeaderLabels；返回的 getYear/getMonth 支持普通状态或 getter 和语言转换回调。现有 Vue 日期面板与键盘操作的 API 不变。
 
@@ -405,7 +405,7 @@ Tooltip/Popover 的共享模型可通过 compatTrigger.createPopupWrapperFoundat
 
 Clamp 的完整控制器位于 Core 的 `clamp/inline/foundation`、`clamp/line/foundation`、`clamp/rich-line/foundation`、`clamp/wrap/foundation`，也可从根命名空间 `clampInline`、`clampLine`、`clampRichLine`、`clampWrap` 访问。适配器提供普通 value cell、实时属性 getter 和渲染/测量调度端口；Vue 组件原有 props、插槽、事件和 expand/collapse/toggle 方法保持不变。
 
-Table 根规则可通过 `tableInteraction`、`tableDrag` 与既有 `tableLayout` 命名空间调用；Tree 拖放使用 `treeDrag`。TreeSelect 的输入/浮层和选择投影分别使用 `treeSelectInteraction`、`treeSelectPresentation`，并继续复用 `treeSelect` 的选择提交。Upload 预览使用 `uploadFiles.getUploadPreviewUrls`、`uploadFiles.previewUploadFile`。输入为普通状态/getter 和通知端口，不要求 Vue。保留回调顺序与异常传播，不要在适配器额外发送相同事件或添加拖放 finally 清理。
+Table 的共享实例规则位于 `table/foundation`，拖放使用 `table/drag` 和 `table/column-drag`。Tree 拖放使用 `treeDrag`。TreeSelect 的输入/浮层和选择投影分别使用 `treeSelectInteraction`、`treeSelectPresentation`，并继续复用 `treeSelect` 的选择提交。Upload 预览使用 `uploadFiles.getUploadPreviewUrls`、`uploadFiles.previewUploadFile`。输入为普通状态/getter 和通知端口，不要求 Vue。保留回调顺序与异常传播，不要在适配器额外发送相同事件或添加拖放 finally 清理。
 
 ## 首页模型演示
 

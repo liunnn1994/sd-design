@@ -14,20 +14,20 @@ import { IconTrophy } from '@sdata/web-react/icon';
 export default function Example() {
   const columns = [
     {
-      title: '姓名',
-      dataIndex: 'name',
+      header: '姓名',
+      accessorKey: 'name',
     },
     {
-      title: '薪资',
-      dataIndex: 'salary',
+      header: '薪资',
+      accessorKey: 'salary',
     },
     {
-      title: '地址',
-      dataIndex: 'address',
+      header: '地址',
+      accessorKey: 'address',
     },
     {
-      title: '电子邮箱',
-      dataIndex: 'email',
+      header: '电子邮箱',
+      accessorKey: 'email',
     },
   ];
 

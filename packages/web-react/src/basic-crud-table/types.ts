@@ -9,17 +9,18 @@ import type { ButtonProps } from '../button/index.js';
 import type { JsonFormProps } from '../json-form/index.js';
 import type { LinkProps } from '../link/index.js';
 import type { ModalProps } from '../modal/index.js';
+import type { PaginationProps } from '../pagination/index.js';
 import type { SpinProps } from '../spin/index.js';
-import type { TableProps, TableData, TableColumnData, TableCellData } from '../table/index.js';
+import type { TableProps, TableData, TableColumn, TableColumnInstance } from '../table/index.js';
 import type { ToolbarProps } from '../toolbar/index.js';
 import type { CrudModalInstance } from './modal.js';
 import type { CrudTableOptions } from './use-table.js';
 
 export type * from '@sdata/web-core/basic-crud-table/types';
-export type BasicCrudTableTableProps = Omit<
-  TableProps,
-  'columns' | 'data' | 'onChange' | 'onPageChange' | 'onPageSizeChange'
->;
+export type BasicCrudTableTableProps<Row extends TableData = TableData> = Omit<
+  TableProps<Row>,
+  'columns' | 'data' | 'pagination'
+> & { pagination?: boolean | Omit<PaginationProps, 'total'> };
 export type BasicCrudTableToolbarProps = Omit<ToolbarProps, 'loading' | 'searchBtn' | 'resetBtn'>;
 export type BasicCrudTableModalProps = Omit<
   ModalProps,
@@ -32,10 +33,11 @@ export type BasicCrudTableModalFormProps = Omit<
 export type BasicCrudTableRowLinkProps<Row extends TableData = TableData> =
   | LinkProps
   | ((row: Row) => LinkProps);
-export type BasicCrudTableActionSlotProps<Row extends TableData = TableData> = Omit<
-  TableCellData,
-  'record'
-> & { record: Row };
+export type BasicCrudTableActionSlotProps<Row extends TableData = TableData> = {
+  record: Row;
+  column: TableColumnInstance<Row>;
+  rowIndex: number;
+};
 export type BasicCrudTableModalSlotProps<Row extends TableData = TableData> =
   BasicCrudTableModalSubmitContext<Row>;
 export interface BasicCrudTableProps<Row extends TableData = TableData> extends Omit<
@@ -46,8 +48,8 @@ export interface BasicCrudTableProps<Row extends TableData = TableData> extends 
   className?: string;
   style?: CSSProperties;
   title?: string;
-  columns: TableColumnData[];
-  tableProps?: BasicCrudTableTableProps;
+  columns: TableColumn<Row>[];
+  tableProps?: BasicCrudTableTableProps<Row>;
   toolbarProps?: BasicCrudTableToolbarProps;
   searchBtn?: ButtonProps;
   resetBtn?: ButtonProps;

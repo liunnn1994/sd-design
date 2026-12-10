@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { JsonFormSchema, TableColumnData } from '@sdata/web-vue';
+  import type { JsonFormSchema, TableColumn } from '@sdata/web-vue';
 
   import { ref } from 'vue';
 
@@ -39,11 +39,11 @@
   ]);
   const form = ref<Record<string, unknown>>({ name: '', role: '成员', status: true, email: '' });
 
-  const columns: TableColumnData[] = [
-    { title: '姓名', dataIndex: 'name' },
-    { title: '角色', dataIndex: 'role' },
-    { title: '状态', dataIndex: 'status', slotName: 'status', align: 'center' },
-    { title: '邮箱', dataIndex: 'email' },
+  const columns: TableColumn[] = [
+    { header: '姓名', accessorKey: 'name' },
+    { header: '角色', accessorKey: 'role' },
+    { header: '状态', accessorKey: 'status', meta: { align: 'center' } },
+    { header: '邮箱', accessorKey: 'email' },
   ];
 
   const searchSchemas: JsonFormSchema<string>[] = [

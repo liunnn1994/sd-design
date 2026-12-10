@@ -120,15 +120,14 @@ test('shared browser helper and fixture changes select their Vue and React consu
   assert.deepEqual(affectedVue.specs, [
     'components/kv-list/__test__/drag-lifecycle.cy.ts',
     'components/kv-list/__test__/index.cy.ts',
-    'components/table/__test__/drag-sort.cy.ts',
-    'components/table/__test__/review-boundaries.cy.ts',
+    'components/table/__test__/index.cy.ts',
     'components/tree/__test__/drag-sort.cy.ts',
     'components/tree/__test__/index.cy.ts',
   ]);
   const affectedReact = selectReactSpecs(graph, changedFiles, root);
   assert.deepEqual(
     affectedReact.specs,
-    ['table-docs', 'table-drag', 'tree-drag', 'tree-events', 'tree-virtual'].map(
+    ['table-docs', 'table', 'tree-drag', 'tree-events', 'tree-virtual'].map(
       (name) => reactRoot + `tests/browser/${name}.cy.ts`,
     ),
   );
@@ -179,7 +178,7 @@ test('React fixture dependencies select connected specs and deleted sources fall
     ['cascader-panel-main', 'cascader-panel'],
     ['select-fixture', 'select'],
     ['select-option-tooltip-main', 'select-option-tooltip'],
-    ['table-root-main', 'table-root'],
+    ['table-main', 'table'],
     ['tabs-fixture', 'tabs'],
     ['tag-main', 'tag'],
     ['timeline-fixture', 'timeline'],

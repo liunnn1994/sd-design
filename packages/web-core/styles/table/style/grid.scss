@@ -1,0 +1,450 @@
+@use '../../style/theme/index.scss' as theme;
+@use './token.scss' as *;
+
+$table: '#{theme.$prefix}-table';
+
+.#{$table}-grid {
+  width: 100%;
+  min-width: 0;
+
+  .#{$table}-grid-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: theme.$spacing-6;
+    align-items: center;
+    margin-block-end: theme.$spacing-6;
+  }
+
+  .#{$table}-grid-viewport {
+    overflow: auto;
+  }
+
+  .#{$table}-drag-handle,
+  .#{$table}-grid-column-drag-handle {
+    display: inline-grid;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    color: theme.$color-text-2;
+    background: transparent;
+    border: 0;
+    corner-shape: theme.$corner-shape;
+    border-radius: theme.$border-radius-small;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    place-items: center;
+
+    &:hover:not(:disabled) {
+      color: theme.$color-text-1;
+      background: theme.$color-fill-2;
+    }
+
+    &:focus-visible {
+      outline: 2px solid theme.$color-primary-6;
+      outline-offset: -2px;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  [data-table-drag-column] > .#{$table}-cell {
+    padding-inline-start: 34px;
+  }
+
+  .#{$table}-grid-column-drag-handle {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    inset-inline-start: 6px;
+    transform: translateY(-50%);
+  }
+
+  [data-column-drag-source] > .#{$table}-cell {
+    opacity: 0.5;
+  }
+
+  [data-column-drop]::before {
+    position: absolute;
+    z-index: 2;
+    inset-block: 0;
+    width: 2px;
+    background: theme.$color-primary-6;
+    content: '';
+    pointer-events: none;
+  }
+
+  [data-column-drop='before']::before {
+    inset-inline-start: 0;
+  }
+
+  [data-column-drop='after']::before {
+    inset-inline-end: 0;
+  }
+
+  .#{$table}-grid-drag-cell > .#{$table}-cell {
+    padding-inline: 0;
+  }
+
+  .#{$table}-grid-element {
+    --sd-table-grid-header-inset: 0px;
+
+    width: 100%;
+    padding-block-start: var(--sd-table-grid-header-inset);
+    // Resize handles straddle the dividers without extending the viewport's scroll width.
+    overflow-x: clip;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    > :is(thead, tbody, tfoot) > .#{$table}-tr {
+      display: table-row;
+    }
+
+    .#{$table}-cell {
+      box-sizing: border-box;
+    }
+
+    > .#{$table}-grid-window > .#{$table}-tr:not(.#{$table}-tr-empty) {
+      height: var(--sd-table-grid-item-size);
+    }
+
+    > .#{$table}-grid-window > .#{$table}-tr:not(.#{$table}-tr-empty) > .#{$table}-td {
+      height: var(--sd-table-grid-item-size);
+
+      > .#{$table}-cell {
+        height: calc(var(--sd-table-grid-item-size) - #{$table-border-width});
+        overflow: hidden;
+      }
+    }
+
+    > .#{$table}-grid-measured > [data-table-row] {
+      height: var(--sd-table-grid-min-item-size);
+    }
+
+    .#{$table}-th-title {
+      display: block;
+    }
+
+    .#{$table}-cell-with-sorter {
+      font: inherit;
+    }
+
+    .#{$table}-grid-sortable:hover {
+      background-color: $table-color-bg-header-sorted-cell_hover;
+    }
+
+    .#{$table}-td.#{$table}-grid-grouped:hover {
+      // Paint over the table's row hover and stripe colors.
+      background-image: linear-gradient(theme.$color-fill-2, theme.$color-fill-2);
+    }
+
+    .#{$table}-grid-group-toggle {
+      display: inline-flex;
+      gap: theme.$spacing-4;
+      align-items: center;
+      padding: 0;
+      color: inherit;
+      font: inherit;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+
+      &[aria-expanded='true'] svg {
+        transform: rotate(90deg);
+      }
+
+      &:focus-visible {
+        outline: 2px solid theme.$color-primary-6;
+        outline-offset: 2px;
+      }
+    }
+
+    .#{$table}-grid-pinned-top,
+    .#{$table}-grid-pinned-bottom {
+      position: sticky;
+      z-index: 11;
+    }
+
+    .#{$table}-grid-pinned-top {
+      top: var(--sd-table-grid-sticky-offset, 0);
+      box-shadow: theme.$shadow1-down;
+    }
+
+    .#{$table}-grid-pinned-bottom {
+      bottom: 0;
+      box-shadow: theme.$shadow1-up;
+    }
+
+    .#{$table}-grid-sort-button {
+      min-height: 24px;
+      text-align: start;
+
+      &:hover {
+        background-color: transparent;
+      }
+
+      &:focus-visible {
+        outline: 2px solid theme.$color-primary-6;
+        outline-offset: -2px;
+      }
+
+      .#{$table}-sorter-icon {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: auto;
+        line-height: 1;
+
+        svg {
+          position: static;
+          flex-shrink: 0;
+          width: 1em;
+          height: 0.72em;
+        }
+      }
+    }
+
+    .#{$table}-sorter-icon .#{$table}-grid-sort-active {
+      color: $table-color-header-sorter-icon_active;
+    }
+
+    .#{$table}-th[colspan='1'] {
+      text-align: left;
+    }
+
+    .#{$table}-grid-summary .#{$table}-td {
+      background-color: $table-color-bg-tfoot;
+    }
+
+    .#{$table}-column-handle {
+      right: auto;
+      z-index: 1;
+      inset-inline-end: -4px;
+      padding: 0;
+      background: transparent;
+      border: 0;
+    }
+
+    .#{$table}-grid-filter-button {
+      padding: 0;
+      border: 0;
+
+      svg {
+        flex-shrink: 0;
+        width: 1em;
+        height: 1em;
+        font-size: $table-font-size-header-sorter-icon;
+      }
+    }
+
+    .#{$table}-grid-resizable .#{$table}-grid-filter-button {
+      inset-inline-end: 8px;
+    }
+
+    .#{$table}-grid-filter-start {
+      > .#{$table}-grid-filter-left {
+        padding-inline-start: $table-size-filters-width;
+      }
+
+      > .#{$table}-grid-filter-button {
+        inset-inline: 0 auto;
+      }
+
+      &[data-table-drag-column] {
+        > .#{$table}-grid-filter-left {
+          padding-inline-start: calc(34px + #{$table-size-filters-width});
+        }
+
+        > .#{$table}-grid-filter-button {
+          inset-inline-start: 34px;
+        }
+      }
+    }
+
+    .#{$table}-tr-empty .#{$table}-td {
+      padding: $table-size-large-padding-vertical $table-size-large-padding-horizontal;
+    }
+
+    [data-sd-cell][aria-selected='true'] {
+      box-shadow: inset 0 0 0 1px theme.$color-primary-6;
+    }
+  }
+
+  &:is(.#{$table}-border-cell, .#{$table}-border-header-cell)
+    .#{$table}-grid-element
+    > thead
+    .#{$table}-column-handle {
+    // The handle's containing block ends at the inner edge of the header border.
+    margin-inline-end: calc(-0.5 * #{$table-border-width});
+  }
+
+  &:is(.#{$table}-border-cell, .#{$table}-border-header-cell)
+    .#{$table}-grid-viewport[data-direction='rtl']
+    .#{$table}-th {
+    border-right: 0;
+    border-inline-end: $table-border-width $table-border-style $table-color-border;
+
+    &.#{$table}-th-resizing {
+      border-inline-end-color: $table-color-border_resizing;
+    }
+  }
+
+  .#{$table}-grid-viewport {
+    --sd-table-grid-inline-sign: 1;
+
+    &[data-direction='rtl'] {
+      --sd-table-grid-inline-sign: -1;
+    }
+
+    .#{$table}-col-fixed-left-last::after,
+    .#{$table}-col-fixed-right-first::after {
+      // A rounded or missing cell border must not let the shadow extend the scroll area.
+      bottom: 0;
+    }
+
+    .#{$table}-col-fixed-left-last::after {
+      inset-inline: auto 0;
+      transform: translateX(calc(100% * var(--sd-table-grid-inline-sign)));
+    }
+
+    .#{$table}-col-fixed-right-first::after {
+      inset-inline: 0 auto;
+      transform: translateX(calc(-100% * var(--sd-table-grid-inline-sign)));
+    }
+
+    &[data-direction='ltr'][data-scroll-left='true'] .#{$table}-col-fixed-left-last::after,
+    &[data-direction='rtl'][data-scroll-left='true'] .#{$table}-col-fixed-right-first::after {
+      box-shadow: $table-shadow-left;
+    }
+
+    &[data-direction='ltr'][data-scroll-right='true'] .#{$table}-col-fixed-right-first::after,
+    &[data-direction='rtl'][data-scroll-right='true'] .#{$table}-col-fixed-left-last::after {
+      box-shadow: $table-shadow-right;
+    }
+  }
+
+  &-sticky .#{$table}-grid-element > thead {
+    position: sticky;
+    top: 0;
+    z-index: 12;
+
+    &::before {
+      position: absolute;
+      inset-block-end: 100%;
+      inset-inline: 0;
+      block-size: var(--sd-table-grid-header-inset);
+      background: $table-color-bg-body-cell;
+      content: '';
+    }
+  }
+
+  &-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+}
+
+.sortable-fallback[data-table-drag-column] {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 160px;
+  padding-inline: theme.$spacing-6;
+  color: $table-color-text-header-cell;
+  background: $table-color-bg-header-cell;
+  corner-shape: theme.$corner-shape;
+  border-radius: theme.$border-radius-small;
+  box-shadow: theme.$shadow2-down;
+
+  button {
+    color: inherit;
+    background: transparent;
+    border: 0;
+  }
+
+  > button:not(.#{$table}-cell, .#{$table}-grid-column-drag-handle) {
+    display: none;
+  }
+}
+
+.#{$table}-grid-filter-panel {
+  box-sizing: border-box;
+  width: 224px;
+  max-width: calc(100vw - 2 * #{theme.$spacing-6});
+  color: $table-color-text-body-cell;
+  background-color: $table-color-bg-filters-popup;
+  border: $table-border-width $table-border-style $table-color-border-filters-popup;
+  corner-shape: theme.$corner-shape;
+  border-radius: $table-popup-border-radius;
+  box-shadow: theme.$shadow2-down;
+}
+
+.#{$table}-grid-filter-search,
+.#{$table}-grid-filter-actions {
+  padding: theme.$spacing-4 theme.$spacing-6;
+}
+
+.#{$table}-grid-filter-all {
+  padding: theme.$spacing-2 theme.$spacing-6;
+  border-top: $table-border-width $table-border-style $table-color-border;
+}
+
+.#{$table}-grid-filter-options {
+  max-height: $table-popup-max-height;
+  margin: 0;
+  padding: 0 theme.$spacing-6 theme.$spacing-4;
+  overflow: auto;
+  list-style: none;
+
+  &[role='radiogroup'] {
+    display: flex;
+    flex-direction: column;
+    padding-inline-start: calc(#{theme.$spacing-6} + #{theme.$spacing-4});
+
+    > label {
+      min-width: 0;
+      min-height: 28px;
+
+      > .#{theme.$prefix}-radio-label {
+        min-inline-size: 0;
+      }
+    }
+  }
+
+  > li {
+    display: flex;
+    align-items: center;
+    min-height: 28px;
+    margin: 0;
+    padding-inline-start: theme.$spacing-4;
+
+    > .#{theme.$prefix}-checkbox {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .#{theme.$prefix}-checkbox-label {
+      min-width: 0;
+    }
+  }
+}
+
+.#{$table}-grid-filter-empty {
+  color: theme.$color-text-3;
+}
+
+.#{$table}-grid-filter-actions {
+  display: flex;
+  gap: theme.$spacing-4;
+  justify-content: space-between;
+  border-top: $table-border-width $table-border-style $table-color-border;
+}

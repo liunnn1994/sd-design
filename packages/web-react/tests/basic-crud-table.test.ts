@@ -13,7 +13,7 @@ test('BasicCrudTable public entries share identity and SSR renders integrated ro
       title: 'People',
       className: 'consumer-crud',
       style: { maxWidth: 900 },
-      columns: [{ title: 'Name', dataIndex: 'name' }],
+      columns: [{ header: 'Name', accessorKey: 'name' }],
       defaultTableData: [{ key: 1, name: 'Ada' }],
       fetchTableOnMounted: false,
       tableProps: { pagination: false },
@@ -36,7 +36,7 @@ test('BasicCrudTable public entries share identity and SSR renders integrated ro
 test('BasicCrudTable SSR honors independent header/action/full-height switches', () => {
   const html = render(
     h(BasicCrudTable, {
-      columns: [{ title: 'Name', dataIndex: 'name' }],
+      columns: [{ header: 'Name', accessorKey: 'name' }],
       defaultTableData: [{ key: 1, name: 'Ada' }],
       tableProps: { pagination: false },
       fullHeight: true,

@@ -3,12 +3,11 @@ import { defineComponent, h, reactive, ref, watchEffect } from 'vue';
 import type { PaginationProps } from '../../pagination/interface';
 
 import { usePagination as useListPagination } from '../../list/use-pagination';
-import { usePagination as useTablePagination } from '../../table/hooks/use-pagination';
 import { useCursor } from '../use-cursor';
 import { usePagination as useSharedPagination } from '../use-pagination';
 
 describe('Compatibility pagination and cursor adapters', () => {
-  for (const variant of ['shared', 'list', 'table'])
+  for (const variant of ['shared', 'list'])
     it(`${variant} keeps controlled requests, latest models and retained local release state`, () => {
       cy.mount(
         defineComponent({
@@ -26,12 +25,10 @@ describe('Compatibility pagination and cursor adapters', () => {
             const events = ref<unknown[][]>([]);
             const emit = (name: string, value: unknown) => events.value.push([name, value]);
             const api =
-              variant === 'table'
-                ? useTablePagination(props, emit)
-                : variant === 'list'
-                  ? useListPagination(props, { emit })
-                  : useSharedPagination(props, { emit });
-            const current = 'page' in api ? api.page : api.current;
+              variant === 'list'
+                ? useListPagination(props, { emit })
+                : useSharedPagination(props, { emit });
+            const { current } = api;
             const replace = (value: PaginationProps) => {
               props.pagination = value;
               props.paginationProps = value;

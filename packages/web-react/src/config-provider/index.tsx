@@ -12,7 +12,7 @@ import type { JsonFormProviderConfig } from '../json-form/types.js';
 import type { ModalProviderConfig } from '../modal/types.js';
 import type { PaginationConfig } from '../pagination/types.js';
 import type { SpinProps } from '../spin/index.js';
-import type { TableProps } from '../table/types.js';
+import type { TableProps } from '../table/index.js';
 import type { ThemeProviderProps } from './theme-provider.js';
 
 import { ThemeProvider } from './theme-provider.js';
@@ -32,11 +32,10 @@ interface ConfigProviderOptions extends Pick<ThemeProviderProps, 'theme' | 'them
   modal?: ModalProviderConfig;
   pagination?: PaginationConfig;
   table?: Pick<
-    TableProps,
+    TableProps<Record<string, unknown>>,
     | 'bordered'
     | 'hoverable'
     | 'stripe'
-    | 'tableLayoutFixed'
     | 'pagination'
     | 'pagePosition'
     | 'indentSize'

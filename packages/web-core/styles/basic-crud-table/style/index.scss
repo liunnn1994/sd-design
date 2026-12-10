@@ -30,6 +30,20 @@ $basic-crud-table-prefix-cls: string.unquote('#{theme.$prefix}-basic-crud-table'
     min-height: 0;
   }
 
+  &-full-height
+    &-body
+    :is(.#{theme.$prefix}-table-grid-content, .#{theme.$prefix}-table-container) {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  &-full-height &-body .#{theme.$prefix}-table-grid-viewport {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
   &-header {
     display: flex;
     flex-direction: column;

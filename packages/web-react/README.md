@@ -136,4 +136,4 @@ Upload 复用共享上传请求、文件生命周期和输入驱动，支持受�
 
 FilePreviewer 提供图片、音频、视频、PDF 和自定义内容预览，复用 Core 加载规则、媒体 Web Components 和 PDF 控制器。按需入口为 `@sdata/web-react/file-previewer`，样式为 `@sdata/web-react/styles/file-previewer.scss`。默认全屏，`fullscreen={false}` 始终内嵌显示；`visible` / `onVisibleChange` 控制弹层，ref 提供 close/onLoad/onError。完整配置和实际交互示例见 React FilePreviewer 文档。
 
-Table 提供根入口及 `@sdata/web-react/table` 按需入口，样式为 `@sdata/web-react/styles/table.scss`。支持共享的排序/筛选/分页、受控选择与展开、树形及异步行、列宽调整、摘要/跨度、固定列、分离表头、虚拟滚动和同级拖动；拖动通过 onChange 回写 data。Thead/Tbody/Tr/Th/Td/TableColumn 同时提供命名与 Table 复合入口。正式交互示例见 React Table 文档；全库 1:1 验收以 docs/react-parity.md 的验证范围为准。
+Table 提供根入口和 `@sdata/web-react/table` 按需入口，样式入口为 `@sdata/web-react/styles/table.scss`。通过 `TableColumn<T>` 定义列，通过 `options` 管理排序、筛选、分页、选择和展开状态。拖动行通过 `onRowOrderChange` 回写数据。

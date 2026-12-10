@@ -1,95 +1,68 @@
+<script setup lang="tsx">
+  import type { TableColumn } from '@sdata/web-vue';
+
+  import { Tag, NumberFlow, Checkbox, Input, Table } from '@sdata/web-vue';
+
+  const data = [
+    { id: 'a', name: '王芳', team: '设计', projects: 3 },
+    { id: 'b', name: '张晓', team: '研发', projects: 1 },
+    { id: 'c', name: '李明', team: '研发', projects: 5 },
+    { id: 'd', name: '陈雨', team: '设计', projects: 2 },
+    { id: 'e', name: '周敏', team: '测试', projects: 3 },
+    { id: 'f', name: '赵宁', team: '研发', projects: 4 },
+    { id: 'g', name: '许晴', team: '测试', projects: 6 },
+  ];
+  type Row = (typeof data)[number];
+  const teamColors: Record<string, string> = { 设计: 'purple', 研发: 'blue', 测试: 'cyan' };
+  const columns: TableColumn<Row>[] = [
+    { accessorKey: 'name', header: '姓名' },
+    {
+      accessorKey: 'team',
+      header: '团队',
+      cell: ({ row }) => (
+        <Tag
+          size="small"
+          ellipsis={false}
+          style={{ color: 'var(--sd-color-text-1)' }}
+          color={teamColors[row.original.team]}
+        >
+          {{ default: () => row.original.team }}
+        </Tag>
+      ),
+    },
+    {
+      accessorKey: 'projects',
+      header: '项目数量',
+      enableColumnFilter: true,
+      filterFn: 'inNumberRange',
+      cell: ({ getValue }) => <NumberFlow value={Number(getValue())} />,
+    },
+  ];
+</script>
+
 <template>
-  <sd-table :columns="columns" :data="data" @change="handleChange">
-    <template
-      #name-filter="{ filterValue, setFilterValue, handleFilterConfirm, handleFilterReset }"
-    >
-      <div class="custom-filter">
-        <sd-space direction="vertical">
-          <sd-input :model-value="filterValue[0]" @input="(value) => setFilterValue([value])" />
-          <div class="custom-filter-footer">
-            <sd-button @click="handleFilterConfirm">确认</sd-button>
-            <sd-button @click="handleFilterReset">重置</sd-button>
-          </div>
-        </sd-space>
+  <Table :data="data" :columns="columns" :pagination="false">
+    <template #toolbar="{ table }">
+      <div class="sd:w-full sd:max-w-72">
+        <Input
+          :input-attrs="{ 'aria-label': '全表搜索' }"
+          placeholder="搜索姓名或团队"
+          allow-clear
+          :model-value="table.atoms.globalFilter.get() ?? ''"
+          @update:model-value="table.setGlobalFilter"
+        />
       </div>
     </template>
-  </sd-table>
+    <template #filter="{ column }">
+      <div class="sd:p-3">
+        <Checkbox
+          :model-value="column.getIsFiltered()"
+          @change="(checked) => column.setFilterValue(checked ? [3, undefined] : undefined)"
+        >
+          至少 3 个项目
+        </Checkbox>
+      </div>
+    </template>
+    <template #empty>没有匹配的成员</template>
+  </Table>
 </template>
-<script setup lang="tsx">
-  import type { TableChangeExtra, TableColumnData, TableData } from '@sdata/web-vue';
-
-  import { reactive } from 'vue';
-
-  import { IconSearch } from '@sdata/web-vue/es/icon/index.js';
-  const columns: TableColumnData[] = [
-    {
-      title: '姓名',
-      dataIndex: 'name',
-      filterable: {
-        filter: (value, record) => String(record.name).includes(String(value)),
-        slotName: 'name-filter',
-        icon: () => <IconSearch />,
-      },
-    },
-    { title: '薪资', dataIndex: 'salary', sortable: { sortDirections: ['ascend'] } },
-    { title: '地址', dataIndex: 'address' },
-    { title: '电子邮箱', dataIndex: 'email' },
-  ];
-  const data = reactive<TableData[]>([
-    {
-      key: '1',
-      name: '王芳',
-      salary: 23000,
-      address: '示例路 32 号',
-      email: 'jane.doe@example.com',
-    },
-    {
-      key: '2',
-      name: '张晓',
-      salary: 25000,
-      address: '示例路 35 号',
-      email: 'alisa.ross@example.com',
-    },
-    {
-      key: '3',
-      name: '赵晨',
-      salary: 22000,
-      address: '示例路 31 号',
-      email: 'kevin.sandra@example.com',
-    },
-    {
-      key: '4',
-      name: '李明',
-      salary: 17000,
-      address: '示例路 42 号',
-      email: 'ed.hellen@example.com',
-    },
-    {
-      key: '5',
-      name: '陈宇',
-      salary: 27000,
-      address: '示例路 62 号',
-      email: 'william.smith@example.com',
-    },
-  ]);
-  const handleChange = (
-    data: TableData[],
-    extra: TableChangeExtra,
-    currentDataSource: import('../../../../../web-vue/components/table/interface').TableDataWithRaw[],
-  ) => {
-    console.log('change', data, extra, currentDataSource);
-  };
-</script>
-<style>
-  .custom-filter {
-    padding: 20px;
-    background: var(--color-bg-5);
-    border: 1px solid var(--color-neutral-3);
-    border-radius: var(--border-radius-medium);
-    box-shadow: 0 2px 5px rgb(0 0 0 / 10%);
-  }
-  .custom-filter-footer {
-    display: flex;
-    justify-content: space-between;
-  }
-</style>

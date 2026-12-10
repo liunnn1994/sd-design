@@ -1,13 +1,13 @@
 /** @jsxImportSource react */
-import type { TableColumnData } from '@sdata/web-react';
+import type { TableColumn } from '@sdata/web-react';
 
 import { BasicCrudTable } from '@sdata/web-react';
 
 export default function Example() {
-  const columns: TableColumnData[] = [
-    { title: '姓名', dataIndex: 'name' },
-    { title: '角色', dataIndex: 'role' },
-    { title: '状态', dataIndex: 'status' },
+  const columns: TableColumn[] = [
+    { header: '姓名', accessorKey: 'name' },
+    { header: '角色', accessorKey: 'role' },
+    { header: '状态', accessorKey: 'status' },
   ];
   async function fetchUsers() {
     return {

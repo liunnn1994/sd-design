@@ -1,7 +1,12 @@
-import type { DataRow, RawRow } from './data.js';
+interface SpanRow<Raw> {
+  key: string | number;
+  raw: Raw;
+  hasSubtree?: boolean;
+  children?: SpanRow<Raw>[];
+}
 
-export function computeTableSpans<Raw extends RawRow<Raw>, Column>(
-  data: DataRow<Raw>[],
+export function computeTableSpans<Raw, Column>(
+  data: SpanRow<Raw>[],
   columns: Column[],
   spanMethod:
     | ((data: {
@@ -14,7 +19,7 @@ export function computeTableSpans<Raw extends RawRow<Raw>, Column>(
 ) {
   const tableSpan: Record<string, [number, number]> = {};
   const zeroSpan: Record<string, [number, number]> = {};
-  const flatten = (rows: DataRow<Raw>[]) => {
+  const flatten = (rows: SpanRow<Raw>[]) => {
     rows?.forEach((record, rowIndex) => {
       if (record.hasSubtree && record.children?.length) flatten(record.children);
       columns.forEach((column, columnIndex) => {

@@ -42,48 +42,48 @@
     </header>
 
     <Spin v-bind="resolvedSpinProps" :loading="loading" :class="`${prefixCls}-body`">
+      <DefineAction v-slot="data">
+        <Space>
+          <slot name="table__action_prepend" v-bind="data" />
+          <Link
+            v-if="showEdit"
+            :ellipsis="false"
+            v-bind="resolveRowLinkProps(editBtn, data.record)"
+            @click="handleEdit(data.record, data)"
+          >
+            {{ t('basicCrudTable.edit') }}
+          </Link>
+          <Popconfirm
+            v-if="showDelete"
+            :content="deleteConfirmContent"
+            type="warning"
+            :on-before-ok="() => executeDelete(data.record)"
+            @popup-visible-change="(visible) => handleDeletePopupChange(visible, data.record)"
+          >
+            <Link
+              :ellipsis="false"
+              status="danger"
+              v-bind="resolveRowLinkProps(deleteBtn, data.record)"
+            >
+              {{ t('basicCrudTable.delete') }}
+            </Link>
+          </Popconfirm>
+          <slot name="table__action_append" v-bind="data" />
+        </Space>
+      </DefineAction>
       <AttachTableRef>
         <Table
           v-bind="tableProps"
           :scroll="resolvedTableScroll"
-          :columns="resolvedColumns"
+          :scrollbar="tableProps.scrollbar ?? fullHeight"
+          :row-key="tableProps.rowKey ?? getCrudRowKey"
+          :columns="resolveColumns()"
           :data="tableData"
-          :pagination="resolvedPagination"
-          @page-change="handlePageChange"
-          @page-size-change="handlePageSizeChange"
-          @change="handleTableChange"
+          :pagination="tableProps.pagination ?? true"
+          :options="resolvedOptions"
         >
           <template v-for="name in tableSlotNames()" :key="name" #[name]="data">
             <slot :name="`table__${name}`" v-bind="data" />
-          </template>
-          <template #basic-crud-action="data">
-            <Space>
-              <slot name="table__action_prepend" v-bind="data" />
-              <Link
-                v-if="showEdit"
-                :ellipsis="false"
-                v-bind="resolveRowLinkProps(editBtn, data.record)"
-                @click="handleEdit(data.record, data)"
-              >
-                {{ t('basicCrudTable.edit') }}
-              </Link>
-              <Popconfirm
-                v-if="showDelete"
-                :content="deleteConfirmContent"
-                type="warning"
-                :on-before-ok="() => executeDelete(data.record)"
-                @popup-visible-change="(visible) => handleDeletePopupChange(visible, data.record)"
-              >
-                <Link
-                  :ellipsis="false"
-                  status="danger"
-                  v-bind="resolveRowLinkProps(deleteBtn, data.record)"
-                >
-                  {{ t('basicCrudTable.delete') }}
-                </Link>
-              </Popconfirm>
-              <slot name="table__action_append" v-bind="data" />
-            </Space>
           </template>
         </Table>
       </AttachTableRef>
@@ -111,7 +111,7 @@
   </section>
 </template>
 
-<script setup lang="ts">
+<script setup lang="tsx">
   import type { UnknownRecord } from 'type-fest';
 
   import type { FunctionalComponent, VNode } from 'vue';
@@ -131,9 +131,15 @@
     createBasicCrudTableFoundation,
     resolvePaginationNumber as resolveInitialPagination,
   } from '@sdata/web-core/basic-crud-table/foundation';
+  import {
+    actionColumnId,
+    getCrudRowKey,
+    getCrudTableOptions,
+  } from '@sdata/web-core/basic-crud-table/table-options';
+  import { createReusableTemplate } from '@vueuse/core';
   import { isFunction } from 'es-toolkit';
 
-  import type { TableData, TableInstance } from '../table';
+  import type { TableColumn, TableData, TableInstance } from '../table';
   import type { ToolbarInstance, ToolbarModelValue } from '../toolbar';
   import type {
     BasicCrudTableActionSlotProps,
@@ -250,14 +256,15 @@
     ...spinProps,
   }));
   const toolbarRef = shallowRef<ToolbarInstance>();
-  const tableRef = shallowRef<TableInstance>();
+  const tableRef = shallowRef<{ table: TableInstance<TableData> }>();
+  const [DefineAction, ReuseAction] = createReusableTemplate<BasicCrudTableActionSlotProps>();
   const AttachTableRef: FunctionalComponent = (_, { slots }) =>
     cloneVNode(slots.default!()[0], { ref: tableRef }, true);
   const modalRef = shallowRef<InstanceType<typeof BasicCrudModal>>();
   const current = shallowRef(resolvePaginationNumber('current', 'defaultCurrent', 1));
   const pageSize = shallowRef(resolvePaginationNumber('pageSize', 'defaultPageSize', 10));
   const total = shallowRef(0);
-  const sorter = shallowRef<UnknownRecord>({});
+  const sorter = shallowRef<{ sort_by?: string }>({});
   const fetchData = shallowRef<unknown>();
   const { t } = useI18n();
 
@@ -279,30 +286,31 @@
   const tableSlotNames = () =>
     getForwardedSlotNames('table__', ['action_prepend', 'action_append']);
   const modalSlotNames = () => getForwardedSlotNames('modal__');
-  const resolvedColumns = computed(() =>
-    showActionColumn
-      ? [
-          ...columns,
-          {
-            title: t('basicCrudTable.actions'),
-            dataIndex: '__basic_crud_action__',
-            slotName: 'basic-crud-action',
-            width: actionWidth,
-            fixed: 'right' as const,
-          },
-        ]
-      : columns,
-  );
-  const resolvedPagination = computed(() =>
-    tableProps.pagination === false
-      ? false
-      : {
-          ...(typeof tableProps.pagination === 'object' ? tableProps.pagination : {}),
-          current: current.value,
-          pageSize: pageSize.value,
-          total: total.value,
-        },
-  );
+  function resolveColumns(): TableColumn<TableData>[] {
+    const result = columns.map((column): TableColumn<TableData> => {
+      const id = column.id ?? ('accessorKey' in column ? column.accessorKey : undefined);
+      const slot = id === undefined ? undefined : slots[`table__${String(id)}`];
+      return slot
+        ? {
+            ...column,
+            cell: ({ row, column }) => (
+              <>{slot({ record: row.original, column, rowIndex: row.index })}</>
+            ),
+          }
+        : column;
+    });
+    if (showActionColumn) {
+      result.push({
+        id: actionColumnId,
+        header: t('basicCrudTable.actions'),
+        size: actionWidth,
+        cell: ({ row, column }) => (
+          <ReuseAction record={row.original} column={column} rowIndex={row.index} />
+        ),
+      });
+    }
+    return result;
+  }
   const resolvedTableScroll = computed(() =>
     fullHeight ? { ...tableProps.scroll, y: '100%' } : tableProps.scroll,
   );
@@ -454,7 +462,7 @@
         error: (error) => emit('error', error),
         afterRender: () => nextTick(),
         resetToolbar: () => toolbarRef.value?.reset(false),
-        clearTableSorters: () => tableRef.value?.clearSorters(),
+        clearTableSorters: () => tableRef.value?.table.resetSorting(true),
         openModal: (row) => modalRef.value?.open(row),
       },
     );
@@ -472,8 +480,21 @@
     handleModalSuccess,
     handlePageChange,
     handlePageSizeChange,
-    handleTableChange,
   } = foundation;
+  const resolvedOptions = computed(() =>
+    getCrudTableOptions(
+      tableProps.options,
+      current.value,
+      pageSize.value,
+      total.value,
+      sorter.value.sort_by,
+      sortMode === 'remote',
+      showActionColumn,
+      handlePageChange,
+      handlePageSizeChange,
+      foundation.handleSortChange,
+    ),
+  );
   onBeforeUnmount(foundation.dispose);
   defineExpose({
     fetchTableData: handleFetchData,

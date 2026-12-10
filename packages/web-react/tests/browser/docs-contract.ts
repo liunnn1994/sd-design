@@ -17,7 +17,9 @@ export function checkComponentDocs(component: string) {
     .find('.demo-block__preview-content > astro-island:not([ssr])', { timeout: 20000 })
     .should('exist');
   const frameworkSwitch = '[role="radiogroup"][aria-label="文档框架"]';
-  cy.get(frameworkSwitch).closest('astro-island').should('not.have.attr', 'ssr');
+  cy.get(frameworkSwitch)
+    .closest('astro-island', { timeout: 20000 })
+    .should('not.have.attr', 'ssr');
   cy.get(frameworkSwitch).contains('label', 'Vue').click();
   cy.location('pathname').should('equal', '/' + page.slug + '/');
   cy.get('h1').should('exist');

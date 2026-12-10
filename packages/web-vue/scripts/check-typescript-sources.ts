@@ -27,8 +27,11 @@ for (const file of files) {
     continue;
   }
   const { descriptor } = parse(await readFile(resolve(root, file), 'utf8'), { filename: file });
-  if (descriptor.script || (descriptor.scriptSetup && descriptor.scriptSetup.lang !== 'ts')) {
-    errors.push(`${file}: Vue 逻辑应使用 <script setup lang="ts">`);
+  if (
+    descriptor.script ||
+    (descriptor.scriptSetup && !['ts', 'tsx'].includes(descriptor.scriptSetup.lang ?? ''))
+  ) {
+    errors.push(`${file}: Vue 逻辑应使用 TypeScript 或 TSX 的 <script setup>`);
   }
 }
 if (errors.length) throw new Error(errors.join('\n'));

@@ -20,7 +20,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { JsonFormSchema, TableColumnData } from '@sdata/web-vue';
+  import type { JsonFormSchema, TableColumn } from '@sdata/web-vue';
 
   import { ref } from 'vue';
 
@@ -30,9 +30,9 @@
     { key: 1, name: '张三', role: '管理员' },
     { key: 2, name: '李四', role: '成员' },
   ]);
-  const columns: TableColumnData[] = [
-    { title: '姓名', dataIndex: 'name' },
-    { title: '角色', dataIndex: 'role' },
+  const columns: TableColumn[] = [
+    { header: '姓名', accessorKey: 'name' },
+    { header: '角色', accessorKey: 'role' },
   ];
   const schemas: JsonFormSchema<string>[] = [
     { field: 'name', label: '姓名', type: 'input', required: true },

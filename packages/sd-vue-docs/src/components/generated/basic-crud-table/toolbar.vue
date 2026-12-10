@@ -21,7 +21,7 @@
   </sd-basic-crud-table>
 </template>
 <script setup lang="ts">
-  import type { JsonFormSchema, TableColumnData } from '@sdata/web-vue';
+  import type { JsonFormSchema, TableColumn } from '@sdata/web-vue';
 
   import { ref } from 'vue';
 
@@ -58,10 +58,10 @@
     },
   ];
 
-  const columns: TableColumnData[] = [
-    { title: '设备', dataIndex: 'name' },
-    { title: '状态', dataIndex: 'status' },
-    { title: 'IP', dataIndex: 'ip' },
+  const columns: TableColumn[] = [
+    { header: '设备', accessorKey: 'name' },
+    { header: '状态', accessorKey: 'status' },
+    { header: 'IP', accessorKey: 'ip' },
   ];
 
   const formSchemas: JsonFormSchema<string>[] = [

@@ -1,85 +1,130 @@
-import type { RowKey } from './selection.js';
+import type { RowData } from '@tanstack/table-core';
+
+import type { TableInstance, TableRowOrderChange } from './types.js';
+
+import { createDragSort, getDragRowRect } from '../drag-sort/index.js';
 
 export interface TableDragState {
-  dragging: boolean;
-  committing: boolean;
-  sourceKey: RowKey | undefined;
-  sourcePath: number[];
-  targetPath: number[];
-  dropAfter: boolean;
-  data: Record<string, unknown>;
+  source: string;
+  target?: string;
+  after?: boolean;
 }
-export function createTableDragFoundation<
-  Row extends {
-    key: RowKey;
-    raw: Record<string, unknown>;
-    children?: Row[];
-  },
->(
-  state: TableDragState,
-  adapter: {
-    readonly draggable: unknown;
-    readonly sortedData: Row[];
-    onChange: () => void;
-  },
+
+export function canReorderTableRows<T extends RowData>(table: TableInstance<T>) {
+  return !table.atoms.sorting.get().length && !table.atoms.grouping.get().length;
+}
+
+export function connectTableDragSort<T extends RowData>(
+  root: HTMLElement,
+  prefix: string,
+  getTable: () => TableInstance<T>,
+  update: (state: TableDragState | null) => void,
+  commit: (change: TableRowOrderChange<T>, id: string) => void,
 ) {
-  function recordAtPath(path: number[]) {
-    let records = adapter.sortedData;
-    let record: Row | undefined;
-    for (const index of path) {
-      record = records[index];
-      records = record?.children ?? [];
-    }
-    return record;
-  }
-  function start(path: number[]) {
-    const record = recordAtPath(path);
-    if (!adapter.draggable || !record) return;
-    state.dragging = true;
-    state.sourceKey = record.key;
-    state.sourcePath = path;
-    state.targetPath = [];
-    state.data = record.raw;
-  }
-  function over(path: number[], y?: number, rect?: Pick<DOMRect, 'top' | 'height'>) {
-    const source = state.sourcePath;
-    const targetPath =
-      path.length === source.length &&
-      path.slice(0, -1).toString() === source.slice(0, -1).toString()
-        ? path
-        : [];
-    const offset = y !== undefined && rect ? y - Math.floor(rect.top + rect.height / 2) : 0;
-    const dropAfter = offset ? offset > 0 : (path.at(-1) ?? -1) > (source.at(-1) ?? -1);
-    if (targetPath.toString() === state.targetPath.toString() && dropAfter === state.dropAfter)
-      return false;
-    state.targetPath = targetPath;
-    state.dropAfter = dropAfter;
-    return true;
-  }
-  function end(cancelled: boolean) {
+  let state: TableDragState | null = null;
+  let focusFrame = 0;
+
+  function setState(next: TableDragState | null) {
     if (
-      !cancelled &&
-      adapter.draggable &&
-      state.dragging &&
-      state.targetPath.length &&
-      state.targetPath.toString() !== state.sourcePath.toString()
-    ) {
-      const source = state.sourcePath.at(-1)!;
-      const target = state.targetPath.at(-1)!;
-      const index = target + Number(state.dropAfter) - Number(source < target);
-      if (index !== source) {
-        state.targetPath = [...state.targetPath.slice(0, -1), index];
-        state.committing = true;
-        adapter.onChange();
-      }
-    }
-    state.committing = false;
-    state.dragging = false;
-    state.sourceKey = undefined;
-    state.sourcePath = [];
-    state.targetPath = [];
-    state.dropAfter = false;
-    state.data = {};
+      state?.source === next?.source &&
+      state?.target === next?.target &&
+      state?.after === next?.after
+    )
+      return;
+    state = next;
+    update(next);
   }
-  return { recordAtPath, start, over, end };
+
+  function resolveMove(source: string, target: string, after: boolean) {
+    const table = getTable();
+    if (!canReorderTableRows(table)) return;
+    const model = table.getCoreRowModel();
+    const from = model.rowsById[source];
+    const to = model.rowsById[target];
+    if (
+      !from ||
+      !to ||
+      from === to ||
+      from.parentId !== to.parentId ||
+      from.getIsPinned() ||
+      to.getIsPinned()
+    )
+      return;
+    const newIndex = to.index + Number(after) - Number(from.index < to.index);
+    if (newIndex !== from.index) return { from, newIndex };
+  }
+
+  function move(source: string, target: string, after: boolean) {
+    const plan = resolveMove(source, target, after);
+    if (!plan) return;
+    const { from, newIndex } = plan;
+    const model = getTable().getCoreRowModel();
+    const parent = from.parentId == null ? undefined : model.rowsById[from.parentId];
+    const rows = (parent?.subRows ?? model.rows).map((row) => row.original);
+    rows.splice(from.index, 1);
+    rows.splice(newIndex, 0, from.original);
+    commit(
+      { rows, parent: parent?.original, row: from.original, oldIndex: from.index, newIndex },
+      source,
+    );
+  }
+
+  const driver = createDragSort(root, {
+    draggable: '[data-table-drag-row]',
+    handle: `.${prefix}-drag-handle`,
+    scroll: root,
+    onStart(item) {
+      setState({ source: item.dataset.tableDragRow! });
+    },
+    onOver(item, event) {
+      if (!state) return;
+      const target = item?.dataset.tableDragRow;
+      if (item && target !== undefined) {
+        const rect = getDragRowRect(item);
+        const after = event.clientY >= rect.top + rect.height / 2;
+        if (resolveMove(state.source, target, after)) {
+          setState({ source: state.source, target, after });
+          return;
+        }
+      }
+      setState({ source: state.source });
+    },
+    onEnd(_, cancelled) {
+      if (!cancelled && state?.target !== undefined)
+        move(state.source, state.target, !!state.after);
+      setState(null);
+    },
+  });
+
+  return {
+    keydown(event: KeyboardEvent, source: string) {
+      const direction = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+      const table = getTable();
+      if (!event.altKey || !direction || state || !canReorderTableRows(table)) return;
+      event.preventDefault();
+      const visible = table.getRowModel().rows;
+      const row = table.getCoreRowModel().rowsById[source];
+      if (!row) return;
+      const siblings = visible.filter(
+        (candidate) => candidate.parentId === row.parentId && !candidate.getIsPinned(),
+      );
+      const target =
+        siblings[siblings.findIndex((candidate) => candidate.id === source) + direction];
+      if (!target || !resolveMove(source, target.id, direction > 0)) return;
+      driver.animate();
+      move(source, target.id, direction > 0);
+      cancelAnimationFrame(focusFrame);
+      focusFrame = requestAnimationFrame(() => {
+        const handle = root.querySelector<HTMLElement>(
+          `[data-table-drag-row="${CSS.escape(source)}"] .${prefix}-drag-handle`,
+        );
+        handle?.focus();
+      });
+    },
+    destroy() {
+      driver.destroy();
+      cancelAnimationFrame(focusFrame);
+      setState(null);
+    },
+  };
 }

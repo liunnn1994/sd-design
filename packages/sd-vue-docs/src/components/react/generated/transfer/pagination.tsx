@@ -6,15 +6,23 @@ const data = Array.from({ length: 24 }, (_, index) => ({
   label: `选项 ${index + 1}`,
 }));
 function panel({ data, selectedKeys, onSelect }: TransferPanelState) {
+  const rowSelection = Object.fromEntries(selectedKeys.map((key) => [key, true as const]));
   return (
     <Table
       rowKey="value"
-      columns={[{ title: '选项', dataIndex: 'label' }]}
-      data={data.map((item) => ({ ...item }))}
-      pagination={{ pageSize: 5, simple: true }}
+      columns={[{ header: '选项', accessorKey: 'label' }]}
+      data={data}
+      pagination={{ simple: true }}
       rowSelection={{ type: 'checkbox', showCheckedAll: true }}
-      selectedKeys={selectedKeys}
-      onSelectedKeysChange={(keys) => onSelect(keys.map(String))}
+      options={{
+        initialState: { pagination: { pageIndex: 0, pageSize: 5 } },
+        autoResetPageIndex: false,
+        state: { rowSelection },
+        onRowSelectionChange(updater) {
+          const next = typeof updater === 'function' ? updater(rowSelection) : updater;
+          onSelect(Object.keys(next).filter((key) => next[key]));
+        },
+      }}
     />
   );
 }

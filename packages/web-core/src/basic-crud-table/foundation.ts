@@ -27,10 +27,6 @@ export function resolvePaginationNumber(
   }
   return initial === 'defaultPageSize' ? Number(defaultPageSize ?? fallback) : fallback;
 }
-export interface BasicCrudTableChange {
-  type: string;
-  sorter?: { field?: string | undefined; direction?: string | undefined } | undefined;
-}
 export interface BasicCrudTableFoundationState<Row extends Record<string, unknown>> {
   readonly props: {
     readonly fetchTableApi: ((params: UnknownRecord) => MaybePromise<unknown>) | undefined;
@@ -53,7 +49,7 @@ export interface BasicCrudTableFoundationState<Row extends Record<string, unknow
   current: number;
   pageSize: number;
   total: number;
-  sorter: UnknownRecord;
+  sorter: { sort_by?: string };
   fetchData: unknown;
   customDeleteConfirmContent: string | undefined;
   pendingDeleteRow: Row | undefined;
@@ -220,15 +216,8 @@ export function createBasicCrudTableFoundation<Row extends Record<string, unknow
     state.current = 1;
     await handleFetchData();
   }
-  async function handleTableChange(_data: Row[], extra: BasicCrudTableChange) {
-    if (extra.type !== 'sorter') return;
-    state.sorter =
-      extra.sorter?.field && extra.sorter.direction
-        ? {
-            sort_by:
-              extra.sorter.direction === 'descend' ? `-${extra.sorter.field}` : extra.sorter.field,
-          }
-        : {};
+  async function handleSortChange(sortBy: string | undefined) {
+    state.sorter = sortBy ? { sort_by: sortBy } : {};
     if (state.props.sortMode === 'local') return;
     if (state.props.resetPageOnSort !== false) state.current = 1;
     await handleFetchData();
@@ -252,7 +241,7 @@ export function createBasicCrudTableFoundation<Row extends Record<string, unknow
     handleModalSuccess,
     handlePageChange,
     handlePageSizeChange,
-    handleTableChange,
+    handleSortChange,
     getParams,
     dispose,
   };

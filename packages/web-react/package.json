@@ -48,10 +48,6 @@
       "types": "./dist/table/index.d.ts",
       "import": "./dist/table/index.js"
     },
-    "./table-v2": {
-      "types": "./dist/table-v2/index.d.ts",
-      "import": "./dist/table-v2/index.js"
-    },
     "./file-previewer": {
       "types": "./dist/file-previewer/index.d.ts",
       "import": "./dist/file-previewer/index.js"

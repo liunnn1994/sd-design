@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-  import type { JsonFormSchema, TableColumnData } from '@sdata/web-vue';
+  import type { JsonFormSchema, TableColumn } from '@sdata/web-vue';
 
   import { ref } from 'vue';
 
@@ -48,10 +48,10 @@
   );
   const filters = ref({ keyword: '', status: '' });
   const form = ref<Record<string, unknown>>({ name: '', address: '', status: '在线' });
-  const columns: TableColumnData[] = [
-    { title: '设备名称', dataIndex: 'name' },
-    { title: 'IP 地址', dataIndex: 'address' },
-    { title: '状态', dataIndex: 'status', slotName: 'status', align: 'center' },
+  const columns: TableColumn[] = [
+    { header: '设备名称', accessorKey: 'name' },
+    { header: 'IP 地址', accessorKey: 'address' },
+    { header: '状态', accessorKey: 'status', meta: { align: 'center' } },
   ];
 
   const searchSchemas: JsonFormSchema<string>[] = [

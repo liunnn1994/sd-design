@@ -1,6 +1,18 @@
-import { createElement, useCallback, useImperativeHandle, useRef, type MouseEvent } from 'react';
+import {
+  actionColumnId,
+  getCrudRowKey,
+  getCrudTableOptions,
+} from '@sdata/web-core/basic-crud-table/table-options';
+import {
+  createElement,
+  useCallback,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  type MouseEvent,
+} from 'react';
 
-import type { BasicCrudTableProps } from './types.js';
+import type { BasicCrudTableActionSlotProps, BasicCrudTableProps } from './types.js';
 
 import { Button, type ButtonProps } from '../button/index.js';
 import { useConfig, usePrefix } from '../config-provider/index.js';
@@ -11,8 +23,9 @@ import { Space } from '../space/index.js';
 import { Spin } from '../spin/index.js';
 import {
   Table,
-  type TableCellData,
-  type TableColumnData,
+  type TableColumn,
+  type TableColumnInstance,
+  type TableScrollTarget,
   type TableData,
   type TableInstance,
 } from '../table/index.js';
@@ -27,10 +40,12 @@ export function BasicCrudTable<Row extends TableData = TableData>(props: BasicCr
   const { t } = useI18n();
   const toolbar = useRef<ToolbarInstance>(null);
   const modal = useRef<CrudModalInstance<Row>>(null);
-  const table = useRef<TableInstance>(null);
+  const table = useRef<
+    TableInstance<Row> & { scrollIntoView: (target: TableScrollTarget) => void }
+  >(null);
   const tableRef = tableProps.ref;
   const attachTable = useCallback(
-    (instance: TableInstance | null) => {
+    (instance: typeof table.current) => {
       table.current = instance;
       if (typeof tableRef === 'function') {
         const cleanup = tableRef(instance);
@@ -103,8 +118,8 @@ export function BasicCrudTable<Row extends TableData = TableData>(props: BasicCr
     } as ButtonProps,
     t('basicCrudTable.create'),
   );
-  const action = (data: TableCellData) => {
-    const row = data.record as Row;
+  const action = (data: BasicCrudTableActionSlotProps<Row>) => {
+    const row = data.record;
     const edit = typeof props.editBtn === 'function' ? props.editBtn(row) : props.editBtn;
     const remove = typeof props.deleteBtn === 'function' ? props.deleteBtn(row) : props.deleteBtn;
     const name = props.deleteNameKey
@@ -148,29 +163,54 @@ export function BasicCrudTable<Row extends TableData = TableData>(props: BasicCr
       </Space>
     );
   };
-  const columns: TableColumnData[] =
-    props.showActionColumn === false
-      ? props.columns
-      : [
-          ...props.columns,
-          {
-            title: t('basicCrudTable.actions'),
-            dataIndex: '__basic_crud_action__',
-            slotName: 'basic-crud-action',
-            width: props.actionWidth ?? 120,
-            fixed: 'right',
-          },
-        ];
-  const pagination =
-    tableProps.pagination === false
-      ? false
-      : {
-          ...(typeof tableProps.pagination === 'object' ? tableProps.pagination : {}),
-          current: state.state.current,
-          pageSize: state.state.pageSize,
-          total: state.state.total,
-        };
-  const tableNames = names('table', ['action_prepend', 'action_append']);
+  const latestAction = useRef(action);
+  latestAction.current = action;
+  // A stable cell component keeps the popconfirm open while async content loads.
+  const renderAction = useCallback(
+    ({
+      row,
+      column,
+    }: {
+      row: { original: Row; index: number };
+      column: TableColumnInstance<Row>;
+    }) => latestAction.current({ record: row.original, column, rowIndex: row.index }),
+    [],
+  );
+  const actionTitle = t('basicCrudTable.actions');
+  const { columns: inputColumns, slots: inputSlots, showActionColumn, actionWidth } = props;
+  const columns = useMemo(() => {
+    const result = inputColumns.map((column): TableColumn<Row> => {
+      const id = column.id ?? ('accessorKey' in column ? column.accessorKey : undefined);
+      const slot = id === undefined ? undefined : inputSlots?.[`table__${String(id)}`];
+      return slot
+        ? {
+            ...column,
+            cell: ({ row, column }) => slot({ record: row.original, column, rowIndex: row.index }),
+          }
+        : column;
+    });
+    if (showActionColumn !== false) {
+      result.push({
+        id: actionColumnId,
+        header: actionTitle,
+        size: actionWidth ?? 120,
+        cell: renderAction,
+      });
+    }
+    return result;
+  }, [inputColumns, inputSlots, showActionColumn, actionWidth, actionTitle, renderAction]);
+  const options = getCrudTableOptions(
+    tableProps.options,
+    state.state.current,
+    state.state.pageSize,
+    state.state.total,
+    state.state.sorter.sort_by,
+    props.sortMode !== 'local',
+    props.showActionColumn !== false,
+    foundation.handlePageChange,
+    foundation.handlePageSizeChange,
+    foundation.handleSortChange,
+  );
   return (
     <section
       className={[
@@ -260,44 +300,12 @@ export function BasicCrudTable<Row extends TableData = TableData>(props: BasicCr
           ref={attachTable}
           columns={columns}
           data={state.tableData.value}
-          pagination={pagination}
+          options={options}
+          scrollbar={tableProps.scrollbar ?? !!props.fullHeight}
+          rowKey={tableProps.rowKey ?? getCrudRowKey}
           scroll={props.fullHeight ? { ...tableProps.scroll, y: '100%' } : tableProps.scroll}
-          cellSlots={{
-            ...tableProps.cellSlots,
-            ...Object.fromEntries(
-              tableNames.map((name) => [
-                name,
-                (data: TableCellData) => render(`table__${name}`, { ...data }),
-              ]),
-            ),
-            'basic-crud-action': action,
-          }}
-          titleSlots={{
-            ...tableProps.titleSlots,
-            ...Object.fromEntries(
-              tableNames.map((name) => [
-                name,
-                (data: { column: TableColumnData }) => render(`table__${name}`, { ...data }),
-              ]),
-            ),
-          }}
-          filterSlots={{
-            ...tableProps.filterSlots,
-            ...Object.fromEntries(
-              tableNames.map((name) => [name, (data) => render(`table__${name}`, { ...data })]),
-            ),
-          }}
-          empty={slots.table__empty ? render('table__empty') : tableProps.empty}
-          footer={slots.table__footer ? render('table__footer') : tableProps.footer}
-          onPageChange={(page) => {
-            void foundation.handlePageChange(page);
-          }}
-          onPageSizeChange={(size) => {
-            void foundation.handlePageSizeChange(size);
-          }}
-          onChange={(data, extra) => {
-            void foundation.handleTableChange(data as Row[], extra);
-          }}
+          {...(slots.table__empty && { renderEmpty: () => render('table__empty') })}
+          {...(slots.table__footer && { renderFooter: () => render('table__footer') })}
         />
       </Spin>
       <BasicCrudModal
