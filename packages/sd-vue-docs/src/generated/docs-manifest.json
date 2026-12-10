@@ -997,6 +997,7 @@
       "table-v2/interactive",
       "table-v2/filter",
       "table-v2/selection",
+      "table-v2/page-selection",
       "table-v2/tree",
       "table-v2/grouping",
       "table-v2/columns",
@@ -1007,7 +1008,11 @@
       "table-v2/manual",
       "table-v2/cells",
       "table-v2/appearance",
-      "table-v2/virtual"
+      "table-v2/details",
+      "table-v2/tree-states",
+      "table-v2/summary",
+      "table-v2/virtual",
+      "table-v2/variable"
     ]
   },
   {

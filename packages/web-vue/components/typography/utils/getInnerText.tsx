@@ -1,4 +1,4 @@
-import { createVNode, render, type AppContext, type VNodeChild, type VNodeTypes } from 'vue';
+import { render, type AppContext, type VNodeChild, type VNodeTypes } from 'vue';
 
 import {
   createTypographyTextContainer,
@@ -14,9 +14,7 @@ export default function getInnerText(
   if (!node) return '';
 
   const container = createTypographyTextContainer();
-  const vm = createVNode(InnerTextRenderer, {
-    content: node as Exclude<VNodeChild, null | undefined | void>,
-  });
+  const vm = <InnerTextRenderer content={node as Exclude<VNodeChild, null | undefined | void>} />;
 
   vm.appContext = appContext ?? null;
 

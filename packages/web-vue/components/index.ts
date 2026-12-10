@@ -702,6 +702,11 @@ export type {
   TableV2Options,
   TableV2Props,
   TableV2RowOrderChange,
+  TableV2OperationColumn,
+  TableV2PagePosition,
+  TableV2RowSelection,
+  TableV2ScrollTarget,
+  TableV2SummaryRow,
 } from './table-v2';
 export type {
   TableBorder,

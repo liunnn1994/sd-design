@@ -1,8 +1,8 @@
-<script setup lang="ts">
+<script setup lang="tsx">
   import type { NativeClampMode } from '@sdata/web-core/clamp/native';
   // Derived from vue-clamp v1.7.2, Copyright (c) 2018-present GU Yiling. MIT; see THIRD_PARTY_NOTICES.md.
 
-  import { computed, h, mergeProps, nextTick, shallowRef, useAttrs, watch, withMemo } from 'vue';
+  import { computed, mergeProps, nextTick, shallowRef, useAttrs, watch, withMemo } from 'vue';
   import type { CSSProperties, VNode, VNodeChild } from 'vue';
 
   import { trueOrUndefined } from '@sdata/web-core/clamp/attributes';
@@ -163,33 +163,35 @@
     // Vue owns the cache and clears it when the leaf is unmounted.
     const textNode = withMemo(
       [renderedText, sourceIsHidden, nativeMode],
-      () =>
-        h(
-          'span',
-          {
-            'aria-hidden': trueOrUndefined(sourceIsHidden),
-            'key': 'text',
-            'ref': textRef,
-            'style': nativeMode === 'single-line' ? nativeTextStyle : undefined,
-          },
-          [renderedText],
-        ),
+      () => (
+        <span
+          aria-hidden={trueOrUndefined(sourceIsHidden)}
+          key="text"
+          ref={textRef}
+          style={nativeMode === 'single-line' ? nativeTextStyle : undefined}
+        >
+          {renderedText}
+        </span>
+      ),
       renderCache,
       0,
     );
 
-    return h(
-      'span',
-      {
-        'data-part': 'body',
-        'ref': bodyRef,
-        'style': nativeMode === 'single-line' ? nativeBodyStyle : multilineBodyStyle,
-      },
-      sourceIsHidden ? [h('span', { style: visuallyHiddenTextStyle }, text), textNode] : textNode,
+    return (
+      <span
+        data-part="body"
+        ref={bodyRef}
+        style={nativeMode === 'single-line' ? nativeBodyStyle : multilineBodyStyle}
+      >
+        {sourceIsHidden
+          ? [<span style={visuallyHiddenTextStyle}>{text}</span>, textNode]
+          : textNode}
+      </span>
     );
   }
 
   function render(_context: unknown, renderCache: VNode[]): VNodeChild {
+    const RootTag = rootTag;
     // Use the rendered after wrapper rather than `slots.after`: filtered or
     // dynamic slots can be declared while producing no DOM, and native clamp
     // remains valid.
@@ -220,24 +222,26 @@
       children.push(afterSlot);
     }
 
-    const content = h(
-      'span',
-      {
-        'data-part': 'content',
-        'ref': contentRef,
-        'style': getNativeContentStyle(nativeMode, lineLimitValue),
-      },
-      children,
+    const content = (
+      <span
+        data-part="content"
+        ref={contentRef}
+        style={getNativeContentStyle(nativeMode, lineLimitValue)}
+      >
+        {children}
+      </span>
     );
 
-    return h(
-      rootTag,
-      mergeProps(attrs, {
-        'data-part': 'root',
-        'ref': rootRef,
-        'style': rootStyle,
-      }),
-      content,
+    return (
+      <RootTag
+        {...mergeProps(attrs, {
+          'data-part': 'root',
+          'ref': rootRef,
+          'style': rootStyle,
+        })}
+      >
+        {content}
+      </RootTag>
     );
   }
 

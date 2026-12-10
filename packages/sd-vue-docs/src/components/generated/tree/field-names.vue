@@ -10,10 +10,8 @@
     :data="treeData"
   />
 </template>
-<script setup lang="ts">
+<script setup lang="tsx">
   import type { TreeNodeData } from '@sdata/web-vue';
-
-  import { h } from 'vue';
 
   import { IconDriveFile, IconStar } from '@sdata/web-vue/es/icon/index.js';
 
@@ -26,7 +24,7 @@
           label: '分支 0-0-2',
           value: '0-0-2',
           selectable: false,
-          customIcon: () => h(IconDriveFile),
+          customIcon: () => <IconDriveFile />,
           items: [
             {
               label: '叶子节点',
@@ -38,7 +36,7 @@
                   items: [
                     {
                       label: '叶子节点',
-                      customIcon: () => h(IconStar),
+                      customIcon: () => <IconStar />,
                       value: '0-0-2-1-0-0',
                     },
                   ],

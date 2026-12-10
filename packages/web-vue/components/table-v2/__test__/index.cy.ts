@@ -1,9 +1,17 @@
 import { defineComponent, h, shallowRef } from 'vue';
 
-import type { TableV2Column } from '..';
+import type { TableV2Column, TableV2Options, TableV2ScrollTarget } from '..';
 
 import TableV2, { createTableV2ColumnHelper } from '..';
+import DetailsDemo from '../../../../sd-vue-docs/src/components/generated/table-v2/details.vue';
+import VariableDemo from '../../../../sd-vue-docs/src/components/generated/table-v2/variable.vue';
+import VirtualDemo from '../../../../sd-vue-docs/src/components/generated/table-v2/virtual.vue';
 import { moveDrag, startDrag } from '../../../../web-core/tests/browser/drag-sort';
+import {
+  checkTableV2Details,
+  checkTableV2ScrollTarget,
+  checkTableV2VariableRows,
+} from '../../../../web-core/tests/browser/table-v2-details';
 import {
   getTableV2RegressionFixture,
   testTableV2Regressions,
@@ -15,6 +23,20 @@ const initial = [
   { id: 'b', name: 'Grace', rank: 1 },
   { id: 'c', name: 'Linus', rank: 2 },
 ];
+function customTableComponent(tag: 'tbody' | 'tr' | 'td', marker: string) {
+  return defineComponent({
+    inheritAttrs: false,
+    setup:
+      (_, { attrs, slots }) =>
+      () =>
+        h(tag, { ...attrs, [marker]: '' }, slots.default?.()),
+  });
+}
+const customTableComponents = {
+  tbody: customTableComponent('tbody', 'data-custom-body'),
+  tr: customTableComponent('tr', 'data-custom-row'),
+  td: customTableComponent('td', 'data-custom-cell'),
+};
 const column = createTableV2ColumnHelper<(typeof initial)[number]>();
 const columns: TableV2Column<(typeof initial)[number]>[] = column.columns([
   column.accessor('name', {
@@ -30,23 +52,157 @@ const columns: TableV2Column<(typeof initial)[number]>[] = column.columns([
 ]);
 
 describe('TableV2', () => {
+  it('keeps loaded tasks together when paging and updates the filtered hours total', () => {
+    cy.mount(DetailsDemo);
+    checkTableV2Details();
+  });
+
+  it('scrolls to a virtual row by key', () => {
+    cy.mount(VirtualDemo);
+    checkTableV2ScrollTarget();
+  });
+
+  it('measures variable rows and expanded details in a bounded window', () => {
+    cy.mount(VariableDemo);
+    checkTableV2VariableRows();
+  });
+
   testTableV2Regressions((name) => {
     cy.viewport(1000, 680);
     const fixture = getTableV2RegressionFixture(name);
+    const { nestedDetail } = fixture;
     const clientSort = shallowRef(false);
     cy.mount(
-      defineComponent(
-        () => () =>
+      defineComponent(() => {
+        const pin = shallowRef<boolean>();
+        const selection = shallowRef<Record<string, true>>({ '1': true });
+        const props = shallowRef(fixture.props);
+        const loads = shallowRef(0);
+        const onRowSelectionChange: NonNullable<
+          TableV2Options<(typeof fixture.props.data)[number]>['onRowSelectionChange']
+        > = (update) => {
+          selection.value = typeof update === 'function' ? update(selection.value) : update;
+        };
+        const instance = shallowRef<{
+          scrollIntoView: (target: TableV2ScrollTarget) => void;
+        }>();
+        return () =>
           h(
             TableV2,
             {
-              ...fixture.props,
-              options: clientSort.value ? { enableCellSelection: true } : fixture.props.options,
+              ...props.value,
+              ...(fixture.dataUpdates && {
+                loadMore: (...args: Parameters<NonNullable<typeof props.value.loadMore>>) => {
+                  loads.value++;
+                  props.value.loadMore!(...args);
+                },
+              }),
+              ...(fixture.replaceComponents && { components: customTableComponents }),
+              ref: (value) => {
+                instance.value = value as typeof instance.value;
+              },
+              ...(fixture.toggleFixed &&
+                pin.value !== undefined && {
+                  rowSelection: { fixed: pin.value, title: 'Selection' },
+                }),
+              options: clientSort.value
+                ? { enableCellSelection: true }
+                : fixture.controlledSelection
+                  ? {
+                      ...props.value.options,
+                      state: { rowSelection: selection.value },
+                      onRowSelectionChange,
+                    }
+                  : props.value.options,
               dir: fixture.rtl ? 'rtl' : undefined,
               style: { width: fixture.width ? `${fixture.width}px` : undefined },
             },
             {
               ...(fixture.detail && { expandedRow: ({ row }) => `Detail ${row.id}` }),
+              ...(fixture.replaceComponents && { append: () => 'Appended row' }),
+              ...(nestedDetail && {
+                expandedRow: () => h(TableV2, nestedDetail),
+              }),
+              ...(fixture.showSelection && {
+                toolbar: ({ table }) => [
+                  h(
+                    'output',
+                    { 'aria-label': 'Selected rows' },
+                    table
+                      .getSelectedRowModel()
+                      .flatRows.map(({ id }) => id)
+                      .join(',') || 'None',
+                  ),
+                  name === 'groupedSelection' && [
+                    h('button', { onClick: () => table.setGrouping([]) }, 'Clear grouping'),
+                    h(
+                      'output',
+                      { 'aria-label': 'Selected row IDs' },
+                      table.getSelectedRowIds().join(',') || 'None',
+                    ),
+                    h(
+                      'output',
+                      { 'aria-label': 'Some rows selected' },
+                      String(table.getIsSomeRowsSelected()),
+                    ),
+                  ],
+                  name === 'filteredLinkedSelection' && [
+                    h(
+                      'button',
+                      { onClick: () => table.toggleAllPageRowsSelected(true) },
+                      'Select page through instance',
+                    ),
+                    h(
+                      'button',
+                      { onClick: () => table.toggleAllPageRowsSelected() },
+                      'Toggle page through instance',
+                    ),
+                  ],
+                  name === 'strictSelection' && [
+                    h(
+                      'output',
+                      { 'aria-label': 'All page rows selected' },
+                      String(table.getIsAllPageRowsSelected()),
+                    ),
+                    h(
+                      'output',
+                      { 'aria-label': 'Some page rows selected' },
+                      String(table.getIsSomePageRowsSelected()),
+                    ),
+                  ],
+                  fixture.controlledSelection &&
+                    h(
+                      'output',
+                      { 'aria-label': 'Controlled selection' },
+                      Object.keys(selection.value).join(',') || 'None',
+                    ),
+                ],
+              }),
+              ...(fixture.scrollTarget !== undefined && {
+                toolbar: () =>
+                  (['start', 'end', 'nearest'] as const).map((align) =>
+                    h(
+                      'button',
+                      {
+                        onClick: () =>
+                          instance.value!.scrollIntoView({ ...fixture.scrollTarget, align }),
+                      },
+                      `Scroll to ${align}`,
+                    ),
+                  ),
+              }),
+              ...(fixture.toggleFixed && {
+                toolbar: () =>
+                  h(
+                    'button',
+                    {
+                      onClick: () => {
+                        pin.value = !pin.value;
+                      },
+                    },
+                    'Toggle operation pinning',
+                  ),
+              }),
               ...(fixture.controls && {
                 toolbar: ({ table }) => [
                   h(
@@ -65,9 +221,51 @@ describe('TableV2', () => {
                   ),
                 ],
               }),
+              ...(fixture.dataUpdates && {
+                toolbar: ({ table }) => [
+                  h('output', { 'aria-label': 'Load requests' }, String(loads.value)),
+                  h(
+                    'output',
+                    { 'aria-label': 'All rows expanded' },
+                    String(table.getIsAllRowsExpanded()),
+                  ),
+                  h(
+                    'output',
+                    { 'aria-label': 'Some rows expanded' },
+                    String(table.getIsSomeRowsExpanded()),
+                  ),
+                  h(
+                    'button',
+                    { onClick: () => table.setExpanded(true) },
+                    'Expand all through instance',
+                  ),
+                  h(
+                    'button',
+                    { onClick: () => table.toggleAllRowsExpanded() },
+                    'Toggle all through instance',
+                  ),
+                  h(
+                    'button',
+                    { onClick: table.getToggleAllRowsExpandedHandler() },
+                    'Toggle all through handler',
+                  ),
+                  h('output', { 'aria-label': 'Expanded depth' }, String(table.getExpandedDepth())),
+                  ...Object.entries(fixture.dataUpdates!).map(([label, update]) =>
+                    h(
+                      'button',
+                      {
+                        onClick: () => {
+                          props.value = { ...props.value, ...update(props.value.data) };
+                        },
+                      },
+                      label,
+                    ),
+                  ),
+                ],
+              }),
             },
-          ),
-      ),
+          );
+      }),
     );
   });
 
@@ -249,6 +447,32 @@ describe('TableV2', () => {
       rowCount.value = 32;
     });
     cy.contains('.sd-pagination', '32').should('exist');
+  });
+
+  it('honors cancellation from caller-provided cell mouse and keyboard handlers', () => {
+    cy.mount(
+      defineComponent(
+        () => () =>
+          h(TableV2, {
+            columns: [
+              { accessorKey: 'name', header: 'Name' },
+              { accessorKey: 'rank', header: 'Rank' },
+            ],
+            data: initial,
+            pagination: false,
+            options: { enableCellSelection: true },
+            getCellProps: () => ({
+              onMousedown: (event: MouseEvent) => event.preventDefault(),
+              onKeydown: (event: KeyboardEvent) => event.preventDefault(),
+            }),
+          }),
+      ),
+    );
+    cy.get('[data-sd-cell]').first().as('first').trigger('mousedown', { button: 0 });
+    cy.get('[data-sd-cell][aria-selected="true"]').should('not.exist');
+    cy.get('@first').focus();
+    cy.press(Cypress.Keyboard.Keys.RIGHT);
+    cy.get('@first').should('have.focus');
   });
 
   it('allows keyboard selection and skips covered cells', () => {

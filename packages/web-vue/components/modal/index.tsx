@@ -1,5 +1,5 @@
 import type { App, AppContext } from 'vue';
-import { createVNode, nextTick, render } from 'vue';
+import { nextTick, render } from 'vue';
 
 import { createModalInstance, createModalRegistry } from '@sdata/web-core/dialog/imperative';
 
@@ -57,27 +57,29 @@ const open = (config: ModalConfig, appContext?: AppContext) => {
     onClose: instance.afterClose,
   };
 
-  const vm = createVNode(
-    _Modal,
-    {
-      ...defaultConfig,
-      ...omit(config, [
-        'content',
-        'title',
-        'footer',
-        'visible',
-        'unmountOnClose',
-        'onOk',
-        'onCancel',
-        'onClose',
-      ] as (keyof ModalConfig)[]),
-      footer: typeof config.footer === 'boolean' ? config.footer : undefined,
-    } as Record<string, unknown>,
-    {
-      default: getSlotFunction(config.content),
-      title: getSlotFunction(config.title),
-      footer: typeof config.footer !== 'boolean' ? getSlotFunction(config.footer) : undefined,
-    },
+  const vm = (
+    <_Modal
+      {...({
+        ...defaultConfig,
+        ...omit(config, [
+          'content',
+          'title',
+          'footer',
+          'visible',
+          'unmountOnClose',
+          'onOk',
+          'onCancel',
+          'onClose',
+        ] as (keyof ModalConfig)[]),
+        footer: typeof config.footer === 'boolean' ? config.footer : undefined,
+      } as Record<string, unknown>)}
+    >
+      {{
+        default: getSlotFunction(config.content),
+        title: getSlotFunction(config.title),
+        footer: typeof config.footer !== 'boolean' ? getSlotFunction(config.footer) : undefined,
+      }}
+    </_Modal>
   );
 
   if (appContext ?? Modal._context) {

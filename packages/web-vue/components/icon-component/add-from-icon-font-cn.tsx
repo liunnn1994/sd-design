@@ -3,7 +3,7 @@ import type {
   IconFontProps as CoreIconFontProps,
 } from '@sdata/web-core/icon/types';
 
-import { h, type FunctionalComponent } from 'vue';
+import { type FunctionalComponent } from 'vue';
 
 import { definedProps } from '@sdata/web-core/_utils/defined-props';
 import { loadIconFontScript } from '@sdata/web-core/icon/foundation';
@@ -18,8 +18,11 @@ export const addFromIconFontCn = (options: IconFontOptions) => {
 
   loadIconFontScript(src);
 
-  const IconFontWithOptions: FunctionalComponent<IconFontProps> = (props, { slots }) =>
-    h(IconFont, { ...definedProps(props), extraProps }, slots);
+  const IconFontWithOptions: FunctionalComponent<IconFontProps> = (props, { slots }) => (
+    <IconFont {...definedProps(props)} extraProps={extraProps}>
+      {slots}
+    </IconFont>
+  );
 
   IconFontWithOptions.displayName = 'IconFont';
   IconFontWithOptions.props = {

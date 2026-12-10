@@ -1,8 +1,8 @@
 <template><MarkdownRender :content="content" :custom-id="customId" final /></template>
-<script setup lang="ts">
+<script setup lang="tsx">
   import type { CodeBlockNodeProps } from '@sdata/web-vue';
 
-  import { defineComponent, h, onBeforeUnmount, ref, useId } from 'vue';
+  import { defineComponent, onBeforeUnmount, ref, useId } from 'vue';
 
   import {
     Button,
@@ -21,28 +21,32 @@
       const expanded = ref(false);
       return () => {
         const node = props.node as CodeBlockNodeProps['node'];
-        return h(Space, { direction: 'vertical', size: 'medium', fill: true }, () => [
-          h(Tag, { color: 'blue' }, () => node.language || 'text'),
-          h('pre', { class: 'markdown-custom-code' }, node.code),
-          h(
-            Button,
-            {
-              size: 'mini',
-              onClick: () => {
-                expanded.value = !expanded.value;
-              },
-            },
-            () => (expanded.value ? '收起节点信息' : '查看节点信息'),
-          ),
-          expanded.value
-            ? h(
-                Alert,
-                { type: 'info' },
-                () =>
-                  `语言：${node.language || 'text'}；代码共 ${node.code.split('\n').length} 行。这个信息面板由 SD Alert 渲染。`,
-              )
-            : null,
-        ]);
+        return (
+          <Space direction="vertical" size="medium" fill>
+            {{
+              default: () => [
+                <Tag color="blue">{{ default: () => node.language || 'text' }}</Tag>,
+                <pre class="markdown-custom-code">{node.code}</pre>,
+                <Button
+                  size="mini"
+                  onClick={() => {
+                    expanded.value = !expanded.value;
+                  }}
+                >
+                  {{ default: () => (expanded.value ? '收起节点信息' : '查看节点信息') }}
+                </Button>,
+                expanded.value ? (
+                  <Alert type="info">
+                    {{
+                      default: () =>
+                        `语言：${node.language || 'text'}；代码共 ${node.code.split('\n').length} 行。这个信息面板由 SD Alert 渲染。`,
+                    }}
+                  </Alert>
+                ) : null,
+              ],
+            }}
+          </Space>
+        );
       };
     },
   });

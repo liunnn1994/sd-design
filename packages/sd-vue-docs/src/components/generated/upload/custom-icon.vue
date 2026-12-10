@@ -30,10 +30,10 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script setup lang="tsx">
   import type { CustomIcon, FileItem } from '@sdata/web-vue';
 
-  import { h, ref } from 'vue';
+  import { ref } from 'vue';
 
   import {
     IconClose,
@@ -45,11 +45,11 @@
   const type = ref<'text' | 'picture' | 'picture-card'>('text');
   const getCustomIcon = (): CustomIcon => {
     return {
-      retryIcon: () => h(IconUpload),
-      cancelIcon: () => h(IconClose),
-      fileIcon: () => h(IconFileAudio),
-      removeIcon: () => h(IconClose),
-      errorIcon: () => h(IconFaceFrownFill),
+      retryIcon: () => <IconUpload />,
+      cancelIcon: () => <IconClose />,
+      fileIcon: () => <IconFileAudio />,
+      removeIcon: () => <IconClose />,
+      errorIcon: () => <IconFaceFrownFill />,
       fileName: (file: FileItem) => {
         return `文件名： ${file.name}`;
       },

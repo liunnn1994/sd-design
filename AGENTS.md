@@ -101,6 +101,11 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 - Framework-specific guides, configuration and difference explanations need not match 1:1; add or remove them according to the actual framework support.
 - Run documentation parity tests, generation checks and the documentation build after changing these sources or their generator.
 
+## Vue rendering
+
+- Use Vue SFC templates for components and examples whenever the rendering API accepts a template or slot. Use TSX for render callbacks and other APIs that require returning VNodes.
+- Do not hand-write Vue VNodes with `h()`, `createVNode()`, or equivalent low-level vnode creation helpers in component or example source.
+
 ## typescript
 
 Type-checking runs on **typescript-native-bridge** (TNB) — a drop-in `typescript` package whose checker is tsgo (TypeScript 7, Go-native), behind the classic `typescript` API. It is pinned exactly in `pnpm-workspace.yaml` (both `catalog:` and `overrides:` — update both, exact version, no caret) and covers `vue-tsc`, `tsc`, and `build:dts`. Editors need `js/ts.tsdk.path` in `.vscode/settings.json` plus "TypeScript: Select TypeScript Version → Use Workspace Version".

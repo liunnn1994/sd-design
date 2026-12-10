@@ -11,9 +11,27 @@ type Query = {
   sorting: { id: string; desc: boolean }[];
   globalFilter: string;
 };
+const topics = [
+  '注册流程',
+  '搜索结果',
+  '结算页',
+  '订单列表',
+  '退款进度',
+  '账号设置',
+  '消息中心',
+  '商品详情',
+  '运费预估',
+  '权益说明',
+  '优惠券',
+  '帮助中心',
+  '发票管理',
+  '客服入口',
+  '运营看板',
+  '发布清单',
+];
 const records: Row[] = Array.from({ length: 31 }, (_, index) => ({
   id: index + 1,
-  title: `${index % 2 === 0 ? '设计' : '研发'}任务 ${index + 1}`,
+  title: `${index % 2 === 0 ? '设计' : '研发'} · ${topics[Math.floor(index / 2)]}`,
   points: ((index * 3) % 11) + 1,
 }));
 const columns: TableV2Column<Row>[] = [
@@ -89,7 +107,7 @@ export default function Example() {
         <div className="sd:w-full sd:max-w-72">
           <Input
             inputAttrs={{ 'aria-label': '搜索任务' }}
-            placeholder="搜索设计或研发任务"
+            placeholder="搜索团队或任务"
             allowClear
             value={query.globalFilter}
             onValueChange={(globalFilter) =>

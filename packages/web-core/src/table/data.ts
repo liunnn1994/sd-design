@@ -208,6 +208,16 @@ export function reorderRows<Raw extends RawRow<Raw>>(
 export function pageRows<Row>(rows: Row[], page: number, size: number, enabled: boolean): Row[] {
   return enabled && rows.length > size ? rows.slice((page - 1) * size, page * size) : rows;
 }
+export function summarizeTableValues<T>(rows: readonly T[], getValue: (row: T) => unknown) {
+  let count = 0;
+  for (const row of rows) {
+    const value = getValue(row);
+    if (isNumber(value)) count += value;
+    else if (!isUndefined(value) && !isNull(value)) return '';
+  }
+  return count;
+}
+
 export function getSummaryData<Raw extends RawRow<Raw>>(
   columns: { dataIndex?: string | undefined }[],
   rows: DataRow<Raw>[],
@@ -218,16 +228,13 @@ export function getSummaryData<Raw extends RawRow<Raw>>(
       if (column.dataIndex) {
         if (index === 0) setValueByPath(summary, column.dataIndex, text, { addPath: true });
         else {
-          let count = 0;
-          let nonNumeric = false;
-          rows.forEach((row) => {
-            if (column.dataIndex) {
-              const value = getValueByPath(row.raw, column.dataIndex);
-              if (isNumber(value)) count += value;
-              else if (!isUndefined(value) && !isNull(value)) nonNumeric = true;
-            }
-          });
-          setValueByPath(summary, column.dataIndex, nonNumeric ? '' : count, { addPath: true });
+          const { dataIndex } = column;
+          setValueByPath(
+            summary,
+            dataIndex,
+            summarizeTableValues(rows, (row) => getValueByPath(row.raw, dataIndex)),
+            { addPath: true },
+          );
         }
       }
       return summary;

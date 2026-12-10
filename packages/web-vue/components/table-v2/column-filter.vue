@@ -19,10 +19,11 @@
   import IconSearch from '../icon/icon-search';
   import Input from '../input';
   import { useI18n } from '../locale';
+  import Radio, { RadioGroup } from '../radio';
   import Trigger from '../trigger';
 
   const { column, prefix } = defineProps<{ column: TableV2ColumnInstance<T>; prefix: string }>();
-  const slots = defineSlots<{ default?: () => unknown }>();
+  const slots = defineSlots<{ default?: () => unknown; icon?: () => unknown }>();
   const { t } = useI18n();
   const button = useTemplateRef('button');
   const input = useTemplateRef('input');
@@ -30,6 +31,7 @@
   const search = shallowRef('');
   const draft = shallowRef<unknown[]>([]);
   const label = computed(() => `Filter ${getTableV2HeaderText(column)}`);
+  const multiple = computed(() => column.columnDef.meta?.filterMultiple ?? true);
   const facets = computed(() => usesTableV2Facets(column));
   const choices = computed(() =>
     facets.value ? getTableV2FilterOptions(column, search.value, t('table.filterEmptyValue')) : [],
@@ -84,7 +86,7 @@
         open && `${prefix}-filters-open`,
       ]"
     >
-      <IconFilter aria-hidden="true" />
+      <slot name="icon"><IconFilter aria-hidden="true" /></slot>
     </button>
     <template #content>
       <div
@@ -108,7 +110,7 @@
             </Input>
           </div>
           <template v-if="facets">
-            <div :class="`${prefix}-v2-filter-all`">
+            <div v-if="multiple" :class="`${prefix}-v2-filter-all`">
               <Checkbox
                 uninject-group-context
                 :disabled="!values.length"
@@ -119,7 +121,7 @@
                 {{ t('table.filterSelectAll') }}
               </Checkbox>
             </div>
-            <ul :class="`${prefix}-v2-filter-options`">
+            <ul v-if="multiple || !choices.length" :class="`${prefix}-v2-filter-options`">
               <li v-for="option in choices" :key="option.id">
                 <Checkbox
                   uninject-group-context
@@ -133,6 +135,23 @@
                 {{ t('table.filterNoMatches') }}
               </li>
             </ul>
+            <RadioGroup
+              v-else
+              :aria-label="label"
+              direction="vertical"
+              :class="`${prefix}-v2-filter-options`"
+              :model-value="choices.find((option) => draft.includes(option.value))?.id ?? -1"
+              @change="
+                (id) => {
+                  const choice = choices.find((option) => option.id === id);
+                  if (choice) draft = [choice.value];
+                }
+              "
+            >
+              <Radio v-for="option in choices" :key="option.id" :value="option.id">
+                <PerformantEllipsis>{{ option.label }}</PerformantEllipsis>
+              </Radio>
+            </RadioGroup>
           </template>
           <div :class="`${prefix}-v2-filter-actions`">
             <Button

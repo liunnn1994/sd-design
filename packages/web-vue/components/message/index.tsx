@@ -1,5 +1,5 @@
 import type { App, AppContext } from 'vue';
-import { createVNode, render, ref, reactive } from 'vue';
+import { render, ref, reactive } from 'vue';
 
 import { createNoticeQueue } from '@sdata/web-core/notice/queue';
 import { createNoticeService, resolveNoticeConfig } from '@sdata/web-core/notice/service';
@@ -42,12 +42,14 @@ const createManager = (config: _MessageConfig, appContext?: AppContext) => {
       service.release(position);
     },
   });
-  const vm = createVNode(MessageList, {
-    messages: messages.value,
-    position,
-    onClose: queue.remove,
-    onAfterClose: queue.destroy,
-  });
+  const vm = (
+    <MessageList
+      messages={messages.value}
+      position={position}
+      onClose={queue.remove}
+      onAfterClose={queue.destroy}
+    />
+  );
   if (appContext ?? Message._context) vm.appContext = appContext ?? Message._context;
   render(vm, container);
   document.body.appendChild(container);

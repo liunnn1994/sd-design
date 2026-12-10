@@ -15,10 +15,10 @@
     </template>
   </sd-table>
 </template>
-<script setup lang="ts">
+<script setup lang="tsx">
   import type { TableChangeExtra, TableColumnData, TableData } from '@sdata/web-vue';
 
-  import { h, reactive } from 'vue';
+  import { reactive } from 'vue';
 
   import { IconSearch } from '@sdata/web-vue/es/icon/index.js';
   const columns: TableColumnData[] = [
@@ -28,7 +28,7 @@
       filterable: {
         filter: (value, record) => String(record.name).includes(String(value)),
         slotName: 'name-filter',
-        icon: () => h(IconSearch),
+        icon: () => <IconSearch />,
       },
     },
     { title: '薪资', dataIndex: 'salary', sortable: { sortDirections: ['ascend'] } },

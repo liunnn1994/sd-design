@@ -10,6 +10,12 @@ const directions: Record<string, CellSelectionDirection> = {
   ArrowRight: 'right',
 };
 
+export function findTableV2Cell(table: HTMLTableElement | null | undefined, cellId: string) {
+  return table?.querySelector<HTMLElement>(
+    `:scope > tbody[data-table-v2-section] > tr > [data-sd-cell="${CSS.escape(cellId)}"]`,
+  );
+}
+
 function getTableV2RangeEnd<T extends RowData>(table: TableV2Instance<T>) {
   const range = table.atoms.cellSelection.get().at(-1);
   if (!range) return;
@@ -84,7 +90,7 @@ export function handleTableV2CellKeydown<T extends RowData>(
     }
     const focused = extend ? getTableV2RangeEnd(table) : table.getFocusedCell();
     if (focused) {
-      const target = grid.querySelector<HTMLElement>(`[data-sd-cell="${CSS.escape(focused.id)}"]`);
+      const target = findTableV2Cell(grid, focused.id);
       if (target) target.focus();
       else focusVirtualRow(focused.row, focused.id);
     }

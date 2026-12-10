@@ -1,5 +1,5 @@
 // Derived from vue-clamp v1.7.2, Copyright (c) 2018-present GU Yiling. MIT; see THIRD_PARTY_NOTICES.md.
-import { h, mergeProps } from 'vue';
+import { mergeProps } from 'vue';
 import type { CSSProperties, Ref, VNodeChild } from 'vue';
 
 import { trueOrUndefined } from '@sdata/web-core/clamp/attributes';
@@ -56,15 +56,9 @@ function appendAffixSlot<T>(
   }
 
   children.push(
-    h(
-      'span',
-      {
-        'data-part': part,
-        'ref': setRef,
-        'style': itemStyle,
-      },
-      content,
-    ),
+    <span data-part={part} ref={setRef} style={itemStyle}>
+      {content}
+    </span>,
   );
 }
 
@@ -79,19 +73,17 @@ function appendItems<T>(
     const hidden = index >= visibleItemCount;
 
     children.push(
-      h(
-        'span',
-        {
-          'aria-hidden': trueOrUndefined(hidden),
-          'data-part': 'item',
-          'key': resolveItemKey(itemKey, item, index),
-          'style': hidden ? hiddenItemStyle : itemStyle,
-        },
-        itemSlot?.({
+      <span
+        aria-hidden={trueOrUndefined(hidden)}
+        data-part="item"
+        key={resolveItemKey(itemKey, item, index)}
+        style={hidden ? hiddenItemStyle : itemStyle}
+      >
+        {itemSlot?.({
           item,
           index,
-        }) ?? '',
-      ),
+        }) ?? ''}
+      </span>,
     );
   }
 }
@@ -110,7 +102,7 @@ export function renderRoot<T>({
   renderedItemCount,
   rootRef,
   rootStyle,
-  rootTag,
+  rootTag: RootTag,
   visibleItemCount,
 }: RootOptions<T>): VNodeChild {
   const children: VNodeChild[] = [];
@@ -125,21 +117,17 @@ export function renderRoot<T>({
   });
   appendAffixSlot(children, 'after', afterSlot, afterRef, affixSlotProps);
 
-  return h(
-    rootTag,
-    mergeProps(attrs, {
-      'data-part': 'root',
-      'ref': rootRef,
-      'style': rootStyle,
-    }),
-    h(
-      'span',
-      {
-        'data-part': 'content',
-        'ref': contentRef,
-        'style': contentStyle,
-      },
-      children,
-    ),
+  return (
+    <RootTag
+      {...mergeProps(attrs, {
+        'data-part': 'root',
+        'ref': rootRef,
+        'style': rootStyle,
+      })}
+    >
+      <span data-part="content" ref={contentRef} style={contentStyle}>
+        {children}
+      </span>
+    </RootTag>
   );
 }

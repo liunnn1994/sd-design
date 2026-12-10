@@ -1,10 +1,11 @@
 <template>
-  <RenderTbody />
+  <component :is="slots.tbody?.()[0] ?? 'div'" :class="`${prefixCls}-tbody`" role="rowgroup">
+    <slot />
+  </component>
 </template>
 
 <script setup lang="ts">
   import type { VNode } from 'vue';
-  import { createVNode } from 'vue';
 
   import { getPrefixCls } from '../_utils/global-config';
 
@@ -15,10 +16,4 @@
     tbody?: () => VNode[];
   }>();
   const prefixCls = getPrefixCls('table');
-  const RenderTbody = () =>
-    createVNode(
-      slots.tbody?.()[0] ?? 'div',
-      { class: `${prefixCls}-tbody`, role: 'rowgroup' },
-      { default: slots.default },
-    );
 </script>

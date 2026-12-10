@@ -1,5 +1,5 @@
 import type { App, AppContext } from 'vue';
-import { createVNode, nextTick, render } from 'vue';
+import { nextTick, render } from 'vue';
 
 import { createDrawerInstance } from '@sdata/web-core/dialog/imperative';
 
@@ -47,29 +47,31 @@ const open = (config: DrawerConfig, appContext?: AppContext) => {
     onClose: instance.afterClose,
   };
 
-  const vm = createVNode(
-    _Drawer,
-    {
-      ...defaultConfig,
-      ...omit(config, [
-        'content',
-        'title',
-        'footer',
-        'visible',
-        'unmountOnClose',
-        'onOk',
-        'onCancel',
-        'onClose',
-      ] as (keyof DrawerConfig)[]),
-      header: typeof config.header === 'boolean' ? config.header : undefined,
-      footer: typeof config.footer === 'boolean' ? config.footer : undefined,
-    } as Record<string, unknown>,
-    {
-      default: getSlotFunction(config.content),
-      header: typeof config.header !== 'boolean' ? getSlotFunction(config.header) : undefined,
-      title: getSlotFunction(config.title),
-      footer: typeof config.footer !== 'boolean' ? getSlotFunction(config.footer) : undefined,
-    },
+  const vm = (
+    <_Drawer
+      {...({
+        ...defaultConfig,
+        ...omit(config, [
+          'content',
+          'title',
+          'footer',
+          'visible',
+          'unmountOnClose',
+          'onOk',
+          'onCancel',
+          'onClose',
+        ] as (keyof DrawerConfig)[]),
+        header: typeof config.header === 'boolean' ? config.header : undefined,
+        footer: typeof config.footer === 'boolean' ? config.footer : undefined,
+      } as Record<string, unknown>)}
+    >
+      {{
+        default: getSlotFunction(config.content),
+        header: typeof config.header !== 'boolean' ? getSlotFunction(config.header) : undefined,
+        title: getSlotFunction(config.title),
+        footer: typeof config.footer !== 'boolean' ? getSlotFunction(config.footer) : undefined,
+      }}
+    </_Drawer>
   );
 
   if (appContext ?? Drawer._context) {

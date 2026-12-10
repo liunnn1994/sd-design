@@ -4,12 +4,12 @@
     <UpstreamHtml v-else :node="node" v-bind="definedProps({ customId })" :html-policy="policy" />
   </component>
 </template>
-<script setup lang="ts">
+<script setup lang="tsx">
   import type { MarkdownHtmlElement as ElementToken } from '@sdata/web-core/markdown/html';
   import type { HtmlToken, HtmlPolicy } from 'markstream-vue';
 
   import type { VNodeChild } from 'vue';
-  import { computed, h, inject, useAttrs } from 'vue';
+  import { computed, inject, useAttrs } from 'vue';
 
   import { definedProps } from '@sdata/web-core/_utils/defined-props';
   import { createMarkdownHtmlFoundation } from '@sdata/web-core/markdown/html';
@@ -84,30 +84,36 @@
       // 文本已经过 policy 清洗，作为文本子节点直接输出即可，
       // 不必为每段文本再实例化一个 HtmlInlineNode。
       if (typeof element === 'string') return element;
-      const { tag, attrs, children } = element;
+      const { tag: Tag, attrs, children } = element;
       const content = () => children.map(render);
-      if (/^h[1-6]$/.test(tag))
-        return h(
-          TypographyTitle,
-          { ...attrs, heading: Number(tag[1]) as 1 | 2 | 3 | 4 | 5 | 6 },
-          { default: content },
+      if (/^h[1-6]$/.test(Tag))
+        return (
+          <TypographyTitle {...attrs} heading={Number(Tag[1]) as 1 | 2 | 3 | 4 | 5 | 6}>
+            {{ default: content }}
+          </TypographyTitle>
         );
-      if (tag === 'p') return h(TypographyParagraph, attrs, { default: content });
-      if (tag === 'button') {
+      if (Tag === 'p')
+        return <TypographyParagraph {...attrs}>{{ default: content }}</TypographyParagraph>;
+      if (Tag === 'button') {
         const { type, disabled, ...rest } = attrs;
-        return h(
-          Button,
-          {
-            ...rest,
-            htmlType: type === 'submit' || type === 'reset' ? type : 'button',
-            disabled: disabled !== undefined && disabled !== 'false',
-          },
-          { default: content },
+        return (
+          <Button
+            {...rest}
+            htmlType={type === 'submit' || type === 'reset' ? type : 'button'}
+            disabled={disabled !== undefined && disabled !== 'false'}
+          >
+            {{ default: content }}
+          </Button>
         );
       }
-      if (tag === 'a') return h(Link, { ...attrs, ellipsis: false }, { default: content });
-      if (tag === 'img') return h(Image, { ...attrs, hideFooter: true });
-      return h(tag, attrs, content());
+      if (Tag === 'a')
+        return (
+          <Link {...attrs} ellipsis={false}>
+            {{ default: content }}
+          </Link>
+        );
+      if (Tag === 'img') return <Image {...attrs} hideFooter />;
+      return <Tag {...attrs}>{content()}</Tag>;
     };
     return tree.value.map(render);
   }

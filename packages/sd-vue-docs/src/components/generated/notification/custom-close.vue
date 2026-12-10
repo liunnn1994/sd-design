@@ -5,9 +5,7 @@
   </sd-space>
 </template>
 
-<script setup lang="ts">
-  import { h } from 'vue';
-
+<script setup lang="tsx">
   import { Button, Notification } from '@sdata/web-vue';
   import { IconCloseCircle } from '@sdata/web-vue/es/icon/index.js';
 
@@ -16,7 +14,7 @@
       title: '通知',
       content: '这是一条通知！',
       closable: true,
-      closeIcon: () => h(IconCloseCircle),
+      closeIcon: () => <IconCloseCircle />,
     });
   }
 
@@ -25,7 +23,7 @@
       title: '通知',
       content: '这是一条通知！',
       closable: true,
-      closeIconElement: () => h(Button, { size: 'mini' }, () => '关闭'),
+      closeIconElement: () => <Button size="mini">{{ default: () => '关闭' }}</Button>,
     });
   }
 </script>

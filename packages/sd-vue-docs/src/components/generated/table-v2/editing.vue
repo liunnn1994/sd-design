@@ -1,7 +1,7 @@
-<script setup lang="ts">
+<script setup lang="tsx">
   import type { TableV2Column } from '@sdata/web-vue';
 
-  import { createVNode, shallowRef, useId } from 'vue';
+  import { shallowRef, useId } from 'vue';
 
   import {
     Button,
@@ -17,6 +17,10 @@
   const initialRows = [
     { id: 'A', name: '文档维护', enabled: true, quota: 12 },
     { id: 'B', name: '工单处理', enabled: false, quota: 8 },
+    { id: 'C', name: '缺陷复查', enabled: true, quota: 6 },
+    { id: 'D', name: '版本验收', enabled: true, quota: 16 },
+    { id: 'E', name: '用户回访', enabled: false, quota: 4 },
+    { id: 'F', name: '数据巡检', enabled: true, quota: 10 },
   ];
   type Row = (typeof initialRows)[number];
   const rows = shallowRef(initialRows);
@@ -39,76 +43,71 @@
       accessorKey: 'name',
       header: '任务名称',
       minSize: 192,
-      cell: ({ row }) =>
-        createVNode(Input, {
-          'size': 'small',
-          'modelValue': row.original.name,
-          'inputAttrs': { 'aria-label': `任务 ${row.id} 的名称` },
-          'onUpdate:modelValue': (name: string) => update(row.id, { name }),
-        }),
+      cell: ({ row }) => (
+        <Input
+          size="small"
+          modelValue={row.original.name}
+          inputAttrs={{ 'aria-label': `任务 ${row.id} 的名称` }}
+          {...{ 'onUpdate:modelValue': (name: string) => update(row.id, { name }) }}
+        />
+      ),
     },
     {
       accessorKey: 'enabled',
       header: '启用',
       size: 84,
-      cell: ({ row }) =>
-        createVNode(Switch, {
-          'size': 'small',
-          'modelValue': row.original.enabled,
-          'aria-label': `启用任务 ${row.id}`,
-          'onUpdate:modelValue': (value: boolean | string | number) =>
-            update(row.id, { enabled: value === true }),
-        }),
+      cell: ({ row }) => (
+        <Switch
+          size="small"
+          modelValue={row.original.enabled}
+          aria-label={`启用任务 ${row.id}`}
+          {...{
+            'onUpdate:modelValue': (value: boolean | string | number) =>
+              update(row.id, { enabled: value === true }),
+          }}
+        />
+      ),
     },
     {
       accessorKey: 'quota',
       header: '工时配额',
       size: 116,
       meta: { align: 'right' },
-      cell: ({ row }) => createVNode(NumberFlow, { value: row.original.quota, suffix: ' 小时' }),
+      cell: ({ row }) => <NumberFlow value={row.original.quota} suffix=" 小时" />,
     },
     {
       id: 'actions',
       header: '操作',
       size: 192,
-      cell: ({ row }) =>
-        createVNode('div', { class: 'sd:flex sd:items-center sd:gap-2' }, [
-          createVNode(
-            Button,
-            {
-              'size': 'small',
-              'aria-label': `修改任务 ${row.id} 的配额`,
-              'onClick': () => {
-                quota.value = row.original.quota;
-                editing.value = row.original;
-              },
-            },
-            () => '改配额',
-          ),
-          createVNode(
-            Popconfirm,
-            {
-              content: `删除「${row.original.name || row.id}」？`,
-              okText: '确认删除',
-              onOk: () => {
-                rows.value = rows.value.filter((item) => item.id !== row.id);
-              },
-            },
-            {
-              default: () =>
-                createVNode(
-                  Button,
-                  {
-                    'size': 'small',
-                    'type': 'text',
-                    'status': 'danger',
-                    'aria-label': `删除任务 ${row.id}`,
-                  },
-                  () => '删除',
-                ),
-            },
-          ),
-        ]),
+      cell: ({ row }) => (
+        <div class="sd:flex sd:items-center sd:gap-2">
+          <Button
+            size="small"
+            aria-label={`修改任务 ${row.id} 的配额`}
+            onClick={() => {
+              quota.value = row.original.quota;
+              editing.value = row.original;
+            }}
+          >
+            {{ default: () => '改配额' }}
+          </Button>
+          <Popconfirm
+            content={`删除「${row.original.name || row.id}」？`}
+            okText="确认删除"
+            onOk={() => {
+              rows.value = rows.value.filter((item) => item.id !== row.id);
+            }}
+          >
+            {{
+              default: () => (
+                <Button size="small" type="text" status="danger" aria-label={`删除任务 ${row.id}`}>
+                  {{ default: () => '删除' }}
+                </Button>
+              ),
+            }}
+          </Popconfirm>
+        </div>
+      ),
     },
   ];
 </script>

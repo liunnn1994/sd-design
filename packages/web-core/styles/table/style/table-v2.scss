@@ -89,7 +89,10 @@ $table: '#{theme.$prefix}-table';
   }
 
   .#{$table}-v2-element {
+    --sd-table-v2-header-inset: 0px;
+
     width: 100%;
+    padding-block-start: var(--sd-table-v2-header-inset);
     // Resize handles straddle the dividers without extending the viewport's scroll width.
     overflow-x: clip;
     table-layout: fixed;
@@ -115,6 +118,10 @@ $table: '#{theme.$prefix}-table';
         height: calc(var(--sd-table-v2-item-size) - #{$table-border-width});
         overflow: hidden;
       }
+    }
+
+    > .#{$table}-v2-measured > [data-table-v2-row] {
+      height: var(--sd-table-v2-min-item-size);
     }
 
     .#{$table}-th-title {
@@ -238,6 +245,26 @@ $table: '#{theme.$prefix}-table';
       inset-inline-end: 8px;
     }
 
+    .#{$table}-v2-filter-start {
+      > .#{$table}-v2-filter-left {
+        padding-inline-start: $table-size-filters-width;
+      }
+
+      > .#{$table}-v2-filter-button {
+        inset-inline: 0 auto;
+      }
+
+      &[data-table-v2-drag-column] {
+        > .#{$table}-v2-filter-left {
+          padding-inline-start: calc(34px + #{$table-size-filters-width});
+        }
+
+        > .#{$table}-v2-filter-button {
+          inset-inline-start: 34px;
+        }
+      }
+    }
+
     .#{$table}-tr-empty .#{$table}-td {
       padding: $table-size-large-padding-vertical $table-size-large-padding-horizontal;
     }
@@ -273,6 +300,12 @@ $table: '#{theme.$prefix}-table';
       --sd-table-v2-inline-sign: -1;
     }
 
+    .#{$table}-col-fixed-left-last::after,
+    .#{$table}-col-fixed-right-first::after {
+      // A rounded or missing cell border must not let the shadow extend the scroll area.
+      bottom: 0;
+    }
+
     .#{$table}-col-fixed-left-last::after {
       inset-inline: auto 0;
       transform: translateX(calc(100% * var(--sd-table-v2-inline-sign)));
@@ -298,6 +331,15 @@ $table: '#{theme.$prefix}-table';
     position: sticky;
     top: 0;
     z-index: 12;
+
+    &::before {
+      position: absolute;
+      inset-block-end: 100%;
+      inset-inline: 0;
+      block-size: var(--sd-table-v2-header-inset);
+      background: $table-color-bg-body-cell;
+      content: '';
+    }
   }
 
   &-sr-only {
@@ -360,6 +402,21 @@ $table: '#{theme.$prefix}-table';
   padding: 0 theme.$spacing-6 theme.$spacing-4;
   overflow: auto;
   list-style: none;
+
+  &[role='radiogroup'] {
+    display: flex;
+    flex-direction: column;
+    padding-inline-start: calc(#{theme.$spacing-6} + #{theme.$spacing-4});
+
+    > label {
+      min-width: 0;
+      min-height: 28px;
+
+      > .#{theme.$prefix}-radio-label {
+        min-inline-size: 0;
+      }
+    }
+  }
 
   > li {
     display: flex;

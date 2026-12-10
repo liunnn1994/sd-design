@@ -1,7 +1,7 @@
-<script setup lang="ts">
+<script setup lang="tsx">
   import type { SenderSlotConfig } from '@sdata/web-vue';
 
-  import { computed, h, shallowRef, useTemplateRef } from 'vue';
+  import { computed, shallowRef, useTemplateRef } from 'vue';
 
   import {
     Button,
@@ -44,12 +44,13 @@
       type: 'custom',
       key: 'example-logo',
       props: { defaultValue: 'android-chrome-192x192.png' },
-      customRender: (_value, _change, state) =>
-        h(HomeFileLinks, {
-          source: { name: 'android-chrome-192x192.png', url: '/android-chrome-192x192.png' },
-          type: 'image',
-          onRemove: state.remove,
-        }),
+      customRender: (_value, _change, state) => (
+        <HomeFileLinks
+          source={{ name: 'android-chrome-192x192.png', url: '/android-chrome-192x192.png' }}
+          type="image"
+          onRemove={state.remove}
+        />
+      ),
     },
     { type: 'text', value: '。' },
   ]);
@@ -79,8 +80,9 @@
           type: 'custom',
           key: `file-${crypto.randomUUID()}`,
           props: { defaultValue: source.name },
-          customRender: (_value, _onChange, state) =>
-            h(HomeFileLinks, { source, type, onRemove: state.remove }),
+          customRender: (_value, _onChange, state) => (
+            <HomeFileLinks source={source} type={type} onRemove={state.remove} />
+          ),
         },
       ];
     });

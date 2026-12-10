@@ -1,4 +1,10 @@
-import type { TableV2Props } from '../../src/table-v2/types';
+import type { TableV2Props, TableV2ScrollTarget } from '../../src/table-v2/types';
+
+import {
+  checkTableV2NoVerticalOverflow,
+  checkTableV2OffsetHeader,
+  checkTableV2PinnedHeader,
+} from './table-v2-details';
 
 const rows = Array.from({ length: 40 }, (_, index) => ({
   id: index + 1,
@@ -8,13 +14,28 @@ const rows = Array.from({ length: 40 }, (_, index) => ({
 const details = rows.slice(0, 3).map((row) => ({ ...row, team: 'Shared' }));
 const sortable = [...rows.slice(0, 3)].reverse();
 const names = { accessorKey: 'name', header: 'Name' } as const;
-type Row = (typeof rows)[number];
+type Row = (typeof rows)[number] & { children?: Row[] };
 type Fixture = {
-  props: TableV2Props<Row>;
+  props: TableV2Props<Row> & {
+    getRowProps?: () => { style: { height: string } };
+    getCellProps?: () => { tabIndex: number; style: { textAlign: 'right' } };
+    getFooterProps?: () => { style: { textAlign: 'right' } };
+    getHeaderProps?: (column: { id: string }) => { 'aria-sort'?: 'ascending' | 'descending' };
+  };
   width?: number;
   rtl?: boolean;
   detail?: boolean;
+  nestedDetail?: TableV2Props<Row>;
   controls?: boolean;
+  replaceComponents?: boolean;
+  scrollTarget?: TableV2ScrollTarget;
+  showSelection?: boolean;
+  controlledSelection?: boolean;
+  toggleFixed?: boolean;
+  dataUpdates?: Record<
+    string,
+    (data: TableV2Props<Row>['data']) => Pick<TableV2Props<Row>, 'data' | 'options'>
+  >;
 };
 const base = { rowKey: 'id', pagination: false } as const;
 const windowed = { ...base, scroll: { y: 164 }, virtualListProps: { itemSize: 40, overscan: 0 } };
@@ -45,7 +66,380 @@ const cappedWidths = {
 } satisfies TableV2Props<Row>;
 const wideCappedWidths = { ...cappedWidths, scroll: { x: 1200 } };
 
+const selectionTree: Row[] = [{ ...rows[0]!, children: rows.slice(1, 3) }];
+const selectionProps = {
+  ...base,
+  data: selectionTree,
+  columns: [names],
+  expandable: true,
+  options: {
+    initialState: { expanded: true as const },
+    getSubRows: (row: Row) => row.children,
+  },
+} satisfies TableV2Props<Row>;
+
+const nestedDetail: Fixture = {
+  nestedDetail: {
+    ...base,
+    ariaLabel: 'Inner table',
+    columns: [names],
+    data: [rows[20]!],
+  },
+  scrollTarget: { key: 21 },
+  props: {
+    ...base,
+    ariaLabel: 'Outer table',
+    columns: [names],
+    data: rows,
+    scroll: { y: 240 },
+    virtualListProps: { estimatedSize: 60, overscan: 0 },
+    getRowProps: () => ({ style: { height: '60px' } }),
+  },
+};
+
+function unexpectedLoad(): never {
+  throw new Error('Loaded children for a row that already has children');
+}
+
+const lazyPagination = {
+  ...base,
+  pagination: true,
+  data: rows.slice(0, 6),
+  columns: [{ ...names, enableColumnFilter: true }],
+  options: { initialState: { pagination: { pageIndex: 0, pageSize: 2 } } },
+  loadMore: (_row, done) => done([{ id: 100, name: 'Loaded child', team: 'Team' }]),
+  isLeaf: (row) => row.id === 100,
+} satisfies TableV2Props<Row>;
+
+const lazyChildren = [{ id: 100, name: 'Loaded child', team: 'Team' }, rows[2]!];
+const getSubRows = (row: Row) => row.children;
+
 export const tableV2RegressionFixtures = {
+  lazyRefresh: {
+    props: {
+      ...base,
+      columns: [names],
+      data: rows.slice(0, 2),
+      options: { getSubRows },
+      isLeaf: (row) => row.id !== 1 && row.id !== 4,
+      loadMore: (_row, done) => done(lazyChildren),
+    },
+    dataUpdates: {
+      'Replace parent': (data) => ({
+        data: data.map((row) => (row.id === 1 ? { ...row, name: 'Renamed parent' } : row)),
+      }),
+      'Supply reordered children': (data) => ({
+        data: [...data],
+        options: {
+          getSubRows: (row) => (row.id === 1 ? [...lazyChildren].reverse() : getSubRows(row)),
+        },
+      }),
+      'Return to lazy loading': (data) => ({ data: [...data], options: { getSubRows } }),
+      'Remove parent': (data) => ({ data: data.filter((row) => row.id !== 1) }),
+      'Append parent': (data) => ({
+        data: [...data, { ...rows[3]!, children: [rows[4]!] }],
+      }),
+    },
+  },
+  lazyInitiallyExpanded: {
+    props: {
+      ...base,
+      columns: [names],
+      data: rows.slice(0, 1),
+      options: { initialState: { expanded: { '1': true } } },
+      isLeaf: (row) => row.id !== 1,
+      loadMore: (_row, done) => done(lazyChildren),
+    },
+    dataUpdates: {},
+  },
+  lazyExpandedDepth: {
+    props: {
+      pagination: false,
+      columns: [names],
+      data: [{ ...rows[0]!, children: [rows[1]!] }],
+      options: { getSubRows, initialState: { expanded: true } },
+      isLeaf: (row) => row.id === 3,
+      loadMore: (_row, done) => done([rows[2]!]),
+    },
+    dataUpdates: {},
+  },
+  lazyIndexRefresh: {
+    detail: true,
+    props: {
+      pagination: false,
+      columns: [names],
+      data: rows.slice(0, 1),
+      isLeaf: (row) => row.id !== 1,
+      loadMore: (_row, done) => setTimeout(() => done(lazyChildren), 1000),
+    },
+    dataUpdates: {
+      'Insert before parent': (data) => ({ data: [rows[3]!, ...data] }),
+    },
+  },
+  leafDetailRefresh: {
+    detail: true,
+    props: {
+      ...base,
+      columns: [names],
+      data: rows.slice(0, 1),
+      isLeaf: () => true,
+      loadMore: unexpectedLoad,
+      options: { autoResetExpanded: false },
+    },
+    dataUpdates: {
+      'Supply leaf children': (data) => ({
+        data: [...data],
+        options: {
+          autoResetExpanded: false,
+          getSubRows: (row) => (row.id === 1 ? lazyChildren : undefined),
+        },
+      }),
+      'Withdraw children': (data) => ({ data: [...data], options: { autoResetExpanded: false } }),
+    },
+  },
+  lazyFilteredParent: {
+    props: {
+      ...selectionProps,
+      columns: [{ ...names, enableColumnFilter: true }],
+      options: { ...selectionProps.options, initialState: {}, filterFromLeafRows: true },
+      loadMore: unexpectedLoad,
+    },
+  },
+  lazyGroup: {
+    props: {
+      ...base,
+      data: rows.slice(0, 2),
+      columns: [{ accessorKey: 'team', header: 'Team' }, names],
+      options: { initialState: { grouping: ['team'] } },
+      loadMore: unexpectedLoad,
+    },
+  },
+  pendingLazyGroup: {
+    props: {
+      ...base,
+      data: rows.slice(0, 2),
+      columns: [{ accessorKey: 'team', header: 'Team' }, names],
+      options: { initialState: { grouping: ['team'], expanded: { 'team:Team 1': true } } },
+      loadMore: () => {},
+    },
+  },
+  lazyHideEmpty: {
+    props: { ...lazyPagination, pagination: false, hideExpandButtonOnEmpty: true },
+  },
+  lazyPagination: { props: lazyPagination },
+  lazyPaginationReset: {
+    props: { ...lazyPagination, options: { ...lazyPagination.options, autoResetPageIndex: true } },
+  },
+  lazyPaginationWithParent: {
+    props: {
+      ...lazyPagination,
+      options: { ...lazyPagination.options, paginateExpandedRows: false },
+    },
+  },
+  lazyLeaf: {
+    detail: true,
+    props: {
+      ...base,
+      data: rows.slice(0, 1),
+      columns: [names],
+      loadMore: (_row, done) => done(),
+      isLeaf: () => true,
+    },
+  },
+  strictSelection: {
+    showSelection: true,
+    props: { ...selectionProps, rowSelection: { checkStrictly: true, showCheckedAll: true } },
+  },
+  linkedSelection: {
+    showSelection: true,
+    props: { ...selectionProps, rowSelection: { checkStrictly: false } },
+  },
+  filteredLinkedSelection: {
+    showSelection: true,
+    props: {
+      ...selectionProps,
+      columns: [{ ...names, enableColumnFilter: true }],
+      rowSelection: { checkStrictly: false, showCheckedAll: true },
+      options: { ...selectionProps.options, filterFromLeafRows: true },
+    },
+  },
+  limitedLinkedSelection: {
+    showSelection: true,
+    props: {
+      ...selectionProps,
+      rowSelection: { checkStrictly: false },
+      options: { ...selectionProps.options, enableMultiRowSelection: (row) => row.id !== '1' },
+    },
+  },
+  groupedSelection: {
+    showSelection: true,
+    props: {
+      ...base,
+      data: rows.slice(0, 2),
+      columns: [names, { accessorKey: 'team', header: 'Team' }],
+      rowSelection: true,
+      options: { initialState: { grouping: ['team'], expanded: true } },
+    },
+  },
+  controlledLinkedSelection: {
+    showSelection: true,
+    controlledSelection: true,
+    props: { ...selectionProps, rowSelection: { checkStrictly: false } },
+  },
+  nestedDetail,
+  nestedCellFocus: {
+    props: {
+      ...base,
+      ariaLabel: 'Outer cell table',
+      data: rows.slice(0, 2),
+      columns: [names],
+      options: { enableCellSelection: true },
+    },
+    nestedDetail: {
+      ...base,
+      ariaLabel: 'Inner cell table',
+      data: [rows[1]!],
+      columns: [names],
+      options: { enableCellSelection: true },
+    },
+  },
+  cellProps: {
+    props: {
+      ...base,
+      data: rows.slice(0, 1),
+      columns: [{ ...names, footer: 'Custom footer' }],
+      summary: () => [{ name: 'Custom summary' }],
+      getCellProps: () => ({ tabIndex: 0, style: { textAlign: 'right' } }),
+      getFooterProps: () => ({ style: { textAlign: 'right' } }),
+    },
+  },
+  longFilterLabel: {
+    props: {
+      ...base,
+      data: rows.slice(0, 1),
+      columns: [
+        {
+          ...names,
+          enableColumnFilter: true,
+          meta: {
+            filterMultiple: false,
+            filterOptions: [{ value: 'Row 1', label: 'Long filter label '.repeat(40) }],
+          },
+        },
+      ],
+    },
+  },
+  nestedHiddenHeader: {
+    ...nestedDetail,
+    props: { ...nestedDetail.props, showHeader: false },
+  },
+  nestedHiddenDraggableHeader: {
+    ...nestedDetail,
+    props: {
+      ...nestedDetail.props,
+      showHeader: false,
+      columnDraggable: true,
+      options: { initialState: { expanded: { '1': true } } },
+    },
+  },
+  customHeaderSort: {
+    props: {
+      ...base,
+      columns: [names, { accessorKey: 'team', header: 'Team' }],
+      data: rows.slice(0, 2),
+      getHeaderProps: (column) => (column.id === 'name' ? { 'aria-sort': 'descending' } : {}),
+    },
+  },
+  variableScrollEnd: {
+    detail: true,
+    scrollTarget: { key: 21 },
+    props: {
+      ...base,
+      ariaLabel: 'Measured table',
+      columns: [names],
+      data: rows,
+      scroll: { y: 240 },
+      virtualListProps: { estimatedSize: 35, overscan: 0 },
+      getRowProps: () => ({ style: { height: '70px' } }),
+      options: { initialState: { expanded: { '21': true } } },
+    },
+  },
+  summaryAndControls: {
+    detail: true,
+    replaceComponents: true,
+    width: 420,
+    props: {
+      ...base,
+      columns: [
+        { ...names, size: 240, enableColumnFilter: true, meta: { filterMultiple: false } },
+        { accessorKey: 'id', header: 'ID', size: 100 },
+        { accessorKey: 'team', header: 'Team', size: 100 },
+      ],
+      data: rows.slice(0, 3),
+      scroll: { x: 440 },
+      columnDraggable: true,
+      filterIconAlignLeft: true,
+      summary: () => [{ id: 'End total' }],
+      summarySpanMethod: ({ column }) =>
+        column.id === 'id' ? { rowspan: 1, colspan: 2 } : undefined,
+      options: {
+        initialState: {
+          columnPinning: { start: [], end: ['id', 'team'] },
+          expanded: { '1': true },
+        },
+      },
+    },
+  },
+  expandedWithoutDetail: {
+    props: {
+      ...base,
+      data: [{ ...rows[0]!, children: [rows[2]!] }, rows[1]!],
+      columns: [{ accessorKey: 'team', header: 'Team', spanRows: true }],
+      showEmptyTree: true,
+      options: {
+        manualExpanding: true,
+        getSubRows: (row: Row) => row.children,
+        initialState: { expanded: { '1': true } },
+      },
+    },
+  },
+  pinnedScroll: {
+    scrollTarget: { key: 21 },
+    props: {
+      ...windowed,
+      data: rows,
+      columns: [names],
+      options: { initialState: { rowPinning: { top: ['1'], bottom: ['40'] } } },
+    },
+  },
+  stickyHeaderOffset: {
+    scrollTarget: { key: 21 },
+    props: { ...windowed, data: rows, columns: [names], stickyHeader: 12 },
+  },
+  indexedScroll: {
+    scrollTarget: { index: 20 },
+    props: {
+      ...windowed,
+      data: rows,
+      columns: [names],
+      options: { initialState: { rowPinning: { top: ['1'], bottom: [] } } },
+    },
+  },
+  operationPin: {
+    toggleFixed: true,
+    props: {
+      ...pinnedProps,
+      options: { initialState: { columnPinning: { start: ['name'], end: ['team'] } } },
+    },
+  },
+  pinnedColumnsWithoutScroll: {
+    props: {
+      ...base,
+      data: rows.slice(0, 4),
+      columns: pinnedProps.columns,
+      options: { initialState: { columnPinning: { start: ['name'], end: ['team'] } } },
+    },
+  },
   details: {
     detail: true,
     props: {
@@ -239,6 +633,697 @@ export function testTableV2Regressions(open: (name: Case) => void) {
   const view = '.sd-table-v2-viewport';
   const indexed = 'tbody tr[aria-rowindex]';
   const row = (index: number) => `tbody tr[aria-rowindex="${index}"]`;
+  const checkbox = (id: number) => `[data-table-v2-row="${id}"] input[type=checkbox]`;
+  const parentToggle = '[data-table-v2-row="1"] button[aria-expanded]';
+  const loads = 'output[aria-label="Load requests"]';
+  const allExpanded = 'output[aria-label="All rows expanded"]';
+  const someExpanded = 'output[aria-label="Some rows expanded"]';
+
+  for (const action of ['Toggle all through instance', 'Toggle all through handler']) {
+    it(`${action} preserves open branches while another branch awaits loading`, () => {
+      open('lazyRefresh');
+      cy.contains('button', 'Append parent').click();
+      cy.contains('button', 'Expand all through instance').click();
+      cy.get(allExpanded).should('have.text', 'false');
+      cy.get('[data-table-v2-row="5"]').should('be.visible');
+      cy.contains('button', action).click();
+      cy.get('[data-table-v2-row="5"]').should('be.visible');
+      cy.get(parentToggle).should('have.attr', 'aria-expanded', 'false').click();
+      cy.contains('td', 'Loaded child').should('be.visible');
+      cy.get(allExpanded).should('have.text', 'true');
+      cy.contains('button', action).click();
+      cy.get('[data-table-v2-row="5"]').should('not.exist');
+      cy.get(someExpanded).should('have.text', 'false');
+    });
+  }
+
+  it('reports the deepest open level without counting an unloaded nested branch', () => {
+    open('lazyExpandedDepth');
+    const depth = 'output[aria-label="Expanded depth"]';
+    cy.get('[data-table-v2-row="0"] button[aria-expanded]').should(
+      'have.attr',
+      'aria-expanded',
+      'true',
+    );
+    cy.get(depth).should('have.text', '1');
+    cy.get('[data-table-v2-row="0.0"] button[aria-expanded]')
+      .should('have.attr', 'aria-expanded', 'false')
+      .click();
+    cy.get('[data-table-v2-row="0.0.0"]').should('be.visible');
+    cy.get(depth).should('have.text', '2');
+    cy.contains('button', 'Toggle all through instance').click();
+    cy.get(depth).should('have.text', '0');
+  });
+
+  it('loads on the first click when an unloaded parent is in the initial expansion map', () => {
+    open('lazyInitiallyExpanded');
+    cy.get(someExpanded).should('have.text', 'false');
+    cy.get(parentToggle).should('have.attr', 'aria-expanded', 'false').click();
+    cy.contains('td', 'Loaded child').should('be.visible');
+    cy.get(loads).should('have.text', '1');
+    cy.get(parentToggle).should('have.attr', 'aria-expanded', 'true');
+  });
+
+  it('reports effective expansion when expand-all includes an unloaded parent', () => {
+    open('lazyInitiallyExpanded');
+    cy.contains('button', 'Expand all through instance').click();
+    cy.get(parentToggle).should('have.attr', 'aria-expanded', 'false');
+    cy.get(allExpanded).should('have.text', 'false');
+    cy.get(someExpanded).should('have.text', 'false');
+    cy.get(parentToggle).click();
+    cy.contains('td', 'Loaded child').should('be.visible');
+    cy.get(allExpanded).should('have.text', 'true');
+    cy.get(someExpanded).should('have.text', 'true');
+  });
+
+  it('leaves an unloaded parent ready to load after collapsing another branch from expand-all', () => {
+    open('lazyRefresh');
+    cy.contains('button', 'Append parent').click();
+    cy.contains('button', 'Expand all through instance').click();
+    cy.get('[data-table-v2-row="5"]').should('be.visible');
+    cy.get(allExpanded).should('have.text', 'false');
+    cy.get(someExpanded).should('have.text', 'true');
+    cy.get('[data-table-v2-row="4"] button[aria-expanded="true"]').click();
+    cy.get('[data-table-v2-row="5"]').should('not.exist');
+    cy.get(someExpanded).should('have.text', 'false');
+    cy.get(parentToggle).should('have.attr', 'aria-expanded', 'false').click();
+    cy.contains('td', 'Loaded child').should('be.visible');
+    cy.get(loads).should('have.text', '1');
+  });
+
+  it('opens the original parent after its index changes during a lazy request', () => {
+    open('lazyIndexRefresh');
+    cy.clock(Date.now(), ['setTimeout', 'clearTimeout']);
+    cy.get('[data-table-v2-row="0"] button[aria-expanded]').click();
+    cy.get(loads).should('have.text', '1');
+    cy.contains('button', 'Insert before parent').click();
+    cy.get('[data-table-v2-row="1"]').should('contain.text', 'Row 1');
+    cy.tick(1000);
+    cy.get('[data-table-v2-row="0"] button[aria-expanded]').should(
+      'have.attr',
+      'aria-expanded',
+      'false',
+    );
+    cy.get(parentToggle).should('have.attr', 'aria-expanded', 'true');
+    cy.contains('td', 'Loaded child').should('be.visible');
+  });
+
+  it('keeps a leaf detail open when its supplied children are withdrawn', () => {
+    open('leafDetailRefresh');
+    cy.contains('button', 'Supply leaf children').click();
+    cy.get(parentToggle).click();
+    cy.contains('[data-table-v2-detail]', 'Detail 1').should('be.visible');
+    cy.contains('td', 'Loaded child').should('be.visible');
+    cy.contains('button', 'Withdraw children').click();
+    cy.contains('td', 'Loaded child').should('not.exist');
+    cy.get(parentToggle).should('have.attr', 'aria-expanded', 'true');
+    cy.contains('[data-table-v2-detail]', 'Detail 1').should('be.visible');
+    cy.get(loads).should('have.text', '0');
+  });
+
+  it('keeps expand-all active when a retained parent needs lazy loading again', () => {
+    open('lazyRefresh');
+    cy.contains('button', 'Supply reordered children').click();
+    cy.contains('button', 'Expand all through instance').click();
+    cy.get(parentToggle).should('have.attr', 'aria-expanded', 'true');
+    cy.contains('button', 'Return to lazy loading').click();
+    cy.get(parentToggle).should('have.attr', 'aria-expanded', 'false').click();
+    cy.contains('td', 'Loaded child').should('be.visible');
+    cy.get(loads).should('have.text', '1');
+    cy.contains('button', 'Append parent').click();
+    cy.get('[data-table-v2-row="5"]').should('be.visible');
+  });
+
+  it('reloads a replaced same-key parent and prefers child order provided by the caller', () => {
+    open('lazyRefresh');
+    cy.get(parentToggle).click().should('have.attr', 'aria-expanded', 'true');
+    cy.get(loads).should('have.text', '1');
+    cy.contains('td', 'Loaded child').should('be.visible');
+    cy.contains('button', 'Append parent').click();
+    cy.get(parentToggle).should('have.attr', 'aria-expanded', 'true');
+    cy.contains('td', 'Loaded child').should('be.visible');
+    cy.get(loads).should('have.text', '1');
+    cy.contains('button', 'Replace parent').click();
+    cy.contains('td', 'Renamed parent').should('be.visible');
+    cy.contains('td', 'Loaded child').should('not.exist');
+    cy.get(parentToggle).should('have.attr', 'aria-expanded', 'false').click();
+    cy.contains('td', 'Loaded child').should('be.visible');
+    cy.get(loads).should('have.text', '2');
+    cy.contains('button', 'Supply reordered children').click();
+    cy.get('tbody [data-table-v2-row]').eq(1).should('have.attr', 'data-table-v2-row', '3');
+    cy.get(parentToggle).should('have.attr', 'aria-expanded', 'true');
+    cy.get(loads).should('have.text', '2');
+  });
+
+  it('collapses an expanded parent when supplied children are withdrawn and loads on the next click', () => {
+    open('lazyRefresh');
+    cy.contains('button', 'Supply reordered children').click();
+    cy.get(parentToggle).click().should('have.attr', 'aria-expanded', 'true');
+    cy.contains('td', 'Loaded child').should('be.visible');
+    cy.get(loads).should('have.text', '0');
+    cy.contains('button', 'Return to lazy loading').click();
+    cy.contains('td', 'Loaded child').should('not.exist');
+    cy.get(parentToggle).should('have.attr', 'aria-expanded', 'false').click();
+    cy.contains('td', 'Loaded child').should('be.visible');
+    cy.get(loads).should('have.text', '1');
+  });
+
+  it('keeps all rows expanded after removing a loaded parent and appending another parent', () => {
+    open('lazyRefresh');
+    cy.get(parentToggle).click();
+    cy.contains('td', 'Loaded child').should('be.visible');
+    cy.contains('button', 'Expand all through instance').click();
+    cy.contains('button', 'Remove parent').click();
+    cy.get(parentToggle).should('not.exist');
+    cy.contains('button', 'Append parent').click();
+    cy.get('[data-table-v2-row="4"] button').should('have.attr', 'aria-expanded', 'true');
+    cy.get('[data-table-v2-row="5"]').should('be.visible');
+  });
+
+  it('leaves an inner header unbound when the draggable outer header is hidden', () => {
+    open('nestedHiddenDraggableHeader');
+    cy.get('table[aria-label="Outer table"] > thead').should('not.exist');
+    cy.get('table[aria-label="Inner table"] > thead').should('be.visible');
+    cy.get('table[aria-label="Inner table"] > thead[data-drag-sort-root]').should('not.exist');
+  });
+
+  it('keeps caller-provided sort semantics without an active built-in sort', () => {
+    open('customHeaderSort');
+    cy.contains('thead th', 'Name').should('have.attr', 'aria-sort', 'descending');
+    cy.contains('thead th', 'Team').should('not.have.attr', 'aria-sort');
+  });
+
+  it('expands existing children from a filtered clone without calling the loader', () => {
+    open('lazyFilteredParent');
+    cy.get('button[aria-label="Filter Name"]').click();
+    cy.get('[role=dialog]')
+      .contains('label', /^Row 2$/)
+      .click();
+    cy.get('[role=dialog]').contains('button', '确定').click();
+    cy.get('[data-table-v2-row="1"] button[aria-label="Expand row"]').click();
+    cy.get('[data-table-v2-row="2"]').should('be.visible');
+  });
+
+  it('expands the operation cell of a synthetic group without calling the loader', () => {
+    open('lazyGroup');
+    cy.get('[data-table-v2-row="team:Team 1"] button[aria-label="Expand row"]').click();
+    cy.get('[data-table-v2-row="1"]').should('be.visible');
+    cy.get('[data-table-v2-row="2"]').should('be.visible');
+  });
+
+  it('keeps a group button available while its first member loads children', () => {
+    open('pendingLazyGroup');
+    const group = '[data-table-v2-row="team:Team 1"] button[aria-label="Collapse row"]';
+    const member = '[data-table-v2-row="1"] button[aria-label="Expand row"]';
+    cy.get(member).click().should('have.attr', 'aria-busy', 'true');
+    cy.get(group)
+      .should(([button]) => {
+        expect(button!.hasAttribute('aria-busy')).to.equal(false);
+        expect(button!.hasAttribute('aria-disabled')).to.equal(false);
+      })
+      .click();
+    cy.get('[data-table-v2-row="1"]').should('not.exist');
+  });
+
+  it('expands a nonempty lazy result on the first click and keeps its control after filtering', () => {
+    open('lazyHideEmpty');
+    const parent = '[data-table-v2-row="1"]';
+    const child = '[data-table-v2-row="100"]';
+    const filter = 'button[aria-label="Filter Name"]';
+    cy.get(`${parent} button[aria-label="Expand row"]`).click();
+    cy.get(child).should('be.visible');
+    cy.get(filter).click();
+    cy.get('[role=dialog]')
+      .contains('label', /^Row 1$/)
+      .click();
+    cy.get('[role=dialog]').contains('button', '确定').click();
+    cy.get(child).should('not.exist');
+    cy.get(`${parent} button[aria-label="Collapse row"]`).should('be.visible');
+    cy.get(filter).click();
+    cy.get('[role=dialog]').contains('button', '重置').click();
+    cy.get(child).should('be.visible');
+  });
+
+  it('keeps ordinary cells tabbable and preserves custom body and footer alignment', () => {
+    open('cellProps');
+    cy.contains('tbody td', 'Row 1')
+      .should('have.css', 'text-align', 'right')
+      .and('have.attr', 'tabindex', '0');
+    cy.get('[role=region]').focus();
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    cy.contains('tbody td', 'Row 1').should('have.focus');
+    cy.contains('tfoot td', 'Custom footer').should('have.css', 'text-align', 'right');
+    cy.contains('tfoot td', 'Custom summary').should('have.css', 'text-align', 'right');
+  });
+
+  it('truncates a long single-select filter label without horizontal scrolling', () => {
+    open('longFilterLabel');
+    cy.get('button[aria-label="Filter Name"]').click();
+    cy.get('[role=dialog] [role=radiogroup]').should(([group]) => {
+      expect(group!.scrollWidth).to.be.at.most(group!.clientWidth + 1);
+      const text = group!.querySelector('.sd-ellipsis--single-line')!;
+      expect(text.scrollWidth).to.be.greaterThan(text.clientWidth);
+    });
+  });
+
+  it('resets the page after loading when automatic page reset is explicitly enabled', () => {
+    open('lazyPaginationReset');
+    cy.contains('.sd-pagination-item', /^2$/).click();
+    cy.get('[data-table-v2-row="3"] button[aria-label="Expand row"]').click();
+    cy.get('.sd-pagination-item-active').should('have.text', '1');
+  });
+
+  it('keeps loaded children with the last parent when expanded rows do not count toward pagination', () => {
+    open('lazyPaginationWithParent');
+    cy.contains('.sd-pagination-item', /^2$/).click();
+    cy.get('[data-table-v2-row="4"] button[aria-label="Expand row"]').click();
+    cy.get('.sd-pagination-item-active').should('have.text', '2');
+    cy.get('[data-table-v2-row="100"]').should('be.visible');
+  });
+
+  it('preserves a rowspan when expanding a row that has no rendered detail', () => {
+    open('expandedWithoutDetail');
+    cy.get('[data-table-v2-detail]').should('not.exist');
+    cy.contains('td', 'Team 1').should('have.attr', 'rowspan', '2');
+  });
+
+  it('pins a merged end summary to the last column and uses the configured row components', () => {
+    open('summaryAndControls');
+    cy.contains('tfoot td', 'End total')
+      .should('have.attr', 'colspan', '2')
+      .and('have.css', 'inset-inline-end', '0px')
+      .and('have.attr', 'data-custom-cell');
+    cy.get('tfoot tr').should('have.attr', 'data-custom-row');
+    cy.get('[data-table-v2-detail][data-custom-row] > td[data-custom-cell]').should('exist');
+    cy.contains('td', 'Appended row').should('have.attr', 'data-custom-cell');
+    cy.contains('tbody[data-custom-body] > tr[data-custom-row] > td', 'Appended row').should(
+      'exist',
+    );
+  });
+
+  it('keeps the left filter clickable next to the drag handle and groups single filter radios', () => {
+    open('summaryAndControls');
+    const filter = 'button[aria-label="Filter Name"]';
+    cy.get(filter)
+      .should(([button]) => {
+        const bounds = button!.getBoundingClientRect();
+        const hit = button!.ownerDocument.elementFromPoint(
+          bounds.left + bounds.width / 2,
+          bounds.top + bounds.height / 2,
+        );
+        expect(button!.contains(hit)).to.equal(true);
+      })
+      .click();
+    cy.get('[role=dialog]')
+      .closest('.sd-trigger-popup-wrapper')
+      .should('not.have.class', 'fade-in-enter-active');
+    cy.get('[role=dialog] [role=radiogroup] input[type=radio]').first().focus();
+    cy.press(Cypress.Keyboard.Keys.DOWN);
+    cy.get('[role=dialog] [role=radiogroup] input[type=radio]').eq(1).should('be.checked');
+    cy.get('[role=dialog]').contains('button', '确定').click();
+    cy.get('[data-table-v2-row]').should('have.length', 1).and('contain.text', 'Row 2');
+  });
+
+  it('keeps the page when loading children and resets it when filtering', () => {
+    open('lazyPagination');
+    cy.contains('.sd-pagination-item', /^2$/).click();
+    cy.get('[data-table-v2-row="3"] button[aria-label="Expand row"]').click();
+    cy.get('[data-table-v2-row="100"]').should('contain.text', 'Loaded child');
+    cy.get('.sd-pagination-item-active').should('have.text', '2');
+    cy.get('button[aria-label="Filter Name"]').click();
+    cy.get('[role=dialog]')
+      .contains('label', /^Row 1$/)
+      .click();
+    cy.get('[role=dialog]')
+      .contains('label', /^Row 2$/)
+      .click();
+    cy.get('[role=dialog]')
+      .contains('label', /^Row 3$/)
+      .click();
+    cy.get('[role=dialog]').contains('button', '确定').click();
+    cy.get('.sd-pagination-item-active').should('have.text', '1');
+    cy.get('[data-table-v2-row]').should('have.length', 2).and('contain.text', 'Row 1');
+
+    cy.contains('.sd-pagination-item', /^2$/).click();
+    cy.get('button[aria-label="Filter Name"]').click();
+    cy.get('[role=dialog]')
+      .contains('label', /^Row 2$/)
+      .click();
+    cy.get('[role=dialog]')
+      .contains('label', /^Row 3$/)
+      .click();
+    cy.get('[role=dialog]').contains('button', '确定').click();
+    cy.get('[data-table-v2-row]').should('have.length', 1).and('contain.text', 'Row 1');
+  });
+
+  it('opens a leaf detail without loading children', () => {
+    open('lazyLeaf');
+    cy.get('[data-table-v2-row="1"] button[aria-label="Expand row"]').click();
+    cy.get('[data-table-v2-detail]').should('contain.text', 'Detail 1');
+  });
+
+  it('keeps the parent unchecked when a child is selected in strict mode', () => {
+    open('strictSelection');
+    cy.get(checkbox(2)).check({ force: true });
+    cy.get(checkbox(1)).should('not.be.checked').and('have.prop', 'indeterminate', false);
+  });
+
+  it('reports the same strict page selection through the header and instance', () => {
+    open('strictSelection');
+    const header = 'thead input[type=checkbox]';
+    const all = 'output[aria-label="All page rows selected"]';
+    const some = 'output[aria-label="Some page rows selected"]';
+    cy.get(checkbox(1)).check({ force: true });
+    cy.get(checkbox(2)).should('not.be.checked');
+    cy.get(header).should('not.be.checked').and('have.prop', 'indeterminate', true);
+    cy.get(all).should('have.text', 'false');
+    cy.get(some).should('have.text', 'true');
+    cy.get(header).check({ force: true });
+    cy.get(all).should('have.text', 'true');
+    cy.get(some).should('have.text', 'true');
+    cy.get(header).uncheck({ force: true });
+    cy.get(all).should('have.text', 'false');
+    cy.get(some).should('have.text', 'false');
+  });
+
+  it('reflects partial and full child selections in linked mode', () => {
+    open('linkedSelection');
+    cy.get(checkbox(2)).check({ force: true });
+    cy.get(checkbox(1)).should('not.be.checked').and('have.prop', 'indeterminate', true);
+    cy.get(checkbox(3)).check({ force: true });
+    const parent = '[data-table-v2-row="1"]';
+    const result = 'output[aria-label="Selected rows"]';
+    cy.get(checkbox(1)).should('be.checked').and('have.prop', 'indeterminate', false);
+    cy.get(parent).should('have.class', 'sd-table-tr-checked');
+    cy.get(result).should('have.text', '1,2,3');
+    cy.get(checkbox(1)).uncheck({ force: true });
+    cy.get(checkbox(2)).should('not.be.checked');
+    cy.get(checkbox(3)).should('not.be.checked');
+
+    cy.get(checkbox(1)).check({ force: true });
+    cy.get(result).should('have.text', '1,2,3');
+    cy.get(checkbox(2)).uncheck({ force: true });
+    cy.get(checkbox(1)).should('not.be.checked').and('have.prop', 'indeterminate', true);
+    cy.get(parent).should('not.have.class', 'sd-table-tr-checked');
+    cy.get(result).should('have.text', '3');
+    cy.get(checkbox(3)).uncheck({ force: true });
+    cy.get(checkbox(1)).should('not.be.checked').and('have.prop', 'indeterminate', false);
+    cy.get(parent).should('not.have.class', 'sd-table-tr-checked');
+    cy.get(result).should('have.text', 'None');
+  });
+
+  it('selects and clears the full subtree while a child is filtered out', () => {
+    open('filteredLinkedSelection');
+    const filter = 'button[aria-label="Filter Name"]';
+    const result = 'output[aria-label="Selected rows"]';
+
+    cy.get(filter).click();
+    cy.get('[role=dialog]')
+      .contains('label', /^Row 2$/)
+      .find('input[type="checkbox"]')
+      .check({ force: true });
+    cy.get('[role=dialog]').contains('button', '确定').click();
+    cy.get(checkbox(3)).should('not.exist');
+    cy.get(checkbox(1)).check({ force: true });
+    cy.get(checkbox(1)).should('be.checked').and('have.prop', 'indeterminate', false);
+    cy.get(result).should('have.text', '1,2,3');
+
+    cy.get(filter).click();
+    cy.get('[role=dialog]').contains('button', '重置').click();
+    cy.get(checkbox(3)).should('be.checked');
+    cy.get(filter).click();
+    cy.get('[role=dialog]')
+      .contains('label', /^Row 2$/)
+      .find('input[type="checkbox"]')
+      .check({ force: true });
+    cy.get('[role=dialog]').contains('button', '确定').click();
+    cy.get(checkbox(3)).should('not.exist');
+    cy.get(checkbox(1)).uncheck({ force: true });
+    cy.get(result).should('have.text', 'None');
+    cy.get(filter).click();
+    cy.get('[role=dialog]').contains('button', '重置').click();
+    cy.get(checkbox(3)).should('not.be.checked');
+  });
+
+  it('keeps a parent with single-selection restrictions selected independently', () => {
+    open('limitedLinkedSelection');
+    cy.get(checkbox(2)).check({ force: true });
+    cy.get(checkbox(1)).should('have.prop', 'indeterminate', false);
+    cy.get(checkbox(1)).check({ force: true });
+    cy.get(checkbox(1)).should('be.checked');
+    cy.get(checkbox(2)).should('not.be.checked');
+    cy.get(checkbox(3)).should('not.be.checked');
+    cy.get('output[aria-label="Selected rows"]').should('have.text', '1');
+  });
+
+  function openFilteredSelection() {
+    open('filteredLinkedSelection');
+    cy.get('button[aria-label="Filter Name"]').click();
+    cy.get('[role=dialog]')
+      .contains('label', /^Row 2$/)
+      .find('input[type="checkbox"]')
+      .check({ force: true });
+    cy.get('[role=dialog]').contains('button', '确定').click();
+    cy.get(checkbox(3)).should('not.exist');
+  }
+
+  it('selects and clears full linked subtrees from the filtered page header', () => {
+    openFilteredSelection();
+    const header = 'thead input[type=checkbox]';
+    cy.get(header).check({ force: true });
+    cy.get(header).should('be.checked').and('have.prop', 'indeterminate', false);
+    cy.get('output[aria-label="Selected rows"]').should('have.text', '1,2,3');
+    cy.get(header).uncheck({ force: true });
+    cy.get('output[aria-label="Selected rows"]').should('have.text', 'None');
+  });
+
+  it('uses the filtered header selection scope from the instance API', () => {
+    openFilteredSelection();
+    const header = 'thead input[type=checkbox]';
+    const selected = 'output[aria-label="Selected rows"]';
+    cy.contains('button', 'Select page through instance').click();
+    cy.get(selected).should('have.text', '1,2,3');
+    cy.get(header).should('be.checked').and('have.prop', 'indeterminate', false);
+    cy.contains('button', 'Toggle page through instance').click();
+    cy.get(selected).should('have.text', 'None');
+    cy.contains('button', 'Toggle page through instance').click();
+    cy.get(selected).should('have.text', '1,2,3');
+    cy.get(header).uncheck({ force: true });
+    cy.get(selected).should('have.text', 'None');
+  });
+
+  it('removes a selected group ID when grouping is cleared', () => {
+    open('groupedSelection');
+    cy.get('[data-table-v2-row="team:Team 1"] input[type=checkbox]').check({ force: true });
+    cy.get('output[aria-label="Selected row IDs"]').should('contain.text', 'team:Team 1');
+    cy.contains('button', 'Clear grouping').click();
+    cy.get('output[aria-label="Selected row IDs"]').should('have.text', '1,2');
+    cy.get('thead input[type=checkbox]').uncheck({ force: true });
+    cy.get('output[aria-label="Selected rows"]').should('have.text', 'None');
+    cy.get('output[aria-label="Selected row IDs"]').should('have.text', 'None');
+    cy.get('output[aria-label="Some rows selected"]').should('have.text', 'false');
+  });
+
+  it('synchronizes a group checkbox and row highlight with its members', () => {
+    open('groupedSelection');
+    const group = '[data-table-v2-row="team:Team 1"]';
+    const groupCheckbox = `${group} input[type=checkbox]`;
+    cy.get(checkbox(1)).check({ force: true });
+    cy.get(groupCheckbox).should('not.be.checked').and('have.prop', 'indeterminate', true);
+    cy.get(checkbox(2)).check({ force: true });
+    cy.get(groupCheckbox).should('be.checked');
+    cy.get(group).should('have.class', 'sd-table-tr-checked');
+    cy.get(groupCheckbox).uncheck({ force: true });
+    cy.get(groupCheckbox).check({ force: true });
+    cy.get(checkbox(1)).uncheck({ force: true });
+    cy.get(checkbox(2)).uncheck({ force: true });
+    cy.get(groupCheckbox).should('not.be.checked').and('have.prop', 'indeterminate', false);
+    cy.get(group).should('not.have.class', 'sd-table-tr-checked');
+    cy.get('output[aria-label="Selected rows"]').should('have.text', 'None');
+  });
+
+  it('normalizes a controlled linked selection and reports matching ids to its owner', () => {
+    open('controlledLinkedSelection');
+    const model = 'output[aria-label="Selected rows"]';
+    const state = 'output[aria-label="Controlled selection"]';
+    cy.get(model).should('have.text', 'None');
+    cy.get(checkbox(1)).should('not.be.checked');
+    cy.get(checkbox(2)).check({ force: true });
+    cy.get(state).should('have.text', '2');
+    cy.get(model).should('have.text', '2');
+    cy.get(checkbox(3)).check({ force: true });
+    cy.get(state).should('have.text', '1,2,3');
+    cy.get(model).should('have.text', '1,2,3');
+  });
+
+  const outerBody = 'table[aria-label="Outer table"] > tbody[data-table-v2-section="center"]';
+  const outerTarget = `${outerBody} > tr[data-table-v2-row="21"]`;
+
+  function expandNestedTable() {
+    cy.get(`${outerBody} > tr[data-table-v2-row="1"] button[aria-label="Expand row"]`).click();
+    cy.get('table[aria-label="Inner table"] [data-table-v2-row="21"]').should('be.visible');
+    cy.get(outerTarget).should('not.exist');
+  }
+
+  it('keeps the estimated height of an offscreen row with a matching nested key', () => {
+    open('nestedDetail');
+    cy.get('[role="region"][aria-label="Outer table"]').then(([viewport]) => {
+      const collapsedHeight = viewport!.scrollHeight;
+      expandNestedTable();
+      cy.get(`${outerBody} > tr[data-table-v2-detail]`).should(([detail]) => {
+        expect(viewport!.scrollHeight).to.be.closeTo(collapsedHeight + detail!.offsetHeight, 1);
+      });
+    });
+  });
+
+  it('scrolls to an outer virtual row instead of the matching nested row', () => {
+    open('nestedDetail');
+    expandNestedTable();
+    cy.contains('button', 'Scroll to start').click();
+    cy.get(outerTarget).should('be.visible');
+  });
+
+  it('keeps arrow-key focus in the outer table when the nested cell ID matches', () => {
+    open('nestedCellFocus');
+    const outer = 'table[aria-label="Outer cell table"] > tbody[data-table-v2-section="center"]';
+    const inner = 'table[aria-label="Inner cell table"] [data-sd-cell]';
+    const target = `${outer} > tr[data-table-v2-row="2"] > [data-sd-cell]`;
+    cy.get(`${outer} > tr[data-table-v2-row="1"] button[aria-label="Expand row"]`).click();
+    cy.get(inner)
+      .invoke('attr', 'data-sd-cell')
+      .then((id) => {
+        cy.get(target).should('have.attr', 'data-sd-cell', id);
+      });
+    cy.get(`${outer} > tr[data-table-v2-row="1"] > [data-sd-cell]`).focus();
+    cy.press(Cypress.Keyboard.Keys.DOWN);
+    cy.get(target).should('have.focus').and('have.attr', 'aria-selected', 'true');
+  });
+
+  it('keeps the outer virtual viewport size when only the inner table has a header', () => {
+    open('nestedHiddenHeader');
+    expandNestedTable();
+    cy.get(outerBody).should(([body]) => {
+      const detail = body!.querySelector<HTMLTableRowElement>(':scope > [data-table-v2-detail]')!;
+      const viewport = body!.closest('[role=region]')!;
+      const visibleRows = Math.ceil((viewport.clientHeight - detail.offsetHeight) / 60);
+      expect(body!.querySelectorAll(':scope > [data-table-v2-row]')).to.have.length(visibleRows);
+    });
+  });
+
+  it('aligns a measured row and its detail to the same end before and after it mounts', () => {
+    open('variableScrollEnd');
+    const region = '[role=region][aria-label="Measured table"]';
+    const target = `${region} [data-table-v2-row="21"]`;
+    cy.get(target).should('not.exist');
+    function assertEndAlignment() {
+      cy.get(target).should(([row]) => {
+        const viewport = row!.closest<HTMLElement>(region)!;
+        const detail = row!.nextElementSibling!;
+        expect(detail.hasAttribute('data-table-v2-detail')).to.equal(true);
+        expect(detail.getBoundingClientRect().bottom).to.be.closeTo(
+          viewport.getBoundingClientRect().top + viewport.clientTop + viewport.clientHeight,
+          2,
+        );
+      });
+    }
+    cy.contains('button', 'Scroll to end').click();
+    assertEndAlignment();
+    cy.contains('button', 'Scroll to end').click();
+    assertEndAlignment();
+  });
+
+  it('keeps fixed column shadows from creating vertical overflow', () => {
+    open('pinnedColumnsWithoutScroll');
+    cy.get(`${view} tbody tr:last-child .sd-table-col-fixed-left-last`).should('exist');
+    cy.get(`${view} tbody tr:last-child .sd-table-col-fixed-right-first`).should('exist');
+    checkTableV2NoVerticalOverflow(view);
+  });
+
+  it('reserves and covers the sticky header offset when virtualizing rows', () => {
+    open('stickyHeaderOffset');
+    checkTableV2OffsetHeader(view);
+    cy.contains('button', 'Scroll to start').click();
+    cy.get('[data-table-v2-row="21"]').should(([row]) => {
+      const header = row!.closest('table')!.tHead!.getBoundingClientRect();
+      expect(row!.getBoundingClientRect().top).to.be.closeTo(header.bottom, 1);
+    });
+  });
+
+  it('keeps the top pinned row flush with a fractional-height header while scrolling', () => {
+    open('pinnedScroll');
+    checkTableV2PinnedHeader(view);
+  });
+
+  it('scrolls a virtual row below the pinned rows for start and nearest alignment', () => {
+    open('pinnedScroll');
+    const target = '[data-table-v2-row="21"]';
+    const pinned = 'tbody[data-table-v2-section="top"]';
+    function assertTargetBelowPinned() {
+      cy.get(target).should(([row]) => {
+        const pinnedBottom = row!
+          .closest('table')!
+          .querySelector(pinned)!
+          .getBoundingClientRect().bottom;
+        expect(row!.getBoundingClientRect().top).to.be.closeTo(pinnedBottom, 1);
+      });
+    }
+    cy.get(target).should('not.exist');
+    cy.contains('button', 'Scroll to start').click();
+    assertTargetBelowPinned();
+    cy.get(view).then(([element]) => {
+      cy.wrap(element).scrollTo(0, element!.scrollTop + 20);
+    });
+    cy.contains('button', 'Scroll to nearest').click();
+    assertTargetBelowPinned();
+  });
+
+  it('scrolls a virtual row above the bottom pinned rows for end and nearest alignment', () => {
+    open('pinnedScroll');
+    const target = '[data-table-v2-row="21"]';
+    function assertTargetAbovePinned() {
+      cy.get(target).should(([row]) => {
+        const pinnedTop = row!
+          .closest('table')!
+          .querySelector('tbody[data-table-v2-section="bottom"]')!
+          .getBoundingClientRect().top;
+        expect(row!.getBoundingClientRect().bottom).to.be.closeTo(pinnedTop, 1);
+      });
+    }
+    cy.contains('button', 'Scroll to end').click();
+    assertTargetAbovePinned();
+    cy.get(view).then(([element]) => {
+      cy.wrap(element).scrollTo(0, element!.scrollTop - 20);
+    });
+    cy.contains('button', 'Scroll to nearest').click();
+    assertTargetAbovePinned();
+  });
+
+  it('resolves the scroll index in the row model before excluding pinned rows', () => {
+    open('indexedScroll');
+    const target = '[data-table-v2-row="21"]';
+    cy.contains('button', 'Scroll to start').click();
+    cy.get(target).should(([row]) => {
+      const pinnedBottom = row!
+        .closest('table')!
+        .querySelector('tbody[data-table-v2-section="top"]')!
+        .getBoundingClientRect().bottom;
+      expect(row!.getBoundingClientRect().top).to.be.closeTo(pinnedBottom, 1);
+    });
+  });
+
+  it('reconciles operation pinning while keeping pinned data columns', () => {
+    open('operationPin');
+    cy.contains('th', 'Selection').should('not.exist');
+    cy.contains('button', 'Toggle operation pinning').click();
+    cy.contains('th', 'Selection').should('have.class', 'sd-table-col-fixed-left');
+    cy.contains('th', 'Name').should('have.class', 'sd-table-col-fixed-left');
+    cy.contains('th', 'Team').should('have.class', 'sd-table-col-fixed-right');
+    cy.contains('button', 'Toggle operation pinning').click();
+    cy.contains('th', 'Selection').should('not.have.class', 'sd-table-col-fixed-left');
+    cy.contains('th', 'Name').should('have.class', 'sd-table-col-fixed-left');
+    cy.contains('th', 'Team').should('have.class', 'sd-table-col-fixed-right');
+  });
+
   const firstHandle = 'thead th:first-child button[aria-label="Resize column"]';
   const firstWidth = (width: number) =>
     cy

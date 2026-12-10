@@ -1,8 +1,8 @@
-<script setup lang="ts">
+<script setup lang="tsx">
   import type { NativeClampMode } from '@sdata/web-core/clamp/native';
   // Derived from vue-clamp v1.7.2, Copyright (c) 2018-present GU Yiling. MIT; see THIRD_PARTY_NOTICES.md.
 
-  import { computed, h, mergeProps, nextTick, shallowRef, useAttrs, watch } from 'vue';
+  import { computed, mergeProps, nextTick, shallowRef, useAttrs, watch } from 'vue';
   import type { VNodeChild } from 'vue';
 
   import {
@@ -152,6 +152,7 @@
   }
 
   function render(): VNodeChild {
+    const RootTag = rootTag;
     const lineLimit = normalizeLineLimit(maxLines);
     const nativeMode = getNativeMode(lineLimit);
     const collapsedMaxHeight =
@@ -170,12 +171,12 @@
     }
 
     children.push(
-      h('span', {
-        'data-part': 'body',
-        'innerHTML': html,
-        'ref': bodyRef,
-        'style': nativeMode === 'single-line' ? nativeRichBodyStyle : undefined,
-      }),
+      <span
+        data-part="body"
+        innerHTML={html}
+        ref={bodyRef}
+        style={nativeMode === 'single-line' ? nativeRichBodyStyle : undefined}
+      />,
     );
 
     const afterSlot = renderAffixSlot('after', nativeMode);
@@ -184,36 +185,29 @@
     }
 
     const rootChildren: VNodeChild[] = [
-      h(
-        'span',
-        {
-          'data-part': 'content',
-          'ref': contentRef,
-          'style': getNativeContentStyle(nativeMode, lineLimit),
-        },
-        children,
-      ),
+      <span
+        data-part="content"
+        ref={contentRef}
+        style={getNativeContentStyle(nativeMode, lineLimit)}
+      >
+        {children}
+      </span>,
     ];
 
     if (!nativeMode) {
-      rootChildren.push(
-        h('span', {
-          'aria-hidden': 'true',
-          'inert': true,
-          'ref': probeRef,
-          'style': richProbeStyle,
-        }),
-      );
+      rootChildren.push(<span aria-hidden="true" inert ref={probeRef} style={richProbeStyle} />);
     }
 
-    return h(
-      rootTag,
-      mergeProps(attrs, {
-        'data-part': 'root',
-        'ref': rootRef,
-        'style': rootStyle,
-      }),
-      rootChildren,
+    return (
+      <RootTag
+        {...mergeProps(attrs, {
+          'data-part': 'root',
+          'ref': rootRef,
+          'style': rootStyle,
+        })}
+      >
+        {rootChildren}
+      </RootTag>
     );
   }
 

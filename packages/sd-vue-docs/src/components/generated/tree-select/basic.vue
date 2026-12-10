@@ -1,17 +1,15 @@
 <template>
   <sd-tree-select :data="treeData" placeholder="请选择…" class="sd:w-75"></sd-tree-select>
 </template>
-<script setup lang="ts">
+<script setup lang="tsx">
   import type { TreeNodeData } from '@sdata/web-vue';
-
-  import { h } from 'vue';
 
   import { IconCalendar } from '@sdata/web-vue/es/icon/index.js';
 
   const treeData: TreeNodeData[] = [
     {
       key: 'node1',
-      icon: () => h(IconCalendar),
+      icon: () => <IconCalendar />,
       title: '主干节点',
       disabled: true,
       children: [
@@ -24,7 +22,7 @@
     {
       key: 'node3',
       title: '主干节点 2',
-      icon: () => h(IconCalendar),
+      icon: () => <IconCalendar />,
       children: [
         {
           key: 'node4',

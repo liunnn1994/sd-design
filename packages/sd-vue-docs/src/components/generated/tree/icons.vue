@@ -7,10 +7,8 @@
   </sd-tree>
 </template>
 
-<script setup lang="ts">
+<script setup lang="tsx">
   import type { TreeNodeData } from '@sdata/web-vue';
-
-  import { h } from 'vue';
 
   import { IconDown, IconDriveFile, IconStar } from '@sdata/web-vue/es/icon/index.js';
 
@@ -32,12 +30,12 @@
         {
           title: '叶子节点',
           key: 'node4',
-          switcherIcon: () => h(IconDriveFile),
+          switcherIcon: () => <IconDriveFile />,
         },
         {
           title: '叶子节点',
           key: 'node5',
-          switcherIcon: () => h(IconDriveFile),
+          switcherIcon: () => <IconDriveFile />,
         },
       ],
     },

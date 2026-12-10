@@ -21,11 +21,11 @@
   </sd-file-previewer>
 </template>
 
-<script setup lang="ts">
+<script setup lang="tsx">
   import type { PDFDocumentProxy } from 'pdfjs-dist';
 
   import type { PropType } from 'vue';
-  import { defineComponent, h, ref, shallowRef, watch } from 'vue';
+  import { defineComponent, ref, shallowRef, watch } from 'vue';
 
   const visible = ref(false);
 
@@ -49,7 +49,7 @@
         },
         { flush: 'post' },
       );
-      return () => h('canvas', { ref: canvasRef, class: 'pdf-slot__canvas' });
+      return () => <canvas ref={canvasRef} class="pdf-slot__canvas" />;
     },
   });
 </script>

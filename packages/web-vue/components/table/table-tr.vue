@@ -1,10 +1,15 @@
 <template>
-  <RenderTr />
+  <component
+    :is="slots.tr?.({ rowIndex: props.rowIndex, record: props.record.raw })[0] ?? 'div'"
+    v-bind="mergeProps({ class: cls, role: 'row' }, attrs)"
+  >
+    <slot />
+  </component>
 </template>
 
 <script setup lang="ts">
   import type { VNode } from 'vue';
-  import { computed, createVNode, mergeProps, useAttrs } from 'vue';
+  import { computed, mergeProps, useAttrs } from 'vue';
 
   import type { TableDataWithRaw } from './interface';
 
@@ -41,10 +46,4 @@
       [`${prefixCls}-tr-checked`]: props.checked,
     },
   ]);
-  const RenderTr = () =>
-    createVNode(
-      slots.tr?.({ rowIndex: props.rowIndex, record: props.record.raw })[0] ?? 'div',
-      mergeProps({ class: cls.value, role: 'row' }, attrs),
-      { default: slots.default },
-    );
 </script>

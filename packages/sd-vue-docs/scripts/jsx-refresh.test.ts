@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createLogger, createServer, mergeConfig, normalizePath } from 'vite';
 
+import { vueScriptLangTransform } from '../../web-vue/vite-vue-script-transform.ts';
 import astroConfig from '../astro.config.ts';
 import { scopedReactRefresh } from '../src/integrations/scoped-react-refresh.ts';
 
@@ -20,11 +21,12 @@ test('Vue compilation does not inherit React Fast Refresh', async (t) => {
   const reactUrl = '/src/__refresh__/react/Counter.tsx';
   const fixtures: Record<string, string> = {
     [normalizePath(resolve(root, `.${vueUrl}`))]: `
-      <script setup lang="ts">
+      <script setup lang="tsx">
         import { useAttrs } from 'vue';
         const attrs = useAttrs();
+        const Content = () => <div {...attrs}>Vue</div>;
       </script>
-      <template><div v-bind="attrs">Vue</div></template>
+      <template><Content /></template>
     `,
     [normalizePath(resolve(root, `.${reactUrl}`))]: `
       /** @jsxImportSource react */
@@ -47,6 +49,7 @@ test('Vue compilation does not inherit React Fast Refresh', async (t) => {
     optimizeDeps: { entries: ['src/components/react/home/ThemeDemo.tsx'] },
     plugins: [
       scopedReactRefresh(),
+      vueScriptLangTransform(),
       {
         name: 'refresh-test-fixtures',
         resolveId(id) {
@@ -98,6 +101,12 @@ test('Vue compilation does not inherit React Fast Refresh', async (t) => {
       assert.ok(result);
       assert.doesNotMatch(result.code, /\$Refresh(?:Sig|Reg)\$/);
       if (environment === 'client') assert.match(result.code, /__VUE_HMR_RUNTIME__/);
+      const script = await server.environments[environment]!.transformRequest(
+        `${vueUrl}?vue&type=script&setup=true&lang.tsx`,
+      );
+      assert.ok(script);
+      assert.match(script.code, /vue[_/]jsx-runtime/);
+      assert.doesNotMatch(script.code, /react[_/]jsx/);
     });
   }
 

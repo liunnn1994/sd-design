@@ -1,5 +1,5 @@
 import type { App, AppContext } from 'vue';
-import { createVNode, render, reactive, ref } from 'vue';
+import { render, reactive, ref } from 'vue';
 
 import { createNoticeQueue } from '@sdata/web-core/notice/queue';
 import { createNoticeService, resolveNoticeConfig } from '@sdata/web-core/notice/service';
@@ -47,12 +47,14 @@ const createManager = (config: _NotificationConfig, appContext?: AppContext) => 
       service.release(position);
     },
   });
-  const vm = createVNode(NotificationList, {
-    notifications: notifications.value,
-    position,
-    onClose: queue.remove,
-    onAfterClose: queue.destroy,
-  });
+  const vm = (
+    <NotificationList
+      notifications={notifications.value}
+      position={position}
+      onClose={queue.remove}
+      onAfterClose={queue.destroy}
+    />
+  );
   if (appContext ?? Notification._context) vm.appContext = appContext ?? Notification._context;
   render(vm, container);
   document.body.appendChild(container);

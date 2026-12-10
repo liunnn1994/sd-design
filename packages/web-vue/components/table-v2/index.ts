@@ -13,9 +13,15 @@ export type {
   TableV2Draggable,
   TableV2Instance,
   TableV2Options,
-  TableV2Props,
+  TableV2ScrollTarget,
   TableV2RowOrderChange,
+  TableV2OperationColumn,
+  TableV2PagePosition,
+  TableV2RowSelection,
+  TableV2SummaryRow,
 } from '@sdata/web-core/table-v2/types';
+
+export type { TableV2Props } from './types';
 
 export default Object.assign(TableV2, {
   install(app: App, options?: SDOptions) {

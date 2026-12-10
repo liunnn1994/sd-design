@@ -16,11 +16,14 @@ const data = [
   { id: 'i', name: '商业分析', members: 6, projects: 3 },
   { id: 'j', name: '交付服务', members: 7, projects: 4 },
   { id: 'k', name: '技术支持', members: 4, projects: 2 },
+  { id: 'l', name: '用户研究', members: 4, projects: 3 },
+  { id: 'm', name: '内容运营', members: 6, projects: 5 },
+  { id: 'n', name: '开发者体验', members: 5, projects: 3 },
 ];
 type Row = (typeof data)[number];
 
 const columns: TableV2Column<Row>[] = [
-  { accessorKey: 'name', header: '团队', size: 120, footer: '合计' },
+  { accessorKey: 'name', header: '团队', size: 120, footer: '全部团队' },
   {
     id: 'details',
     header: '团队统计',

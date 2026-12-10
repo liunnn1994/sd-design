@@ -56,7 +56,11 @@
       "rules": { "import/extensions": "off", "no-console": "off" }
     },
     {
-      "files": ["packages/*/vite.config.ts", "packages/*/astro.config.ts"],
+      "files": [
+        "packages/*/vite.config.ts",
+        "packages/*/astro.config.ts",
+        "packages/web-vue/cypress.config.ts"
+      ],
       "plugins": ["import", "typescript"],
       "rules": { "import/extensions": "off" }
     },

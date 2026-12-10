@@ -4,14 +4,16 @@
   import type {
     TableV2ColumnInstance,
     TableV2Instance,
-    TableV2Props,
     TableV2RowOrderChange,
+    TableV2ScrollTarget,
+    TableV2SummaryRow,
   } from '@sdata/web-core/table-v2/types';
   import type { Cell, Row, RowData } from '@tanstack/vue-table';
 
   import {
     computed,
     inject,
+    mergeProps,
     nextTick,
     onScopeDispose,
     shallowRef,
@@ -20,6 +22,7 @@
   } from 'vue';
 
   import {
+    findTableV2Cell,
     getTableV2TabStop,
     handleTableV2CellKeydown,
     startTableV2CellSelection,
@@ -39,24 +42,39 @@
     expansionColumnId,
     getTableV2BodyCells,
     getTableV2Classes,
+    getTableV2CheckboxState,
+    getTableV2PageCheckboxState,
+    toggleTableV2Checkbox,
     getTableV2Columns,
     getTableV2ColumnStyle,
     getTableV2FooterGroups,
+    getTableV2SummaryRows,
     getTableV2HeaderCells,
     getTableV2HeaderPosition,
+    getTableV2HeaderSortAttrs,
     getTableV2HeaderText,
     createTableV2OptionsResolver,
+    createTableV2LazyRows,
+    connectTableV2Scrollbar,
+    scrollToTableV2Row,
     getTableV2PinClass,
     getTableV2RowSections,
+    getTableV2DetailRowIndices,
     getTableV2BodySections,
     initialTableV2Viewport,
     measureTableV2Viewport,
     observeTableV2Viewport,
     getTableV2RowWindow,
+    getTableV2MeasuredOffsets,
+    observeTableV2RowHeights,
     getTableV2Layout,
+    getTableV2PaginationClasses,
     selectionColumnId,
   } from '@sdata/web-core/table-v2/foundation';
   import { FlexRender, useTable } from '@tanstack/vue-table';
+  import { createReusableTemplate } from '@vueuse/core';
+
+  import type { TableV2Props } from './types';
 
   import { getPrefixCls } from '../_utils/global-config';
   import Checkbox from '../checkbox';
@@ -84,19 +102,57 @@
     stickyHeader: undefined,
     columnResizable: undefined,
     pagination: true,
+    showHeader: true,
+    indentSize: 16,
+    pagePosition: 'br',
   });
   const slots = defineSlots<{
     toolbar?: (scope: { table: TableV2Instance<T> }) => unknown;
     expandedRow?: (scope: { row: T }) => unknown;
     empty?: () => unknown;
+    append?: () => unknown;
+    footer?: () => unknown;
+    paginationLeft?: () => unknown;
+    paginationRight?: () => unknown;
+    dragHandleIcon?: () => unknown;
+    summaryCell?: (scope: {
+      record: TableV2SummaryRow;
+      column: TableV2ColumnInstance<T>;
+      rowIndex: number;
+    }) => unknown;
+    expandIcon?: (scope: { row: T; expanded: boolean }) => unknown;
+    filterIcon?: (scope: { column: TableV2ColumnInstance<T> }) => unknown;
     filter?: (scope: { column: TableV2ColumnInstance<T> }) => unknown;
   }>();
   const emit = defineEmits<{ rowOrderChange: [change: TableV2RowOrderChange<T>] }>();
 
+  const [DefinePagination, ReusePagination] = createReusableTemplate();
   const config = inject(configProviderInjectionKey, undefined);
-  const hasStickyHeader = computed(() => props.stickyHeader ?? props.scroll?.y !== undefined);
+  const stickyTop = computed(() => {
+    const sticky =
+      props.stickyHeader ??
+      (props.scroll?.y !== undefined ||
+        props.scroll?.maxHeight !== undefined ||
+        props.virtualListProps?.height !== undefined);
+    return typeof sticky === 'number' ? sticky : sticky ? 0 : undefined;
+  });
+  const hasStickyHeader = computed(() => props.showHeader && stickyTop.value !== undefined);
+  const headerInset = computed(() =>
+    hasStickyHeader.value ? Math.max(0, stickyTop.value ?? 0) : 0,
+  );
+  const isLoading = computed(() => !!props.loading);
+  const loadingProps = computed(() => ({
+    ...config?.tableSpinProps,
+    ...(typeof props.loading === 'object' ? props.loading : undefined),
+    ...props.spinProps,
+  }));
+  const paginationProps = computed(() =>
+    typeof props.pagination === 'object' ? props.pagination : undefined,
+  );
+  const pageOnTop = computed(() => props.pagePosition.startsWith('t'));
   const { t } = useI18n();
   const prefix = getPrefixCls('table');
+  const scrollbarPrefix = getPrefixCls('scrollbar');
   const classes = computed(() =>
     getTableV2Classes(prefix, {
       bordered: props.bordered ?? config?.table?.bordered,
@@ -106,15 +162,32 @@
       stickyHeader: hasStickyHeader.value,
     }),
   );
+  const loadedVersion = shallowRef(0);
+  const pendingVersion = shallowRef(0);
+  const lazyRows = createTableV2LazyRows<T>((changedData) => {
+    if (changedData) loadedVersion.value++;
+    pendingVersion.value++;
+  });
+  const tableData = computed(() =>
+    loadedVersion.value ? lazyRows.getData(props.data, props.loadMore) : props.data,
+  );
+  const hasDetails = computed(() => !!slots.expandedRow || !!props.showEmptyTree);
+  const selection = computed(() =>
+    typeof props.rowSelection === 'object' ? props.rowSelection : undefined,
+  );
+  const radioSelection = computed(
+    () => props.rowSelection === 'radio' || selection.value?.type === 'radio',
+  );
   const columns = computed(() =>
     getTableV2Columns(
       {
         columns: props.columns,
         rowSelection: props.rowSelection,
-        expandable: props.expandable ?? !!slots.expandedRow,
+        expandable:
+          props.expandable ?? (!!slots.expandedRow || !!props.loadMore || !!props.showEmptyTree),
         draggable: props.draggable,
       },
-      !!slots.expandedRow,
+      hasDetails.value ? hasDetail : undefined,
     ),
   );
   const optionsResolver = createTableV2OptionsResolver<T>();
@@ -123,16 +196,26 @@
   const options = computed(() =>
     optionsResolver.resolve(
       {
-        data: props.data,
+        data: tableData.value,
         columns: props.columns,
         rowKey: props.rowKey,
         rowSelection: props.rowSelection,
-        pagination: props.pagination,
+        draggable: props.draggable,
+        expandable: props.expandable,
+        pagination: props.pagination !== false,
         columnResizable: props.columnResizable ?? config?.table?.columnResizable,
-        options: props.options,
+        options: lazyRows.configure(
+          props.data,
+          props.options,
+          props.loadMore,
+          props.isLeaf,
+          props.hideExpandButtonOnEmpty,
+          !!slots.expandedRow,
+          props.showEmptyTree,
+        ),
       },
       columns.value,
-      !!slots.expandedRow,
+      hasDetails.value ? hasDetail : undefined,
     ),
   );
   // The Vue adapter enumerates the current options and tracks reads of each value.
@@ -144,11 +227,21 @@
   });
   const table = useTable(liveOptions);
   optionsResolver.connect(table);
-  defineExpose({ table });
+  watch(
+    options,
+    () => {
+      optionsResolver.syncOperationPinning();
+      lazyRows.syncExpanded(table, props.isLeaf);
+    },
+    { flush: 'post', immediate: true },
+  );
+  defineExpose({ table, scrollIntoView });
 
   const viewportSize = shallowRef(initialTableV2Viewport);
   const viewportWidth = computed(() => viewportSize.value.width);
-  const layout = computed(() => getTableV2Layout(table, props.scroll?.x, viewportWidth.value));
+  const layout = computed(() =>
+    getTableV2Layout(table, props.scroll?.x, viewportWidth.value, props.scroll?.minWidth),
+  );
   const leafColumns = computed(() => layout.value.tracks.map(({ column }) => column));
   const headerGroups = computed(() =>
     table.getHeaderGroups().map((group) => ({
@@ -181,6 +274,7 @@
     })),
   );
   const sections = computed(() => getTableV2RowSections(table));
+  const summaries = computed(() => getTableV2SummaryRows(table, props, layout.value.gap?.index));
   const rowCount = computed(
     () => sections.value.top.length + sections.value.center.length + sections.value.bottom.length,
   );
@@ -188,12 +282,23 @@
   const dragState = shallowRef<TableV2DragState | null>(null);
   const dragMessage = shallowRef('');
   const columnDragState = shallowRef<TableV2DragState | null>(null);
-  const heading = useTemplateRef<HTMLTableSectionElement>('heading');
+  watch(
+    [viewport, () => props.scrollbar],
+    ([element, settings], _, onCleanup) => {
+      if (element && settings) {
+        const dispose = connectTableV2Scrollbar(element, settings, scrollbarPrefix);
+        if (dispose) onCleanup(dispose);
+      }
+    },
+    { flush: 'post' },
+  );
   let columnDragDriver: ReturnType<typeof connectTableV2ColumnDrag<T>> | undefined;
   watch(
-    [viewport, heading, () => props.columnDraggable],
-    ([element, head, enabled], _, onCleanup) => {
-      if (!element || !head || !enabled) return;
+    [viewport, () => props.showHeader, () => props.columnDraggable, () => props.components?.thead],
+    ([element, showHeader, enabled], _, onCleanup) => {
+      if (!element || !showHeader || !enabled) return;
+      const head = element.querySelector<HTMLTableSectionElement>(':scope > table > thead');
+      if (!head) return;
       const driver = connectTableV2ColumnDrag(
         element,
         head,
@@ -250,24 +355,100 @@
     }
   }
   watch(
-    [viewport, () => !!props.virtualListProps],
+    [viewport, () => !!props.virtualListProps, () => props.showHeader],
     ([element], _, onCleanup) => {
       if (element) onCleanup(observeTableV2Viewport(element, measureViewport));
     },
     { flush: 'post' },
   );
+  const heights = shallowRef<ReadonlyMap<string, number>>(new Map());
+  const measured = computed(
+    () =>
+      props.virtualListProps?.estimatedSize !== undefined ||
+      props.virtualListProps?.minItemSize !== undefined,
+  );
+  const offsets = computed(() =>
+    measured.value && props.virtualListProps
+      ? getTableV2MeasuredOffsets(sections.value.center, props.virtualListProps, heights.value)
+      : undefined,
+  );
+  watch(
+    [viewport, measured, () => props.data],
+    ([element, enabled], _, onCleanup) => {
+      if (element && enabled)
+        onCleanup(
+          observeTableV2RowHeights(element, (next) => {
+            heights.value = next;
+          }),
+        );
+    },
+    { flush: 'post' },
+  );
+  const maxHeight = computed(() => {
+    const height = props.scroll?.maxHeight ?? props.scroll?.y ?? props.virtualListProps?.height;
+    return typeof height === 'number' ? `${height}px` : height;
+  });
   const rowWindow = computed(() =>
     getTableV2RowWindow(
       table,
       sections.value.center,
-      props.scroll?.y === undefined ? undefined : props.virtualListProps,
-      viewportSize.value,
-      !!slots.expandedRow,
+      maxHeight.value === undefined ? undefined : props.virtualListProps,
+      { ...viewportSize.value, header: viewportSize.value.header + headerInset.value },
+      hasDetails.value,
       hasStickyHeader.value,
+      offsets.value,
     ),
   );
+  function hasDetail(row: Row<TableV2Features, T>) {
+    return (
+      row.getIsExpanded() &&
+      !row.getIsGrouped() &&
+      (!!slots.expandedRow || (!!props.showEmptyTree && lazyRows.isEmpty(row)))
+    );
+  }
+  const detailIndices = computed(() =>
+    rowWindow.value && hasDetails.value
+      ? getTableV2DetailRowIndices(sections.value, hasDetail)
+      : undefined,
+  );
+  const indexedRowCount = computed(() => detailIndices.value?.count ?? rowCount.value);
   const bodySections = computed(() => getTableV2BodySections(sections.value, rowWindow.value));
+  let pendingScroll: (TableV2ScrollTarget & { key: string }) | undefined;
+  let correctedHeights: ReadonlyMap<string, number> | undefined;
+  const scrollHeaderHeight = () =>
+    hasStickyHeader.value ? viewportSize.value.header + (stickyTop.value ?? 0) : 0;
+  watch(
+    [bodySections, heights],
+    () => {
+      const target = pendingScroll;
+      if (!viewport.value || !target || !heights.value.has(target.key)) return;
+      const windowMeasured = () => rowWindow.value?.rows.every((row) => heights.value.has(row.id));
+      if (correctedHeights === heights.value) {
+        if (windowMeasured()) pendingScroll = undefined;
+        return;
+      }
+      const previousTop = viewport.value.scrollTop;
+      if (
+        scrollToTableV2Row(
+          viewport.value,
+          table,
+          sections.value.center,
+          target,
+          undefined,
+          scrollHeaderHeight(),
+        )
+      ) {
+        correctedHeights = heights.value;
+        if (viewport.value.scrollTop !== previousTop) measureViewport();
+        else if (windowMeasured()) pendingScroll = undefined;
+      }
+    },
+    { flush: 'post' },
+  );
   const page = computed(() => table.atoms.pagination.get());
+  watch([() => page.value.pageIndex, () => page.value.pageSize], () => {
+    if (selection.value?.onlyCurrent) table.setRowSelection({});
+  });
   const tabStop = computed(() =>
     getTableV2TabStop(
       table,
@@ -277,9 +458,6 @@
   const columnCount = computed(() =>
     Math.max(1, leafColumns.value.length + Number(!!layout.value.gap)),
   );
-  const maxHeight = computed(() =>
-    typeof props.scroll?.y === 'number' ? `${props.scroll.y}px` : props.scroll?.y,
-  );
 
   function cellSelectionAttrs(cell: Cell<TableV2Features, T>) {
     if (!cell.getCanSelect()) return;
@@ -288,9 +466,12 @@
       'data-sd-cell': cell.id,
       'tabindex': tabStop.value === cell.id ? 0 : -1,
       'onMousedown': (event: MouseEvent) =>
+        !event.defaultPrevented &&
         startTableV2CellSelection(cell, event, event.currentTarget as HTMLTableCellElement),
-      'onMouseenter': cell.getSelectionExtendHandler(),
+      'onMouseenter': (event: MouseEvent) =>
+        !event.defaultPrevented && cell.getSelectionExtendHandler()?.(event),
       'onKeydown': (event: KeyboardEvent) =>
+        !event.defaultPrevented &&
         handleTableV2CellKeydown(
           cell,
           event,
@@ -300,38 +481,91 @@
     };
   }
 
+  function scrollIntoView(target: TableV2ScrollTarget) {
+    pendingScroll = undefined;
+    correctedHeights = undefined;
+    if (
+      viewport.value &&
+      scrollToTableV2Row(
+        viewport.value,
+        table,
+        sections.value.center,
+        target,
+        rowWindow.value?.offsetAt,
+        scrollHeaderHeight(),
+        offsets.value
+          ? (key, align) => {
+              pendingScroll = { key, align };
+            }
+          : undefined,
+      )
+    )
+      measureViewport();
+  }
+
+  function pendingLoad(row: Row<TableV2Features, T>) {
+    void pendingVersion.value;
+    return lazyRows.isPending(row);
+  }
+
   function focusVirtualRow(row: Row<TableV2Features, T>, cellId: string) {
     if (!viewport.value || !rowWindow.value) return;
     const index = sections.value.center.indexOf(row);
     if (index < 0) return;
     viewport.value.scrollTop =
-      index * rowWindow.value.itemSize + (hasStickyHeader.value ? 0 : viewportSize.value.header);
+      rowWindow.value.offsetAt(index) + (hasStickyHeader.value ? 0 : viewportSize.value.header);
     measureViewport();
     void nextTick(() =>
-      viewport.value?.querySelector<HTMLElement>(`[data-sd-cell="${CSS.escape(cellId)}"]`)?.focus(),
+      findTableV2Cell(viewport.value?.querySelector(':scope > table'), cellId)?.focus(),
     );
   }
 </script>
 
 <template>
-  <div :class="[classes, dragState && `${prefix}-dragging`]" :aria-busy="loading">
+  <div :class="[classes, dragState && `${prefix}-dragging`]" :aria-busy="isLoading">
     <span v-if="draggable || columnDraggable" :class="`${prefix}-v2-sr-only`" role="status">{{
       dragMessage
     }}</span>
     <div v-if="slots.toolbar" :class="`${prefix}-v2-toolbar`"
       ><slot name="toolbar" :table="table"
     /></div>
-    <Spin :loading="loading">
-      <div :class="`${prefix}-container`">
+    <DefinePagination>
+      <div
+        v-if="pagination && table.getRowCount() > 0"
+        :class="getTableV2PaginationClasses(prefix, pagePosition)"
+      >
+        <slot name="paginationLeft" />
+        <Pagination
+          show-total
+          show-page-size
+          v-bind="paginationProps"
+          :total="table.getRowCount()"
+          :current="page.pageIndex + 1"
+          :page-size="page.pageSize"
+          @change="(current) => table.setPageIndex(current - 1)"
+          @page-size-change="table.setPageSize"
+        />
+        <slot name="paginationRight" />
+      </div>
+    </DefinePagination>
+    <ReusePagination v-if="pageOnTop" />
+    <Spin v-bind="loadingProps" :loading="isLoading">
+      <div :class="[`${prefix}-container`, scrollbar && scrollbarPrefix]">
         <div
           ref="viewport"
           :class="`${prefix}-v2-viewport`"
           role="region"
-          :aria-label="ariaLabel ?? t('table.scrollRegion')"
+          :aria-label="
+            ariaLabel ??
+            (typeof scrollbar === 'object' ? scrollbar.scrollRegionLabel : undefined) ??
+            t('table.scrollRegion')
+          "
           tabindex="0"
           :style="{
             maxHeight,
-            scrollPaddingBlockStart: hasStickyHeader ? `${viewportSize.header}px` : undefined,
+            scrollPaddingBlockStart: hasStickyHeader
+              ? `${viewportSize.header + (stickyTop ?? 0)}px`
+              : undefined,
           }"
           :data-scroll-left="viewportSize.left"
           :data-scroll-right="viewportSize.right"
@@ -346,13 +580,24 @@
             :aria-label="ariaLabel"
             :style="{
               ...layout.style,
-              '--sd-table-v2-item-size': rowWindow && `${rowWindow.itemSize}px`,
-              '--sd-table-v2-sticky-offset':
-                (stickyHeader ?? scroll?.y !== undefined) ? `${viewportSize.header}px` : undefined,
+              '--sd-table-v2-header-inset': headerInset ? `${headerInset}px` : undefined,
+              '--sd-table-v2-item-size':
+                rowWindow?.itemSize !== undefined ? `${rowWindow.itemSize}px` : undefined,
+              '--sd-table-v2-min-item-size':
+                typeof virtualListProps?.minItemSize === 'number'
+                  ? `${virtualListProps.minItemSize}px`
+                  : virtualListProps?.minItemSize,
+              '--sd-table-v2-sticky-offset': hasStickyHeader
+                ? `${viewportSize.header + (stickyTop ?? 0)}px`
+                : undefined,
             }"
             :aria-rowcount="
               rowWindow && rowCount
-                ? headerGroups.length + rowCount + footerGroups.length
+                ? (showHeader ? headerGroups.length : 0) +
+                  indexedRowCount +
+                  footerGroups.length +
+                  summaries.length +
+                  Number(!!slots.append)
                 : undefined
             "
             :role="table.options.enableCellSelection ? 'grid' : undefined"
@@ -367,8 +612,13 @@
                 <col :style="{ width: `${width}px` }" />
               </template>
             </colgroup>
-            <thead ref="heading">
-              <tr
+            <component
+              :is="components?.thead ?? 'thead'"
+              v-if="showHeader"
+              :style="{ top: typeof stickyHeader === 'number' ? `${stickyHeader}px` : undefined }"
+            >
+              <component
+                :is="components?.tr ?? 'tr'"
                 v-for="(group, index) in headerGroups"
                 :key="group.id"
                 :class="`${prefix}-tr`"
@@ -378,9 +628,14 @@
                   v-for="{ header, colSpan, position, canDrag } in group.headers"
                   :key="header?.id"
                 >
-                  <td v-if="!header" aria-hidden="true" />
-                  <th
+                  <component :is="components?.td ?? 'td'" v-if="!header" aria-hidden="true" />
+                  <component
+                    :is="components?.th ?? 'th'"
                     v-else
+                    v-bind="{
+                      ...getHeaderProps?.(header.column),
+                      ...getTableV2HeaderSortAttrs(header.column),
+                    }"
                     :colspan="colSpan"
                     :rowspan="header.rowSpan"
                     :scope="header.column.columns.length ? 'colgroup' : 'col'"
@@ -398,6 +653,9 @@
                     :class="[
                       `${prefix}-th`,
                       position.className,
+                      filterIconAlignLeft &&
+                        header.column.getCanFilter() &&
+                        `${prefix}-v2-filter-start`,
                       header.column.getCanSort() && `${prefix}-v2-sortable`,
                       (header.column.id === selectionColumnId ||
                         header.column.id === dragColumnId) &&
@@ -407,13 +665,6 @@
                       header.column.getIsResizing() && `${prefix}-th-resizing`,
                     ]"
                     :style="position.style"
-                    :aria-sort="
-                      header.column.getIsSorted() && header.column.getSortIndex() === 0
-                        ? header.column.getIsSorted() === 'asc'
-                          ? 'ascending'
-                          : 'descending'
-                        : undefined
-                    "
                   >
                     <button
                       v-if="canDrag"
@@ -434,21 +685,24 @@
                         header.column.getCanSort() &&
                           `${prefix}-cell-with-sorter ${prefix}-v2-sort-button`,
                         `${prefix}-cell-align-${position.style.textAlign ?? 'left'}`,
-                        header.column.getCanFilter() && `${prefix}-cell-with-end-filter`,
+                        header.column.getCanFilter() &&
+                          (filterIconAlignLeft
+                            ? `${prefix}-v2-filter-left`
+                            : `${prefix}-cell-with-end-filter`),
                       ]"
                     >
                       <template v-if="header.column.id === selectionColumnId">
                         <Checkbox
-                          v-if="rowSelection !== 'radio'"
+                          v-if="!radioSelection && (selection?.showCheckedAll ?? !selection)"
                           uninject-group-context
-                          :model-value="table.getIsAllPageRowsSelected()"
-                          :indeterminate="table.getIsSomePageRowsSelected()"
+                          v-bind="getTableV2PageCheckboxState(table)"
                           @change="(value) => table.toggleAllPageRowsSelected(value === true)"
                         >
                           <span :class="`${prefix}-v2-sr-only`">Select page rows</span>
                         </Checkbox>
+                        <FlexRender :header="header" />
                       </template>
-                      <template v-else-if="header.column.id !== expansionColumnId">
+                      <template v-else>
                         <component
                           :is="
                             header.column.columnDef.meta?.headerWrap ? 'span' : PerformantEllipsis
@@ -483,6 +737,9 @@
                       :column="header.column"
                       :prefix="prefix"
                     >
+                      <template v-if="slots.filterIcon" #icon
+                        ><slot name="filterIcon" :column="header.column"
+                      /></template>
                       <template v-if="slots.filter" #default
                         ><slot name="filter" :column="header.column"
                       /></template>
@@ -511,45 +768,78 @@
                         )
                       "
                     />
-                  </th>
+                  </component>
                 </template>
-              </tr>
-            </thead>
-            <tbody
+              </component>
+            </component>
+            <component
+              :is="components?.tbody ?? 'tbody'"
               v-for="section in bodySections"
               :key="section.kind"
+              :data-table-v2-section="section.kind"
               :class="[
-                rowWindow && `${prefix}-v2-window`,
+                rowWindow?.itemSize !== undefined && `${prefix}-v2-window`,
+                measured && `${prefix}-v2-measured`,
                 section.kind !== 'center' && `${prefix}-v2-pinned-${section.kind}`,
               ]"
             >
-              <tr v-if="!rowCount" :class="[`${prefix}-tr`, `${prefix}-tr-empty`]">
-                <td :class="`${prefix}-td`" :colspan="columnCount">
+              <component
+                :is="components?.tr ?? 'tr'"
+                v-if="!rowCount"
+                :class="[`${prefix}-tr`, `${prefix}-tr-empty`]"
+              >
+                <component
+                  :is="components?.td ?? 'td'"
+                  :class="`${prefix}-td`"
+                  :colspan="columnCount"
+                >
                   <slot name="empty"><Empty /></slot>
-                </td>
-              </tr>
-              <tr v-for="(height, index) in section.before" :key="index" aria-hidden="true"
-                ><td :colspan="columnCount" :style="{ height: `${height}px` }"
-              /></tr>
+                </component>
+              </component>
+              <component
+                :is="components?.tr ?? 'tr'"
+                v-for="(height, index) in section.before"
+                :key="index"
+                aria-hidden="true"
+                ><component
+                  :is="components?.td ?? 'td'"
+                  :colspan="columnCount"
+                  :style="{ height: `${height}px` }"
+              /></component>
               <template v-for="(row, index) in section.rows" :key="row.id">
-                <tr
+                <component
+                  :is="components?.tr ?? 'tr'"
+                  v-bind="getRowProps?.(row.original, section.first + index)"
                   :class="[
                     `${prefix}-tr`,
                     row.getIsSelected() && `${prefix}-tr-checked`,
                     dragState?.source === row.id && `${prefix}-tr-drag`,
                     dragState?.target === row.id && `${prefix}-tr-drop-target`,
                   ]"
+                  :data-table-v2-row="row.id"
                   :data-table-v2-drag-row="canReorder && !row.getIsPinned() ? row.id : undefined"
                   :data-drag-sort-key="draggable ? JSON.stringify([row.id]) : undefined"
                   :data-table-drop-after="
                     dragState?.target === row.id && dragState.after ? true : undefined
                   "
-                  :aria-rowindex="rowWindow && headerGroups.length + section.first + index + 1"
+                  :aria-rowindex="
+                    rowWindow &&
+                    (showHeader ? headerGroups.length : 0) +
+                      (detailIndices?.indices.get(row.id) ?? section.first + index) +
+                      1
+                  "
                 >
                   <template v-for="cell in getTableV2BodyCells(row, !!layout.gap)" :key="cell?.id">
-                    <td v-if="!cell" aria-hidden="true" />
-                    <td
+                    <component :is="components?.td ?? 'td'" v-if="!cell" aria-hidden="true" />
+                    <component
+                      :is="components?.td ?? 'td'"
                       v-else
+                      v-bind="
+                        mergeProps(
+                          { ...getCellProps?.(row.original, cell.column, section.first + index) },
+                          cellSelectionAttrs(cell) ?? {},
+                        )
+                      "
                       :colspan="cell.getColSpan()"
                       :rowspan="cell.getRowSpan()"
                       :class="[
@@ -563,7 +853,6 @@
                           `${prefix}-operation`,
                       ]"
                       :style="getTableV2ColumnStyle(cell.column, layout.positions)"
-                      v-bind="cellSelectionAttrs(cell)"
                     >
                       <div
                         :class="[
@@ -579,11 +868,12 @@
                           aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
                           :disabled="!canReorder || !!row.getIsPinned()"
                           @keydown="dragDriver?.keydown($event, row.id)"
-                          ><IconDragDotVertical aria-hidden="true"
-                        /></button>
+                          ><slot name="dragHandleIcon"
+                            ><IconDragDotVertical aria-hidden="true" /></slot
+                        ></button>
                         <template v-else-if="cell.column.id === selectionColumnId">
                           <Radio
-                            v-if="rowSelection === 'radio'"
+                            v-if="radioSelection"
                             uninject-group-context
                             :model-value="row.getIsSelected() ? row.id : ''"
                             :value="row.id"
@@ -595,17 +885,16 @@
                           <Checkbox
                             v-else
                             uninject-group-context
-                            :model-value="row.getIsSelected()"
-                            :indeterminate="row.getIsSomeSelected()"
+                            v-bind="getTableV2CheckboxState(row)"
                             :disabled="!row.getCanSelect()"
-                            @change="(value) => row.toggleSelected(value === true)"
+                            @change="(value) => toggleTableV2Checkbox(row, value === true)"
                           >
                             <span :class="`${prefix}-v2-sr-only`">Select row {{ row.id }}</span>
                           </Checkbox>
                         </template>
                         <div
                           v-else-if="cell.column.id === expansionColumnId"
-                          :style="{ marginInlineStart: `${row.depth * 16}px` }"
+                          :style="{ marginInlineStart: `${row.depth * indentSize}px` }"
                         >
                           <button
                             v-if="row.getCanExpand()"
@@ -613,15 +902,33 @@
                             type="button"
                             :aria-label="row.getIsExpanded() ? 'Collapse row' : 'Expand row'"
                             :aria-expanded="row.getIsExpanded()"
-                            @click="row.toggleExpanded()"
+                            :aria-busy="pendingLoad(row) || undefined"
+                            :aria-disabled="pendingLoad(row) || undefined"
+                            @click="lazyRows.toggle(row, loadMore, isLeaf)"
                           >
-                            <IconMinus v-if="row.getIsExpanded()" />
-                            <IconPlus v-else />
+                            <slot
+                              name="expandIcon"
+                              :row="row.original"
+                              :expanded="row.getIsExpanded()"
+                            >
+                              <IconMinus v-if="row.getIsExpanded()" />
+                              <IconPlus v-else />
+                            </slot>
                           </button>
                         </div>
                         <component
-                          :is="cell.column.columnDef.meta?.ellipsis ? PerformantEllipsis : 'span'"
+                          :is="
+                            cell.column.columnDef.meta?.ellipsis ||
+                            cell.column.columnDef.meta?.tooltip
+                              ? PerformantEllipsis
+                              : 'span'
+                          "
                           v-else
+                          v-bind="
+                            cell.column.columnDef.meta?.tooltip !== undefined
+                              ? { tooltip: cell.column.columnDef.meta.tooltip }
+                              : undefined
+                          "
                           :class="[`${prefix}-td-content`]"
                         >
                           <button
@@ -637,41 +944,80 @@
                           <FlexRender v-else :cell="cell" />
                         </component>
                       </div>
-                    </td>
+                    </component>
                   </template>
-                </tr>
-                <tr
-                  v-if="$slots.expandedRow && row.getIsExpanded() && !row.getIsGrouped()"
+                </component>
+                <component
+                  :is="components?.tr ?? 'tr'"
+                  v-if="hasDetail(row)"
+                  :aria-rowindex="
+                    detailIndices &&
+                    (showHeader ? headerGroups.length : 0) + detailIndices.indices.get(row.id)! + 2
+                  "
                   :class="[`${prefix}-tr`, `${prefix}-tr-expand`]"
+                  data-table-v2-detail
                   :data-drag-sort-key="draggable ? JSON.stringify([row.id, 'detail']) : undefined"
                 >
-                  <td :class="`${prefix}-td`" :colspan="columnCount">
-                    <div :class="`${prefix}-cell`"
-                      ><slot name="expandedRow" :row="row.original"
-                    /></div>
-                  </td>
-                </tr>
+                  <component
+                    :is="components?.td ?? 'td'"
+                    :class="`${prefix}-td`"
+                    :colspan="columnCount"
+                  >
+                    <div :class="`${prefix}-cell`">
+                      <slot v-if="slots.expandedRow" name="expandedRow" :row="row.original" />
+                      <slot v-else name="empty"><Empty /></slot>
+                    </div>
+                  </component>
+                </component>
               </template>
-              <tr v-if="section.after" aria-hidden="true"
-                ><td :colspan="columnCount" :style="{ height: `${section.after}px` }"
-              /></tr>
-            </tbody>
-            <tfoot v-if="footerGroups.length" :class="`${prefix}-v2-summary`">
-              <tr
+              <component :is="components?.tr ?? 'tr'" v-if="section.after" aria-hidden="true"
+                ><component
+                  :is="components?.td ?? 'td'"
+                  :colspan="columnCount"
+                  :style="{ height: `${section.after}px` }"
+              /></component>
+            </component>
+            <component :is="components?.tbody ?? 'tbody'" v-if="slots.append">
+              <component
+                :is="components?.tr ?? 'tr'"
+                :class="`${prefix}-tr`"
+                :aria-rowindex="
+                  rowWindow && rowCount
+                    ? (showHeader ? headerGroups.length : 0) + indexedRowCount + 1
+                    : undefined
+                "
+                ><component
+                  :is="components?.td ?? 'td'"
+                  :colspan="columnCount"
+                  :class="`${prefix}-td`"
+                  ><slot name="append" /></component
+              ></component>
+            </component>
+            <tfoot v-if="footerGroups.length || summaries.length" :class="`${prefix}-v2-summary`">
+              <component
+                :is="components?.tr ?? 'tr'"
                 v-for="(group, index) in footerGroups"
                 :key="group.id"
                 :class="[`${prefix}-tr`, `${prefix}-tr-summary`]"
                 :aria-rowindex="
-                  rowWindow && rowCount ? headerGroups.length + rowCount + index + 1 : undefined
+                  rowWindow && rowCount
+                    ? (showHeader ? headerGroups.length : 0) +
+                      indexedRowCount +
+                      Number(!!slots.append) +
+                      index +
+                      1
+                    : undefined
                 "
               >
                 <template
                   v-for="{ header: footer, colSpan, position } in group.headers"
                   :key="footer?.id"
                 >
-                  <td v-if="!footer" aria-hidden="true" />
-                  <td
+                  <component :is="components?.td ?? 'td'" v-if="!footer" aria-hidden="true" />
+                  <component
+                    :is="components?.td ?? 'td'"
                     v-else
+                    v-bind="getFooterProps?.(footer.column)"
                     :colspan="colSpan"
                     :class="[`${prefix}-td`, position.className]"
                     :style="position.style"
@@ -679,24 +1025,61 @@
                     <div :class="`${prefix}-cell`">
                       <FlexRender v-if="!footer.isPlaceholder" :footer="footer" />
                     </div>
-                  </td>
+                  </component>
                 </template>
-              </tr>
+              </component>
+              <component
+                :is="components?.tr ?? 'tr'"
+                v-for="({ record, cells }, index) in summaries"
+                :key="index"
+                :class="[`${prefix}-tr`, `${prefix}-tr-summary`]"
+                :aria-rowindex="
+                  rowWindow && rowCount
+                    ? (showHeader ? headerGroups.length : 0) +
+                      indexedRowCount +
+                      Number(!!slots.append) +
+                      footerGroups.length +
+                      index +
+                      1
+                    : undefined
+                "
+              >
+                <template v-for="cell in cells" :key="cell?.column.id">
+                  <component :is="components?.td ?? 'td'" v-if="!cell" aria-hidden="true" />
+                  <component
+                    :is="components?.td ?? 'td'"
+                    v-else
+                    v-bind="getFooterProps?.(cell.column)"
+                    :rowspan="cell.rowSpan"
+                    :colspan="cell.colSpan"
+                    :class="[
+                      `${prefix}-td`,
+                      getTableV2PinClass(
+                        prefix,
+                        cell.column,
+                        cell.column.getIsPinned() === 'start' ? cell.lastColumn : cell.column,
+                      ),
+                    ]"
+                    :style="getTableV2ColumnStyle(cell.column, layout.positions, cell.lastColumn)"
+                  >
+                    <div :class="`${prefix}-cell`">
+                      <slot
+                        name="summaryCell"
+                        :record="record"
+                        :column="cell.column"
+                        :row-index="index"
+                        >{{ cell.value }}</slot
+                      >
+                    </div>
+                  </component>
+                </template>
+              </component>
             </tfoot>
           </table>
         </div>
       </div>
     </Spin>
-    <div v-if="pagination && table.getRowCount() > 0" :class="`${prefix}-pagination`">
-      <Pagination
-        show-total
-        show-page-size
-        :total="table.getRowCount()"
-        :current="page.pageIndex + 1"
-        :page-size="page.pageSize"
-        @change="(current) => table.setPageIndex(current - 1)"
-        @page-size-change="table.setPageSize"
-      />
-    </div>
+    <div v-if="slots.footer" :class="`${prefix}-footer`"><slot name="footer" /></div>
+    <ReusePagination v-if="!pageOnTop" />
   </div>
 </template>

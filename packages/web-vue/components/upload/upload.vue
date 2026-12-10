@@ -19,11 +19,10 @@
   </div>
 </template>
 
-<script setup lang="ts">
+<script setup lang="tsx">
   import {
     computed,
     defineComponent,
-    h,
     onBeforeUnmount,
     onBeforeUpdate,
     provide,
@@ -263,21 +262,22 @@
       rootAttrs: Object as PropType<Record<string, unknown>>,
     },
     setup(renderProps) {
-      const renderButton = (rootAttrs?: Record<string, unknown>) =>
-        h(
-          UploadButton,
-          { ...uploadButtonProps.value, ...rootAttrs },
-          contextSlots.value['upload-button']
+      const renderButton = (rootAttrs?: Record<string, unknown>) => (
+        <UploadButton {...uploadButtonProps.value} {...rootAttrs}>
+          {contextSlots.value['upload-button']
             ? { default: contextSlots.value['upload-button'] }
-            : undefined,
-        );
+            : undefined}
+        </UploadButton>
+      );
 
       return () => {
         if (props.tip && props.listType !== 'picture-card' && !props.draggable) {
-          return h('span', renderProps.rootAttrs, [
-            renderButton(),
-            h('div', { class: `${prefixCls}-tip` }, props.tip),
-          ]);
+          return (
+            <span {...renderProps.rootAttrs}>
+              {renderButton()}
+              <div class={`${prefixCls}-tip`}>{props.tip}</div>
+            </span>
+          );
         }
         return renderButton(renderProps.rootAttrs);
       };

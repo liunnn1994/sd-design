@@ -7,7 +7,10 @@ const data = [
   { id: '1', team: '设计', name: '王芳', projects: 3 },
   { id: '2', team: '设计', name: '陈雨', projects: 2 },
   { id: '3', team: '研发', name: '周敏', projects: 4 },
-  { id: 'total', team: '项目合计', name: '', projects: 9 },
+  { id: '4', team: '研发', name: '张晓', projects: 3 },
+  { id: '5', team: '测试', name: '李明', projects: 2 },
+  { id: '6', team: '测试', name: '许晴', projects: 4 },
+  { id: 'total', team: '项目合计', name: '', projects: 18 },
 ];
 const columns: TableV2Column<(typeof data)[number]>[] = [
   {

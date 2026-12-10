@@ -2787,7 +2787,7 @@ function applyMessageTypeFixes(source: string, scriptContent: string) {
 }
 
 function applyNotificationTypeFixes(source: string, scriptContent: string) {
-  let nextSource = source.replace(/this\.\$notification\./g, 'Notification.');
+  const nextSource = source.replace(/this\.\$notification\./g, 'Notification.');
   let nextContent = ensureImportSpecifiers(
     scriptContent,
     '@sdata/web-vue',
@@ -2802,17 +2802,7 @@ function applyNotificationTypeFixes(source: string, scriptContent: string) {
     /onClick:\s*\(\)\s*=>\s*closeNotification\(\)/g,
     'onClick: () => closeNotification.close()',
   );
-  nextSource = nextSource.replace(scriptContent, nextContent);
-  nextSource = nextSource.replace(
-    /footer:\s*h\(Space, null, \(\) => \[/g,
-    'footer: () => h(Space, null, () => [',
-  );
-  nextSource = nextSource.replace(/closeIcon:\s*h\(([^)]+)\)/g, 'closeIcon: () => h($1)');
-  nextSource = nextSource.replace(
-    /closeIconElement:\s*h\(([^,]+),\s*([^,]+),\s*\(\) => ([^)]+)\)/g,
-    'closeIconElement: () => h($1, $2, () => $3)',
-  );
-  return nextSource;
+  return nextSource.replace(scriptContent, nextContent);
 }
 
 function applyTypedScriptSetupFixes(source: string, relativePath: string) {

@@ -16,13 +16,11 @@
   </div>
 </template>
 
-<script setup lang="ts">
-  import { h } from 'vue';
-
+<script setup lang="tsx">
   import { Message } from '@sdata/web-vue';
   import { IconExclamationCircleFill } from '@sdata/web-vue/es/icon/index.js';
 
-  const renderIcon = () => h(IconExclamationCircleFill);
+  const renderIcon = () => <IconExclamationCircleFill />;
   const handleInfo = () => Message.info('这是一条提示消息！');
   const handleSuccess = () => Message.success('操作成功！');
   const handleWarning = () => Message.warning('请注意检查操作内容！');

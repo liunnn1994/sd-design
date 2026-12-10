@@ -2,12 +2,12 @@
   <sd-button @click="handleClick">打开对话框</sd-button>
 </template>
 
-<script setup lang="ts">
-  import { h } from 'vue';
+<script setup lang="tsx">
+  import { defineComponent } from 'vue';
 
   import { Modal, Button } from '@sdata/web-vue';
 
-  const ModalContent = {
+  const ModalContent = defineComponent({
     setup() {
       const onClick = () => {
         Modal.info({
@@ -16,18 +16,21 @@
         });
       };
 
-      return () =>
-        h('div', { class: 'info-modal-content' }, [
-          h('span', { style: 'margin-bottom: 10px;' }, '这是一条提示消息'),
-          h(Button, { size: 'mini', onClick }, '打开嵌套对话框'),
-        ]);
+      return () => (
+        <div class="info-modal-content">
+          <span style="margin-bottom: 10px;">这是一条提示消息</span>
+          <Button size="mini" onClick={onClick}>
+            {{ default: () => '打开嵌套对话框' }}
+          </Button>
+        </div>
+      );
     },
-  };
+  });
 
   const handleClick = () => {
     Modal.info({
       title: '提示标题',
-      content: () => h(ModalContent),
+      content: () => <ModalContent />,
     });
   };
 </script>

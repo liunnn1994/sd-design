@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { fileURLToPath } from 'node:url';
 
+import { vueScriptLangTransform } from '../web-vue/vite-vue-script-transform.ts';
 import { browserTargets } from './scripts/browser-targets.ts';
 import { docsSidebar } from './src/generated/docs-sidebar.ts';
 import { frameworkDocs } from './src/integrations/framework-docs.ts';
@@ -139,7 +140,7 @@ export default defineConfig({
         '@sdata/web-vue > @videojs/html/video/neutral-skin',
       ],
     },
-    plugins: [tailwindcss(), scopedReactRefresh()],
+    plugins: [tailwindcss(), scopedReactRefresh(), vueScriptLangTransform()],
   },
   integrations: [
     frameworkDocs(),

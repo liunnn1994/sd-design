@@ -1,6 +1,7 @@
 import type { Component } from 'vue';
 
 import vue from '@vitejs/plugin-vue';
+import vueJsx from '@vitejs/plugin-vue-jsx';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +24,7 @@ test('updates replaced trigger slots in production when attributes stay unchange
     logLevel: 'silent',
     plugins: [
       vue(),
+      vueJsx(),
       {
         name: 'trigger-production-test',
         resolveId: (id) => (id === entry ? entry : undefined),

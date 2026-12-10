@@ -17,8 +17,8 @@
   </Form>
 </template>
 
-<script setup lang="ts">
-  import { defineComponent, h, reactive, ref, type SetupContext } from 'vue';
+<script setup lang="tsx">
+  import { defineComponent, reactive, ref, type SetupContext } from 'vue';
 
   import { Form, FormItem, useFormItem } from '@sdata/web-vue';
 
@@ -36,7 +36,7 @@
         emit('update:modelValue', value);
         (eventHandlers as { value?: { onChange?: (ev: Event) => void } }).value?.onChange?.(ev);
       };
-      return () => h('input', { disabled: mergedDisabled.value, onInput: handleInput });
+      return () => <input disabled={mergedDisabled.value} onInput={handleInput} />;
     },
   });
 </script>

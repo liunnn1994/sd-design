@@ -3,7 +3,8 @@ import { defineConfig } from 'cypress';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { transformWithOxc } from 'vite';
+
+import { vueScriptLangTransform } from './vite-vue-script-transform.ts';
 
 const require = createRequire(import.meta.url);
 const toPosix = (value: string) => value.replaceAll('\\', '/');
@@ -43,37 +44,6 @@ const resolveAlias = [
     replacement: `${toPosix(path.resolve(componentsRoot, 'locale/lang'))}/$1`,
   },
 ];
-
-// Vite 8's oxc transformer determines a file's language from its on-disk
-// extension and ignores the `lang.*` query, so it parses Vue's virtual
-// `*.vue?vue&type=script...lang.tsx` script blocks as plain JavaScript and
-// errors on `import type` / `as` assertions. This pre-transform strips TS via
-// oxc (with the correct language from the `lang` query) before Vite's transform runs.
-// Compile JSX in TSX blocks with Vue's runtime before Vite parses the virtual module as JavaScript.
-function vueScriptLangTransform() {
-  return {
-    name: 'sd:vue-script-lang-transform',
-    enforce: 'pre' as const,
-    async transform(code: string, id: string) {
-      if (!id.includes('?vue&type=script')) {
-        return null;
-      }
-
-      const match = id.match(/[?&]lang\.(ts|tsx|js|jsx)(?:&|$)/);
-      if (!match) {
-        return null;
-      }
-
-      const result = await transformWithOxc(code, id, {
-        lang: match[1] as 'ts' | 'tsx' | 'js' | 'jsx',
-        jsx: { runtime: 'automatic', importSource: 'vue' },
-        target: 'esnext',
-      });
-
-      return { code: result.code, map: result.map };
-    },
-  };
-}
 
 export default defineConfig({
   // Real browser (Chromium via Electron by default). No virtual/jsdom env.
@@ -120,7 +90,7 @@ export default defineConfig({
           __VUE_OPTIONS_API__: 'true',
           __VUE_PROD_DEVTOOLS__: 'false',
         },
-        // Vue TSX script blocks are handled above; standalone TSX belongs to React docs.
+        oxc: { jsx: { runtime: 'automatic', importSource: 'vue' } },
         plugins: [vueScriptLangTransform(), vue()],
         server: {
           fs: { allow: [toPosix(root), toPosix(docsRoot)] },

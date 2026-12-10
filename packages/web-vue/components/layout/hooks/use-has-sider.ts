@@ -9,11 +9,11 @@ const SIDER_COMPONENT_NAME = 'LayoutSider';
 /**
  * @zh 归一化 vnode 的 children 为 vnode 列表，供静态扫描递归：
  *     - 数组：直接返回；
- *     - 函数：h() 风格的单插槽函数，调用后返回列表；
+ *     - 函数：调用单个插槽函数，获取其子节点列表；
  *     - 对象：编译模板的 slots 对象（调用 default 插槽），否则视为单个 vnode。
  * @en Normalize a vnode children into a vnode list for static scanning:
  *     - array: returned as is;
- *     - function: single slot function (h() style), invoked;
+ *     - function: invoke the single slot to get its child nodes;
  *     - object: compiled-template slots object (default slot invoked), otherwise treated as a single vnode.
  */
 function normalizeChildren(vnode: VNode): VNode[] | undefined {

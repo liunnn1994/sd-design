@@ -10,7 +10,10 @@ export function getTableV2FilterDraft<T extends RowData>(column: TableV2ColumnIn
 }
 
 export function usesTableV2Facets<T extends RowData>(column: TableV2ColumnInstance<T>) {
-  return column.columnDef.filterFn === tableV2Filter;
+  return (
+    column.columnDef.meta?.filterOptions !== undefined ||
+    column.columnDef.filterFn === tableV2Filter
+  );
 }
 
 export function getTableV2FilterOptions<T extends RowData>(
@@ -19,6 +22,11 @@ export function getTableV2FilterOptions<T extends RowData>(
   emptyLabel: string,
 ) {
   const query = search.trim().toLowerCase();
+  const configured = column.columnDef.meta?.filterOptions;
+  if (configured)
+    return configured
+      .map((option, id) => ({ ...option, id }))
+      .filter(({ label }) => label.toLowerCase().includes(query));
   const values = new Set([
     ...column.getFacetedUniqueValues().keys(),
     ...getTableV2FilterDraft(column),

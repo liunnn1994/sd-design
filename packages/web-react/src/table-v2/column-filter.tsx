@@ -20,6 +20,7 @@ import IconFilter from '../icon/icon-filter.js';
 import IconSearch from '../icon/icon-search.js';
 import { Input } from '../input/index.js';
 import { useI18n } from '../locale/index.js';
+import { Radio, RadioGroup } from '../radio/index.js';
 import { Trigger } from '../trigger/index.js';
 
 function FilterPanel<T extends RowData>({
@@ -34,6 +35,7 @@ function FilterPanel<T extends RowData>({
   inputRef: Ref<InputInstance>;
 }) {
   const { t } = useI18n();
+  const multiple = column.columnDef.meta?.filterMultiple ?? true;
   const facets = usesTableV2Facets(column);
   const [search, setSearch] = useState(() => (facets ? '' : String(column.getFilterValue() ?? '')));
   const [draft, setDraft] = useState<unknown[]>(() => getTableV2FilterDraft(column));
@@ -70,34 +72,55 @@ function FilterPanel<T extends RowData>({
       </div>
       {facets && (
         <>
-          <div className={`${prefix}-v2-filter-all`}>
-            <Checkbox
-              uninjectGroupContext
-              disabled={!values.length}
-              modelValue={tally > 0 && tally === values.length}
-              indeterminate={tally > 0 && tally < values.length}
-              onChange={(value) => update(values, value === true)}
+          {multiple && (
+            <div className={`${prefix}-v2-filter-all`}>
+              <Checkbox
+                uninjectGroupContext
+                disabled={!values.length}
+                modelValue={tally > 0 && tally === values.length}
+                indeterminate={tally > 0 && tally < values.length}
+                onChange={(value) => update(values, value === true)}
+              >
+                {t('table.filterSelectAll')}
+              </Checkbox>
+            </div>
+          )}
+          {!multiple && options.length > 0 ? (
+            <RadioGroup
+              aria-label={`Filter ${getTableV2HeaderText(column)}`}
+              direction="vertical"
+              className={`${prefix}-v2-filter-options`}
+              value={options.find((option) => draft.includes(option.value))?.id ?? -1}
+              onChange={(id) => {
+                const choice = options.find((option) => option.id === id);
+                if (choice) setDraft([choice.value]);
+              }}
             >
-              {t('table.filterSelectAll')}
-            </Checkbox>
-          </div>
-          <ul className={`${prefix}-v2-filter-options`}>
-            {options.length ? (
-              options.map(({ id, value, label }) => (
-                <li key={id}>
-                  <Checkbox
-                    uninjectGroupContext
-                    modelValue={draft.includes(value)}
-                    onChange={(checked) => update([value], checked === true)}
-                  >
-                    <PerformantEllipsis>{label}</PerformantEllipsis>
-                  </Checkbox>
-                </li>
-              ))
-            ) : (
-              <li className={`${prefix}-v2-filter-empty`}>{t('table.filterNoMatches')}</li>
-            )}
-          </ul>
+              {options.map(({ id, label }) => (
+                <Radio key={id} value={id}>
+                  <PerformantEllipsis>{label}</PerformantEllipsis>
+                </Radio>
+              ))}
+            </RadioGroup>
+          ) : (
+            <ul className={`${prefix}-v2-filter-options`}>
+              {options.length ? (
+                options.map(({ id, value, label }) => (
+                  <li key={id}>
+                    <Checkbox
+                      uninjectGroupContext
+                      modelValue={draft.includes(value)}
+                      onChange={(checked) => update([value], checked === true)}
+                    >
+                      <PerformantEllipsis>{label}</PerformantEllipsis>
+                    </Checkbox>
+                  </li>
+                ))
+              ) : (
+                <li className={`${prefix}-v2-filter-empty`}>{t('table.filterNoMatches')}</li>
+              )}
+            </ul>
+          )}
         </>
       )}
       <div className={`${prefix}-v2-filter-actions`}>
@@ -124,9 +147,11 @@ export function TableV2ColumnFilter<T extends RowData>({
   column,
   prefix,
   renderFilter,
+  renderFilterIcon,
 }: {
   column: TableV2ColumnInstance<T>;
   prefix: string;
+  renderFilterIcon?: ((column: TableV2ColumnInstance<T>) => ReactNode) | undefined;
   renderFilter?: ((column: TableV2ColumnInstance<T>) => ReactNode) | undefined;
 }) {
   const [open, setOpen] = useState(false);
@@ -180,7 +205,7 @@ export function TableV2ColumnFilter<T extends RowData>({
           .filter(Boolean)
           .join(' ')}
       >
-        <IconFilter aria-hidden="true" />
+        {renderFilterIcon ? renderFilterIcon(column) : <IconFilter aria-hidden="true" />}
       </button>
     </Trigger>
   );

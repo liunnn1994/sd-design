@@ -1,6 +1,7 @@
 import { createSSRApp, h } from 'vue';
 
 import vue from '@vitejs/plugin-vue';
+import vueJsx from '@vitejs/plugin-vue-jsx';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -20,7 +21,7 @@ test('Calendar does not start a realtime ticker during server rendering', async 
     await build({
       configFile: false,
       logLevel: 'silent',
-      plugins: [vue()],
+      plugins: [vue(), vueJsx()],
       build: {
         ssr: component,
         outDir: output,

@@ -1,17 +1,36 @@
 /** @jsxImportSource react */
 import type { TableV2Column } from '@sdata/web-react';
 
-import { Button, NumberFlow, TableV2 } from '@sdata/web-react';
+import { Tag, Button, NumberFlow, TableV2 } from '@sdata/web-react';
 import { useState } from 'react';
 
 const initialRows = [
   { id: 'a', name: '王芳', team: '设计', projects: 3 },
   { id: 'b', name: '张晓', team: '研发', projects: 1 },
   { id: 'c', name: '李明', team: '研发', projects: 5 },
+  { id: 'd', name: '陈雨', team: '设计', projects: 2 },
+  { id: 'e', name: '周敏', team: '测试', projects: 3 },
+  { id: 'f', name: '赵宁', team: '测试', projects: 2 },
+  { id: 'g', name: '许晴', team: '设计', projects: 4 },
 ];
 type Row = (typeof initialRows)[number];
+const teamColors: Record<string, string> = { 设计: 'purple', 研发: 'blue', 测试: 'cyan' };
 const columns: TableV2Column<Row>[] = [
-  { accessorKey: 'team', header: '团队', enableGrouping: true },
+  {
+    accessorKey: 'team',
+    header: '团队',
+    enableGrouping: true,
+    cell: ({ getValue }) => (
+      <Tag
+        size="small"
+        ellipsis={false}
+        style={{ color: 'var(--sd-color-text-1)' }}
+        color={teamColors[String(getValue())]}
+      >
+        {String(getValue())}
+      </Tag>
+    ),
+  },
   { accessorKey: 'name', header: '成员', aggregationFn: 'count' },
   {
     accessorKey: 'projects',
@@ -36,6 +55,7 @@ export default function Example() {
       columns={columns}
       options={options}
       pagination={false}
+      rowSelection
       renderToolbar={(table) => (
         <>
           <Button size="small" onClick={() => table.getColumn('team')?.toggleGrouping()}>

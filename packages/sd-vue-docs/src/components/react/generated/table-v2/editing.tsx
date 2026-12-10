@@ -16,6 +16,10 @@ import { useId, useMemo, useState } from 'react';
 const initialRows = [
   { id: 'A', name: '文档维护', enabled: true, quota: 12 },
   { id: 'B', name: '工单处理', enabled: false, quota: 8 },
+  { id: 'C', name: '缺陷复查', enabled: true, quota: 6 },
+  { id: 'D', name: '版本验收', enabled: true, quota: 16 },
+  { id: 'E', name: '用户回访', enabled: false, quota: 4 },
+  { id: 'F', name: '数据巡检', enabled: true, quota: 10 },
 ];
 type Row = (typeof initialRows)[number];
 
