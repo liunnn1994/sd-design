@@ -129,7 +129,7 @@ describe('Previously omitted i18n messages', () => {
   it('localizes CRUD actions, modal titles, and the open delete confirmation', () => {
     const locale = mountLocalized(() =>
       h(BasicCrudTable, {
-        columns: [{ title: 'Name', dataIndex: 'name' }],
+        columns: [{ header: 'Name', accessorKey: 'name' }],
         fetchTableApi: async () => ({ data: [{ id: 1, name: 'Alice' }], total: 1 }),
         deleteNameKey: 'name',
       }),
