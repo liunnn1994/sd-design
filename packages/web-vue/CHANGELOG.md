@@ -1,3 +1,19 @@
+# [9.0.0](https://github.com/liunnn1994/sd-design/compare/web-vue-v8.2.4...web-vue-v9.0.0) (2026-12-10)
+
+
+* feat(table)!: 以新版表格替换旧版 Table ([bc9afcd](https://github.com/liunnn1994/sd-design/commit/bc9afcd6e52632a6dbbe1f85089bbbe72c6519e8))
+
+
+### Features
+
+* 🆕 新增 tablev2 ([71597a7](https://github.com/liunnn1994/sd-design/commit/71597a768cbee3de99c6054be83fdeff169a7aa3))
+* 迁移所有 table 组件的功能到 tablev2 ([663751f](https://github.com/liunnn1994/sd-design/commit/663751f10dd233308198e48e331af3303985effa))
+
+
+### BREAKING CHANGES
+
+* Vue 与 React 的 Table 改用 TanStack 列定义与 options 状态。移除 TableV2 名称、旧版列组件和对应深入口，BasicCrudTable 同步采用新版列定义。
+
 ## [8.2.4](https://github.com/liunnn1994/sd-design/compare/web-vue-v8.2.3...web-vue-v8.2.4) (2026-12-05)
 
 
