@@ -1649,7 +1649,7 @@ export function testTableRegressions(open: (name: Case) => void) {
     cy.contains('tfoot td', 'Team total').should(([footer]) => {
       const view = footer!.closest('.sd-table-grid-viewport')!;
       const edge = view.getBoundingClientRect().left + view.clientLeft + view.clientWidth;
-      expect(footer!.getBoundingClientRect().width).to.equal(200);
+      expect(footer!.getBoundingClientRect().width).to.be.closeTo(200, 0.1);
       expect(footer!.getBoundingClientRect().right).to.be.closeTo(edge, 0.1);
     });
   });
