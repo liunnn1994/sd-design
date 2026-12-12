@@ -4,10 +4,10 @@ import {
   checkTableScrollTarget,
   checkTableVariableRows,
 } from '../../../web-core/tests/browser/table-details';
-import { testTableRegressions } from '../../../web-core/tests/browser/table-regressions';
+import { testTableTreeAndSelection } from '../../../web-core/tests/browser/table-regressions';
 
 describe('React Table regressions', () => {
-  testTableRegressions((name) => {
+  testTableTreeAndSelection((name) => {
     cy.viewport(1000, 680);
     cy.visit(`/table.html?regression=${name}`);
   });

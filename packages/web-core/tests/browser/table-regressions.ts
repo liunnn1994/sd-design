@@ -630,9 +630,11 @@ export function getTableRegressionFixture(name: Case): Fixture {
 }
 
 export function testTableRegressions(open: (name: Case) => void) {
-  const view = '.sd-table-grid-viewport';
-  const indexed = 'tbody tr[aria-rowindex]';
-  const row = (index: number) => `tbody tr[aria-rowindex="${index}"]`;
+  testTableTreeAndSelection(open);
+  testTableLayout(open);
+}
+
+export function testTableTreeAndSelection(open: (name: Case) => void) {
   const checkbox = (id: number) => `[data-table-row="${id}"] input[type=checkbox]`;
   const parentToggle = '[data-table-row="1"] button[aria-expanded]';
   const loads = 'output[aria-label="Load requests"]';
@@ -1155,7 +1157,12 @@ export function testTableRegressions(open: (name: Case) => void) {
     cy.get(state).should('have.text', '1,2,3');
     cy.get(model).should('have.text', '1,2,3');
   });
+}
 
+export function testTableLayout(open: (name: Case) => void) {
+  const view = '.sd-table-grid-viewport';
+  const indexed = 'tbody tr[aria-rowindex]';
+  const row = (index: number) => `tbody tr[aria-rowindex="${index}"]`;
   const outerBody = 'table[aria-label="Outer table"] > tbody[data-table-section="center"]';
   const outerTarget = `${outerBody} > tr[data-table-row="21"]`;
 
