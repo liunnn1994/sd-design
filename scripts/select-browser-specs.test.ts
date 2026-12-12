@@ -152,7 +152,7 @@ test('React fixture dependencies select connected specs and deleted sources fall
     [...graph.docsPreviewSpecs].sort(),
     docsE2eSpecs.map((spec) => reactRoot + spec).sort(),
   );
-  for (const [entry, component] of [
+  for (const [entry, ...components] of [
     ['hover-intent-main', 'hover-intent'],
     ['dropdown-fixture', 'dropdown'],
     ['drawer-fixture', 'drawer'],
@@ -178,7 +178,7 @@ test('React fixture dependencies select connected specs and deleted sources fall
     ['cascader-panel-main', 'cascader-panel'],
     ['select-fixture', 'select'],
     ['select-option-tooltip-main', 'select-option-tooltip'],
-    ['table-main', 'table'],
+    ['table-main', 'table-layout', 'table'],
     ['tabs-fixture', 'tabs'],
     ['tag-main', 'tag'],
     ['timeline-fixture', 'timeline'],
@@ -228,7 +228,10 @@ test('React fixture dependencies select connected specs and deleted sources fall
       [reactRoot + `tests/browser/${entry}.tsx`, 'packages/web-core/tests/trigger.test.ts'],
       root,
     );
-    assert.deepEqual(fixture.specs, [reactRoot + `tests/browser/${component}.cy.ts`]);
+    assert.deepEqual(
+      fixture.specs,
+      components.map((component) => reactRoot + `tests/browser/${component}.cy.ts`),
+    );
   }
   for (const entry of ['clamp-fixture', 'line-fixture']) {
     assert.deepEqual(
