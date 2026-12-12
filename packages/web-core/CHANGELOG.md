@@ -1,3 +1,10 @@
+# [9.1.0](https://github.com/liunnn1994/sd-design/compare/web-core-v9.0.0...web-core-v9.1.0) (2026-12-12)
+
+
+### Features
+
+* **sweep:** 新增 Vue 和 React 扫光过渡组件并接入文档站主题切换 ([a60a3e8](https://github.com/liunnn1994/sd-design/commit/a60a3e88e54d348b4169d3054b4bed5c0bfbfbcd))
+
 # [9.0.0](https://github.com/liunnn1994/sd-design/compare/web-core-v8.2.4...web-core-v9.0.0) (2026-12-10)
 
 
