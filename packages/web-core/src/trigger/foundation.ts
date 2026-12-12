@@ -145,7 +145,12 @@ export function createTriggerFoundation(adapter: TriggerAdapter) {
     changeVisible(false);
   }
   function keydown(event: KeyboardEvent) {
-    if (adapter.options.escToClose && adapter.visible && event.key === KEYBOARD_KEY.ESC)
+    if (
+      !event.defaultPrevented &&
+      adapter.options.escToClose &&
+      adapter.visible &&
+      event.key === KEYBOARD_KEY.ESC
+    )
       changeVisible(false);
   }
   function popupMouseDown(event: Event) {

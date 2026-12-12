@@ -18,8 +18,11 @@ export default defineConfig({
           browser.name !== 'electron' &&
           browser.isHeadless
         ) {
-          // Match the desktop hover capability used by Vue's Linux headless runs.
-          launchOptions.args.push('--blink-settings=primaryHoverType=2,availableHoverTypes=2');
+          // Match Vue's Linux headless hover and WebGL capabilities.
+          launchOptions.args.push(
+            '--blink-settings=primaryHoverType=2,availableHoverTypes=2',
+            '--enable-unsafe-swiftshader',
+          );
         }
         return launchOptions;
       });

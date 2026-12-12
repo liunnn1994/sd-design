@@ -118,6 +118,7 @@
       error?: boolean;
       loading?: boolean;
       opened?: boolean;
+      keepFocusOnClose?: boolean;
       size?: Size | undefined;
       bordered?: boolean;
       multiple?: boolean;
@@ -236,7 +237,12 @@
     },
   });
 
-  watch(() => props.opened, syncOpened);
+  watch(
+    () => props.opened,
+    (opened) => {
+      if (!props.keepFocusOnClose) syncOpened(opened);
+    },
+  );
 
   defineExpose({ inputRef, focus, blur });
 </script>

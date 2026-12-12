@@ -263,6 +263,8 @@ test('outside context gates child containment and escape closes even while disab
   s.state.inner = true;
   s.options.disabled = true;
   s.options.escToClose = true;
+  s.foundation.keydown({ key: 'Escape', defaultPrevented: true } as KeyboardEvent);
+  assert.equal(s.state.inner, true);
   s.foundation.keydown({ key: 'Escape' } as KeyboardEvent);
   assert.equal(s.state.inner, false);
 });

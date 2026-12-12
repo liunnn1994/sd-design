@@ -9,7 +9,7 @@ export interface SelectNavigationAdapter<E extends { preventDefault: () => void 
   setActiveKey: (key: string | undefined) => void;
   scrollIntoView: (key: string) => void;
   select: (key: string, event: E) => void;
-  setPopupVisible: (visible: boolean) => void;
+  setPopupVisible: (visible: boolean, reason?: 'escape') => void;
   afterRender: (task: () => void) => void;
 }
 
@@ -55,7 +55,7 @@ export function createSelectNavigation<E extends { preventDefault: () => void }>
       }
     } else if (key === 'Escape') {
       if (adapter.getPopupVisible()) {
-        adapter.setPopupVisible(false);
+        adapter.setPopupVisible(false, 'escape');
         event.preventDefault();
       }
     } else if ((key === 'ArrowDown' || key === 'ArrowUp') && adapter.getPopupVisible()) {

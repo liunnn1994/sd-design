@@ -30,6 +30,32 @@ export type { AvatarInstance, AvatarGroupInstance } from './avatar';
 export { default as BackTop } from './back-top';
 export type { BackTopInstance } from './back-top';
 export { default as BorderBeam } from './border-beam';
+export {
+  default as Sweep,
+  SWEEP,
+  SWEEP_CSS,
+  pullPage,
+  runSweep,
+  sweepFrom,
+  sweepPage,
+  sweepThemeTune,
+  warmSweep,
+} from './sweep';
+export type {
+  SweepChange,
+  SweepColors,
+  SweepFrom,
+  SweepLook,
+  RunSweepOptions,
+  SweepWave,
+  SweepDirection,
+  SweepInstance,
+  SweepOptions,
+  SweepPlaybackOptions,
+  SweepProps,
+  SweepRun,
+  SweepTuning,
+} from './sweep';
 export { default as SkeletonReveal } from './skeleton-reveal';
 export type {
   SkeletonRevealInstance,

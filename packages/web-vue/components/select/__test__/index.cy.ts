@@ -1,4 +1,4 @@
-import { h } from 'vue';
+import { h, nextTick } from 'vue';
 
 import { moveMouseAway } from '../../../../web-core/tests/browser/hover-intent';
 import Form, { FormItem } from '../../form';
@@ -197,6 +197,79 @@ describe('Select', () => {
     cy.get('.sd-select-dropdown [data-overlayscrollbars-viewport]').should(($viewport) => {
       expect($viewport.scrollTop()).to.be.greaterThan(0);
     });
+  });
+
+  it('keeps focus on the combobox when Escape dismisses the list', () => {
+    cy.mount(Select, { props: { options: ['Beijing', 'Shanghai'] } });
+    cy.get('input[role="combobox"]').focus();
+    cy.press(Cypress.Keyboard.Keys.ENTER);
+    cy.get('input').should('have.attr', 'aria-expanded', 'true');
+    cy.get('input').should('have.attr', 'aria-activedescendant');
+    cy.press(Cypress.Keyboard.Keys.ESC);
+    cy.get('input').should('be.focused').and('have.attr', 'aria-expanded', 'false');
+    cy.get('input').should('not.have.attr', 'aria-activedescendant');
+  });
+
+  for (const acceptance of ['sync', 'async', 'nextTick']) {
+    it(`keeps focus when a controlled parent accepts Escape via ${acceptance}`, () => {
+      cy.mount({
+        components: { Select },
+        data: () => ({ visible: true }),
+        methods: {
+          async change(visible: boolean, accept?: () => void) {
+            if (acceptance !== 'sync') {
+              await new Promise((resolve) => setTimeout(resolve, 100));
+              accept?.();
+              if (acceptance === 'nextTick') await nextTick();
+            }
+            this.visible = visible;
+          },
+        },
+        template: `<Select :options="['Beijing']" :popup-visible="visible" @popup-visible-change="change" />`,
+      });
+      cy.get('input').focus();
+      cy.press(Cypress.Keyboard.Keys.ESC);
+      cy.get('input').should('have.attr', 'aria-expanded', 'false');
+      cy.get('input').should('be.focused');
+    });
+  }
+
+  for (const timing of ['before', 'after']) {
+    it(`keeps focus when the first request is accepted ${timing} a second Escape`, () => {
+      const change = cy.stub();
+      if (timing === 'before') {
+        change.onFirstCall().callsFake((_visible: boolean, accept: () => void) => accept());
+      }
+      cy.mount(Select, {
+        props: { options: ['Beijing'], popupVisible: true, onPopupVisibleChange: change },
+      });
+      cy.get('input').focus();
+      cy.press(Cypress.Keyboard.Keys.ESC);
+      cy.wrap(change).should('have.been.calledOnce');
+      cy.press(Cypress.Keyboard.Keys.ESC);
+      cy.wrap(change).should('have.been.calledTwice');
+      cy.get('input').should('have.attr', 'aria-expanded', 'true');
+      if (timing === 'after') {
+        cy.then(() => {
+          const accept = change.firstCall.args[1];
+          expect(change.secondCall.args[1]).to.equal(accept);
+          accept();
+        });
+      }
+      cy.get('@vue').then(({ wrapper }) => cy.wrap(wrapper.setProps({ popupVisible: false })));
+      cy.get('input').should('have.attr', 'aria-expanded', 'false');
+      cy.get('input').should('be.focused');
+    });
+  }
+
+  it('blurs on a parent close after an ignored Escape request', () => {
+    cy.mount(Select, { props: { options: ['Beijing'], popupVisible: true } });
+    cy.get('input').as('controlledInput', { type: 'static' }).focus();
+    cy.press(Cypress.Keyboard.Keys.ESC);
+    cy.get('@controlledInput').should('be.focused').and('have.attr', 'aria-expanded', 'true');
+    cy.get('@vue').then(({ wrapper }) => cy.wrap(wrapper.setProps({ popupVisible: false })));
+    cy.get('@controlledInput').should('not.be.focused').and('have.attr', 'aria-expanded', 'false');
+    cy.get('@controlledInput').should('not.have.attr', 'aria-activedescendant');
   });
 
   it('supports mouse selection', () => {

@@ -54,6 +54,7 @@ test('legacy Vue Sass paths retain the shared CSS', async () => {
     'table/style/index.scss',
     'style/index.scss',
     'skeleton-reveal/style/index.scss',
+    'sweep/style/index.scss',
     'liquid-glass-logo/style/index.scss',
   ]) {
     const oldPath = path.join(componentsRoot, entry);

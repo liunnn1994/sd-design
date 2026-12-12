@@ -1,5 +1,7 @@
 <script setup lang="ts">
-  import { computed, ref } from 'vue';
+  import { computed, ref, useTemplateRef } from 'vue';
+
+  import { runSweep, Sweep as SdSweep, sweepThemeTune, type SweepInstance } from '@sdata/web-vue';
 
   import { frameworkHref, type DocsFramework } from '../../utils/framework-navigation';
   import ReactThemePreview from '../theme/ReactThemePreview.vue';
@@ -13,6 +15,26 @@
   import ThemePreviewPanel from '../theme/ThemePreviewPanel.vue';
 
   const activeThemeKey = ref(themePresets[0].key);
+  const sweep = useTemplateRef<SweepInstance>('sweep');
+  let selectedThemeKey = activeThemeKey.value;
+  let pending: Promise<void> | undefined;
+
+  async function selectPreset(key: string, event: MouseEvent) {
+    selectedThemeKey = key;
+    if (key === activeThemeKey.value) {
+      if (pending) await runSweep(() => {}, { duration: 0 });
+      return;
+    }
+    const selection = sweep.value!.run(event.currentTarget as Element, {
+      tune: sweepThemeTune(getThemePreset(key).mode ?? 'light'),
+    });
+    pending = selection;
+    try {
+      await selection;
+    } finally {
+      if (pending === selection) pending = undefined;
+    }
+  }
 
   const activeTheme = computed(() => {
     return getThemePreset(activeThemeKey.value);
@@ -35,7 +57,12 @@
 </script>
 
 <template>
-  <div class="theme-preview">
+  <sd-sweep
+    ref="sweep"
+    @change="activeThemeKey = selectedThemeKey"
+    class="theme-preview"
+    from="left"
+  >
     <aside class="theme-preview__aside">
       <button
         v-for="themeOption in themePresets"
@@ -43,7 +70,8 @@
         type="button"
         class="theme-preview__option"
         :class="{ 'is-active': themeOption.key === activeThemeKey }"
-        @click="activeThemeKey = themeOption.key"
+        :aria-pressed="themeOption.key === activeThemeKey"
+        @click="selectPreset(themeOption.key, $event)"
       >
         <strong>{{ themeOption.name }}</strong>
         <span>{{ themeOption.summary }}</span>
@@ -84,7 +112,7 @@
         />
       </div>
     </sd-config-provider>
-  </div>
+  </sd-sweep>
 </template>
 
 <style lang="scss" src="./HomeThemePreview.scss"></style>

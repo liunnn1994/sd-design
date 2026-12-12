@@ -34,6 +34,7 @@ export interface SelectViewProps extends Omit<
   value: SelectViewValue[];
   loading?: boolean;
   opened?: boolean;
+  keepFocusOnClose?: boolean;
   bordered?: boolean | undefined;
   multiple?: boolean;
   allowClear?: boolean | undefined;
@@ -54,6 +55,7 @@ export function SelectView(props: SelectViewProps) {
     value,
     loading = false,
     opened = false,
+    keepFocusOnClose = false,
     bordered = true,
     multiple = false,
     allowClear = false,
@@ -94,9 +96,9 @@ export function SelectView(props: SelectViewProps) {
   useLayoutEffect(() => {
     if (previousOpened.current !== opened) {
       previousOpened.current = opened;
-      focus.syncOpened(opened);
+      if (!keepFocusOnClose) focus.syncOpened(opened);
     }
-  }, [opened, focus]);
+  }, [opened, focus, keepFocusOnClose]);
   useImperativeHandle(
     ref,
     () => ({

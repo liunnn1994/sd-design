@@ -176,7 +176,7 @@ description: 当用户需要从一组同类数据中选择一个或多个时，�
 | --- | --- | --- | :-- |
 | change | 值发生改变时触发 | value: `string \| number \| boolean \| Record<string, unknown> \| (string \| number \| boolean \| Record<string, unknown>)[] \| null` |  |
 | input-value-change | 输入框的值发生改变时触发 | inputValue: `string` |  |
-| popup-visible-change | 下拉框的显示状态改变时触发 | visible: `boolean` |  |
+| popup-visible-change | 请求切换下拉框的显示状态。受控模式下按 Escape 关闭时，同步关闭会保留焦点。异步确认后，在设置可见性为 `false` 前调用 `accept?.()` 即可保留焦点。 | visible: `boolean`<br />accept?: `() => void` |  |
 | clear | 点击清除按钮时触发 | - |  |
 | remove | 点击标签的删除按钮时触发 | removed: `string \| number \| boolean \| Record<string, unknown> \| undefined` |  |
 | search | 用户搜索时触发 | inputValue: `string` |  |

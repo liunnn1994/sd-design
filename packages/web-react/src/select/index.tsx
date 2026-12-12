@@ -30,6 +30,7 @@ import {
   getValueString,
 } from '@sdata/web-core/select/options';
 import { getValueObjects } from '@sdata/web-core/select/values';
+import { createSelectEscapeFocus, type SelectEscapeFocus } from '@sdata/web-core/select/view-focus';
 import { resolveDropdownVirtualListProps } from '@sdata/web-core/select/virtual-dropdown';
 import {
   createCompatTriggerFoundation,
@@ -117,8 +118,8 @@ export interface SelectProps extends Omit<
   onChange?: (value: SelectModelValue) => void;
   onInputValueChange?: (value: string) => void;
   onInputChange?: (value: string) => void;
-  onPopupVisibleChange?: (visible: boolean) => void;
-  onShowChange?: (visible: boolean) => void;
+  onPopupVisibleChange?: (visible: boolean, accept?: () => void) => void;
+  onShowChange?: (visible: boolean, accept?: () => void) => void;
   onClear?: (event: Event) => void;
   onRemove?: (value: SelectOptionValue | undefined) => void;
   onSearch?: (value: string) => void;
@@ -274,6 +275,8 @@ export function Select(props: SelectProps) {
     enabled: live.current.enabled,
   };
   const refresh = () => redraw((version) => version + 1);
+  const [escapeState, setEscapeState] = useState<SelectEscapeFocus>();
+  const [escapeFocus] = useState(() => createSelectEscapeFocus(setEscapeState));
   const [popup] = useState(() =>
     createCompatTriggerFoundation(
       {
@@ -301,17 +304,25 @@ export function Select(props: SelectProps) {
         },
       },
       (event, next) => {
-        if (event === 'update:popupVisible') live.current.props.onPopupVisibleChange?.(next);
-        if (event === 'update:show') live.current.props.onShowChange?.(next);
+        const { onPopupVisibleChange, onShowChange } = live.current.props;
+        if (event !== 'update:popupVisible' && event !== 'update:show') return;
+        const notify = event === 'update:popupVisible' ? onPopupVisibleChange : onShowChange;
+        if (escapeFocus.accept) notify?.(next, escapeFocus.accept);
+        else notify?.(next);
       },
     ),
   );
-  const requestVisible = (next: boolean) => {
+  useLayoutEffect(() => {
+    if (escapeState === 'requested') setEscapeState(undefined);
+  }, [escapeState]);
+  const requestVisible = (next: boolean, reason?: 'escape') => {
     if (live.current.form.mergedDisabled) return;
     if (next && live.current.props.readonly) {
       live.current.tip.show();
       return;
     }
+    const { popupVisible, show } = live.current.props;
+    escapeFocus.request(reason, popupVisible !== undefined || show !== undefined);
     popup.handlePopupVisibleChange(next);
   };
   const [foundation] = useState(() =>
@@ -445,10 +456,13 @@ export function Select(props: SelectProps) {
   const previousVisible = useRef(visible);
   useLayoutEffect(() => {
     popup.syncLocal(visible);
-    if (previousVisible.current !== visible) foundation.popupChanged(visible);
+    if (previousVisible.current !== visible) {
+      escapeFocus.reset();
+      foundation.popupChanged(visible);
+    }
     previousVisible.current = visible;
     if (visible) navigation.opened();
-  }, [visible, foundation, navigation, popup]);
+  }, [visible, foundation, navigation, popup, escapeFocus]);
   useLayoutEffect(() => () => clearTimeout(timer.current), []);
   useImperativeHandle(
     ref,
@@ -546,6 +560,7 @@ export function Select(props: SelectProps) {
       </Tag>
     );
   };
+  const hasVisibleListbox = visible && !loading && validInfos.length > 0;
   const listboxAttrs = {
     'id': virtualProps?.listAttrs?.id || `${prefix}-listbox-${uid}`,
     'aria-multiselectable': multiple || undefined,
@@ -645,6 +660,7 @@ export function Select(props: SelectProps) {
                 allowCreate={allowCreate}
                 allowSearch={!!mergedSearch}
                 opened={visible}
+                keepFocusOnClose={escapeState !== undefined}
                 maxTagCount={maxTagCount}
                 fitWidth={fitWidth}
                 maxWFull={maxWFull}
@@ -653,12 +669,12 @@ export function Select(props: SelectProps) {
                 inputAttrs={{
                   'role': 'combobox',
                   'aria-expanded': visible,
-                  'aria-controls':
-                    visible && !loading && validInfos.length > 0 ? listboxAttrs.id : undefined,
+                  'aria-controls': hasVisibleListbox ? listboxAttrs.id : undefined,
                   'aria-autocomplete': mergedSearch ? 'list' : 'none',
-                  'aria-activedescendant': local.current.active
-                    ? optionId(local.current.active)
-                    : undefined,
+                  'aria-activedescendant':
+                    hasVisibleListbox && local.current.active
+                      ? optionId(local.current.active)
+                      : undefined,
                   ...inputAttrs,
                 }}
                 onInputValueChange={foundation.handleInputValueChange}

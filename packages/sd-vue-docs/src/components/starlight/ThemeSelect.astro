@@ -1,0 +1,40 @@
+---
+import StarlightThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+---
+
+<StarlightThemeSelect />
+
+<script>
+  import { runSweep, sweepThemeTune } from '@sdata/web-vue/es/sweep/index.js';
+
+  const replayed = new WeakSet<Event>();
+
+  document.addEventListener('change', (event) => {
+    const control = event.target;
+    if (replayed.has(event) || !(control instanceof HTMLSelectElement) ||
+        !control.closest('starlight-theme-select') || !customElements.get('starlight-theme-select')) return;
+
+    const preference = control.value;
+    const mode = preference === 'auto'
+      ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+      : preference;
+    if ((mode !== 'light' && mode !== 'dark') || mode === document.documentElement.dataset.theme) return;
+
+    event.stopImmediatePropagation();
+    void runSweep(() => {
+      control.value = preference;
+      // 由 Starlight 保持存储、移动端菜单和跟随系统的同步逻辑。
+      const change = new Event('change', { bubbles: true });
+      replayed.add(change);
+      control.dispatchEvent(change);
+      // 与原版一致，主题颜色在取到新画面时立即到位。
+      const observer = new ResizeObserver(() => {
+        observer.disconnect();
+        for (const animation of document.getAnimations()) {
+          if (animation instanceof CSSTransition) animation.finish();
+        }
+      });
+      observer.observe(document.documentElement);
+    }, { trigger: control, tune: sweepThemeTune(mode) });
+  }, true);
+</script>

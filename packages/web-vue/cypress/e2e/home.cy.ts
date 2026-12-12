@@ -81,8 +81,11 @@ describe('首页与线框入场', () => {
     cy.get('starlight-theme-select select:visible').select('dark');
     cy.get('html').should('have.attr', 'data-sd-theme', 'dark');
     cy.get('.home-workbench [data-state]').should('have.attr', 'data-state', 'complete');
+    cy.get('[data-sweep-band]').should('not.exist');
     cy.get('.home-hero').screenshot('home-dark', heroScreenshot);
     cy.get('starlight-theme-select select:visible').select('light');
+    cy.get('html').should('have.attr', 'data-sd-theme', 'light');
+    cy.get('[data-sweep-band]').should('not.exist');
     cy.get('.home-hero').screenshot('home-light', heroScreenshot);
     cy.viewport(390, 844);
     cy.document().should((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(390));

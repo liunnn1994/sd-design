@@ -1,0 +1,6 @@
+@use '../../style/theme/runtime.scss' as theme-runtime;
+
+$sweep-band-z-index: 2147483646;
+
+// @generated runtime tokens — pnpm theme:generate
+$sweep-band-z-index: theme-runtime.token('sweep', 'sweep-band-z-index', $sweep-band-z-index);

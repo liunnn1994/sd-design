@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { startTransition, useRef, useState } from 'react';
 
 import type { SelectInstance, SelectModelValue, SelectOption } from '../../src/select';
 
@@ -45,6 +45,36 @@ export function SelectFixture() {
   const [regions, setRegions] = useState(false);
   const [regionsOpen, setRegionsOpen] = useState(true);
   const instance = useRef<SelectInstance>(null);
+  const acceptance = new URLSearchParams(location.search).get('accept');
+  if (acceptance) {
+    return (
+      <Select
+        options={['Beijing']}
+        popupVisible={regionsOpen}
+        data-requests={events.length}
+        onPopupVisibleChange={(visible, accept) => {
+          if (acceptance === 'repeat-before' || acceptance === 'repeat-after') {
+            setEvents((previous) => [...previous, 'escape']);
+            if (!events.length) {
+              if (acceptance === 'repeat-before') accept?.();
+              setTimeout(() => {
+                if (acceptance === 'repeat-after') accept?.();
+                setRegionsOpen(visible);
+              }, 100);
+            }
+            return;
+          }
+          if (acceptance === 'sync') setRegionsOpen(visible);
+          else
+            setTimeout(() => {
+              accept?.();
+              if (acceptance === 'transition') startTransition(() => setRegionsOpen(visible));
+              else setRegionsOpen(visible);
+            }, 100);
+        }}
+      />
+    );
+  }
   const record = (event: string) => setEvents((events) => [...events, event]);
   return (
     <section data-testid="select-fixture">

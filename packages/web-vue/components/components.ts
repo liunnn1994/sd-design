@@ -16,6 +16,7 @@ declare module 'vue' {
     SdAvatarGroup: SDVue['AvatarGroup'];
     SdBackTop: SDVue['BackTop'];
     SdBorderBeam: SDVue['BorderBeam'];
+    SdSweep: SDVue['Sweep'];
     SdSkeletonReveal: SDVue['SkeletonReveal'];
     SdLiquidGlassLogo: SDVue['LiquidGlassLogo'];
     SdBloomMenu: SDVue['BloomMenu'];

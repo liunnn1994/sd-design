@@ -13397,6 +13397,17 @@
       ]
     },
     {
+      "name": "sweep",
+      "tokens": [
+        {
+          "key": "sweep-band-z-index",
+          "name": "sweep-band-z-index",
+          "value": "2147483646",
+          "dependencies": []
+        }
+      ]
+    },
+    {
       "name": "switch",
       "tokens": [
         {

@@ -1,5 +1,19 @@
 # Third-party notices
 
+## Liquid Glass Sweep
+
+The Sweep, Gather, DOM snapshot and wave renderers in `src/sweep/native` are adapted from Liquid Glass. Liquid Glass credits the original band and timing to glimm by Noman Ijaz (MIT), and the Distortion Waves model and renderer to Jakub Antalik (MIT).
+
+MIT License
+
+Copyright (c) 2026 Bilal Abdullah Gürşen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
 ## Zag rectangle utilities
 
 Hover intent uses `getElementPolygon` and `isPointInPolygon` directly from the MIT-licensed `@zag-js/rect-utils` 1.47.0 dependency (https://github.com/chakra-ui/zag/tree/main/packages/utilities/rect). The shared DOM controller connects these utilities to popup and Cascader lifecycles.

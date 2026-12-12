@@ -89,6 +89,7 @@ import Space from './space';
 import Spin from './spin';
 import Statistic, { Countdown } from './statistic';
 import Steps, { Step } from './steps';
+import Sweep from './sweep';
 import Switch from './switch';
 import Table from './table';
 import Tabs, { TabPane } from './tabs';
@@ -209,6 +210,7 @@ const components: Record<string, Plugin> = {
   BackTop,
   BorderBeam,
   SkeletonReveal,
+  Sweep,
   LiquidGlassLogo,
   BloomMenu,
   ConfigProvider,

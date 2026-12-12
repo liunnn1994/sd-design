@@ -971,6 +971,11 @@
     ]
   },
   {
+    "source": "components/sweep/index.mdx",
+    "slug": "components/sweep",
+    "demos": ["sweep/basic", "sweep/options", "sweep/slide"]
+  },
+  {
     "source": "components/switch/index.mdx",
     "slug": "components/switch",
     "demos": [

@@ -47,7 +47,7 @@ export const useSelect = ({
   optionRefs?: Ref<Record<string | number, HTMLElement>>;
   virtualListRef?: Ref<VirtualListRef>;
   onSelect: (key: string, ev: Event) => void;
-  onPopupVisibleChange: (visible: boolean) => void;
+  onPopupVisibleChange: (visible: boolean, reason?: 'escape') => void;
   enterToOpen?: boolean;
   defaultActiveFirstOption?: Ref<boolean>;
 }) => {
@@ -116,7 +116,7 @@ export const useSelect = ({
     { immediate: true },
   );
   const getNextActiveKey = navigation.getNextActiveKey;
-  const handleKeyDown = getKeyDownHandler(
+  const dispatchKey = getKeyDownHandler(
     new Map([
       [
         KEYBOARD_KEY.ENTER,
@@ -127,6 +127,11 @@ export const useSelect = ({
       [KEYBOARD_KEY.ARROW_UP, (e: Event) => navigation.keydown('ArrowUp', e)],
     ]),
   );
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key === KEYBOARD_KEY.ESC && !popupVisible.value) return;
+    dispatchKey(event);
+  };
 
   provide(
     selectInjectionKey,

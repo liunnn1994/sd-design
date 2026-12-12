@@ -170,6 +170,7 @@ export default defineConfig({
         Sidebar: './src/components/starlight/Sidebar.astro',
         Search: './src/components/starlight/Search.astro',
         MarkdownContent: './src/components/starlight/MarkdownContent.astro',
+        ThemeSelect: './src/components/starlight/ThemeSelect.astro',
       },
       customCss: [
         './src/styles/sd-vue.scss',

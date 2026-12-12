@@ -137,6 +137,10 @@
   import { createSelectFoundation } from '@sdata/web-core/select/foundation';
   import { DEFAULT_FIELD_NAMES } from '@sdata/web-core/select/options';
   import { getValueObjects, hasExtraValueChanges } from '@sdata/web-core/select/values';
+  import {
+    createSelectEscapeFocus,
+    type SelectEscapeFocus,
+  } from '@sdata/web-core/select/view-focus';
   import { createReusableTemplate } from '@vueuse/core';
 
   import type { SelectViewValue } from '../_components/select-view/interface';
@@ -397,12 +401,12 @@
      * @zh 下拉框显示状态变化时触发
      * @en Trigger when the popup visibility changes
      */
-    'popupVisibleChange': [_visible: boolean];
+    'popupVisibleChange': [_visible: boolean, accept?: () => void];
     /**
      * @zh 下拉框显示状态变化时触发
      * @en Trigger when the dropdown visibility changes
      */
-    'showChange': [_visible: boolean];
+    'showChange': [_visible: boolean, accept?: () => void];
     /**
      * @zh 点击清除按钮时触发
      * @en Trigger when the clear button is clicked
@@ -492,15 +496,30 @@
     );
   });
 
+  const escapeState = ref<SelectEscapeFocus>();
+  const escapeFocus = createSelectEscapeFocus((state) => {
+    escapeState.value = state;
+    if (state === 'requested') {
+      void nextTick(() => {
+        if (escapeState.value === 'requested') escapeState.value = undefined;
+      });
+    }
+  });
   const { computedPopupVisible, handlePopupVisibleChange: _handlePopupVisibleChange } = useTrigger({
     popupVisible,
     defaultPopupVisible,
     show,
     defaultShow,
-    emit: emit as unknown as (
-      event: 'update:popupVisible' | 'popupVisibleChange' | 'update:show' | 'showChange',
-      visible: boolean,
-    ) => void,
+    emit(event, visible) {
+      const accept = escapeFocus.accept;
+      if (event === 'update:popupVisible') emit(event, visible);
+      else if (event === 'update:show') emit(event, visible);
+      else if (event === 'popupVisibleChange') {
+        if (accept) emit(event, visible, accept);
+        else emit(event, visible);
+      } else if (accept) emit(event, visible, accept);
+      else emit(event, visible);
+    },
   });
 
   const { tipVisible, show: showReadonlyTip } = useReadonlyTip(
@@ -509,11 +528,13 @@
   );
   const readonlyTipText = useReadonlyTipText(toRef(props, 'readonly'));
 
-  const handlePopupVisibleChange = (visible: boolean) => {
+  watch(computedPopupVisible, escapeFocus.reset, { flush: 'post' });
+  const handlePopupVisibleChange = (visible: boolean, reason?: 'escape') => {
     if (visible && props.readonly && !mergedDisabled.value) {
       showReadonlyTip();
       return;
     }
+    escapeFocus.request(reason, props.popupVisible !== undefined || props.show !== undefined);
     _handlePopupVisibleChange(visible);
   };
 
@@ -765,15 +786,16 @@
 
   // combobox 语义透传到触发器 <input>：role + 开合状态 + 自动补全 + 活动选项（aria-activedescendant）
   // 让 SR 在 input 上聚焦时能朗读方向键高亮的选项（InputLabel 经 inputAttrs 落到 input）。
+  const hasVisibleListbox = computed(
+    () => computedPopupVisible.value && !props.loading && validOptionInfos.value.length > 0,
+  );
   const comboboxInputAttrs = computed<Record<string, unknown>>(() => ({
     'role': 'combobox',
     'aria-expanded': computedPopupVisible.value,
-    'aria-controls':
-      computedPopupVisible.value && !props.loading && validOptionInfos.value.length > 0
-        ? listboxAttrs.value.id
-        : undefined,
+    'aria-controls': hasVisibleListbox.value ? listboxAttrs.value.id : undefined,
     'aria-autocomplete': mergedAllowSearch.value ? 'list' : 'none',
-    'aria-activedescendant': activeKey.value ? optionId(activeKey.value) : undefined,
+    'aria-activedescendant':
+      hasVisibleListbox.value && activeKey.value ? optionId(activeKey.value) : undefined,
   }));
   const triggerSlotProps = computed(() => ({
     value: triggerValue.value,
@@ -816,6 +838,7 @@
     allowSearch: Boolean(mergedAllowSearch.value),
     showArrow: props.showArrow,
     opened: computedPopupVisible.value,
+    keepFocusOnClose: escapeState.value !== undefined,
     maxTagCount: props.maxTagCount,
     placeholder: props.placeholder,
     fitWidth: props.fitWidth,

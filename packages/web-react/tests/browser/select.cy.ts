@@ -151,6 +151,56 @@ describe('React Select', () => {
     );
   });
 
+  it('keeps focus on the combobox when Escape dismisses the list', () => {
+    const input = '[data-testid="select-single"] input[role="combobox"]';
+    cy.get(input).focus();
+    cy.press(Cypress.Keyboard.Keys.ENTER);
+    cy.get(input).should('have.attr', 'aria-expanded', 'true');
+    cy.get(input).should('have.attr', 'aria-activedescendant');
+    cy.press(Cypress.Keyboard.Keys.ESC);
+    cy.get(input).should('be.focused').and('have.attr', 'aria-expanded', 'false');
+    cy.get(input).should('not.have.attr', 'aria-activedescendant');
+  });
+
+  for (const acceptance of ['sync', 'async', 'transition']) {
+    it(`keeps focus on ${acceptance} acceptance of controlled Escape`, () => {
+      cy.visit(`/select.html?accept=${acceptance}`);
+      cy.get('input[role="combobox"]').focus();
+      cy.press(Cypress.Keyboard.Keys.ESC);
+      cy.get('input[role="combobox"]').should('have.attr', 'aria-expanded', 'false');
+      cy.get('input[role="combobox"]').should('be.focused');
+    });
+  }
+
+  for (const timing of ['before', 'after']) {
+    it(`keeps focus when the first request is accepted ${timing} a second Escape`, () => {
+      cy.visit(`/select.html?accept=repeat-${timing}`);
+      cy.clock(Date.now(), ['setTimeout', 'clearTimeout']);
+      const input = 'input[role="combobox"]';
+      cy.get(input).focus();
+      cy.press(Cypress.Keyboard.Keys.ESC);
+      cy.get('[data-requests="1"]').should('exist');
+      cy.press(Cypress.Keyboard.Keys.ESC);
+      cy.get('[data-requests="2"]').should('exist');
+      cy.get(input).should('have.attr', 'aria-expanded', 'true');
+      cy.tick(100);
+      cy.get(input).should('have.attr', 'aria-expanded', 'false');
+      cy.get(input).should('be.focused');
+    });
+  }
+
+  it('blurs on a parent close after an ignored Escape request', () => {
+    cy.visit('/select.html?regions');
+    cy.get('[role="combobox"][aria-expanded="true"]')
+      .as('controlledInput', { type: 'static' })
+      .focus();
+    cy.press(Cypress.Keyboard.Keys.ESC);
+    cy.get('@controlledInput').should('be.focused').and('have.attr', 'aria-expanded', 'true');
+    cy.contains('button', 'Toggle Select regions popup').then(($button) => $button[0]!.click());
+    cy.get('@controlledInput').should('not.be.focused').and('have.attr', 'aria-expanded', 'false');
+    cy.get('@controlledInput').should('not.have.attr', 'aria-activedescendant');
+  });
+
   it('keeps the keyboard-active option visible and referenced by the combobox', () => {
     const input = () => cy.get('[data-testid="select-scroll"] input[role="combobox"]');
     const active = () => cy.get('.sd-select-dropdown:visible .sd-select-option-active');

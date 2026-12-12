@@ -2,6 +2,7 @@
   import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
 
   import { createElement } from 'react';
+  import { flushSync } from 'react-dom';
   import { createRoot, type Root } from 'react-dom/client';
 
   import type { ThemePreviewProps } from './theme-preview-types';
@@ -32,7 +33,15 @@
     root = createRoot(host.value!);
     render();
   });
-  watch(() => ({ ...props }), render, { deep: true });
+  watch(
+    () => ({ ...props }),
+    () => {
+      // 首页预览的 React 内容需要在 Sweep 截取新画面前提交。
+      if (props.compact) flushSync(render);
+      else render();
+    },
+    { deep: true },
+  );
   onBeforeUnmount(() => root?.unmount());
 </script>
 

@@ -1,0 +1,94 @@
+@use 'token' as *;
+
+// Native consumers inject the same snapshot styles when this entry is absent.
+:root {
+  --sd-sweep-css: 1;
+}
+
+// Snapshot composition and ordering from Liquid Glass Sweep.
+html[data-sweep] {
+  view-transition-name: root !important;
+}
+
+html[data-sweep] [data-sweep-unnamed] {
+  view-transition-name: none !important;
+}
+
+html[data-sweep] [data-glass-gather] {
+  view-transition-name: sweep-lean !important;
+}
+
+html[data-sweep] [data-sweep-band] {
+  view-transition-name: sweep-band !important;
+}
+
+html[data-sweep] [data-sweep-kept] {
+  view-transition-name: sweep-keep !important;
+}
+@keyframes sweep-hold {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+html[data-sweep]::view-transition {
+  pointer-events: none;
+}
+
+html[data-sweep]::view-transition-group(*) {
+  animation: sweep-hold 86400s linear both;
+}
+
+html[data-sweep]::view-transition-image-pair(*) {
+  isolation: auto;
+}
+
+html[data-sweep]::view-transition-old(*),
+html[data-sweep]::view-transition-new(*) {
+  opacity: 1;
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+html[data-sweep]::view-transition-old(root) {
+  z-index: 2;
+}
+
+html[data-sweep]:not([data-sweep='soft'])::view-transition-old(root) {
+  mask: var(--sd-sweep-snapshot-mask, none);
+}
+
+html[data-sweep='soft']::view-transition-old(root) {
+  clip-path: var(--sd-sweep-snapshot-clip, none);
+}
+
+html[data-sweep]::view-transition-new(root) {
+  z-index: 1;
+}
+
+html[data-sweep]::view-transition-group(sweep-lean) {
+  z-index: 2147483645;
+}
+
+html[data-sweep]::view-transition-group(sweep-band) {
+  z-index: $sweep-band-z-index;
+}
+
+html[data-sweep]::view-transition-group(sweep-keep) {
+  z-index: 2147483647;
+}
+
+html[data-sweep]::view-transition-old(sweep-lean),
+html[data-sweep]::view-transition-old(sweep-band),
+html[data-sweep]::view-transition-old(sweep-keep) {
+  display: none;
+}
+/* stylelint-disable-next-line selector-no-unmatchable -- View Transition snapshots are children of their image pair. */
+html[data-sweep]::view-transition-old(sweep-keep):only-child {
+  display: block;
+  clip-path: var(--sd-sweep-kept-clip, none);
+}

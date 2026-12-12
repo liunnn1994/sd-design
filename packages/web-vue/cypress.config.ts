@@ -73,7 +73,10 @@ export default defineConfig({
           browser.isHeadless
         ) {
           // Linux headless Chromium reports hover:none by default. Blink's hover-capable value is 2.
-          launchOptions.args.push('--blink-settings=primaryHoverType=2,availableHoverTypes=2');
+          launchOptions.args.push(
+            '--blink-settings=primaryHoverType=2,availableHoverTypes=2',
+            '--enable-unsafe-swiftshader',
+          );
         }
         return launchOptions;
       });

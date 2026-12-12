@@ -148,6 +148,10 @@
       "types": "./dist/thinking-orb/index.d.ts",
       "import": "./dist/thinking-orb/index.js"
     },
+    "./sweep": {
+      "types": "./dist/sweep/index.d.ts",
+      "import": "./dist/sweep/index.js"
+    },
     "./skeleton-reveal": {
       "types": "./dist/skeleton-reveal/index.d.ts",
       "import": "./dist/skeleton-reveal/index.js"

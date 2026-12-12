@@ -1,0 +1,81 @@
+---
+title: 扫带过渡 Sweep
+description: 用扫带揭示更新后的内容，支持局部和整页过渡。
+---
+
+### 支付确认
+
+点击「立即支付」，支付完成后，环形波从按钮中心扩散，揭示支付结果。
+
+<Demo id="sweep/basic" />
+
+### 方向与配色
+
+选择方向和配色，点击「播放扫带」预览。四个颜色圆点可分别调整从波尾到波前的颜色。
+
+<Demo id="sweep/options" />
+
+### 长按确认
+
+按住按钮 900 毫秒打开工作区，提前松开或移出按钮可取消。键盘用户可直接按空格或 Enter 确认。
+
+<Demo id="sweep/slide" />
+
+## API
+
+### `<sweep>` 属性
+
+| 参数名 | 描述 | 类型或可选值 | 默认值 |
+| --- | --- | --- | :-: |
+| scope | 过渡范围，局部容器或整页 | `'element' \| 'page'` | `'element'` |
+| from | 波前的出发方向，`center` 表示环形扩散 | `'top' \| 'bottom' \| 'left' \| 'right' \| 'center'` | `'top'` |
+| colors | 从波尾到波前的四个十六进制颜色。传入 `null` 使用默认色板 | `readonly string[] \| null` | `null` |
+| duration | 动画时长（毫秒）。设为 `0` 时，任务完成后直接更新 | `number` | 随效果而定 |
+| work | 揭示前等待的任务。任务失败时取消更新 | `Promise<unknown>` | - |
+| tune | 覆盖本次动画的时序、形变和光效，如 `{ look: 'band' }` | `SweepTuning` | - |
+| at | 形变焦点，相对视口左上角的像素坐标 | `{ x: number; y: number }` | 自动计算 |
+| keep | 画面收拢时保持原位的元素 | `Element` | 自动推导 |
+| under | 环形波绕过的元素。传入 `null` 可让波前经过该元素 | `Element \| null` | 随触发元素推导 |
+| span | 形变的参考范围（像素） | `number` | 自动计算 |
+| above | 保持清晰的顶部区域下缘，距视口顶部的像素数 | `number` | 自动计算 |
+
+### `<sweep>` 事件
+
+| 事件名 | 描述                                         | 参数 |
+| ------ | -------------------------------------------- | ---- |
+| change | 等待任务成功后触发，在此更新要揭示的内容     | -    |
+| finish | 内容已提交且过渡结束时触发。取消或失败时跳过 | -    |
+
+### 实例方法
+
+通过组件 ref 调用 `run(trigger?, playback?)`。传入触发元素可定位波前，第二个参数可覆盖本次的方向、配色和等待任务。返回的 Promise 在本次调用结束时完成。
+
+<Framework only="vue">
+
+```vue
+<Sweep ref="sweep" @change="opened = true">
+  <Button @click="sweep?.run($event.currentTarget as HTMLElement)">打开</Button>
+</Sweep>
+```
+
+在 `<script setup>` 中用 `const sweep = useTemplateRef('sweep')` 获取实例。
+
+</Framework>
+
+<Framework only="react">
+
+```tsx
+const sweep = useRef<SweepHandle>(null);
+
+return (
+  <Sweep ref={sweep} onChange={() => setOpened(true)}>
+    <Button onClick={(event) => sweep.current?.run(event.currentTarget)}>打开</Button>
+  </Sweep>
+);
+```
+
+</Framework>
+
+开启减少动态效果时，组件仍会等待 `work`，依次触发更新和完成事件。
+
+直接调用 `runSweep(change, options?)` 时，浏览器会取消尚未开始的旧更新，等待已开始的提交完成。无 DOM 环境下，独立调用可并行。异步 `change` 中的嵌套更新使用它收到的 `runNested`。
