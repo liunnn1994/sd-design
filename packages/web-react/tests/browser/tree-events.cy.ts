@@ -12,6 +12,7 @@ describe('React Tree public event integration', () => {
   for (const forbid of [false, true])
     it(`forwards drag payloads and applies allowDrop=${!forbid}`, () => {
       cy.visit(`/tree-root.html?drag${forbid ? '&forbid' : ''}`);
+      cy.get('[data-testid="events"]').should('have.attr', 'data-ready', 'true');
       startDrag('[data-key="one"] .sd-tree-node-title');
       moveDrag('[data-key="two"] .sd-tree-node-title', 0.9);
       cy.get('[data-testid="events"]').should(

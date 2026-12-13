@@ -1,4 +1,4 @@
-import { StrictMode, useLayoutEffect, useRef, useState } from 'react';
+import { StrictMode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { Tree, type TreeInstance } from '../../src/tree/tree.js';
@@ -21,6 +21,9 @@ const prependedNodes = [{ key: -1, title: 'Prepended' }, ...virtualNodes];
 
 function Fixture() {
   const ref = useRef<TreeInstance>(null);
+  // StrictMode replays the drag binding cleanup during the initial mount.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   useLayoutEffect(() => {
     const scroll = () => ref.current?.scrollIntoView({ index: 199, align: 'bottom' });
     window.addEventListener('tree-scroll-last', scroll);
@@ -102,7 +105,9 @@ function Fixture() {
         onCheckedKeysChange={(keys) => setResult(JSON.stringify(keys))}
       />
       <output>{result}</output>
-      <output data-testid="events">{events.join('|')}</output>
+      <output data-testid="events" data-ready={ready}>
+        {events.join('|')}
+      </output>
     </>
   );
 }

@@ -32,6 +32,7 @@ describe('React Tree real virtual interactions', () => {
   });
   it('keeps a drag alive while its source row is recycled and drops on the mounted target', () => {
     cy.visit('/tree-root.html?virtual&drag');
+    cy.get('[data-testid="events"]').should('have.attr', 'data-ready', 'true');
     startDrag('.sd-tree [data-key="1"] .sd-tree-node-title');
     cy.window().then((win) => win.dispatchEvent(new win.Event('tree-scroll-last')));
     cy.get('.sd-tree [data-key="199"]').should('be.visible');

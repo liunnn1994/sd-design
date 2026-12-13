@@ -230,13 +230,17 @@ describe('Cropper', () => {
     });
   });
 
-  it('fits the selection to the loaded image when enabled', () => {
+  it('fits the selection to the natural image size before layout', () => {
     cy.mount(Cropper);
     cy.get('cropper-selection').then(($selection) => {
       cy.spy($selection[0], '$change').as('selectionChange');
     });
     cy.get('cropper-image').then(($image) => {
       cy.stub($image[0], '$getTransform').returns([2, 0, 0, 2, 0, 0]);
+      Object.defineProperties($image[0], {
+        clientWidth: { configurable: true, value: 0 },
+        clientHeight: { configurable: true, value: 0 },
+      });
       cy.stub($image[0] as CropperImage, '$ready').resolves();
     });
     cy.get('.sd-cropper-source-image').then(($image) => {
