@@ -98,6 +98,29 @@ test('tree constructor and missing optional callbacks/arrays do not read node ke
   api.onTreeitemKeydown({} as KeyboardEvent);
 });
 
+test('tree rows read shared key sets without scanning the original arrays', () => {
+  const { state, context, api } = tree();
+  state.key = 0;
+  context.keySets = {
+    checked: new Set(['0']),
+    indeterminate: new Set([0]),
+    selected: new Set([0]),
+    expanded: new Set(['0']),
+  };
+  Object.defineProperty(context, 'checkedKeys', {
+    get() {
+      assert.fail('unexpected array access');
+    },
+  });
+  assert.equal(api.getChecked(), false);
+  assert.equal(api.getIndeterminate(), true);
+  assert.equal(api.getSelected(), true);
+  assert.equal(api.getExpanded(), false);
+  state.key = '0';
+  assert.equal(api.getChecked(), true);
+  assert.equal(api.getExpanded(), true);
+});
+
 test('tree status lookup keeps numeric/string distinction and live context arrays', () => {
   const { state, context, api } = tree();
   state.key = 0;

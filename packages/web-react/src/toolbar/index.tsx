@@ -5,6 +5,7 @@ import type {
 } from '@sdata/web-core/toolbar/types';
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref, MouseEvent } from 'react';
 
+import { throttleByRaf } from '@sdata/web-core/_utils/throttle-by-raf';
 import { createToolbarFoundation } from '@sdata/web-core/toolbar/foundation';
 import {
   createElement,
@@ -122,8 +123,14 @@ export function Toolbar(props: ToolbarProps) {
   const [internal, setInternal] = useState(defaultValue);
   const model = value ?? modelValue ?? internal;
   const body = useRef<HTMLDivElement>(null);
+  const actions = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLAnchorElement>(null);
   const form = useRef<JsonFormInstance>(null);
   const expansion = useRef({ isExpand: defaultExpand, isOverflow: false, bodyHeight: 0 });
+  const showToggle = showActions && allowExpand && expansion.current.isOverflow;
+  const toggleLabel = expansion.current.isExpand
+    ? (collapseText ?? t('toolbar.collapse'))
+    : (expandText ?? t('toolbar.expand'));
   const current = useRef({ props, model });
   current.current = { props, model };
   const publish = (next: ToolbarModelValue) => {
@@ -202,14 +209,18 @@ export function Toolbar(props: ToolbarProps) {
   useLayoutEffect(() => {
     const element = body.current;
     if (!element) return;
-    const measure = () => foundation.measure({ target: element });
-    measure();
+    const measure = throttleByRaf(() => foundation.measureBody(element));
     const observer = new ResizeObserver(measure);
     observer.observe(element);
-    return () => observer.disconnect();
-  }, [foundation]);
+    if (actions.current) observer.observe(actions.current);
+    if (toggle.current) observer.observe(toggle.current);
+    return () => {
+      observer.disconnect();
+      measure.cancel();
+    };
+  }, [foundation, showActions, showToggle]);
   useLayoutEffect(() => {
-    if (body.current) foundation.measure({ target: body.current });
+    if (body.current) foundation.measureBody(body.current);
   });
   const resolvedSchemas = foundation.getResolvedSchemas();
   const schemaSlots = Object.fromEntries(
@@ -290,14 +301,15 @@ export function Toolbar(props: ToolbarProps) {
           ) : null}
         </div>
         {showActions && (
-          <div className={`${prefix}-actions`}>
-            {allowExpand && expansion.current.isOverflow && (
-              <Link className={`${prefix}-expand`} onClick={foundation.toggleExpand}>
-                <span className={`${prefix}-expand-text`}>
-                  {expansion.current.isExpand
-                    ? (collapseText ?? t('toolbar.collapse'))
-                    : (expandText ?? t('toolbar.expand'))}
-                </span>
+          <div ref={actions} className={`${prefix}-actions`}>
+            {showToggle && (
+              <Link
+                ref={toggle}
+                data-toolbar-expand=""
+                className={`${prefix}-expand`}
+                onClick={foundation.toggleExpand}
+              >
+                <span className={`${prefix}-expand-text`}>{toggleLabel}</span>
                 {expandIcon ?? (
                   <IconDown
                     className={[

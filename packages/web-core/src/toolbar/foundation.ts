@@ -33,6 +33,28 @@ export function createToolbarFoundation<Schema extends ToolbarSchema>(
     state.isOverflow = fullHeight > state.props.itemHeight;
   }
 
+  function measureBody(body: HTMLElement) {
+    body.style.flexBasis = '';
+    const toggle = body.nextElementSibling?.querySelector<HTMLElement>(
+      ':scope > [data-toolbar-expand]',
+    );
+    if (!toggle) return measure({ target: body });
+
+    // Let flex layout test the actual actions first without the toggle, then with it.
+    toggle.style.position = 'absolute';
+    const needsToggle = body.scrollHeight > state.props.itemHeight;
+    if (needsToggle) toggle.style.position = '';
+    const wrapped = needsToggle && body.scrollHeight <= state.props.itemHeight;
+    if (wrapped) {
+      // Keep the actions on their own row and the toggle measurable as its content changes.
+      body.style.flexBasis = '100%';
+      toggle.style.position = 'absolute';
+    }
+    toggle.style.visibility = wrapped ? 'hidden' : '';
+    state.bodyHeight = body.scrollHeight;
+    state.isOverflow = needsToggle;
+  }
+
   function getResolvedSchemas() {
     return state.props.schemas.map((schema) => {
       const span = typeof schema.span === 'number' && schema.span > 0 ? schema.span : 1;
@@ -116,5 +138,6 @@ export function createToolbarFoundation<Schema extends ToolbarSchema>(
     reset,
     toggleExpand,
     measure,
+    measureBody,
   };
 }

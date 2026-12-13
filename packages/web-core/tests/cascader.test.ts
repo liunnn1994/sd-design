@@ -170,10 +170,13 @@ test('path values, fallback labels and search callbacks retain their distinct co
   );
 });
 
-function selectionFixture() {
-  const model = build([{ value: 'p', children: [{ value: 'a' }, { value: 'd', disabled: true }] }]);
+function selectionFixture(
+  children: CascaderOption[] = [{ value: 'a' }, { value: 'd', disabled: true }],
+) {
+  const model = build([{ value: 'p', children }]);
   const state = {
     value: [] as CascaderModelValue,
+    valueMapReads: 0,
     multiple: true,
     pathMode: false,
     strict: false,
@@ -192,7 +195,10 @@ function selectionFixture() {
     getPathMode: () => state.pathMode,
     getCheckStrictly: () => state.strict,
     getReadonly: () => state.readonly,
-    getValueMap: getValues,
+    getValueMap: () => {
+      state.valueMapReads++;
+      return getValues();
+    },
     getLeafOptions: () => model.leafOptionMap,
     setValue: (value) => {
       state.value = value;
@@ -224,6 +230,19 @@ function selectionFixture() {
   });
   return { model, state, events, getValues, actions };
 }
+
+test('branch selection reads one value snapshot per click and keeps unrelated paths', () => {
+  const { state, actions, model } = selectionFixture([{ value: 'a' }, { value: 'b' }]);
+  const [branch] = model.options;
+  state.pathMode = true;
+  state.value = [['other'], ['p', 'b']];
+  actions.click(branch, true);
+  assert.equal(state.valueMapReads, 1);
+  assert.deepEqual(state.value, [['other'], ['p', 'b'], ['p', 'a']]);
+  actions.click(branch, false);
+  assert.equal(state.valueMapReads, 2);
+  assert.deepEqual(state.value, [['other']]);
+});
 
 test('selection and clear preserve disabled retained values, empty reset timing and readonly guards', () => {
   const { model, state, events, actions } = selectionFixture();

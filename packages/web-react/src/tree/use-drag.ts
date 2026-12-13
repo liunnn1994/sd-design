@@ -1,5 +1,6 @@
 import type { TreeDragAdapter, TreeDragState } from '@sdata/web-core/tree/drag';
 import type { TreeModelNode, TreeNodeKey } from '@sdata/web-core/tree/types';
+import type { RefObject } from 'react';
 
 import { createDragSort } from '@sdata/web-core/drag-sort/index';
 import { createTreeDragFoundation } from '@sdata/web-core/tree/drag';
@@ -10,7 +11,7 @@ import type { TreeNodeData } from './node.js';
 import { usePrefix } from '../config-provider/index.js';
 
 export function useTreeDrag<T extends TreeNodeData>(options: {
-  root: HTMLElement | null;
+  root: HTMLElement | RefObject<HTMLElement | null> | null;
   nodes: Map<TreeNodeKey, TreeModelNode<T>>;
   allowDrop?: TreeDragAdapter<T, TreeModelNode<T>, DragEvent>['allowDrop']['value'];
   events?: Partial<TreeDragAdapter<T, TreeModelNode<T>, DragEvent>['events']>;
@@ -47,13 +48,19 @@ export function useTreeDrag<T extends TreeNodeData>(options: {
       },
     }),
   );
+  const binding = useRef<{ root: HTMLElement; destroy(): void } | null>(null);
+  useLayoutEffect(() => () => binding.current?.destroy(), [prefix]);
   useLayoutEffect(() => {
-    if (!options.root) return;
+    // A stable ref can point to a different element after a commit.
+    const root = options.root && 'current' in options.root ? options.root.current : options.root;
+    if (binding.current?.root === root) return;
+    binding.current?.destroy();
+    if (!root) return;
     const getNode = (element: HTMLElement) =>
       current.current.nodes.get(
         element.dataset.keyType === 'number' ? Number(element.dataset.key) : element.dataset.key!,
       );
-    const driver = createDragSort(options.root, {
+    const driver = createDragSort(root, {
       draggable: '[data-tree-draggable]',
       handle: `.${prefix}-title-draggable`,
       onStart(element, event) {
@@ -79,14 +86,18 @@ export function useTreeDrag<T extends TreeNodeData>(options: {
         render();
       },
     });
-    return () => {
-      driver.destroy();
-      dragNode.value = undefined;
-      state.sourceKey = undefined;
-      state.targetKey = undefined;
-      state.allowed = false;
-      state.position = 0;
+    binding.current = {
+      root,
+      destroy() {
+        binding.current = null;
+        driver.destroy();
+        dragNode.value = undefined;
+        state.sourceKey = undefined;
+        state.targetKey = undefined;
+        state.allowed = false;
+        state.position = 0;
+      },
     };
-  }, [options.root, prefix, foundation, dragNode, state]);
+  });
   return state;
 }

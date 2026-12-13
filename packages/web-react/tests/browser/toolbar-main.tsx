@@ -15,9 +15,53 @@ function Fixture() {
   const [english, setEnglish] = useState(false);
   const [width, setWidth] = useState(query.has('narrow') ? 180 : 1000);
   const [actions, setActions] = useState(true);
+  const [single, setSingle] = useState(false);
+  const [longLabel, setLongLabel] = useState(false);
+  const [wideIcon, setWideIcon] = useState(true);
   const api = useRef<ToolbarInstance>(null);
   const controlled = !query.has('uncontrolled');
   const record = (event: string) => setEvents((old) => [...old, event]);
+  if (query.has('nested')) {
+    return (
+      <Toolbar
+        extra={
+          <div style={{ width: 480 }}>
+            <Toolbar
+              allowExpand
+              schemas={[
+                { field: 'name', type: 'input' },
+                { field: 'status', type: 'input' },
+              ]}
+              extra={<button>Export</button>}
+            />
+          </div>
+        }
+      />
+    );
+  }
+  if (query.has('wrap')) {
+    return (
+      <>
+        <button onClick={() => setSingle(true)}>Remove filter</button>
+        <button onClick={() => setLongLabel(!longLabel)}>Toggle label</button>
+        <button onClick={() => setWideIcon(!wideIcon)}>Toggle icon</button>
+        <Toolbar
+          allowExpand
+          expandIcon={
+            query.has('icon') ? (
+              <span style={{ display: 'inline-block', width: wideIcon ? 40 : 12 }} />
+            ) : undefined
+          }
+          expandText={longLabel ? 'Show all available filters' : 'More'}
+          schemas={[
+            { field: 'name', type: 'input' },
+            { field: 'status', type: 'input' },
+          ].slice(0, single ? 1 : 2)}
+          extra={<button style={{ width: 'var(--export-width, 360px)' }}>Export</button>}
+        />
+      </>
+    );
+  }
   return (
     <ConfigProvider
       locale={english ? enUS : undefined}

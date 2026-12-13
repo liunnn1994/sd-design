@@ -1,6 +1,6 @@
 import type { TreeDragAdapter } from '@sdata/web-core/tree/drag';
 import type { TreeSwipeDirection } from '@sdata/web-core/tree/gestures';
-import type { TreeNodeDomEventName } from '@sdata/web-core/tree/node';
+import type { TreeNodeContext, TreeNodeDomEventName } from '@sdata/web-core/tree/node';
 import type { TreeModelNode, TreeModelOptions } from '@sdata/web-core/tree/types';
 import type { ComponentPropsWithoutRef, Ref } from 'react';
 
@@ -10,7 +10,7 @@ import {
   getVisibleTreeNodes,
   getTransitionTreeNodes,
 } from '@sdata/web-core/tree/query';
-import { Fragment, useImperativeHandle, useRef, useState } from 'react';
+import { Fragment, useImperativeHandle, useRef } from 'react';
 
 import type { VirtualListProps, VirtualListRef } from '../_shared/virtual-list.js';
 import type { TreeNodeData, TreeNodeViewProps } from './node.js';
@@ -168,9 +168,7 @@ export function Tree<T extends TreeNodeData = TreeNodeData>({
   ...attrs
 }: TreeProps<T>) {
   const prefix = usePrefix('tree');
-  const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  rootRef.current = root;
   const virtual = useRef<VirtualListRef>(null);
   const model = useTreeData({
     treeData: treeData ?? data,
@@ -232,7 +230,7 @@ export function Tree<T extends TreeNodeData = TreeNodeData>({
     scrollToKey: (key) => virtual.current?.scrollTo({ key, align: 'auto' }),
   });
   const dragState = useTreeDrag({
-    root,
+    root: rootRef,
     nodes: model.key2TreeNode,
     allowDrop,
     events: definedProps({
@@ -255,27 +253,34 @@ export function Tree<T extends TreeNodeData = TreeNodeData>({
       ]),
     scrollIntoView: (options) => virtual.current?.scrollTo(options),
   }));
+  const nodeContext: TreeNodeContext = {
+    ...state,
+    keySets: {
+      checked: new Set(state.checkedKeys),
+      indeterminate: new Set(state.indeterminateKeys),
+      selected: new Set(state.selectedKeys),
+      expanded: new Set(state.expandedKeys),
+    },
+    treeProps: { actionOnNodeClick },
+    onCheck: state.foundation.check,
+    onSelect: state.foundation.select,
+    onExpand: state.foundation.expand,
+    onLoadMore: state.foundation.loadMore,
+    onNodeKeydown: keyboard.onNodeKeydown,
+    onNodeEvent: (name, key, event) => {
+      const raw = model.key2TreeNode.get(key)?.treeNodeData;
+      const handler =
+        attrs[`onNode${name[0].toUpperCase()}${name.slice(1)}` as keyof NodeEvents<T>];
+      if (raw) handler?.(raw, event);
+    },
+  };
   const renderNode = (node: TreeModelNode<T>) => (
     <TreeNodeView
       key={`${searchValue}:${typeof node.key}:${node.key}`}
       node={node}
       activeKey={keyboard.activeKey}
       dragState={dragState}
-      context={{
-        ...state,
-        treeProps: { actionOnNodeClick },
-        onCheck: state.foundation.check,
-        onSelect: state.foundation.select,
-        onExpand: state.foundation.expand,
-        onLoadMore: state.foundation.loadMore,
-        onNodeKeydown: keyboard.onNodeKeydown,
-        onNodeEvent: (name, key, event) => {
-          const raw = model.key2TreeNode.get(key)?.treeNodeData;
-          const handler =
-            attrs[`onNode${name[0].toUpperCase()}${name.slice(1)}` as keyof NodeEvents<T>];
-          if (raw) handler?.(raw, event);
-        },
-      }}
+      context={nodeContext}
       gestures={{
         longPress: (event) => onNodeLongPress?.(node.treeNodeData, event),
         swipeStart: (event, direction) =>
@@ -300,7 +305,7 @@ export function Tree<T extends TreeNodeData = TreeNodeData>({
   return (
     <div
       {...Object.fromEntries(Object.entries(attrs).filter(([name]) => !name.startsWith('onNode')))}
-      ref={setRoot}
+      ref={rootRef}
       role="tree"
       style={{
         ...(virtualListProps && virtualListProps.height === undefined
@@ -341,7 +346,7 @@ export function Tree<T extends TreeNodeData = TreeNodeData>({
       ) : (
         visibleNodes.map((node) => {
           const transitioning = state.expandingKeys.includes(node.key);
-          const expanded = visibleExpandedKeys.includes(node.key);
+          const expanded = transitioning && visibleExpandedKeys.includes(node.key);
           const children = transitioning
             ? (getTransitionTreeNodes({
                 nodes: model.flattenTreeData,

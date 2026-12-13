@@ -1,4 +1,4 @@
-import { defineComponent, h, shallowRef } from 'vue';
+import { defineComponent, h, reactive, shallowRef } from 'vue';
 
 import type { TableColumn, TableOptions, TableScrollTarget } from '..';
 
@@ -52,6 +52,26 @@ const columns: TableColumn<(typeof initial)[number]>[] = column.columns([
 ]);
 
 describe('Table', () => {
+  it('matches a raw cell object in a reactive filter array', () => {
+    const selected = {};
+    cy.mount(Table, {
+      props: {
+        data: [
+          { name: 'Ada', key: selected },
+          { name: 'Grace', key: {} },
+        ],
+        columns: [
+          { accessorKey: 'name' },
+          { accessorKey: 'key', enableColumnFilter: true, cell: () => '' },
+        ],
+        options: {
+          state: { columnFilters: [{ id: 'key', value: reactive([selected]) }] },
+        },
+      },
+    });
+    cy.get('tbody').should('contain.text', 'Ada').and('not.contain.text', 'Grace');
+  });
+
   it('keeps loaded tasks together when paging and updates the filtered hours total', () => {
     cy.mount(DetailsDemo);
     checkTableDetails();

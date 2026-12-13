@@ -123,6 +123,7 @@ export function Trigger({
   const [popup, setPopup] = useState<HTMLDivElement | null>(null);
   const [arrowElement, setArrowElement] = useState<HTMLDivElement | null>(null);
   const [container, setContainer] = useState<HTMLElement>();
+  const fitWidth = autoFitPopupWidth || autoFitPopupMinWidth;
   const [hiddenReference, setHiddenReference] = useState(false);
   const [targetWidth, setTargetWidth] = useState(0);
   const [zIndex, setZIndex] = useState(0);
@@ -151,6 +152,7 @@ export function Trigger({
     parent,
     popup,
     reference,
+    fitWidth,
     onPopupVisibleChange,
     onShow,
     onHide,
@@ -165,6 +167,7 @@ export function Trigger({
     parent,
     popup,
     reference,
+    fitWidth,
     onPopupVisibleChange,
     onShow,
     onHide,
@@ -265,17 +268,26 @@ export function Trigger({
       container.style.zIndex = String(zIndex);
   }, [visible, container, theme.popupContainer, zIndex]);
   useLayoutEffect(() => {
+    if (reference && fitWidth) setTargetWidth(reference.getBoundingClientRect().width);
+  }, [reference, fitWidth, autoFixPosition]);
+  useLayoutEffect(() => {
     if (!reference) return;
-    setTargetWidth(reference.getBoundingClientRect().width);
+    // Keep observing across opens and subscriptions so changes in the same commit are delivered.
+    let previousHidden: boolean | undefined;
     const update = () => {
-      if (autoFixPosition) setTargetWidth(reference.getBoundingClientRect().width);
       const hidden = !reference.isConnected || reference.getClientRects().length === 0;
-      setHiddenReference(hidden);
+      // Avoid queuing a redundant state update for every observer's initial delivery.
+      if (hidden !== previousHidden) setHiddenReference(hidden);
+      previousHidden = hidden;
       if (hidden && live.current.visible) foundation.changeVisible(false);
       if (autoFixPosition) live.current.onResize?.();
     };
     update();
-    const observer = new ResizeObserver(update);
+    const observer = new ResizeObserver(() => {
+      if (autoFixPosition && live.current.fitWidth)
+        setTargetWidth(reference.getBoundingClientRect().width);
+      update();
+    });
     observer.observe(reference);
     return () => observer.disconnect();
   }, [reference, foundation, autoFixPosition]);

@@ -1,5 +1,5 @@
 import type { Ref } from 'vue';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, shallowReactive, watch } from 'vue';
 
 import { DEFAULT_FIELD_NAMES, syncOptionInfoMap } from '@sdata/web-core/select/options';
 
@@ -59,18 +59,20 @@ export const useOptions = ({
     };
   });
 
-  const optionInfoMap = reactive(new Map<string, SelectOptionInfo>());
+  const optionInfoMap = shallowReactive(new Map<string, SelectOptionInfo>());
 
   watch(
-    [options ?? ref([]), extraOptions ?? ref([]), valueKey ?? ref('value'), mergedFieldNames],
-    () => {
-      syncOptionInfoMap(
-        optionInfoMap,
-        propOptionData.value.optionInfoMap,
-        extraOptionData.value.optionInfoMap,
-      );
+    [propOptionData, extraOptionData],
+    ([base, extra]) => {
+      syncOptionInfoMap(optionInfoMap, base.optionInfoMap, extra.optionInfoMap);
+      // Keep object values reactive for events without proxying every primitive option.
+      for (const info of optionInfoMap.values()) {
+        if (typeof info.value === 'object' || info.tagProps) {
+          optionInfoMap.set(info.key, reactive(info));
+        }
+      }
     },
-    { immediate: true, deep: true },
+    { immediate: true },
   );
 
   const validOptions = computed(() => {
@@ -79,12 +81,11 @@ export const useOptions = ({
       filterOption: filterOption?.value,
     });
     if (showExtraOptions?.value ?? true) {
-      options.push(
-        ...getValidOptions(extraOptionData.value.optionInfos, {
-          inputValue: inputValue?.value,
-          filterOption: filterOption?.value,
-        }),
-      );
+      const extra = getValidOptions(extraOptionData.value.optionInfos, {
+        inputValue: inputValue?.value,
+        filterOption: filterOption?.value,
+      });
+      for (const option of extra) options.push(option);
     }
     return options;
   });

@@ -163,6 +163,10 @@ describe('React auto-complete', () => {
       .trigger('keydown', { key: 'ArrowDown' })
       .trigger('keydown', { key: 'Enter' });
     cy.get('[data-testid="auto-virtual"] input').should('have.value', 'Item 401');
+    cy.get('[data-testid="auto-virtual"] input').should('not.be.focused').focus();
+    cy.get('.sd-auto-complete-dropdown:visible .sd-select-option-active')
+      .should('contain.text', 'Item 401')
+      .and('be.visible');
     cy.get('[data-testid="auto-optout"] input').focus();
     cy.get('.sd-auto-complete-dropdown:visible .sd-virtual-list').should('not.exist');
     cy.get('[data-testid="auto-optout"] .sd-input-clear-btn').should('not.exist');

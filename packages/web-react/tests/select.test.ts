@@ -6,6 +6,16 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Select, ConfigProvider, Form, FormItem } from '../dist/index.js';
 import { SelectDropdown } from '../dist/select/dropdown.js';
 
+test('virtual Select does not render offscreen options during SSR', () => {
+  renderToStaticMarkup(
+    h(Select, {
+      options: ['A', 'B'],
+      virtualListProps: { height: 120 },
+      renderOption: () => assert.fail('unexpected eager option render'),
+    }),
+  );
+});
+
 test('Select SSR preserves typed values, fallback labels and combobox attributes', () => {
   const html = renderToStaticMarkup(
     h(Select, {

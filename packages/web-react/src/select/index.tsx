@@ -26,7 +26,6 @@ import {
   getValidOptions,
   isValidOption,
   isGroupOptionInfo,
-  syncOptionInfoMap,
   getValueString,
 } from '@sdata/web-core/select/options';
 import { getValueObjects } from '@sdata/web-core/select/values';
@@ -247,6 +246,7 @@ export function Select(props: SelectProps) {
   const visible = popupVisible ?? show ?? local.current.visible;
   const values = getValueObjects(currentValue, valueKey);
   const valueKeys = values.map((item) => item.key);
+  const selectedKeys = new Set(valueKeys);
   const fields = { ...DEFAULT_FIELD_NAMES, ...fieldNames };
   const live = useRef({
     props,
@@ -384,22 +384,20 @@ export function Select(props: SelectProps) {
     optionInfoMap: map,
   });
   live.current.map = map;
-  const extraMap = new Map<string, SelectOptionInfo>();
   const extra = getOptionInfos(foundation.getExtraOptions(foundation.getExtraValueData()), {
     valueKey,
     fieldNames: fields,
     origin: 'extraOptions',
-    optionInfoMap: extraMap,
+    optionInfoMap: map,
   });
-  const mergedMap = new Map<string, SelectOptionInfo>();
-  syncOptionInfoMap(mergedMap, map, extraMap);
-  live.current.map = mergedMap;
+  let index = 0;
+  for (const option of map.values()) option.index = index++;
   const filter = { inputValue: currentInput, filterOption };
   const valid = [
     ...getValidOptions(base, filter),
     ...(showExtraOptions ? getValidOptions(extra, filter) : []),
   ];
-  const validInfos = [...mergedMap.values()].filter(
+  const validInfos = [...map.values()].filter(
     (option) =>
       (showExtraOptions || option.origin !== 'extraOptions') && isValidOption(option, filter),
   );
@@ -469,20 +467,18 @@ export function Select(props: SelectProps) {
     () => ({ focus: () => view.current?.focus(), blur: () => view.current?.blur() }),
     [],
   );
-  const selected: SelectViewValue[] = values.flatMap((item) => {
-    const option = mergedMap.get(item.key);
-    return option
-      ? [
-          {
-            ...option,
-            value: item.key,
-            label: option.label ?? getValueString(item.value, valueKey),
-            closable: !option.disabled,
-            option: option.raw,
-          },
-        ]
-      : [];
-  });
+  const selected: SelectViewValue[] = [];
+  for (const item of values) {
+    const option = map.get(item.key);
+    if (!option) continue;
+    selected.push({
+      ...option,
+      value: item.key,
+      label: option.label ?? getValueString(item.value, valueKey),
+      closable: !option.disabled,
+      option: option.raw,
+    });
+  }
   const tagRenderer = renderTag ?? renderLabel;
   const optionId = (key: string) => `${optionPrefix}-${uid}-${key}`;
   const label = (text: string) =>
@@ -507,7 +503,7 @@ export function Select(props: SelectProps) {
       );
     }
     const Tag = virtualProps ? 'div' : 'li';
-    const isSelected = valueKeys.includes(option.key);
+    const isSelected = selectedKeys.has(option.key);
     const content = renderOption ? renderOption(option.raw) : label(option.label);
     return (
       <Tag
@@ -593,10 +589,10 @@ export function Select(props: SelectProps) {
         )
       }
     >
-      {valid.map(render)}
+      {!virtualProps && valid.map(render)}
     </SelectDropdown>
   );
-  const triggerState: SelectTriggerSlotProps = {
+  const getTriggerState = (): SelectTriggerSlotProps => ({
     value: multiple ? values.map((item) => item.value) : values[0]?.value,
     displayValue: multiple ? selected.map((item) => item.label) : (selected[0]?.label ?? ''),
     inputValue: currentInput,
@@ -605,7 +601,7 @@ export function Select(props: SelectProps) {
     disabled: form.mergedDisabled,
     loading,
     multiple,
-  };
+  });
   return (
     <Trigger
       trigger="click"
@@ -644,7 +640,7 @@ export function Select(props: SelectProps) {
             }}
           >
             {renderTrigger ? (
-              renderTrigger(triggerState)
+              renderTrigger(getTriggerState())
             ) : (
               <SelectView
                 {...viewProps}

@@ -1,5 +1,5 @@
 <template>
-  <transition @enter="onEnter" @after-enter="onAfterEnter" @before-leave="onBeforeLeave">
+  <transition appear @enter="onEnter" @after-enter="onAfterEnter" @before-leave="onBeforeLeave">
     <slot />
   </transition>
 </template>

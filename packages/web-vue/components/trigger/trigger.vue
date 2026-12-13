@@ -71,6 +71,7 @@
     useAttrs,
     useSlots,
     watch,
+    watchEffect,
   } from 'vue';
 
   import { autoUpdate, useFloating } from '@floating-ui/vue';
@@ -82,7 +83,7 @@
     fromFloatingPlacement,
     getArrowFloatingStyle,
   } from '@sdata/web-core/trigger/position';
-  import { onClickOutside, useEventListener } from '@vueuse/core';
+  import { onClickOutside } from '@vueuse/core';
 
   import type { TriggerEvent, TriggerPosition } from '../_utils/constant';
   import type { FloatingOptions } from '../_utils/floating';
@@ -229,9 +230,12 @@
   const triggerCtx = inject(triggerInjectionKey, undefined);
   const { children, firstElement } = useFirstElement();
   const targetWidth = ref(0);
-  watch(firstElement, (element) => {
-    targetWidth.value = element?.getBoundingClientRect().width ?? 0;
-  });
+  const measureTargetWidth = () => {
+    if (props.autoFitPopupWidth || props.autoFitPopupMinWidth) {
+      targetWidth.value = firstElement.value?.getBoundingClientRect().width ?? 0;
+    }
+  };
+  watchEffect(measureTargetWidth);
   const popupRef = ref<HTMLElement>();
   const popupVisible = ref(props.defaultPopupVisible);
   const popupPosition = ref(props.position);
@@ -511,11 +515,32 @@
       : [firstElement.value]),
     ...getChildElements(),
   ];
-  onClickOutside(popupRef, foundation.outsideClick, { ignore: getOutsideIgnoreElements });
-  const handleOutsideContextmenu = foundation.outsideContextmenu;
-  const documentRef = computed(() => (typeof document === 'undefined' ? undefined : document));
-  useEventListener(documentRef, 'contextmenu', handleOutsideContextmenu, { capture: true });
-  useEventListener(documentRef, 'keydown', foundation.keydown);
+  watch(
+    computedVisible,
+    (visible, _, onCleanup) => {
+      if (!visible || typeof document === 'undefined') return;
+      const { stop, cancel } = onClickOutside(
+        popupRef,
+        (event) => {
+          const path = event.composedPath();
+          if (!getOutsideIgnoreElements().some((element) => path.includes(element))) {
+            foundation.outsideClick();
+          }
+        },
+        { ignore: getOutsideIgnoreElements, controls: true },
+      );
+      // A pointerdown before the popup mounted could not have started an outside click.
+      if (!popupRef.value) cancel();
+      document.addEventListener('contextmenu', foundation.outsideContextmenu, true);
+      document.addEventListener('keydown', foundation.keydown);
+      onCleanup(() => {
+        stop();
+        document.removeEventListener('contextmenu', foundation.outsideContextmenu, true);
+        document.removeEventListener('keydown', foundation.keydown);
+      });
+    },
+    { immediate: true },
+  );
   const isExceedThreshold = foundation.isExceedThreshold;
   const handleScroll = throttleByRaf((event: Event) => {
     if (foundation.shouldListenForScroll(computedVisible.value)) {
@@ -552,7 +577,7 @@
     if (computedVisible.value) updateFloatingPosition();
   };
   const onTargetResize = () => {
-    targetWidth.value = firstElement.value?.getBoundingClientRect().width ?? 0;
+    measureTargetWidth();
     handleResize();
     emit('resize');
   };

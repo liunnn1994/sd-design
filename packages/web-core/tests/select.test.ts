@@ -31,6 +31,14 @@ test('option keys distinguish empty strings, false, zero, numeric strings and ob
   assert.deepEqual(getValueObjects('', 'id'), [{ value: '', key: '__sd__option__string-' }]);
 });
 
+test('large selections preserve order beyond the argument limit of a single call', () => {
+  const values = Array.from({ length: 150_000 }, (_, index) => index);
+  const result = getValueObjects(values, 'value');
+  assert.equal(result.length, values.length);
+  assert.deepEqual(result[0], { value: 0, key: '__sd__option__number-0' });
+  assert.deepEqual(result.at(-1), { value: 149_999, key: '__sd__option__number-149999' });
+});
+
 test('group modeling preserves raw tag payloads and the first duplicate in the merged index', () => {
   const tag = { render: () => 'opaque' };
   const first = { id: 'a', caption: 'First', tag };
@@ -238,6 +246,20 @@ test('single re-selection retains search labels and closes without committing a 
     { name: 'inputChange', value: 'Alpha' },
     { name: 'popup', value: false },
   ]);
+});
+
+test('extra options retain the first value per typed key in selection order', () => {
+  const { actions, state } = fixture();
+  const first = { value: 0, label: 'first' };
+  state.local = ['a', 0, '0', false, '', first, { value: 0, label: 'second' }, 0];
+  state.allowCreate = true;
+  state.input = 'new';
+  const extra = actions.getExtraValueData();
+  assert.deepEqual(
+    extra.map((item) => item.value),
+    [0, '0', false, first, 'new'],
+  );
+  assert.equal(extra[3].value, first);
 });
 
 test('creation deduplicates fallback values and restores historical option payloads', () => {

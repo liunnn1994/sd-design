@@ -96,5 +96,7 @@ export function useFloatingPosition(
     updateAtScroll,
     floatingOptions,
   ]);
-  return position;
+  // A remounted menu must not take focus at the previous popup's position
+  // and then lose it when the first measurement hides it again.
+  return popup ? position : undefined;
 }

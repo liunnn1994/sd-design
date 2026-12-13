@@ -124,7 +124,6 @@ export function EllipsisRenderer({
   );
   useLayoutEffect(() => {
     if (!active) return;
-    foundation.syncMeasurement();
     foundation.startMeasurementFallback();
     const stop = foundation.observeTrigger(root.current ?? undefined);
     const observer = new ResizeObserver(foundation.syncMeasurement);

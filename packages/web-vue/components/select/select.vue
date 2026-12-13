@@ -124,7 +124,9 @@
     inject,
     nextTick,
     onBeforeUnmount,
+    reactive,
     ref,
+    shallowRef,
     toRaw,
     toRef,
     toRefs,
@@ -559,7 +561,7 @@
     ...props.fieldNames,
   }));
 
-  const selectedOptionMap = ref<Record<string, unknown>>({});
+  const selectedOptionMap = shallowRef<Record<string, unknown>>({});
   const selectFoundation = createSelectFoundation<Event>({
     getOptions: () => optionInfoMap,
     getMultiple: () => props.multiple,
@@ -601,7 +603,7 @@
   });
   const getExtraValueData = selectFoundation.getExtraValueData;
 
-  const extraValueObjects = ref<OptionValueWithKey[]>([]);
+  const extraValueObjects = shallowRef<OptionValueWithKey[]>([]);
   const extraOptions = computed(() => selectFoundation.getExtraOptions(extraValueObjects.value));
 
   const componentScope = getCurrentScope();
@@ -610,8 +612,12 @@
     componentScope.run(() => {
       watchEffect(() => {
         const valueData = getExtraValueData();
-        if (hasExtraValueChanges(valueData, extraValueObjects.value, toRaw))
-          extraValueObjects.value = valueData;
+        if (hasExtraValueChanges(valueData, extraValueObjects.value, toRaw)) {
+          // fallbackOption reads nested object fields, while primitive keys need no proxies.
+          extraValueObjects.value = valueData.map((item) =>
+            isObject(item.value) ? reactive(item) : item,
+          );
+        }
       });
     });
   });
@@ -687,7 +693,7 @@
           String(isObject(item.value) ? item.value[valueKey.value] : item.value),
         closable: !optionInfo.disabled,
         tagProps: optionInfo.tagProps,
-        option: optionInfo.raw,
+        option: reactive(optionInfo.raw),
       });
     }
 
@@ -729,8 +735,8 @@
       inputValue: computedInputValue.value,
       filterOption: filterOption.value,
     });
-  const isOptionSelected = (optionInfo: SelectOptionInfo) =>
-    computedValueKeys.value.includes(optionInfo.key);
+  const selectedKeys = computed(() => new Set(computedValueKeys.value));
+  const isOptionSelected = (optionInfo: SelectOptionInfo) => selectedKeys.value.has(optionInfo.key);
   const getOptionClass = (optionInfo: SelectOptionInfo) => [
     optionPrefixCls,
     {

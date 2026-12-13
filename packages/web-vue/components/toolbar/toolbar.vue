@@ -16,41 +16,47 @@
           </template>
         </JsonForm>
       </div>
-      <div v-if="showActions" :class="`${prefixCls}-actions`">
-        <Link v-if="allowExpand && isOverflow" :class="`${prefixCls}-expand`" @click="toggleExpand">
-          <span :class="`${prefixCls}-expand-text`">
-            {{ isExpand ? resolvedCollapseText : resolvedExpandText }}
-          </span>
-          <slot name="expand-icon">
-            <IconDown
-              :class="[`${prefixCls}-expand-icon`, { [`${prefixCls}-expand-icon--up`]: isExpand }]"
-            />
-          </slot>
-        </Link>
-        <slot v-if="$slots.extra" name="extra" />
-        <template v-else>
-          <slot name="action-prepend" />
-          <Button v-if="showSearch" type="primary" v-bind="searchBtn" @click="handleSearch">
-            {{ resolvedSearchText }}
-          </Button>
-          <Button v-if="showReset" v-bind="resetBtn" @click="reset()">{{
-            resolvedResetText
-          }}</Button>
-          <slot name="action-append" />
-        </template>
-      </div>
+      <ResizeObserver v-if="showActions" @resize="measureBody">
+        <div :class="`${prefixCls}-actions`">
+          <ResizeObserver v-if="allowExpand && isOverflow" @resize="measureBody">
+            <Link data-toolbar-expand="" :class="`${prefixCls}-expand`" @click="toggleExpand">
+              <span :class="`${prefixCls}-expand-text`">{{ toggleLabel }}</span>
+              <slot name="expand-icon">
+                <IconDown
+                  :class="[
+                    `${prefixCls}-expand-icon`,
+                    { [`${prefixCls}-expand-icon--up`]: isExpand },
+                  ]"
+                />
+              </slot>
+            </Link>
+          </ResizeObserver>
+          <slot v-if="$slots.extra" name="extra" />
+          <template v-else>
+            <slot name="action-prepend" />
+            <Button v-if="showSearch" type="primary" v-bind="searchBtn" @click="handleSearch">
+              {{ resolvedSearchText }}
+            </Button>
+            <Button v-if="showReset" v-bind="resetBtn" @click="reset()">{{
+              resolvedResetText
+            }}</Button>
+            <slot name="action-append" />
+          </template>
+        </div>
+      </ResizeObserver>
     </Spin>
   </div>
 </template>
 
 <script lang="ts" setup>
-  import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue';
+  import { computed, inject, onBeforeUnmount, onMounted, onUpdated, ref } from 'vue';
 
   import { createToolbarFoundation } from '@sdata/web-core/toolbar/foundation';
 
   import type { JsonFormInstance, JsonFormProps, JsonFormSchema } from '../json-form';
   import type { ToolbarEmits, ToolbarModelValue, ToolbarProps } from './types';
 
+  import ResizeObserver from '../_components/resize-observer-v2';
   import { useResizeObserver } from '../_hooks/use-resize-observer';
   import { getPrefixCls } from '../_utils/global-config';
   import Button from '../button';
@@ -101,8 +107,6 @@
   // searchText 等来自响应式解构，直接读即可保持联动
   const resolvedSearchText = computed(() => searchText ?? t('toolbar.search'));
   const resolvedResetText = computed(() => resetText ?? t('toolbar.reset'));
-  const resolvedExpandText = computed(() => expandText ?? t('toolbar.expand'));
-  const resolvedCollapseText = computed(() => collapseText ?? t('toolbar.collapse'));
   const resolvedSpinProps = computed(() => ({
     ...configCtx?.toolbarSpinProps,
     ...spinProps,
@@ -112,6 +116,9 @@
   const formRef = ref<JsonFormInstance | undefined>();
 
   const isExpand = ref(defaultExpand);
+  const toggleLabel = computed(() =>
+    isExpand.value ? (collapseText ?? t('toolbar.collapse')) : (expandText ?? t('toolbar.expand')),
+  );
   const isOverflow = ref(false);
   const bodyHeight = ref(0);
 
@@ -166,12 +173,16 @@
     );
   const { handleSearch, onEnter, reset, toggleExpand } = foundation;
 
+  const measureBody = () => foundation.measureBody(bodyRef.value!);
   const { createResizeObserver, destroyResizeObserver } = useResizeObserver({
     elementRef: bodyRef,
-    onResize: foundation.measure,
+    onResize: measureBody,
   });
 
   onMounted(createResizeObserver);
+  onUpdated(() => {
+    if (allowExpand || bodyRef.value?.style.flexBasis) measureBody();
+  });
   onBeforeUnmount(destroyResizeObserver);
 
   // Inject the CSS-grid column span so a schema item can occupy multiple columns.

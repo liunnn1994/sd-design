@@ -339,7 +339,7 @@ export function AutoComplete(props: AutoCompleteProps) {
             )
           }
         >
-          {valid.map(renderOptionNode)}
+          {!virtualProps && valid.map(renderOptionNode)}
         </SelectDropdown>
       }
     >

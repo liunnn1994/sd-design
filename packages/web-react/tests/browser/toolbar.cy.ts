@@ -1,4 +1,28 @@
+import { checkNestedToolbar, checkToolbarWrapping } from '../../../web-core/tests/browser/toolbar';
+
 describe('React Toolbar', () => {
+  it('leaves the expand link of a nested toolbar in flow', () => {
+    cy.visit('/toolbar.html?nested');
+    checkNestedToolbar();
+  });
+  it('remeasures the expand icon while actions are wrapped', () => {
+    cy.visit('/toolbar.html?wrap&icon');
+    cy.get('.sd-toolbar').parent().invoke('css', 'width', '670px');
+    cy.get('.sd-toolbar-body').should('have.prop', 'offsetWidth', 670);
+    cy.contains('button', 'Toggle icon').click();
+    cy.get('.sd-toolbar-expand').should('be.visible');
+    cy.get('.sd-toolbar-body').should(($body) => expect($body[0]!.offsetWidth).to.be.lessThan(298));
+    cy.contains('button', 'Toggle icon').click();
+    cy.get('.sd-toolbar-body').should('have.prop', 'offsetWidth', 670);
+  });
+  it('settles when the expand link pushes actions below the form', () => {
+    cy.visit('/toolbar.html?wrap');
+    checkToolbarWrapping(
+      () => cy.contains('button', 'Remove filter').click(),
+      () => cy.contains('button', 'Toggle label').click(),
+    );
+  });
+
   const name = () => cy.get('input[placeholder="请输入Name"]');
   it('wraps actions within a narrow toolbar', () => {
     cy.visit('/toolbar.html?narrow');

@@ -38,19 +38,20 @@ export function createCascaderFoundation<P>(adapter: CascaderAdapter<P>) {
     adapter.afterSingleSelect?.();
   }
   function selectMultiple(option: CascaderOptionInfo<P>, checked: boolean) {
+    const current = adapter.getValueMap();
     if (checked) {
       const infos = adapter.getCheckStrictly() ? [option] : getLeafOptionInfos(option);
-      updateValue([
-        ...adapter.getValueMap().values(),
-        ...infos
-          .filter((item) => !adapter.getValueMap().has(item.key))
-          .map((item) => (adapter.getPathMode() ? item.pathValue : item.value)),
-      ]);
+      const values = [...current.values()];
+      const pathMode = adapter.getPathMode();
+      for (const item of infos) {
+        if (!current.has(item.key)) values.push(pathMode ? item.pathValue : item.value);
+      }
+      updateValue(values);
     } else {
-      const keys = adapter.getCheckStrictly() ? [option.key] : getLeafOptionKeys(option);
+      const keys = new Set(adapter.getCheckStrictly() ? [option.key] : getLeafOptionKeys(option));
       const values: CascaderSingleValue[] = [];
-      adapter.getValueMap().forEach((value, key) => {
-        if (!keys.includes(key)) values.push(value);
+      current.forEach((value, key) => {
+        if (!keys.has(key)) values.push(value);
       });
       updateValue(values);
     }

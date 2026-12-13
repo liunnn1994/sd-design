@@ -1,6 +1,16 @@
 describe('React ellipsis', () => {
   beforeEach(() => cy.visit('/clamp.html'));
 
+  it('remeasures a changed label without cloning the hidden probe', () => {
+    const label = '<new> & updated label';
+    cy.get('[data-testid="native-ellipsis"]').then(([root]) => {
+      cy.spy(root, 'cloneNode').as('cloneLabel');
+      root.querySelector('.sd-ellipsis-content')!.textContent = label;
+    });
+    cy.get('[data-testid="native-ellipsis"]').should('have.attr', 'title', label);
+    cy.get('@cloneLabel').should('not.have.been.called');
+  });
+
   it('expands lazy ellipsis on its first click', () => {
     cy.get('[data-testid="lazy-click"]').click();
     cy.get('[data-testid="lazy-clicks"]').should('have.text', '1');

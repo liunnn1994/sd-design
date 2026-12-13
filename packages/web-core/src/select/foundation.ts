@@ -70,52 +70,26 @@ export function createSelectFoundation<E>(adapter: SelectAdapter<E>) {
     };
   };
 
-  const shouldAppendExtraValue = (
-    keyArray: string[],
-    optionKey: string,
-    optionValue: SelectOptionValue,
-  ) => {
-    if (keyArray.includes(optionKey) || optionValue === '') {
-      return false;
-    }
-
-    const optionInfo = adapter.getOptions().get(optionKey);
-    return !optionInfo || optionInfo.origin === 'extraOptions';
-  };
-
-  const appendExtraValue = (
-    valueArray: OptionValueWithKey[],
-    keyArray: string[],
-    option: OptionValueWithKey,
-  ) => {
-    valueArray.push(option);
-    keyArray.push(option.key);
-  };
-
   const getExtraValueData = (): OptionValueWithKey[] => {
-    const valueArray: OptionValueWithKey[] = [];
-    const keyArray: string[] = [];
+    const values: OptionValueWithKey[] = [];
+    const seen = new Set<string>();
+    const append = (item: OptionValueWithKey) => {
+      if (item.value === '' || seen.has(item.key)) return;
+      const info = adapter.getOptions().get(item.key);
+      if (info && info.origin !== 'extraOptions') return;
+      seen.add(item.key);
+      values.push(item);
+    };
 
-    if (adapter.getAllowCreate() || adapter.getFallbackOption()) {
-      for (const item of adapter.getValueObjects()) {
-        if (shouldAppendExtraValue(keyArray, item.key, item.value)) {
-          appendExtraValue(valueArray, keyArray, item);
-        }
-      }
+    const create = adapter.getAllowCreate();
+    if (create || adapter.getFallbackOption()) {
+      for (const item of adapter.getValueObjects()) append(item);
     }
-
-    if (adapter.getAllowCreate() && adapter.getInputValue()) {
-      const createdOption = {
-        value: adapter.getInputValue(),
-        key: getKeyFromValue(adapter.getInputValue()),
-      };
-
-      if (shouldAppendExtraValue(keyArray, createdOption.key, createdOption.value)) {
-        appendExtraValue(valueArray, keyArray, createdOption);
-      }
+    if (create) {
+      const value = adapter.getInputValue();
+      if (value) append({ value, key: getKeyFromValue(value) });
     }
-
-    return valueArray;
+    return values;
   };
 
   const getValueFromValueKeys = (valueKeys: string[]): SelectModelValue => {

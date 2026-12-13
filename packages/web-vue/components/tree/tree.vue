@@ -967,6 +967,12 @@
 
   const treeContext = reactive({
     treeProps: props,
+    keySets: {
+      checked: computed(() => new Set(mergedCheckedKeys.value)),
+      indeterminate: computed(() => new Set(indeterminateKeys.value)),
+      selected: computed(() => new Set(mergedSelectedKeys.value)),
+      expanded: computed(() => new Set(visibleExpandedKeys.value)),
+    },
     dragState,
     switcherIcon,
     loadingIcon,

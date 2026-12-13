@@ -108,11 +108,13 @@ export function getVisibleTreeNodes<T, N extends TreeQueryNode<T>>(options: {
 export function getPublicCheckedKeys<
   N extends { parentKey?: TreeNodeKey | undefined; children?: readonly unknown[] | undefined },
 >(keys: TreeNodeKey[], strategy: 'all' | 'parent' | 'child', nodes: ReadonlyMap<TreeNodeKey, N>) {
-  if (strategy === 'parent')
+  if (strategy === 'parent') {
+    const checked = new Set(keys);
     return keys.filter((key) => {
       const node = nodes.get(key);
-      return node && !(node.parentKey !== undefined && keys.includes(node.parentKey));
+      return node && !(node.parentKey !== undefined && checked.has(node.parentKey));
     });
+  }
   if (strategy === 'child') return keys.filter((key) => !nodes.get(key)?.children?.length);
   return [...keys];
 }

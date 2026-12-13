@@ -100,6 +100,22 @@ describe('Tree', () => {
     { title: 'B', key: 'b' },
   ];
 
+  it('finishes animated expansion and collapse and can expand the same branch again', () => {
+    cy.mount(Tree, {
+      props: { data: navData, defaultExpandAll: false, animation: true },
+      global: { stubs: { transition: false } },
+    });
+    const toggle = () => cy.get('[data-key="a"] .sd-tree-node-switcher-icon').click();
+    toggle();
+    cy.get('.sd-tree-node-list').should('not.exist');
+    cy.get('[data-key="a1"]').should('be.visible');
+    toggle();
+    cy.get('[data-key="a1"]').should('not.exist');
+    toggle();
+    cy.get('.sd-tree-node-list').should('not.exist');
+    cy.get('[data-key="a2"]').should('be.visible');
+  });
+
   it('navigates with arrow keys using roving tabindex', () => {
     cy.mount(Tree, { props: { data: navData, defaultExpandAll: true } });
     // only the first (active) node is a tab stop
@@ -565,6 +581,20 @@ describe('Tree', () => {
       (wrapper.vm as unknown as TreeInstance).expandAll(true);
     });
     cy.get('.sd-tree-node').should('have.length', 4);
+  });
+
+  it('checks siblings in order and clears their linked parent through the ref', () => {
+    cy.mount(Tree, { props: { data: navData, checkable: true, defaultExpandAll: true } });
+    cy.get('@vue').then(({ wrapper }) => {
+      (wrapper.vm as unknown as TreeInstance).checkNode(['a2', 'a2', 'a1']);
+      expect(wrapper.emitted('update:checkedKeys')).to.deep.equal([[['a2', 'a1', 'a']]]);
+    });
+    cy.get('.sd-checkbox-checked').should('have.length', 3);
+    cy.get('@vue').then(({ wrapper }) => {
+      (wrapper.vm as unknown as TreeInstance).checkNode(['a2', 'a1'], false);
+      expect(wrapper.emitted('update:checkedKeys')?.[1]?.[0]).to.deep.equal([]);
+    });
+    cy.get('.sd-checkbox-checked, .sd-checkbox-indeterminate').should('not.exist');
   });
 
   it('exposes checkAll/checkNode/toggleCheck for programmatic checking', () => {

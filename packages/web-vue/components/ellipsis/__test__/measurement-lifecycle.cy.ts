@@ -1,6 +1,21 @@
 import Ellipsis from '../ellipsis.vue';
 
 describe('Ellipsis measurement lifecycle', () => {
+  it('remeasures a changed label without cloning the hidden probe', () => {
+    const label = '<new> & updated label';
+    cy.mount(Ellipsis, {
+      props: { tooltip: false },
+      attrs: { style: 'width: 60px' },
+      slots: { default: 'short' },
+    });
+    cy.get('.sd-ellipsis').then(([root]) => {
+      cy.spy(root, 'cloneNode').as('cloneLabel');
+      root.querySelector('.sd-ellipsis-content')!.textContent = label;
+    });
+    cy.get('.sd-ellipsis').should('have.attr', 'title', label);
+    cy.get('@cloneLabel').should('not.have.been.called');
+  });
+
   it('recalculates truncation when the container grows and shrinks', () => {
     cy.mount(Ellipsis, {
       props: { tooltip: false },

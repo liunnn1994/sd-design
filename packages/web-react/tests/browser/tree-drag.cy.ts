@@ -94,20 +94,25 @@ describe('React Tree drag adapter', () => {
       .should('contain.text', 'end:0')
       .and('not.contain.text', 'drop:');
   });
-  it('cleans up a live gesture when its root unmounts and binds the replacement root', () => {
-    cy.visit('/tree-drag.html');
-    startDrag(source);
-    cy.window().then((win) => win.dispatchEvent(new win.Event('tree-unmount')));
-    cy.get('.sd-tree').should('not.exist');
-    cy.get('.sortable-fallback').should('not.exist');
-    cy.get('body').should('not.have.attr', 'data-sd-dragging');
-    cy.get('body').should('not.have.css', 'user-select', 'none');
-    cy.document().trigger('pointerup', { eventConstructor: 'PointerEvent', pointerType: 'mouse' });
-    cy.document().trigger('mouseup', { eventConstructor: 'MouseEvent' });
-    cy.document().trigger('click', { eventConstructor: 'MouseEvent' });
-    cy.contains('button', 'Toggle mount').click();
-    startDrag(source);
-    moveDrag(target);
-    cy.get('[data-testid="events"]').should('contain.text', 'drop:0:target:0');
-  });
+  for (const root of ['element', 'ref']) {
+    it(`cleans up a live gesture and binds the replacement root via ${root}`, () => {
+      cy.visit('/tree-drag.html?' + root);
+      startDrag(source);
+      cy.window().then((win) => win.dispatchEvent(new win.Event('tree-unmount')));
+      cy.get('.sd-tree').should('not.exist');
+      cy.get('.sortable-fallback').should('not.exist');
+      cy.get('body').should('not.have.attr', 'data-sd-dragging');
+      cy.get('body').should('not.have.css', 'user-select', 'none');
+      cy.document().trigger('pointerup', {
+        eventConstructor: 'PointerEvent',
+        pointerType: 'mouse',
+      });
+      cy.document().trigger('mouseup', { eventConstructor: 'MouseEvent' });
+      cy.document().trigger('click', { eventConstructor: 'MouseEvent' });
+      cy.contains('button', 'Toggle mount').click();
+      startDrag(source);
+      moveDrag(target);
+      cy.get('[data-testid="events"]').should('contain.text', 'drop:0:target:0');
+    });
+  }
 });

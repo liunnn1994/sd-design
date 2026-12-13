@@ -52,15 +52,17 @@ import { summarizeTableValues } from './data.js';
 import { computeTableSpans } from './span.js';
 
 export const tableFilter = constructFilterFn({
-  filter: (value, filter, row, columnId, addMeta) =>
-    Array.isArray(filter)
-      ? filter.includes(value)
-      : filterFn_includesString(
-          row,
-          columnId,
-          filterFn_includesString.resolveFilterValue!(filter),
-          addMeta,
-        ),
+  resolveFilterValue: (filter) => {
+    if (!Array.isArray(filter)) return filterFn_includesString.resolveFilterValue!(filter);
+    // Vue's reactive includes also matches raw objects behind proxies.
+    if (filter.some((value) => value !== null && typeof value === 'object')) return filter;
+    return new Set(filter);
+  },
+  filter: (value, filter, row, columnId, addMeta) => {
+    if (filter instanceof Set) return filter.has(value);
+    if (Array.isArray(filter)) return filter.includes(value);
+    return filterFn_includesString(row, columnId, filter, addMeta);
+  },
   autoRemove: (value) =>
     Array.isArray(value) ? value.length === 0 : filterFn_includesString.autoRemove!(value),
 });

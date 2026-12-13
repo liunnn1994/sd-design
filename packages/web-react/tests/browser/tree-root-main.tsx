@@ -44,6 +44,8 @@ function Fixture() {
       >
         Check one
       </button>
+      <button onClick={() => ref.current?.checkNode(['two', 'two', 'one'])}>Check siblings</button>
+      <button onClick={() => ref.current?.checkNode(['two', 'one'], false)}>Clear siblings</button>
       <button onClick={() => ref.current?.scrollIntoView({ index: 199, align: 'bottom' })}>
         Scroll last
       </button>

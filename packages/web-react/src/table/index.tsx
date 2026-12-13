@@ -74,6 +74,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -390,7 +391,8 @@ export function Table<T extends RowData>({
     const element = viewport.current;
     if (element) setViewportSize((current) => measureTableViewport(element, current, virtual));
   }, [virtual]);
-  useEffect(() => {
+  // The first keyboard or pointer action must see measured tracks and virtual rows.
+  useLayoutEffect(() => {
     if (viewport.current) return observeTableViewport(viewport.current, measureViewport);
   }, [measureViewport, showHeader]);
   const [heights, setHeights] = useState<ReadonlyMap<string, number>>(() => new Map());

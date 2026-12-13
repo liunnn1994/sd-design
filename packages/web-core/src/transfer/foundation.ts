@@ -1,5 +1,7 @@
 import type { DataInfo, TransferDirection, TransferItem } from './types.js';
 
+import { union } from '../_utils/array.js';
+
 export function getTransferDataInfo<T extends TransferItem>(
   data: T[],
   target: string[],
@@ -7,11 +9,13 @@ export function getTransferDataInfo<T extends TransferItem>(
 ) {
   const sourceInfo: DataInfo<T> = { data: [], allValidValues: [], selected: [], validSelected: [] };
   const targetInfo: DataInfo<T> = { data: [], allValidValues: [], selected: [], validSelected: [] };
+  const targetKeys = new Set(target);
+  const selectedKeys = new Set(selected);
   for (const item of data) {
-    const info = target.includes(item.value) ? targetInfo : sourceInfo;
+    const info = targetKeys.has(item.value) ? targetInfo : sourceInfo;
     info.data.push(item);
     if (!item.disabled) info.allValidValues.push(item.value);
-    if (selected.includes(item.value)) {
+    if (selectedKeys.has(item.value)) {
       info.selected.push(item.value);
       if (!item.disabled) info.validSelected.push(item.value);
     }
@@ -38,21 +42,24 @@ export function createTransferFoundation(adapter: TransferAdapter) {
     adapter.onUpdateSelected(values);
     adapter.onSelect(values);
   }
-  function moveTo(values: string[], target: TransferDirection) {
+  function move(target: TransferDirection, requested?: string[]) {
+    const { sourceInfo, targetInfo } = adapter.getDataInfo();
+    const values = requested ?? (target === 'target' ? sourceInfo : targetInfo).validSelected;
     const newTarget =
       target === 'target'
         ? [...adapter.getTarget(), ...values]
-        : adapter.getTarget().filter((value) => !values.includes(value));
-    select(adapter.getDataInfo()[target === 'target' ? 'targetInfo' : 'sourceInfo'].selected);
+        : union(adapter.getTarget(), values, true);
+    select((target === 'target' ? targetInfo : sourceInfo).selected);
     adapter.setTarget(newTarget);
     adapter.onUpdateTarget(newTarget);
     adapter.onChange(newTarget);
     adapter.onFormChange();
   }
+  function moveTo(values: string[], target: TransferDirection) {
+    move(target, values);
+  }
   function moveSelected(target: TransferDirection) {
-    const values =
-      adapter.getDataInfo()[target === 'target' ? 'sourceInfo' : 'targetInfo'].validSelected;
-    moveTo(values, target);
+    move(target);
   }
   const search = (value: string, type: TransferDirection) => adapter.onSearch(value, type);
   return { select, moveTo, moveSelected, search };
@@ -74,21 +81,16 @@ export function createTransferViewFoundation(adapter: TransferViewAdapter) {
   const isIndeterminate = () =>
     adapter.getDataInfo().validSelected.length > 0 &&
     adapter.getDataInfo().validSelected.length < adapter.getDataInfo().allValidValues.length;
-  const getFilteredData = () =>
-    adapter
-      .getDataInfo()
-      .data.filter((item) =>
-        adapter.getFilter() ? item.label.includes(adapter.getFilter()) : true,
-      );
+  function getFilteredData() {
+    const { data } = adapter.getDataInfo();
+    const filter = adapter.getFilter();
+    return filter ? data.filter((item) => item.label.includes(filter)) : data.slice();
+  }
   function selectAll(value: boolean | (string | number | boolean)[]) {
     if (adapter.isDisabled()) return;
-    adapter.onSelect(
-      value
-        ? [...new Set([...adapter.getSelected(), ...adapter.getDataInfo().allValidValues])]
-        : adapter
-            .getSelected()
-            .filter((value) => !adapter.getDataInfo().allValidValues.includes(value)),
-    );
+    const selected = adapter.getSelected();
+    const { allValidValues } = adapter.getDataInfo();
+    adapter.onSelect(union(selected, allValidValues, !value));
   }
   function clear() {
     if (adapter.isDisabled()) return;

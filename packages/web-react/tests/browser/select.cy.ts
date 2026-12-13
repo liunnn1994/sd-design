@@ -404,6 +404,18 @@ describe('React Select', () => {
       'contain.text',
       'Choice 401',
     );
+    cy.get('[data-testid="select-virtual"]').click();
+    cy.contains('.sd-select-dropdown:visible [role="option"]', 'Choice 401').should(
+      'have.attr',
+      'aria-selected',
+      'true',
+    );
+    cy.contains('.sd-select-dropdown:visible [role="option"]', 'Choice 400').should(
+      'have.attr',
+      'aria-selected',
+      'false',
+    );
+    cy.get('[data-testid="select-virtual"] input').type('{esc}');
     cy.contains('button', 'Select loading').click();
     cy.get('[data-testid="select-virtual"]').click();
     cy.get('[data-testid="select-virtual"] input');

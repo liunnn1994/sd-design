@@ -37,10 +37,14 @@ test('Transfer partitions original entries in data order, retaining disabled sel
 function setup() {
   let target = ['c'];
   let selected = ['a', 'b', 'c'];
+  let reads = 0;
   const events: unknown[][] = [];
   const foundation = createTransferFoundation({
     getTarget: () => target,
-    getDataInfo: () => getTransferDataInfo(data, target, selected),
+    getDataInfo: () => {
+      reads++;
+      return getTransferDataInfo(data, target, selected);
+    },
     setTarget: (value) => {
       target = value;
       events.push(['local-target', value]);
@@ -56,12 +60,19 @@ function setup() {
     onSelect: (value) => events.push(['select', value]),
     onSearch: (value, type) => events.push(['search', value, type]),
   });
-  return { foundation, events, getTarget: () => target, getSelected: () => selected };
+  return {
+    foundation,
+    events,
+    getTarget: () => target,
+    getSelected: () => selected,
+    reads: () => reads,
+  };
 }
 
 test('Transfer moves valid selected entries and publishes selection before model/change/form events', () => {
-  const { foundation, events, getTarget, getSelected } = setup();
+  const { foundation, events, getTarget, getSelected, reads } = setup();
   foundation.moveSelected('target');
+  assert.equal(reads(), 1);
   assert.deepEqual(getTarget(), ['c', 'a']);
   assert.deepEqual(getSelected(), ['c']);
   assert.deepEqual(
@@ -79,6 +90,7 @@ test('Transfer moves valid selected entries and publishes selection before model
   assert.equal(events[3][1], events[4][1]);
   assert.equal(events[4][1], events[5][1]);
   foundation.moveSelected('source');
+  assert.equal(reads(), 2);
   assert.deepEqual(getTarget(), ['a']);
   assert.deepEqual(getSelected(), []);
 });

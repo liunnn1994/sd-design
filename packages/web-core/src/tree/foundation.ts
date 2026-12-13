@@ -2,6 +2,7 @@ import type { TreeQueryNode } from './query.js';
 import type { CheckNode, TreeNodeKey } from './types.js';
 
 import { isArray } from '../_utils/is.js';
+import { createCheckBatch } from './check-batch.js';
 import { getCheckedStateByCheck, isNodeCheckable } from './check.js';
 import { getPublicCheckedKeys, isLeafNode, isNodeExpandable, isNodeSelectable } from './query.js';
 
@@ -149,19 +150,15 @@ export function createTreeFoundation<T, N extends TreeStateNode<T>, E = unknown>
   }
   function checkNodes(keys: TreeNodeKey[], checked: boolean, targetKey?: TreeNodeKey) {
     if (!keys.length) return;
-    let nextKeys = [...adapter.getCheckedKeys()];
-    let nextHalfKeys = [...adapter.getIndeterminateKeys()];
-    keys.forEach((key) => {
-      const node = adapter.getNodes().get(key);
-      if (node)
-        [nextKeys, nextHalfKeys] = getCheckedStateByCheck({
-          node,
-          checked,
-          checkedKeys: [...nextKeys],
-          indeterminateKeys: [...nextHalfKeys],
-          checkStrictly: adapter.getCheckStrictly(),
-        });
-    });
+    const batch = createCheckBatch(adapter.getCheckedKeys(), adapter.getIndeterminateKeys());
+    const nodes = adapter.getNodes();
+    const strict = adapter.getCheckStrictly();
+    for (const key of keys) {
+      const node = nodes.get(key);
+      if (node) batch.apply(node, checked, strict);
+    }
+    const nextKeys = [...batch.checked];
+    const nextHalfKeys = [...batch.half];
     adapter.setCheckedState(nextKeys, nextHalfKeys);
     emitCheck({
       targetKey,

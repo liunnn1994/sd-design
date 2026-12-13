@@ -1,7 +1,11 @@
-import { moveMouseTo } from '../../../../web-core/tests/browser/hover-intent';
+import { moveMouseAway, moveMouseTo } from '../../../../web-core/tests/browser/hover-intent';
 import Select from '../index';
 
 describe('Select option tooltip lifecycle', () => {
+  afterEach(() => {
+    moveMouseAway();
+  });
+
   for (const ellipsis of [true, 'performant-ellipsis'] as const) {
     for (const virtual of [false, true]) {
       it(`closes the ${ellipsis} tooltip before the dropdown leaves, virtual=${virtual}`, () => {

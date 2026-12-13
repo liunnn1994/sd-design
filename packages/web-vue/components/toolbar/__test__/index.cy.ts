@@ -1,9 +1,81 @@
+import {
+  checkNestedToolbar,
+  checkToolbarWrapping,
+} from '../../../../web-core/tests/browser/toolbar';
 import Toolbar, { type ToolbarInstance } from '../index';
 
 const SEARCH_TEXT = '查询';
 const RESET_TEXT = '重置';
 
 describe('Toolbar', () => {
+  it('leaves the expand link of a nested toolbar in flow', () => {
+    cy.mount({
+      components: { Toolbar },
+      template: `<Toolbar><template #extra>
+        <div style="width:480px">
+          <Toolbar allow-expand :schemas="[{field:'name',type:'input'}, {field:'status',type:'input'}]">
+            <template #extra><button>Export</button></template>
+          </Toolbar>
+        </div>
+      </template></Toolbar>`,
+    });
+    checkNestedToolbar();
+  });
+
+  it('remeasures a custom expand icon when its layout width changes', () => {
+    cy.viewport(1000, 700);
+    cy.mount(Toolbar, {
+      props: {
+        allowExpand: true,
+        expandText: 'More',
+        schemas: [
+          { field: 'name', type: 'input' },
+          { field: 'status', type: 'input' },
+        ],
+      },
+      slots: {
+        'expand-icon': '<span style="display:inline-block;width:var(--icon-width,40px)"></span>',
+        'extra': '<button style="width:360px">Export</button>',
+      },
+    });
+    cy.get('.sd-toolbar').parent().invoke('css', 'width', '670px');
+    cy.get('.sd-toolbar-body').should('have.prop', 'offsetWidth', 670);
+    cy.get('.sd-toolbar').invoke('css', '--icon-width', '12px');
+    cy.get('.sd-toolbar-expand').should('be.visible');
+    cy.get('.sd-toolbar-body').should(($body) => expect($body[0]!.offsetWidth).to.be.lessThan(298));
+    cy.get('.sd-toolbar').invoke('css', '--icon-width', '40px');
+    cy.get('.sd-toolbar-body').should('have.prop', 'offsetWidth', 670);
+  });
+
+  it('settles when the expand link pushes actions below the form', () => {
+    cy.viewport(1000, 700);
+    cy.mount(Toolbar, {
+      props: {
+        allowExpand: true,
+        expandText: 'More',
+        schemas: [
+          { field: 'name', type: 'input' },
+          { field: 'status', type: 'input' },
+        ],
+      },
+      slots: { extra: '<button style="width: var(--export-width, 360px)">Export</button>' },
+    });
+    let longLabel = false;
+    checkToolbarWrapping(
+      () =>
+        cy
+          .get('@vue')
+          .then(({ wrapper }) => wrapper.setProps({ schemas: [{ field: 'name', type: 'input' }] })),
+      () =>
+        cy.get('@vue').then(({ wrapper }) => {
+          longLabel = !longLabel;
+          return wrapper.setProps({
+            expandText: longLabel ? 'Show all available filters' : 'More',
+          });
+        }),
+    );
+  });
+
   it('renders schema-driven filter items and default action buttons', () => {
     cy.mount(Toolbar, {
       props: { schemas: [{ field: 'name', label: '名称', type: 'input' }] },

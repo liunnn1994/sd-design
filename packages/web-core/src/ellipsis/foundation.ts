@@ -32,10 +32,25 @@ export function createEllipsisFoundation(state: EllipsisFoundationState) {
     const triggerElement = state.triggerElement;
     if (!triggerElement) return;
 
-    const clone = triggerElement.cloneNode(true) as HTMLElement;
-    clone.querySelectorAll('[data-ellipsis-measure]').forEach((probe) => probe.remove());
-    const nextHtml = clone.innerHTML;
-    const nextText = clone.textContent?.trim() ?? '';
+    const content = triggerElement.firstElementChild;
+    let nextHtml: string;
+    let nextText: string;
+    // Both renderers put a single-line label and its hidden probe side by side.
+    if (
+      content &&
+      triggerElement.childNodes.length === 2 &&
+      content.nextElementSibling?.hasAttribute('data-ellipsis-measure') &&
+      !content.hasAttribute('data-ellipsis-measure') &&
+      !content.querySelector('[data-ellipsis-measure]')
+    ) {
+      nextHtml = content.outerHTML;
+      nextText = content.textContent?.trim() ?? '';
+    } else {
+      const clone = triggerElement.cloneNode(true) as HTMLElement;
+      clone.querySelectorAll('[data-ellipsis-measure]').forEach((probe) => probe.remove());
+      nextHtml = clone.innerHTML;
+      nextText = clone.textContent?.trim() ?? '';
+    }
     const computedStyle = window.getComputedStyle(triggerElement);
     const nextPadding = `${computedStyle.paddingTop} ${computedStyle.paddingRight} ${computedStyle.paddingBottom} ${computedStyle.paddingLeft}`;
 

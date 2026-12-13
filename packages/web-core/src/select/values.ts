@@ -6,23 +6,23 @@ export function getValueObjects(
   mergedValue: SelectModelValue,
   valueKey: string,
 ): OptionValueWithKey[] {
-  const valueArray: SelectOptionValue[] = [];
+  const result: OptionValueWithKey[] = [];
+  const append = (value: SelectOptionValue) => {
+    result.push({ value, key: getKeyFromValue(value, valueKey) });
+  };
 
   if (isArray(mergedValue)) {
-    valueArray.push(...mergedValue);
+    for (const value of mergedValue) append(value);
   } else if (
     mergedValue ||
     isNumber(mergedValue) ||
     isString(mergedValue) ||
     isBoolean(mergedValue)
   ) {
-    valueArray.push(mergedValue);
+    append(mergedValue);
   }
 
-  return valueArray.map((item) => ({
-    value: item,
-    key: getKeyFromValue(item, valueKey),
-  }));
+  return result;
 }
 export function hasExtraValueChanges(
   next: OptionValueWithKey[],

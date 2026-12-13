@@ -91,7 +91,9 @@ export function TreeNodeView<T extends TreeNodeData>({
       disabled: node.disabled,
       disableCheckbox: node.disableCheckbox,
       selectable: node.selectable,
-      expanded: context.expandedKeys?.includes(node.key),
+      get expanded(): boolean | undefined {
+        return foundation.getExpanded();
+      },
       get actionOnNodeClick(): readonly string[] {
         return foundation.getActionOnNodeClick();
       },

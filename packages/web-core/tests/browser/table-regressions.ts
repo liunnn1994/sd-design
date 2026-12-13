@@ -115,6 +115,23 @@ const lazyChildren = [{ id: 100, name: 'Loaded child', team: 'Team' }, rows[2]!]
 const getSubRows = (row: Row) => row.children;
 
 export const tableRegressionFixtures = {
+  typedFilter: {
+    props: {
+      ...base,
+      data: rows.slice(0, 5),
+      columns: [
+        names,
+        {
+          id: 'code',
+          accessorFn: (row) => [1, '1', null, NaN, 0][row.id - 1],
+          enableColumnFilter: true,
+        },
+      ],
+      options: {
+        initialState: { columnFilters: [{ id: 'code', value: ['1', null, NaN, '1'] }] },
+      },
+    },
+  },
   lazyRefresh: {
     props: {
       ...base,
@@ -640,6 +657,13 @@ export function testTableTreeAndSelection(open: (name: Case) => void) {
   const loads = 'output[aria-label="Load requests"]';
   const allExpanded = 'output[aria-label="All rows expanded"]';
   const someExpanded = 'output[aria-label="Some rows expanded"]';
+
+  it('matches multi-value filters without coercing keys or duplicating rows', () => {
+    open('typedFilter');
+    cy.get('[data-table-row]').should(($rows) => {
+      expect($rows.toArray().map((row) => row.dataset.tableRow)).to.deep.equal(['2', '3', '4']);
+    });
+  });
 
   for (const action of ['Toggle all through instance', 'Toggle all through handler']) {
     it(`${action} preserves open branches while another branch awaits loading`, () => {

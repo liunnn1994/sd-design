@@ -1,4 +1,14 @@
 describe('React Tree root composition', () => {
+  it('checks siblings in order and clears their linked parent through the ref', () => {
+    cy.visit('/tree-root.html?defaults');
+    cy.contains('button', 'Check siblings').click();
+    cy.get('output').first().should('have.text', '["two","one",0]');
+    cy.get('[data-key="0"] input').should('be.checked');
+    cy.contains('button', 'Clear siblings').click();
+    cy.get('output').first().should('have.text', '[]');
+    cy.get('[role="treeitem"] input:checked').should('not.exist');
+  });
+
   it('keeps generated keys and selection for repeated keyless data after a presentation change', () => {
     cy.visit('/tree-root.html?keyless');
     const rows = () => cy.get('[role="treeitem"]');
@@ -28,6 +38,10 @@ describe('React Tree root composition', () => {
     cy.contains('button', 'Check one').click();
     cy.get('output').first().should('have.text', '["one"]');
     cy.get('[data-key="one"] input').should('be.checked');
+    cy.get('[data-key="0"] .sd-checkbox-indeterminate').should('exist');
+    cy.contains('button', 'Check siblings').click();
+    cy.get('[data-key="0"] .sd-checkbox-indeterminate').should('not.exist');
+    cy.get('[data-key="0"] input').should('be.checked');
   });
   it('scrolls a real virtual list to its last item through the public ref', () => {
     cy.visit('/tree-root.html?virtual');

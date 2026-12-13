@@ -225,6 +225,51 @@ describe('Trigger', () => {
     cy.get('#popup-content').should('not.be.visible');
   });
 
+  it('keeps a focus popup open through the opening click and dismisses it after reopening', () => {
+    cy.mount(Trigger, {
+      slots: {
+        default: '<button>Open</button>',
+        content: '<div id="popup-content">Popup Content</div>',
+      },
+      props: { trigger: 'focus', blurToClose: false, escToClose: true, ariaHasPopup: 'menu' },
+    });
+    cy.get('button').click();
+    cy.get('#popup-content').should('be.visible');
+    cy.get('body').click('bottomRight');
+    cy.get('button').should('have.attr', 'aria-expanded', 'false');
+    cy.get('#popup-content').should('not.be.visible');
+    cy.get('button').click();
+    cy.get('#popup-content').should('be.visible');
+    cy.document().trigger('keydown', { key: 'Escape' });
+    cy.get('button').should('have.attr', 'aria-expanded', 'false');
+    cy.get('#popup-content').should('not.be.visible');
+  });
+
+  it('keeps the opening focus click distinct from later context menu dismissal', () => {
+    const changes: boolean[] = [];
+    cy.mount(Trigger, {
+      slots: {
+        default: '<button>Open</button>',
+        content: '<div id="popup-content">Popup Content</div>',
+      },
+      props: {
+        trigger: ['focus', 'contextMenu'],
+        clickToClose: false,
+        onPopupVisibleChange: (visible: boolean) => changes.push(visible),
+      },
+    });
+    // Let focus mount the popup before completing the same pointer gesture.
+    cy.get('button').trigger('pointerdown', { eventConstructor: 'PointerEvent' }).focus();
+    cy.get('#popup-content').should('be.visible');
+    cy.get('button')
+      .trigger('pointerup', { eventConstructor: 'PointerEvent' })
+      .trigger('click', { eventConstructor: 'MouseEvent', detail: 1 });
+    cy.then(() => expect(changes).to.deep.equal([true]));
+    cy.get('#popup-content').should('be.visible');
+    cy.get('button').click();
+    cy.then(() => expect(changes).to.deep.equal([true, false]));
+  });
+
   it('opens on focus and closes on blur when trigger is focus (blurToClose honored)', () => {
     cy.mount(Trigger, {
       slots: {

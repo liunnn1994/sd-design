@@ -5,14 +5,16 @@ import '@sdata/web-core/styles/style/index.scss';
 
 import '../../styles/trigger.scss';
 import { FloatingFixture } from './floating-fixture';
-import { TriggerFixture, TriggerScrollFixture } from './trigger-fixture';
+import { TriggerFixture, TriggerReferenceFixture, TriggerScrollFixture } from './trigger-fixture';
 
 const scrollLifecycle = new URLSearchParams(location.search).has('scroll-lifecycle');
 
 flushSync(() =>
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      {scrollLifecycle ? (
+      {new URLSearchParams(location.search).has('reference') ? (
+        <TriggerReferenceFixture />
+      ) : scrollLifecycle ? (
         <TriggerScrollFixture />
       ) : (
         <>

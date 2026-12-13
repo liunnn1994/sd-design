@@ -1,5 +1,133 @@
+function afterResizeDelivery() {
+  return cy.window().then(
+    (win) =>
+      new Cypress.Promise<void>((resolve) => {
+        win.requestAnimationFrame(() => win.requestAnimationFrame(() => resolve()));
+      }),
+  );
+}
+
+describe('React Trigger reference lifecycle', () => {
+  for (const initial of [true, false]) {
+    it(`closes once for a hidden ${initial ? 'initial' : 'replacement'} reference`, () => {
+      cy.visit('/trigger.html?reference' + (initial ? '&hidden' : ''));
+      if (!initial) {
+        cy.contains('Open popup').should('be.visible');
+        cy.contains('button', 'Replace reference').click();
+      }
+      cy.get('[data-testid="changes"]').should('have.text', 'false');
+      cy.contains('button', 'Replace reference').click();
+      cy.contains('button', /^Reference$/).should('be.visible');
+      cy.contains('Open popup').should('not.exist');
+      cy.get('[data-testid="changes"]').should('have.text', 'false');
+    });
+  }
+
+  it('notifies a late subscriber only on an actual resize', () => {
+    cy.visit('/trigger.html?reference');
+    cy.contains('Open popup').should('be.visible');
+    cy.contains('button', 'Toggle listener').click();
+    afterResizeDelivery();
+    cy.get('[data-testid="notifications"]').should('have.text', '0');
+    cy.contains('button', 'Idle reference').invoke('css', 'width', '240px');
+    cy.get('[data-testid="notifications"]').should('have.text', '1');
+  });
+
+  it('closes when opening and hiding the same target in one update', () => {
+    cy.visit('/trigger.html?reference');
+    cy.contains('button', 'Idle reference').should('be.visible');
+    cy.contains('button', 'Open and hide').click();
+    cy.get('[data-testid="close-requests"]').should('have.text', 'false');
+  });
+
+  it('reports a resize in the same update as subscription once', () => {
+    cy.visit('/trigger.html?reference');
+    cy.contains('button', 'Idle reference').should('have.css', 'width', '100px');
+    cy.contains('button', 'Subscribe and resize').click();
+    afterResizeDelivery();
+    cy.get('[data-testid="notifications"]').should('have.text', '1');
+  });
+
+  it('refreshes fitted width when disabling automatic positioning', () => {
+    cy.visit('/trigger.html?reference');
+    cy.contains('.sd-trigger-popup', 'Fitted popup').should('have.css', 'width', '100px');
+    cy.contains('button', 'Subscribe and resize').click();
+    cy.contains('.sd-trigger-popup', 'Fitted popup').should('have.css', 'width', '240px');
+  });
+});
+
 describe('React Trigger', () => {
   beforeEach(() => cy.visit('/trigger.html'));
+
+  it('uses the latest target and portal on first open and after dismissal', () => {
+    cy.contains('button', 'Replace target').click();
+    cy.contains('button', 'New target').click().should('be.focused');
+    cy.get('#trigger-host').contains('Moved popup').should('be.visible');
+    cy.contains('button', 'New target').click();
+    cy.contains('Moved popup').should('not.exist');
+    cy.contains('button', 'Replace target').click();
+    cy.contains('button', 'First target').click();
+    cy.contains('Moved popup').should('be.visible');
+    cy.get('#trigger-host').should('not.contain.text', 'Moved popup');
+  });
+
+  it('reports reference resizes to a subscriber even before the first open', () => {
+    cy.get('[data-testid="resize-count"]')
+      .should('not.have.text', '0')
+      .then(($count) => {
+        const count = Number($count.text());
+        cy.contains('button', 'Resize reference').invoke('css', 'width', '250px');
+        cy.get('[data-testid="resize-count"]').should(($next) => {
+          expect(Number($next.text())).to.be.greaterThan(count);
+        });
+      });
+    cy.contains('Resize content').should('not.exist');
+  });
+
+  it('keeps a controlled open request while its reference is already hidden', () => {
+    cy.contains('button', 'Open hidden target').click();
+    cy.contains('Hidden target popup').should('exist').and('not.be.visible');
+    cy.get('[data-testid="hidden-target"]').invoke('css', 'display', 'inline-block');
+    cy.contains('Hidden target popup').should('be.visible');
+    cy.get('[data-testid="hidden-changes"]').should('have.text', '');
+    cy.get('[data-testid="hidden-target"]').invoke('css', 'display', 'none');
+    cy.get('[data-testid="hidden-changes"]').should('have.text', 'false');
+  });
+
+  it('fits the popup without notifying a resize of an unchanged reference', () => {
+    const count = '[data-testid="resize-count"]';
+    afterResizeDelivery();
+    cy.get(count).invoke('text').as('initialCount', { type: 'static' });
+    cy.contains('button', 'Toggle fit width').click();
+    cy.contains('button', 'Resize reference')
+      .click()
+      .then(($button) => {
+        cy.contains('.sd-trigger-popup', 'Resize content').should(
+          'have.css',
+          'width',
+          $button.css('width'),
+        );
+      });
+    cy.get('@initialCount').then((initial) => {
+      cy.get(count).should('have.text', initial);
+    });
+    cy.contains('button', 'Toggle fit width').click();
+    afterResizeDelivery();
+    cy.get('@initialCount').then((initial) => {
+      cy.get(count).should('have.text', initial);
+    });
+  });
+
+  it('closes when a previously idle reference becomes hidden and can reopen', () => {
+    const button = () => cy.contains('button', '点击弹层');
+    button().click();
+    cy.contains('点击弹层内容').should('be.visible');
+    button().invoke('css', 'display', 'none');
+    cy.contains('点击弹层内容').should('not.exist');
+    button().invoke('css', 'display', 'inline-block');
+    button().click();
+    cy.contains('点击弹层内容').should('be.visible');
+  });
 
   it('finishes popup enter and leave animations before firing lifecycle callbacks', () => {
     cy.contains('button', '动画弹层').click();
@@ -41,6 +169,17 @@ describe('React Trigger', () => {
     cy.contains('button', '点击弹层').click();
     cy.get('body').click(1, 1);
     cy.get('.sd-trigger-popup[role="dialog"]').should('not.exist');
+  });
+
+  it('exposes the popup ref to the parent layout effect on first open and reopen', () => {
+    const toggle = () => cy.contains('button', '受控弹层').click();
+    const list = '[data-testid="controlled-list"]';
+    toggle();
+    cy.get(list).should('have.prop', 'scrollTop', 50);
+    toggle();
+    cy.get(list).should('not.exist');
+    toggle();
+    cy.get(list).should('have.prop', 'scrollTop', 50);
   });
 
   it('waits for controlled popup writeback and keeps nested portal clicks inside the parent', () => {

@@ -66,6 +66,54 @@ describe('Select robustness', () => {
     cy.get('.sd-select-view-value').should('contain.text', 'New').and('not.contain.text', 'Old');
   });
 
+  it('passes a reactive value to fallbackOption for a plain model object', () => {
+    const model = { id: 1, name: 'One' };
+    let fallbackValue: typeof model;
+    cy.mount({
+      setup: () => () =>
+        h(Select, {
+          modelValue: model,
+          valueKey: 'id',
+          fallbackOption: (item) => {
+            fallbackValue = item as typeof model;
+            return { value: item, label: fallbackValue.name };
+          },
+        }),
+    });
+    cy.get('.sd-select-view-value').should('contain.text', 'One');
+    cy.then(() => {
+      fallbackValue.name = 'Updated';
+    });
+    cy.get('.sd-select-view-value').should('contain.text', 'Updated');
+  });
+
+  it('keeps reactive fallback labels and tag props live while remote options change', () => {
+    const value = reactive({ id: 0, name: 'Offline' });
+    const tagProps = reactive({ closable: false });
+    cy.mount(Select, {
+      props: {
+        multiple: true,
+        modelValue: [value],
+        valueKey: 'id',
+        fallbackOption: (item) => ({ value: item, label: (item as typeof value).name, tagProps }),
+      },
+    });
+    cy.get('.sd-select-view-tag').should('contain.text', 'Offline');
+    cy.get('.sd-select-view-tag .sd-tag-close-btn').should('not.exist');
+    cy.then(() => {
+      value.name = 'Renamed';
+      tagProps.closable = true;
+    });
+    cy.get('.sd-select-view-tag').should('contain.text', 'Renamed');
+    cy.get('.sd-select-view-tag .sd-tag-close-btn').should('exist');
+    cy.get('@vue').then(({ wrapper }) =>
+      wrapper.setProps({ options: [{ value: { id: 0 }, label: 'Online' }] }),
+    );
+    cy.get('.sd-select-view-tag').should('contain.text', 'Online');
+    cy.get('@vue').then(({ wrapper }) => wrapper.setProps({ options: [] }));
+    cy.get('.sd-select-view-tag').should('contain.text', 'Renamed');
+  });
+
   it('opens with defaultShow when defaultPopupVisible is omitted', () => {
     cy.mount(Select, { props: { defaultShow: true, options: ['One'] } });
     cy.get('input').should('have.attr', 'aria-expanded', 'true');

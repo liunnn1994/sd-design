@@ -40,6 +40,12 @@ export interface TreeNodeState {
   readonly actionOnNodeClick: readonly string[];
 }
 export interface TreeNodeContext {
+  keySets?: {
+    checked: ReadonlySet<TreeNodeKey>;
+    indeterminate: ReadonlySet<TreeNodeKey>;
+    selected: ReadonlySet<TreeNodeKey>;
+    expanded: ReadonlySet<TreeNodeKey>;
+  };
   treeProps: { actionOnNodeClick?: 'expand' | 'expand'[] | undefined };
   checkedKeys: TreeNodeKey[];
   indeterminateKeys: TreeNodeKey[];
@@ -58,10 +64,15 @@ export function createTreeNodeFoundation(state: TreeNodeState, context: Partial<
     const action = context.treeProps?.actionOnNodeClick;
     return action ? toArray(action) : [];
   };
-  const getChecked = () => context.checkedKeys?.includes?.(state.key);
-  const getIndeterminate = () => context.indeterminateKeys?.includes?.(state.key);
-  const getSelected = () => context.selectedKeys?.includes?.(state.key);
-  const getExpanded = () => context.expandedKeys?.includes?.(state.key);
+  const getChecked = () =>
+    context.keySets?.checked.has(state.key) ?? context.checkedKeys?.includes?.(state.key);
+  const getIndeterminate = () =>
+    context.keySets?.indeterminate.has(state.key) ??
+    context.indeterminateKeys?.includes?.(state.key);
+  const getSelected = () =>
+    context.keySets?.selected.has(state.key) ?? context.selectedKeys?.includes?.(state.key);
+  const getExpanded = () =>
+    context.keySets?.expanded.has(state.key) ?? context.expandedKeys?.includes?.(state.key);
   const getLoading = () => context.loadingKeys?.includes?.(state.key);
   function onSwitcherClick(e: Event) {
     if (state.isLeaf) return;

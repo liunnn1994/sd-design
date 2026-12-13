@@ -4,6 +4,15 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup as render } from 'react-dom/server';
 
 import { AutoComplete, ConfigProvider, Form, FormItem } from '../dist/index.js';
+test('virtual AutoComplete does not render offscreen suggestions during SSR', () => {
+  render(
+    h(AutoComplete, {
+      data: ['A', 'B'],
+      virtualListProps: { height: 120 },
+      renderOption: () => assert.fail('unexpected eager suggestion render'),
+    }),
+  );
+});
 test('AutoComplete SSR projects input contracts and controlled alias precedence', () => {
   const html = render(
     h(AutoComplete, {

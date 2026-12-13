@@ -328,6 +328,44 @@ test('linked checks publish public keys and half state in the original order', (
   assert.deepEqual(state.checked, []);
 });
 
+test('batch checks update ancestors in input order and publish once per operation', () => {
+  const { state, actions, events } = fixture();
+  actions.checkNode(['0', 'missing', '0', 0]);
+  assert.deepEqual(state.checked, ['0', 0, 'root']);
+  assert.deepEqual(state.half, []);
+  assert.deepEqual(
+    events.map((entry) => entry.name),
+    ['updateChecked', 'updateHalfChecked', 'check'],
+  );
+  actions.checkNode([0, 0], false);
+  assert.deepEqual(state.checked, ['0']);
+  assert.deepEqual(state.half, ['root']);
+  actions.checkNode(['root', 0], false);
+  assert.deepEqual(state.checked, []);
+  assert.deepEqual(state.half, []);
+});
+
+test('initializing or toggling siblings scans their parent once per batch', () => {
+  const { state, actions } = fixture();
+  const keys = Array.from({ length: 100 }, (_, key) => key);
+  const tree = generateTreeData([{ key: 'root', children: keys.map((key) => ({ key })) }], options);
+  state.nodes = getKey2TreeNode(getFlattenTreeData(tree));
+  const children = tree[0].children;
+  let reads = 0;
+  Object.defineProperty(tree[0], 'children', {
+    get() {
+      reads++;
+      return children;
+    },
+  });
+  actions.setCheckedKeys(keys);
+  assert.deepEqual(state.checked, [...keys, 'root']);
+  assert.equal(reads, 1);
+  actions.checkNode(keys, false);
+  assert.deepEqual(state.checked, []);
+  assert.equal(reads, 2);
+});
+
 test('load-more deduplicates pending work then rechecks freshly modeled descendants', async () => {
   const { raw, state, actions, events } = fixture();
   let release!: () => void;

@@ -1,4 +1,4 @@
-import { StrictMode, useLayoutEffect, useState } from 'react';
+import { StrictMode, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { TreeNodeView } from '../../src/tree/node.js';
@@ -8,6 +8,8 @@ import '../../styles/tree.scss';
 
 function Fixture() {
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const useRootRef = new URLSearchParams(location.search).has('ref');
   const [mounted, setMounted] = useState(true);
   useLayoutEffect(() => {
     const unmount = () => setMounted(false);
@@ -25,7 +27,7 @@ function Fixture() {
   const data = useTreeData({ draggable, treeData });
   const record = (name: string) => setEvents((old) => [...old, name]);
   const dragState = useTreeDrag({
-    root,
+    root: useRootRef ? rootRef : root,
     nodes: data.key2TreeNode,
     allowDrop: ({ dropNode, dropPosition }) =>
       allowed &&
@@ -49,7 +51,7 @@ function Fixture() {
       <button onClick={() => setAllowed(!allowed)}>Toggle allowed</button>
       <button onClick={() => setDraggable(!draggable)}>Toggle draggable</button>
       {mounted && (
-        <div ref={setRoot} className="sd-tree" style={{ width: 320 }}>
+        <div ref={useRootRef ? rootRef : setRoot} className="sd-tree" style={{ width: 320 }}>
           {data.flattenTreeData.map((node) => (
             <TreeNodeView
               key={node.key}
