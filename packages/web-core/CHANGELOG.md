@@ -1,3 +1,10 @@
+## [9.1.1](https://github.com/liunnn1994/sd-design/compare/web-core-v9.1.0...web-core-v9.1.1) (2026-12-13)
+
+
+### Performance Improvements
+
+* 优化 Vue 和 React 组件的大数据处理与交互性能 ([a2e1df0](https://github.com/liunnn1994/sd-design/commit/a2e1df0e4d76a368383693ce21fe8a5924821f92))
+
 # [9.1.0](https://github.com/liunnn1994/sd-design/compare/web-core-v9.0.0...web-core-v9.1.0) (2026-12-12)
 
 
