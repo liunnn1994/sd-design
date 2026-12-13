@@ -7,7 +7,7 @@ describe('React BasicCrudTable documentation', () => {
   for (const framework of ['vue', 'react']) {
     it(`keeps the ${framework} toolbar searchable when its actions wrap`, () => {
       const origin = Cypress.expose('docsOrigin') ?? 'http://127.0.0.1:5188';
-      cy.viewport(1000, 680);
+      cy.viewport(375, 680);
       cy.visit(`${origin}${framework === 'react' ? '/react' : ''}/components/basic-crud-table/`);
       const demo = '[data-example="basic-crud-table/toolbar"]';
       cy.get(demo).scrollIntoView();

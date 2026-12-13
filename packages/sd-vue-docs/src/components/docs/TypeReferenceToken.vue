@@ -13,7 +13,6 @@
   }>();
 
   const highlightedHtml = ref('');
-  const isDark = ref(false);
   let themeObserver: MutationObserver | null = null;
 
   const fallbackHtml = computed(
@@ -24,39 +23,28 @@
     return source.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   }
 
-  function syncTheme() {
-    isDark.value = document.documentElement.dataset.theme === 'dark';
-  }
-
   async function renderHighlightedCode() {
+    const themeName = document.documentElement.dataset.theme;
     const [{ codeToHtml }, { default: theme }] = await Promise.all([
       import('shiki'),
-      isDark.value
+      themeName === 'dark'
         ? import('shiki/themes/github-dark.mjs')
         : import('shiki/themes/github-light.mjs'),
     ]);
-    highlightedHtml.value = await codeToHtml(props.entry.code, {
+    const html = await codeToHtml(props.entry.code, {
       lang: 'ts',
       theme,
     });
+    if (document.documentElement.dataset.theme === themeName) highlightedHtml.value = html;
   }
 
-  onMounted(async () => {
-    syncTheme();
-    await renderHighlightedCode();
-
-    themeObserver = new MutationObserver(async () => {
-      const previousTheme = isDark.value;
-      syncTheme();
-
-      if (previousTheme !== isDark.value) {
-        await renderHighlightedCode();
-      }
-    });
+  onMounted(() => {
+    themeObserver = new MutationObserver(renderHighlightedCode);
     themeObserver.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme'],
     });
+    void renderHighlightedCode();
   });
 
   onBeforeUnmount(() => {

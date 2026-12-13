@@ -34,6 +34,25 @@ describe('液态玻璃标志文档预览', () => {
     });
   });
 
+  it('首次高亮加载期间切换主题时，类型提示使用最新主题', () => {
+    const light = Promise.withResolvers<void>();
+    cy.intercept('**/github-light.*.js', () => light.promise);
+    cy.viewport(1440, 1000);
+    cy.visit('/components/liquid-glass-logo/', {
+      onBeforeLoad(win) {
+        win.localStorage.setItem('starlight-theme', 'light');
+      },
+    });
+    cy.get('.type-reference-token').first().scrollIntoView().trigger('mouseenter');
+    cy.get('.type-reference-token__popup pre.shiki').should('exist');
+    cy.get('starlight-theme-select select:visible').select('dark');
+    cy.get('html')
+      .should('have.attr', 'data-theme', 'dark')
+      .then(() => light.resolve());
+    cy.get('.type-reference-token').first().scrollIntoView().trigger('mouseenter');
+    cy.get('.type-reference-token__popup pre.shiki').should('have.class', 'github-dark');
+  });
+
   it('默认跟随文档主题切换，显式浅色示例保持浅色', () => {
     cy.viewport(1440, 1000);
     cy.visit('/components/liquid-glass-logo/');
