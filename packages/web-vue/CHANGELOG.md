@@ -1,3 +1,15 @@
+## [9.1.1](https://github.com/liunnn1994/sd-design/compare/web-vue-v9.1.0...web-vue-v9.1.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **docs:** 修复首次高亮期间主题切换丢失并稳定窄屏工具栏测试 ([7522c3f](https://github.com/liunnn1994/sd-design/commit/7522c3f7d042c0927bec0ee7104d37532b7f7ffa))
+
+
+### Performance Improvements
+
+* 优化 Vue 和 React 组件的大数据处理与交互性能 ([a2e1df0](https://github.com/liunnn1994/sd-design/commit/a2e1df0e4d76a368383693ce21fe8a5924821f92))
+
 # [9.1.0](https://github.com/liunnn1994/sd-design/compare/web-vue-v9.0.0...web-vue-v9.1.0) (2026-12-12)
 
 
