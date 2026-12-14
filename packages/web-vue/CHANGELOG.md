@@ -1,3 +1,11 @@
+## [9.1.2](https://github.com/liunnn1994/sd-design/compare/web-vue-v9.1.1...web-vue-v9.1.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **basic-crud-table:** 保留 Vue 表格透传插槽的参数类型 ([80d2e56](https://github.com/liunnn1994/sd-design/commit/80d2e56711dd5ef541f6f549725aedde00a42b5f))
+* **upload:** 修复 Vue 发布产物中默认和自定义上传按钮不显示的问题 ([d7a416f](https://github.com/liunnn1994/sd-design/commit/d7a416fa415a3ffd0a23ee7a10706420cca498ad))
+
 ## [9.1.1](https://github.com/liunnn1994/sd-design/compare/web-vue-v9.1.0...web-vue-v9.1.1) (2026-12-13)
 
 
