@@ -262,13 +262,15 @@
       rootAttrs: Object as PropType<Record<string, unknown>>,
     },
     setup(renderProps) {
-      const renderButton = (rootAttrs?: Record<string, unknown>) => (
-        <UploadButton {...uploadButtonProps.value} {...rootAttrs}>
-          {contextSlots.value['upload-button']
-            ? { default: contextSlots.value['upload-button'] }
-            : undefined}
-        </UploadButton>
-      );
+      const renderButton = (rootAttrs?: Record<string, unknown>) => {
+        const button = contextSlots.value['upload-button'];
+        const buttonSlots = button ? { default: button } : {};
+        return (
+          <UploadButton {...uploadButtonProps.value} {...rootAttrs}>
+            {buttonSlots}
+          </UploadButton>
+        );
+      };
 
       return () => {
         if (props.tip && props.listType !== 'picture-card' && !props.draggable) {

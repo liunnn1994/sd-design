@@ -27,7 +27,7 @@ describe('Upload', () => {
   it('renders the default upload button when no upload-button slot is provided', () => {
     cy.mount(Upload);
 
-    cy.get('.sd-upload button').should('contain.text', '点击上传');
+    cy.get('.sd-upload button').should('be.visible').and('contain.text', '点击上传');
   });
 
   it('forwards root attributes without leaking the reusable-template binding', () => {
@@ -37,13 +37,16 @@ describe('Upload', () => {
         class: 'avatar-upload',
       },
       slots: {
-        'upload-button': '<div class="custom-upload-button">Upload</div>',
+        'upload-button': '<button class="custom-upload-button">Upload</button>',
       },
     });
 
     cy.get('.sd-upload').should('have.class', 'avatar-upload');
     cy.get('.sd-upload').should('not.have.attr', 'root-attrs');
-    cy.get('.sd-upload .custom-upload-button').should('be.visible');
+    cy.get('.sd-upload button')
+      .should('have.length', 1)
+      .and('have.class', 'custom-upload-button')
+      .and('be.visible');
   });
 
   it('renders an accessible remove button for a listed file', () => {

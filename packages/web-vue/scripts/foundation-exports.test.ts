@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+test('built Upload renders the fallback button and forwards the upload-button slot', async () => {
+  const { renderToString } = await import('vue/server-renderer');
+  const { h } = await import('vue');
+  const { default: Upload } = await import('../es/upload/index.js');
+  assert.match(await renderToString(h(Upload)), /<button\b/);
+  const html = await renderToString(
+    h(Upload, { showFileList: false }, { 'upload-button': () => h('button', '上传许可') }),
+  );
+  assert.match(html, /<button>上传许可<\/button>/);
+});
+
 test('Markstream Worker package exports retain their message handlers in a Vite build', async () => {
   const { fileURLToPath } = await import('node:url');
   const { build } = await import('vite');
