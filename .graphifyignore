@@ -1,3 +1,28 @@
-*
-!**/src/
-!**/src/**
+# Keep first-party sources, tests, shared documentation and specifications.
+.agents/
+.claude/
+.codex/
+.devin/
+.impeccable/
+.local/
+.playwright-mcp/
+.vscode/
+vendor/
+astra-audit-*/
+graphify-input/
+graphify-out/
+node_modules/
+dist/
+.astro/
+isolated-e2e-*/
+packages/web-vue/es/
+packages/web-vue/json/
+packages/web-vue/tmp/
+packages/sd-mcp/data/
+packages/sd-vue-docs/src/content/docs/
+# Static icon sets, branding, media fixtures and recorded diagnostics.
+*.svg
+*.png
+*.webp
+*.webm
+packages/web-react/*-diagnostic*.json

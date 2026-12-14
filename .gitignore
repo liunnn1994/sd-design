@@ -136,8 +136,9 @@ vendor/
 # 调试用的文件，不需要提交到版本库
 packages/web-vue-debug/src/App.vue
 
-# https://github.com/safishamsi/graphify#team-setup
-graphify-out/cost.json
+# https://docs.graphify.com/cookbooks/shared-team-graph
+/graphify-out/*
+!/graphify-out/graph.json
 
 .codex/config.toml
 packages/web-vue/cypress/downloads/

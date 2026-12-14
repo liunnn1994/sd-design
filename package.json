@@ -56,7 +56,7 @@
     "upgrade:all": "run-s upgrade:audit upgrade:deps upgrade:engines upgrade:browserslist upgrade:skills format:readme format:pkg install:deps upgrade:oxlint",
     "upgrade:browserslist": "node scripts/upgradeBrowserslist.ts",
     "upgrade:deps": "pnpm update -w -L && pnpm update -r -L",
-    "upgrade:skills": "pnpx skills update -p -a codex -a claude-code",
+    "upgrade:skills": "pnpx skills@latest update --project",
     "upgrade:engines": "node scripts/upgradeEngines.ts",
     "upgrade:oxlint": "node scripts/upgradeOxlint.ts",
     "upgrade:audit": "pnpm audit --fix override --registry=https://registry.npmjs.org",

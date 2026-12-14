@@ -221,3 +221,4 @@ Procfile          text
 # Exclude agent tooling from GitHub language statistics
 .agents/**       linguist-vendored
 .claude/**       linguist-vendored
+graphify-out/graph.json merge=graphify linguist-generated=true -diff
