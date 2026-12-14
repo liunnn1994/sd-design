@@ -1,13 +1,7 @@
 <script setup lang="ts" generic="T extends RowData">
   import type { TableDragState } from '@sdata/web-core/table/drag';
   import type { TableFeatures } from '@sdata/web-core/table/foundation';
-  import type {
-    TableColumnInstance,
-    TableInstance,
-    TableRowOrderChange,
-    TableScrollTarget,
-    TableSummaryRow,
-  } from '@sdata/web-core/table/types';
+  import type { TableRowOrderChange, TableScrollTarget } from '@sdata/web-core/table/types';
   import type { Cell, Row, RowData } from '@tanstack/vue-table';
 
   import {
@@ -71,7 +65,7 @@
   import { FlexRender, useTable } from '@tanstack/vue-table';
   import { createReusableTemplate } from '@vueuse/core';
 
-  import type { TableProps } from './types';
+  import type { TableProps, TableSlots } from './types';
 
   import { getPrefixCls } from '../_utils/global-config';
   import Checkbox from '../checkbox';
@@ -105,24 +99,7 @@
     showEmptyTree: undefined,
     scrollbar: undefined,
   });
-  const slots = defineSlots<{
-    toolbar?: (scope: { table: TableInstance<T> }) => unknown;
-    expandedRow?: (scope: { row: T }) => unknown;
-    empty?: () => unknown;
-    append?: () => unknown;
-    footer?: () => unknown;
-    paginationLeft?: () => unknown;
-    paginationRight?: () => unknown;
-    dragHandleIcon?: () => unknown;
-    summaryCell?: (scope: {
-      record: TableSummaryRow;
-      column: TableColumnInstance<T>;
-      rowIndex: number;
-    }) => unknown;
-    expandIcon?: (scope: { row: T; expanded: boolean }) => unknown;
-    filterIcon?: (scope: { column: TableColumnInstance<T> }) => unknown;
-    filter?: (scope: { column: TableColumnInstance<T> }) => unknown;
-  }>();
+  const slots = defineSlots<TableSlots<T>>();
   const emit = defineEmits<{ rowOrderChange: [change: TableRowOrderChange<T>] }>();
 
   const [DefinePagination, ReusePagination] = createReusableTemplate();

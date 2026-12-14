@@ -140,6 +140,7 @@
   import { isFunction } from 'es-toolkit';
 
   import type { TableColumn, TableData, TableInstance } from '../table';
+  import type { TableSlots } from '../table/types';
   import type { ToolbarInstance, ToolbarModelValue } from '../toolbar';
   import type {
     BasicCrudTableActionSlotProps,
@@ -163,12 +164,14 @@
 
   defineOptions({ name: 'BasicCrudTable', inheritAttrs: false });
 
-  defineSlots<{
-    [key: `header__${string}`]: ((data: UnknownRecord) => VNode[]) | undefined;
-    [key: `toolbar__${string}`]: ((data: UnknownRecord) => VNode[]) | undefined;
-    [key: `table__${string}`]: ((data: BasicCrudTableActionSlotProps) => VNode[]) | undefined;
-    [key: `modal__${string}`]: ((data: UnknownRecord) => VNode[]) | undefined;
-  }>();
+  defineSlots<
+    { [Name in keyof TableSlots<TableData> as `table__${Name}`]: TableSlots<TableData>[Name] } & {
+      [key: `header__${string}`]: ((data: UnknownRecord) => VNode[]) | undefined;
+      [key: `toolbar__${string}`]: ((data: UnknownRecord) => VNode[]) | undefined;
+      [key: `table__${string}`]: ((data: BasicCrudTableActionSlotProps) => VNode[]) | undefined;
+      [key: `modal__${string}`]: ((data: UnknownRecord) => VNode[]) | undefined;
+    }
+  >();
 
   const {
     title,

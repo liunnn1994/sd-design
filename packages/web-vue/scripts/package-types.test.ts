@@ -11,7 +11,7 @@ test('built declarations pass strict consumer checking and preserve generic clam
   const source = `
 <script setup lang="ts">
 import { ref } from 'vue';
-import { AutoComplete, Dropdown, Input, InputPassword, Menu, WrapClamp, LiquidGlassLogo, MarkdownRender, Tour } from '../../es/index.js';
+import { BasicCrudTable, AutoComplete, Dropdown, Input, InputPassword, Menu, WrapClamp, LiquidGlassLogo, MarkdownRender, Tour } from '../../es/index.js';
 import type { LiquidGlassLogoInstance, LiquidGlassLogoProps, LiquidGlassLogoTuning } from '../../es/index.js';
 import type { VirtualListRef } from '../../es/_components/virtual-list/interface.js';
 import '../../es/button/style/index.js';
@@ -31,6 +31,11 @@ glass.play();
 <template>
   <InputPassword v-model="password" placeholder="密码" :input-attrs="{ autocomplete: 'current-password' }" />
   <Input.Password v-model="password" />
+  <BasicCrudTable :columns="[{ accessorKey: 'name' }]">
+    <template #table__name="{ record }">{{ record.name }}</template>
+    <template #table__expandedRow="{ row }">{{ row.name }}</template>
+    <template #table__expandIcon="{ row, expanded }">{{ expanded ? row.name : '+' }}</template>
+  </BasicCrudTable>
   <AutoComplete placeholder="名称" />
   <Dropdown trigger="contextMenu" align-point />
   <Menu v-model:open-keys="openKeys" :selected-keys="openKeys" accordion :collapsed-width="48" :show-collapse-button="false" @menu-item-click="handleMenuItem" />

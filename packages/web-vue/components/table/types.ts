@@ -1,4 +1,9 @@
-import type { TableColumnInstance, TableProps as BaseProps } from '@sdata/web-core/table/types';
+import type {
+  TableInstance,
+  TableSummaryRow,
+  TableColumnInstance,
+  TableProps as BaseProps,
+} from '@sdata/web-core/table/types';
 import type { RowData } from '@tanstack/vue-table';
 
 import type { Component, HTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from 'vue';
@@ -15,4 +20,23 @@ export type TableProps<T extends RowData> = Omit<BaseProps<T>, 'loading' | 'pagi
   getCellProps?: (row: T, column: TableColumnInstance<T>, index: number) => TdHTMLAttributes;
   getHeaderProps?: (column: TableColumnInstance<T>) => ThHTMLAttributes;
   getFooterProps?: (column: TableColumnInstance<T>) => TdHTMLAttributes;
+};
+
+export type TableSlots<T extends RowData> = {
+  toolbar?: (scope: { table: TableInstance<T> }) => unknown;
+  expandedRow?: (scope: { row: T }) => unknown;
+  empty?: () => unknown;
+  append?: () => unknown;
+  footer?: () => unknown;
+  paginationLeft?: () => unknown;
+  paginationRight?: () => unknown;
+  dragHandleIcon?: () => unknown;
+  summaryCell?: (scope: {
+    record: TableSummaryRow;
+    column: TableColumnInstance<T>;
+    rowIndex: number;
+  }) => unknown;
+  expandIcon?: (scope: { row: T; expanded: boolean }) => unknown;
+  filterIcon?: (scope: { column: TableColumnInstance<T> }) => unknown;
+  filter?: (scope: { column: TableColumnInstance<T> }) => unknown;
 };
