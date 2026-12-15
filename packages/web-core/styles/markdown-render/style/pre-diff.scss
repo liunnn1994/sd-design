@@ -356,7 +356,7 @@
   pre.markstream-pre--diff-preview.markstream-pre--diff-inline
     .markstream-pre__diff-line--metadata
     + .markstream-pre__diff-line--metadata {
-    margin-top: calc(-1*var(--markstream-pre-diff-line-height, 18px));
+    margin-top: calc(-1 * var(--markstream-pre-diff-line-height, 18px));
   }
 
   pre.markstream-pre--diff-preview .markstream-pre__diff-line--spacer::after,

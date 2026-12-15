@@ -1,6 +1,10 @@
 import manifest from '../../../sd-vue-docs/src/generated/docs-manifest.json';
 
 const interactions: Record<string, (() => void) | undefined> = {
+  'markdown-render/basic': () => {
+    cy.get('.d2-block, .d2-block-container').first().scrollIntoView();
+    cy.get('.d2-svg svg', { timeout: 40000 }).should('contain.text', 'Renderer');
+  },
   'switch/basic': () => {
     const control = () => cy.get('[role="switch"]');
     control().should('have.attr', 'aria-checked', 'false');

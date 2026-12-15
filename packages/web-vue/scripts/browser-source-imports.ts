@@ -4,6 +4,8 @@ import { parse as parseScss } from 'postcss-scss';
 import { parseSync, Visitor, type VisitorObject } from 'vite';
 import { parse as parseSfc } from 'vue/compiler-sfc';
 
+export type { ESTree } from 'vite';
+
 export function imports(file: string, source: string, visitors?: VisitorObject): string[] {
   if (file.endsWith('.vue')) {
     const { descriptor, errors } = parseSfc(source, { filename: file });

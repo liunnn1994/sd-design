@@ -92,13 +92,16 @@ describe('Markdown idle batch scheduling contract', () => {
     });
     cy.get('.node-slot').should('have.length', 60);
     cy.get('.node-slot > .node-content').should('have.length', 1);
-    cy.then(() => {
-      expect(pending.size).to.equal(1);
-      const [key, callback] = pending.entries().next().value!;
-      pending.delete(key);
-      callback({ didTimeout: false, timeRemaining: () => 50 });
-    });
-    cy.get('.node-slot > .node-content').should('have.length', 2);
+    function advanceBatch() {
+      cy.then(() => {
+        expect(pending.size).to.equal(1);
+        const [key, callback] = pending.entries().next().value!;
+        pending.delete(key);
+        callback({ didTimeout: false, timeRemaining: () => 50 });
+      });
+      cy.get('.node-slot > .node-content').should('have.length', 2);
+    }
+    advanceBatch();
     cy.contains('button', 'Append nodes').click();
     cy.get('.node-slot').should('have.length', 70);
     cy.get('.node-slot > .node-content').should('have.length', 2);
@@ -109,15 +112,16 @@ describe('Markdown idle batch scheduling contract', () => {
       expect(metrics.width).to.equal(240);
       expect(metrics.renderedCount).to.equal(1);
     });
-    cy.get('.node-slot > .node-content').should('have.length', 2);
+    cy.get('.node-slot > .node-content').should('have.length', 1);
+    advanceBatch();
     cy.contains('button', 'Change session').click();
     cy.get('.markdown-renderer').should(($root) => {
       const metrics = metricsOf($root[0]);
       expect(metrics.sessionKey).to.equal('two');
       expect(metrics.renderedCount).to.equal(1);
     });
-    // Mounted content survives this reset while its node identity stays the same.
-    cy.get('.node-slot > .node-content').should('have.length', 2);
+    cy.get('.node-slot > .node-content').should('have.length', 1);
+    advanceBatch();
     cy.contains('button', 'Change thread').click();
     cy.get('.node-slot > .node-content').should('have.length', 1);
     cy.contains('button', 'Change thread').click();

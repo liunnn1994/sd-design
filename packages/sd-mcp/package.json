@@ -51,19 +51,19 @@
     "dev:link": "pnpm link --global && npm link"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "^2.4.0",
+    "@modelcontextprotocol/server": "^2.5.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@babel/types": "^8.1.2",
-    "@modelcontextprotocol/client": "^2.4.0",
-    "@semantic-release/commit-analyzer": "^13.0.1",
-    "@semantic-release/exec": "^7.1.0",
-    "@semantic-release/github": "^12.0.11",
-    "@semantic-release/release-notes-generator": "^14.1.1",
-    "@types/node": "~26.6.7",
-    "fast-glob": "^3.3.3",
-    "semantic-release": "^26.0.1",
+    "@babel/types": "catalog:",
+    "@modelcontextprotocol/client": "^2.5.0",
+    "@semantic-release/commit-analyzer": "catalog:",
+    "@semantic-release/exec": "catalog:",
+    "@semantic-release/github": "catalog:",
+    "@semantic-release/release-notes-generator": "catalog:",
+    "@types/node": "catalog:",
+    "fast-glob": "catalog:",
+    "semantic-release": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
     "vue-docgen-api": "catalog:"

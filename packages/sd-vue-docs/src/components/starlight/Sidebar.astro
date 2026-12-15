@@ -1,8 +1,9 @@
 ---
 import DefaultSidebar from '@astrojs/starlight/components/Sidebar.astro';
-import FrameworkSwitch from './FrameworkSwitch.vue';
-import { getFrameworkLinks } from '../../utils/framework-navigation';
+
 import manifest from '../../generated/docs-manifest.json';
+import { getFrameworkLinks } from '../../utils/framework-navigation';
+import FrameworkSwitch from './FrameworkSwitch.vue';
 
 const paths = new Set(manifest.flatMap(({ slug }) => [slug, `react/${slug}`.replace(/\/$/, '')]));
 const { isReact, vueHref, reactHref } = getFrameworkLinks(Astro.url.pathname, paths, {
@@ -23,7 +24,10 @@ const { isReact, vueHref, reactHref } = getFrameworkLinks(Astro.url.pathname, pa
       Reflect.deleteProperty(sidebar, 'popover');
       sidebar.popover = matchMedia('(min-width: 50em)').matches ? null : 'auto';
       sidebar.addEventListener('toggle', (event) => {
-        document.body.toggleAttribute('data-sd-sidebar-open', (event as ToggleEvent).newState === 'open');
+        document.body.toggleAttribute(
+          'data-sd-sidebar-open',
+          (event as ToggleEvent).newState === 'open',
+        );
       });
     });
   }

@@ -159,7 +159,7 @@ describe('Markdown 文档实际页面', () => {
     cy.visit('/components/markdown-render/');
     cy.get('h3#基本排版').scrollIntoView();
     cy.get('.demo-block', { timeout: 20000 }).first().scrollIntoView();
-    // 文档站安装了 mermaid / katex / @terrastruct/d2 / @antv/infographic，组件库不引入
+    // 文档站安装了 mermaid / katex / @d2lang/d2 / @antv/infographic，组件库不引入
     // 这些可选依赖；这里验证的是消费方装齐、并为 infographic 提供 loader 后的真实结果。
     // 图表节点按可见性延迟渲染，必须把图本身滚进视口才会开始出图。
     for (const selector of [

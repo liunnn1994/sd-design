@@ -168,7 +168,9 @@ function createModuleBuildConfig(): UserConfig {
         output: {
           format: 'es',
           dir: 'es',
-          entryFileNames: '[name].js',
+          // Rolldown now keeps the .vue extension, but published deep imports omit it.
+          entryFileNames: ({ name, facadeModuleId }) =>
+            facadeModuleId?.endsWith('.vue') ? name.replace(/\.vue$/, '.js') : '[name].js',
           preserveModules: true,
           preserveModulesRoot: 'components',
         },

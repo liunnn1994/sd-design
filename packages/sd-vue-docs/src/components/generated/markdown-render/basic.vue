@@ -28,7 +28,7 @@
 <script setup lang="ts">
   import { MarkdownRender, setInfographicLoader } from '@sdata/web-vue';
 
-  // mermaid / katex / @terrastruct/d2 由上游在检测到可选 peer 后自动 import，装包即用。
+  // mermaid / katex / @d2lang/d2 由上游在检测到可选 peer 后自动 import，装包即用。
   // infographic 既默认关闭、也没有自动 import 兜底，必须由使用方提供 loader。
   // 这些可选依赖安装在文档站，组件库本身不引入。
   setInfographicLoader(() => import('@antv/infographic'));

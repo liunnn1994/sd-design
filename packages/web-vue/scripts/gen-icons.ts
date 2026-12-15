@@ -217,7 +217,8 @@ function getSvgData() {
       absolute: true,
     });
 
-    for (const filePath of files) {
+    // Keep the published catalog order independent of glob's traversal order.
+    for (const filePath of files.sort().reverse()) {
       // 'faceBook-circle-fill' 是 288 个 svg 名里唯一的非 camelCase：
       // 归一化为 facebook，保证目录名/导出名稳定
       const basename = path.basename(filePath, '.svg').replace(/faceBook/g, 'facebook');

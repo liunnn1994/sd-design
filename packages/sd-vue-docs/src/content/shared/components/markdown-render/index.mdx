@@ -73,13 +73,13 @@ description: 使用 SD 主题显示 Markdown、流式内容与自定义节点。
 | -------- | ------------------- | --------------------------------------------- |
 | Mermaid  | `mermaid`           | 否，装上即用（默认已启用）                    |
 | 数学公式 | `katex`             | 需导入 KaTeX CSS；引擎默认已启用              |
-| D2       | `@terrastruct/d2`   | 否，装上即用（默认已启用）                    |
+| D2       | `@d2lang/d2`        | 否，装上即用（默认已启用）                    |
 | 信息图   | `@antv/infographic` | **是**，默认关闭且无自动加载，必须提供 loader |
 
 前三者由上游在检测到包后动态 `import()`。信息图既默认关闭、也没有自动加载兜底，需要显式提供 loader（同样从 `@sdata/web-vue` 导入）：
 
 ```bash
-pnpm add mermaid katex @terrastruct/d2 @antv/infographic
+pnpm add mermaid katex @d2lang/d2 @antv/infographic
 ```
 
 ```ts
@@ -102,7 +102,7 @@ setInfographicLoader(() => import('@antv/infographic'));
 React 渲染器使用 `markstream-react` 的代码、Mermaid、数学、D2 与信息图节点。可选引擎应由消费项目按需安装；具体加载能力按该版本的 React 上游接口配置。
 
 ```bash
-pnpm add mermaid katex @terrastruct/d2 @antv/infographic
+pnpm add mermaid katex @d2lang/d2 @antv/infographic
 ```
 
 SD 根入口提供 `setD2Loader`、`enableD2` / `disableD2` 等实际导出的工具。未配置引擎时对应节点使用上游降级行为。Vue 专属的 loader 配置不适用于 React。

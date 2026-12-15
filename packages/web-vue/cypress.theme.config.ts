@@ -7,6 +7,8 @@ const realWebLLM = process.env.SD_REAL_WEBLLM === '1';
 
 export default defineConfig({
   video: false,
+  // Match component tests while Cypress 16 stalls loading Astro islands in Chrome.
+  forceHttp1: true,
   viewportWidth: 1600,
   viewportHeight: 1100,
   e2e: {

@@ -1,12 +1,10 @@
-import type { ESTree } from 'vite-plus';
-
 import enhancedResolve from 'enhanced-resolve';
 import { DomUtils, parseDocument } from 'htmlparser2';
 import { existsSync, readFileSync } from 'node:fs';
 import { posix as path, relative, resolve, sep } from 'node:path';
 
 import { isDocsE2eSpec } from '../packages/web-react/scripts/docs-e2e-specs.ts';
-import { imports } from '../packages/web-vue/scripts/browser-source-imports.ts';
+import { imports, type ESTree } from '../packages/web-vue/scripts/browser-source-imports.ts';
 
 const vue = 'packages/web-vue/';
 const vueComponents = vue + 'components/';

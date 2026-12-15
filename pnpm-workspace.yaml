@@ -2,25 +2,59 @@ packages:
   - 'packages/*'
 
 catalog:
-  '@vitejs/plugin-vue': ^6.0.11
-  '@vitejs/plugin-vue-jsx': ^5.1.6
-  '@vueuse/core': ^15.0.0
-  typescript: npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2
-  vite: ^8.3.8
-  vue: ^3.5.45
-  'es-toolkit': ^1.53.2
-  'type-fest': ^6.0.1
-  oxlint: ^1.95.0
-  oxfmt: ^0.80.0
-  'vite-plus': ^1.8.0
+  '@babel/types': ^8.1.6
+  '@semantic-release/changelog': ^8.0.0
+  '@semantic-release/commit-analyzer': ^14.0.0
+  '@semantic-release/exec': ^8.0.0
+  '@semantic-release/git': ^12.0.0
+  '@semantic-release/github': ^13.0.0
+  '@semantic-release/release-notes-generator': ^15.0.1
+  '@types/node': ~26.6.12
+  '@types/qrcode': ^1.5.6
+  cropperjs: ^2.3.1
+  cypress: 16.5.1
+  dayjs: ^1.11.23
+  'driver.js': ^1.14.0
+  'fast-glob': ^3.3.3
+  lexical: ^0.54.0
+  'motion-v': ^2.14.1
+  overlayscrollbars: ^2.17.1
+  'pdfjs-dist': ^6.5.438
+  qrcode: ^1.5.4
+  react: 19.3.1
+  'react-dom': 19.3.1
+  sass: 1.109.0
+  'scroll-into-view-if-needed': ^3.2.1
+  'semantic-release': ^26.0.2
+  virtua: 0.56.0
+  'vue-tsc': ~3.4.1
+  '@d2lang/d2': ^0.4.0
+  '@vitejs/plugin-vue': ^6.1.1
+  '@vitejs/plugin-vue-jsx': ^5.1.7
+  '@vueuse/core': ^15.1.0
+  typescript: npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2
+  vite: ^8.4.3
+  vue: ^3.5.47
+  'es-toolkit': ^1.54.0
+  'type-fest': ^6.0.3
+  oxlint: ^1.98.0
+  oxfmt: ^0.83.0
+  'vite-plus': 1.10.0
   'vue-docgen-api': ^4.79.2
-  tsdown: ^0.23.7
+  tsdown: ^0.23.10
 
 overrides:
-  typescript: npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2
+  # Match MDX's parser and the Astro compiler used by the workspace formatter.
+  '@astrojs/starlight@0.43.3>@astrojs/markdown-satteri': 0.5.0
+  'vite-plus@1.10.0>oxfmt': 0.83.0
+  typescript: npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2
+  # We only import the property groups. The workspace supplies both lint tools.
+  'stylelint-config-rational-order@0.1.2>stylelint': '-'
+  'stylelint-config-rational-order@0.1.2>stylelint-order': '-'
+  css-what@>=2.0.0 <8.1.0: ^8.1.0
   '@hono/node-server@<2.0.5': ^2.0.5
   # Keep the Starlight integration on the patched Astro 7 line when audit overrides overlap its peer range.
-  'astro-expressive-code@0.44.3>astro:peer': ^7.4.7
+  'astro-expressive-code@0.44.4>astro:peer': ^7.4.7
   astro@<6.1.10: ^6.1.10
   astro@<6.4.6: ^6.4.6
   astro@<7.0.6: ^7.0.6
@@ -129,6 +163,65 @@ minimumReleaseAge: 10080
 # 任何 pnpm install 都会在全工作区重新解析时失败——已验证 lockfile、catalog 和
 # node_modules 三者会就此不一致，且与新增依赖无关。
 minimumReleaseAgeExclude:
+  # Exact versions required by the Astro 7.5 integrations.
+  - '@astrojs/internal-helpers@0.14.0'
+  - '@astrojs/markdown-satteri@0.5.0'
+  - '@astrojs/react-renderer@0.1.5'
+  - '@astrojs/runtime@0.1.4'
+  - '@astrojs/vite-plugin-astro@0.1.6'
+  - '@astrojs/vue-renderer@0.1.4'
+  # Rolldown pins all platforms to its own version.
+  - '@rolldown/binding-android-arm-eabi@1.5.0'
+  - '@rolldown/binding-android-arm64@1.5.0'
+  - '@rolldown/binding-darwin-arm64@1.5.0'
+  - '@rolldown/binding-darwin-x64@1.5.0'
+  - '@rolldown/binding-freebsd-x64@1.5.0'
+  - '@rolldown/binding-linux-arm-gnueabihf@1.5.0'
+  - '@rolldown/binding-linux-arm64-gnu@1.5.0'
+  - '@rolldown/binding-linux-arm64-musl@1.5.0'
+  - '@rolldown/binding-linux-ppc64-gnu@1.5.0'
+  - '@rolldown/binding-linux-s390x-gnu@1.5.0'
+  - '@rolldown/binding-linux-x64-gnu@1.5.0'
+  - '@rolldown/binding-linux-x64-musl@1.5.0'
+  - '@rolldown/binding-openharmony-arm64@1.5.0'
+  - '@rolldown/binding-wasm32-wasi@1.5.0'
+  - '@rolldown/binding-win32-arm64-msvc@1.5.0'
+  - '@rolldown/binding-win32-x64-msvc@1.5.0'
+  # Required by MCP, glob, Framer Motion, Vite and tsdown.
+  - '@modelcontextprotocol/core@2.5.0'
+  - 'minimatch@11.0.13'
+  - 'motion-dom@15.0.2'
+  - 'path-scurry@4.1.2'
+  - 'postcss@8.5.35'
+  - 'rolldown-plugin-dts@0.31.0'
+  - '@d2lang/d2@0.4.0'
+  - 'yuku@0.30.1'
+  - '@astrojs/mdx@8.2.0'
+  - '@astrojs/react@7.1.10'
+  - '@astrojs/starlight@0.43.3'
+  - '@astrojs/vue@7.1.7'
+  - '@babel/types@8.1.6'
+  - '@modelcontextprotocol/client@2.5.0'
+  - '@modelcontextprotocol/server@2.5.0'
+  - '@semantic-release/changelog@8.0.0'
+  - '@semantic-release/commit-analyzer@14.0.0'
+  - '@semantic-release/exec@8.0.0'
+  - '@semantic-release/git@12.0.0'
+  - '@semantic-release/github@13.0.0'
+  - '@semantic-release/release-notes-generator@15.0.1'
+  - '@types/react@19.3.4'
+  - '@zag-js/rect-utils@1.49.2'
+  - 'astro@7.5.1'
+  - 'cypress@16.5.1'
+  - 'es-toolkit@1.54.0'
+  - 'framer-motion@15.0.2'
+  - 'glob@15.0.5'
+  - 'motion-v@2.14.1'
+  - 'rimraf@6.1.5'
+  - 'rolldown@1.5.0'
+  - 'sass@1.109.0'
+  - 'tsdown@0.23.10'
+  - 'vite@8.4.3'
   - oxlint
   - oxfmt
   - vite-plus

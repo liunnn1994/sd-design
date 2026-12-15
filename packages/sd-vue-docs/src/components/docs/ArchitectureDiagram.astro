@@ -11,13 +11,23 @@ const description = isFlow
 
 <figure class="fa-diagram" data-kind={kind}>
   <div class="fa-diagram__scroll" tabindex="0" role="region" aria-label="跨框架架构图，可横向滚动">
-    <div class="fa-diagram__canvas" style={`--diagram-height: ${isFlow ? 720 : 808}px`} role="img" aria-label={description}></div>
+    <div
+      class="fa-diagram__canvas"
+      style={`--diagram-height: ${isFlow ? 720 : 808}px`}
+      role="img"
+      aria-label={description}
+    ></div>
   </div>
-  <figcaption>{isFlow ? '图 2 · Collapse 的实际调用链。Foundation 决定动作次序，Adapter 执行状态读写与通知，Vue 负责渲染。' : '图 1 · SD Design 的组件内部结构、包边界与复用范围。编号表示事件进入到视图更新的闭环。'}</figcaption>
+  <figcaption>
+    {isFlow
+      ? '图 2 · Collapse 的实际调用链。Foundation 决定动作次序，Adapter 执行状态读写与通知，Vue 负责渲染。'
+      : '图 1 · SD Design 的组件内部结构、包边界与复用范围。编号表示事件进入到视图更新的闭环。'}
+  </figcaption>
 </figure>
 
 <script>
   import { Infographic } from '@antv/infographic';
+
   import './fa-infographic';
 
   function initArchitectureDiagram() {
@@ -32,9 +42,10 @@ const description = isFlow
         svg: { style: { width: '100%', height: '100%', display: 'block' } },
         design: {
           item: 'simple',
-          structure: container.closest('figure')?.dataset.kind === 'flow'
-            ? 'sd-fa-collapse-flow'
-            : 'sd-fa-architecture',
+          structure:
+            container.closest('figure')?.dataset.kind === 'flow'
+              ? 'sd-fa-collapse-flow'
+              : 'sd-fa-architecture',
         },
         editable: false,
         data: { items: [{ label: 'SD Design F/A' }] },
@@ -51,10 +62,14 @@ const description = isFlow
         attributes: true,
         attributeFilter: ['data-theme'],
       });
-      document.addEventListener('astro:before-swap', () => {
-        observer.disconnect();
-        infographic.destroy();
-      }, { once: true });
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          observer.disconnect();
+          infographic.destroy();
+        },
+        { once: true },
+      );
     });
   }
 

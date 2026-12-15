@@ -1,7 +1,8 @@
 ---
-import DemoEditor from "./DemoEditor.vue";
 import type { DocsFramework } from '../../utils/framework-navigation';
-import "../../styles/demo.css";
+
+import DemoEditor from './DemoEditor.vue';
+import '../../styles/demo.css';
 
 interface Props {
   id?: string;
@@ -16,15 +17,9 @@ const { id, framework = 'vue', source, mainFile } = Astro.props;
 <div class="demo-block not-content" data-example={id} data-framework={framework} data-deferred>
   <div class="demo-block__preview">
     <div class="demo-block__preview-skeleton" aria-hidden="true">
-      <span
-        class="demo-block__preview-skeleton-bar demo-block__preview-skeleton-bar--hero"
-      ></span>
-      <span
-        class="demo-block__preview-skeleton-bar demo-block__preview-skeleton-bar--wide"
-      ></span>
-      <span
-        class="demo-block__preview-skeleton-bar demo-block__preview-skeleton-bar--medium"
-      ></span>
+      <span class="demo-block__preview-skeleton-bar demo-block__preview-skeleton-bar--hero"></span>
+      <span class="demo-block__preview-skeleton-bar demo-block__preview-skeleton-bar--wide"></span>
+      <span class="demo-block__preview-skeleton-bar demo-block__preview-skeleton-bar--medium"></span>
     </div>
     <div class="demo-block__preview-content"></div>
   </div>
@@ -67,7 +62,7 @@ const { id, framework = 'vue', source, mainFile } = Astro.props;
   }
 
   .demo-block__preview-skeleton::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     border-radius: 8px;
