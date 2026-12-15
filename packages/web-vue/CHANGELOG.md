@@ -1,3 +1,9 @@
+# [9.2.0](https://github.com/liunnn1994/sd-design/compare/web-vue-v9.1.2...web-vue-v9.2.0) (2026-12-15)
+
+### Features
+
+* 🆕 更新全部依赖 ([1a6bb16](https://github.com/liunnn1994/sd-design/commit/1a6bb16efbf6b4125a77568ef39a77f1775d3233))
+
 ## [9.1.2](https://github.com/liunnn1994/sd-design/compare/web-vue-v9.1.1...web-vue-v9.1.2) (2026-12-14)
 
 
