@@ -178,7 +178,7 @@
      */
     animation: {
       type: Boolean,
-      default: false,
+      default: true,
     },
     /**
      * @zh 标签栏的内边距
@@ -330,8 +330,7 @@
   });
   const configContext = inject(configProviderInjectionKey, undefined);
   const rtl = computed(() => configContext?.rtl ?? false);
-  // 用 transform 代替 margin 做滑动位移：transform 不参与布局，动画期间
-  // 由合成器处理，重型面板不会逐帧 reflow。RTL 布局下面板向左溢出，滑动方向相反。
+  // RTL 布局下面板向左溢出，列表定位方向相反。
   const contentStyle = computed(() => ({
     transform: `translateX(${rtl.value ? '' : '-'}${activeIndex.value * 100}%)`,
   }));

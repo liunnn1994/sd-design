@@ -147,7 +147,7 @@ describe('设计基础的真实浏览器样式', () => {
         expect($focused[0].matches(':focus-within')).to.equal(true);
         const style = getComputedStyle($focused[0]);
         expect(style.boxShadow).not.to.equal(shadow);
-        expect(style.boxShadow).to.contain('0px 4px 20px 0px');
+        expect(style.boxShadow).to.contain('0px 6px 20px 0px');
         expect(style.boxShadow).not.to.contain('inset');
         expect(style.borderTopColor).not.to.equal(borderColor);
         expect(style.borderTopWidth).to.equal('1px');

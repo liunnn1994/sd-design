@@ -48,6 +48,8 @@ describe('首页首屏入场', () => {
       'data-state',
       'complete',
     );
+    cy.get('.home-hero__waves').should('have.css', 'pointer-events', 'none');
+    cy.get('.home-hero__waves path').first().should('have.css', 'animation-name', 'draw-accent');
     cy.window().its('scrollY').should('equal', 0);
     cy.get('.home-workbench [data-reveal-initial]').should('not.exist');
     cy.get('.home-workbench__suggestions').should('not.exist');

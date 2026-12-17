@@ -30,17 +30,41 @@ const { id, framework = 'vue', source, mainFile } = Astro.props;
   <script src="./deferred-demo.ts"></script>
 </div>
 
-<style>
+<style lang="scss">
   .demo-block {
     overflow: hidden;
     border: 1px solid var(--sl-color-gray-5);
-    border-radius: 8px;
+    border-radius: 14px;
     background: var(--sl-color-bg);
+    box-shadow:
+      0 2px 4px rgb(0 0 0 / 3%),
+      0 8px 24px -8px rgb(0 0 0 / 8%);
+    transition:
+      border-color 160ms ease,
+      box-shadow 200ms ease;
+
+    &:focus-within {
+      border-color: rgb(var(--sd-primary-6));
+      box-shadow: 0 0 0 3px rgb(var(--sd-primary-6), 0.1);
+    }
+
+    &[data-grid] .demo-block__preview {
+      background-image: radial-gradient(var(--sd-color-border-3) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    &[data-narrow] .demo-block__preview {
+      overflow-x: auto;
+    }
+
+    &[data-narrow] .demo-block__preview-content {
+      max-width: min(390px, 100%);
+    }
   }
 
   .demo-block__preview {
     position: relative;
-    padding: 1.5rem;
+    padding: clamp(1rem, 3vw, 2rem);
     border-bottom: 1px solid var(--sl-color-gray-5);
     background: var(--sd-color-bg-2);
   }
@@ -48,6 +72,18 @@ const { id, framework = 'vue', source, mainFile } = Astro.props;
   .demo-block__preview-content {
     position: relative;
     z-index: 1;
+    max-width: 100%;
+    margin-inline: auto;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: max-width 300ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+  }
+
+  @media (width < 50rem) {
+    .demo-block__preview {
+      overflow-x: auto;
+    }
   }
 
   .demo-block__preview-skeleton {
@@ -56,6 +92,7 @@ const { id, framework = 'vue', source, mainFile } = Astro.props;
     display: grid;
     align-content: start;
     gap: 0.75rem;
+    overflow: hidden;
     opacity: 0;
     pointer-events: none;
     transition: opacity 180ms ease;
@@ -73,6 +110,9 @@ const { id, framework = 'vue', source, mainFile } = Astro.props;
       var(--sd-color-fill-1)
     );
     background-size: 200% 100%;
+  }
+
+  .demo-block:not([data-loaded]) .demo-block__preview-skeleton::before {
     animation: demo-block-preview-shimmer 1.2s linear infinite;
   }
 
@@ -134,7 +174,7 @@ const { id, framework = 'vue', source, mainFile } = Astro.props;
       transition: none;
     }
 
-    .demo-block__preview-skeleton::before {
+    .demo-block:not([data-loaded]) .demo-block__preview-skeleton::before {
       animation: none;
     }
   }

@@ -1,5 +1,4 @@
 ---
-import { Card, CardGrid } from '@astrojs/starlight/components';
 import { getCollection } from 'astro:content';
 
 import { docsSidebar } from '../../generated/docs-sidebar';
@@ -26,19 +25,149 @@ const descriptionBySlug = new Map(
 const fallbackDescription = (groupLabel: string) => `${groupLabel}分类组件文档。`;
 ---
 
-{componentGroups.map((group) => (
-  <section>
-    <h2>{group.label}</h2>
-    <CardGrid stagger>
-      {group.items.map((item) => (
-        <Card title={item.label}>
-          {descriptionBySlug.get(framework === 'react' ? `react/${item.slug}` : item.slug) ||
-            fallbackDescription(group.label)}
-          <p>
-            <a href={frameworkHref(item.slug, framework, import.meta.env.BASE_URL)}>查看文档</a>
-          </p>
-        </Card>
-      ))}
-    </CardGrid>
-  </section>
-))}
+<div class="catalog not-content">
+  <div class="catalog-search">
+    <input type="search" aria-label="筛选组件" placeholder="按中文或英文名称筛选组件" />
+    <output aria-live="polite"></output>
+  </div>
+  {componentGroups.map((group, index) => (
+    <section>
+      <h2>
+        <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        {group.label}
+      </h2>
+      <div class="catalog-grid">
+        {group.items.map((item) => (
+          <a href={frameworkHref(item.slug, framework, import.meta.env.BASE_URL)}>
+            <strong>{item.label}</strong>
+            <span aria-hidden="true">↗</span>
+            <p>
+              {descriptionBySlug.get(framework === 'react' ? `react/${item.slug}` : item.slug) ||
+                fallbackDescription(group.label)}
+            </p>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+</div>
+
+<script>
+  const catalog = document.querySelector('.catalog')!;
+  const input = catalog.querySelector('input')!;
+  const output = catalog.querySelector('output')!;
+  function filterComponents() {
+    const query = input.value.trim().toLowerCase();
+    let count = 0;
+    for (const group of catalog.querySelectorAll('section')) {
+      const before = count;
+      for (const link of group.querySelectorAll('a')) {
+        link.hidden = !link.querySelector('strong')!.textContent.toLowerCase().includes(query);
+        if (!link.hidden) count++;
+      }
+      group.hidden = count === before;
+    }
+    output.textContent = count ? `${count} 个组件` : '未找到组件';
+  }
+  input.addEventListener('input', filterComponents);
+  filterComponents();
+</script>
+
+<style lang="scss">
+  .catalog-search {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    color: var(--sd-color-text-2);
+    font-size: 14px;
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 16px;
+      color: var(--sd-color-text-1);
+      font: inherit;
+      background: var(--sd-color-fill-1);
+      border: 1px solid var(--sd-color-border-2);
+      border-radius: 12px;
+    }
+  }
+
+  .catalog :is(input, a):focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 3px;
+  }
+
+  .catalog h2 {
+    margin: 36px 0 16px;
+    font-size: 20px;
+
+    span {
+      margin-right: 10px;
+      color: var(--sl-color-accent);
+      font: 500 14px var(--sl-font-mono);
+    }
+  }
+
+  .catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 12px;
+
+    a:not([hidden]) {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-content: start;
+      padding: 18px;
+      color: var(--sd-color-text-1);
+      text-decoration: none;
+      border: 1px solid var(--sd-color-border-2);
+      border-radius: 14px;
+    }
+
+    p {
+      grid-column: 1 / -1;
+      margin: 0;
+      color: var(--sd-color-text-2);
+      font-size: 14px;
+    }
+
+    span {
+      color: var(--sd-color-text-3);
+    }
+
+    a:is(:hover, :focus-visible) {
+      background: radial-gradient(
+        ellipse at top right,
+        var(--sd-color-primary-light-1),
+        transparent 70%
+      );
+      border-color: var(--sl-color-accent);
+      box-shadow: 0 8px 24px -8px rgba(var(--sd-primary-6), 0.2);
+
+      strong,
+      span {
+        color: var(--sl-color-accent);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      a,
+      span {
+        transition:
+          transform 220ms cubic-bezier(0.165, 0.84, 0.44, 1),
+          box-shadow 200ms ease,
+          border-color 160ms ease;
+      }
+
+      a:is(:hover, :focus-visible) {
+        transform: translateY(-2px);
+
+        span {
+          transform: translate(2px, -2px);
+        }
+      }
+    }
+  }
+</style>

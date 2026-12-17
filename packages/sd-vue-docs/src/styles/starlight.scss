@@ -72,7 +72,10 @@ body {
     padding: 6px 10px;
     color: var(--sd-color-text-2);
     line-height: 1.5;
-    border-radius: 5px;
+    border-radius: 8px;
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
   }
 
   a:hover {
@@ -89,13 +92,26 @@ body {
 starlight-toc {
   a {
     color: var(--sd-color-text-3);
-    border-radius: 5px;
+    padding-block: 5px;
+    border-radius: 6px;
+    transition:
+      color 120ms ease,
+      background-color 120ms ease;
+
+    &:hover {
+      color: var(--sd-color-text-1);
+      background: var(--sd-color-fill-1);
+    }
   }
 
   a[aria-current='true'] {
     color: var(--sl-color-accent-high);
     font-weight: 600;
   }
+}
+
+.content-panel:where(:first-child) {
+  background: linear-gradient(105deg, transparent 50%, rgb(var(--sd-primary-6), 0.055));
 }
 
 .content-panel h1,
@@ -111,8 +127,16 @@ starlight-toc {
     max-width: 75ch;
   }
 
+  > .sl-heading-wrapper:is(.level-h2, .level-h3):not(:first-child) {
+    margin-top: 2.5rem;
+  }
+
   > table {
     font-size: 14px;
+
+    tbody tr:hover {
+      background: var(--sd-color-fill-1);
+    }
 
     th {
       color: var(--sd-color-text-1);
@@ -131,8 +155,11 @@ starlight-toc {
 site-search button[data-open-modal],
 .pagination-links a {
   border-color: var(--sd-color-border-2);
-  border-radius: 8px;
+  border-radius: 10px;
   box-shadow: none;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
 }
 
 site-search button[data-open-modal]:hover,

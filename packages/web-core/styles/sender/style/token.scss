@@ -47,9 +47,12 @@ $sender-switch-checked-hover-bg: string.unquote(
 );
 $sender-switch-unchecked-hover-bg: color-mix(in srgb, #{global.$color-fill-3} 4%, transparent);
 
-$sender-box-shadow: 0 4px 20px rgb(0 0 0 / 3.5%);
-$sender-box-shadow-focus: 0 4px 20px
-  string.unquote('rgba(var(#{global.$sd-cssvars-prefix}-primary-6), 0.1)');
+$sender-box-shadow:
+  0 2px 4px rgb(0 0 0 / 3%),
+  0 8px 24px -6px rgb(0 0 0 / 9%);
+$sender-box-shadow-focus:
+  0 2px 4px rgb(0 0 0 / 4%),
+  0 6px 20px string.unquote('rgba(var(#{global.$sd-cssvars-prefix}-primary-6), 0.1)');
 $sender-motion-duration: global.$transition-duration-2;
 $sender-motion-duration-fast: global.$transition-duration-2;
 $sender-motion-easing: global.$transition-timing-function-standard;

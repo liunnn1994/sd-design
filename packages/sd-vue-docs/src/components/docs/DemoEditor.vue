@@ -20,6 +20,12 @@
   const panelId = `demo-editor-${useId()}`;
   let disposed = false;
 
+  function togglePreview(event: MouseEvent, attribute: 'data-grid' | 'data-narrow') {
+    const button = event.currentTarget as HTMLButtonElement;
+    const block = button.closest('.demo-block')!;
+    button.setAttribute('aria-pressed', String(block.toggleAttribute(attribute)));
+  }
+
   async function toggleEditor() {
     expanded.value = !expanded.value;
     if (!expanded.value || panel.value || loading.value) return;
@@ -43,6 +49,30 @@
 <template>
   <div class="demo-editor" :data-framework="framework">
     <div class="demo-editor__toolbar">
+      <button
+        class="demo-editor__tool"
+        type="button"
+        aria-pressed="false"
+        @click="togglePreview($event, 'data-grid')"
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3 3h10v10H3zM8 3v10M3 8h10" fill="none" stroke="currentColor" />
+        </svg>
+        点阵
+      </button>
+      <button
+        class="demo-editor__tool"
+        type="button"
+        aria-pressed="false"
+        title="将示例容器限制在 390px 内"
+        @click="togglePreview($event, 'data-narrow')"
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="4" y="1.5" width="8" height="13" rx="2" stroke="currentColor" fill="none" />
+          <circle cx="8" cy="12" r="0.8" fill="currentColor" />
+        </svg>
+        窄屏
+      </button>
       <button
         class="demo-editor__button"
         type="button"
@@ -76,26 +106,38 @@
   .demo-editor {
     &__toolbar {
       display: flex;
-      gap: 1rem;
+      gap: 4px;
       align-items: center;
       justify-content: space-between;
-      padding: 0.875rem 1rem;
+      padding: 8px;
       background: var(--sl-color-gray-7);
     }
 
     &__button {
-      min-height: 32px;
       margin-left: auto;
-      padding: 0 12px;
+    }
+
+    &__tool,
+    &__button {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      min-height: 32px;
+      padding: 0 8px;
       color: var(--sd-color-text-2);
       font: inherit;
       font-size: 14px;
-      background: var(--sd-color-fill-2);
+      background: transparent;
       border: 0;
       border-radius: 8px;
       cursor: pointer;
+      transition:
+        background-color 120ms ease,
+        color 120ms ease;
 
-      &:hover {
+      &:hover,
+      &[aria-expanded='true'],
+      &[aria-pressed='true'] {
         color: rgb(var(--sd-primary-6));
         background: var(--sd-color-primary-light-1);
       }

@@ -53,6 +53,11 @@ $switch-size-small-line-gap: (($switch-size-small - $switch-line-size-dot-small)
   transition: background-color theme.$transition-duration-2
     theme.$transition-timing-function-standard;
 
+  &:focus-visible {
+    outline: 2px solid theme.$color-primary-6;
+    outline-offset: 3px;
+  }
+
   &-handle {
     position: absolute;
     top: $switch-size-default-gap;
@@ -67,10 +72,16 @@ $switch-size-small-line-gap: (($switch-size-small - $switch-line-size-dot-small)
     background-color: $switch-color-dot-bg;
     corner-shape: round;
     border-radius: 50%;
-    // 滑块位移依赖 left（相对父级定位），暂保留 left 过渡；颜色同步过渡
+    box-shadow: 0 1px 3px $switch-line-color-dot-shadow;
     transition:
-      left theme.$transition-duration-2 theme.$transition-timing-function-standard,
+      left theme.$transition-duration-2 theme.$transition-timing-function-decelerate,
+      transform theme.$transition-duration-3 theme.$transition-timing-function-overshoot,
       color theme.$transition-duration-2 theme.$transition-timing-function-standard;
+  }
+
+  &:active:not([disabled], .#{$switch-prefix-cls}-loading) &-handle {
+    transform: scale(1.12, 0.9);
+    transition-duration: theme.$transition-duration-1;
   }
 
   &-checked {
@@ -242,7 +253,6 @@ $switch-size-small-line-gap: (($switch-size-small - $switch-line-size-dot-small)
     background-color: $switch-color-dot-bg;
     corner-shape: round;
     border-radius: ($switch-line-size-dot-default * 0.5);
-    box-shadow: 0 1px 3px $switch-line-color-dot-shadow;
   }
 
   &-type-line#{&}-checked {
@@ -328,5 +338,18 @@ $switch-size-small-line-gap: (($switch-size-small - $switch-line-size-dot-small)
 
   &-type-line#{&}-small#{&}-checked &-handle {
     left: calc(100% - $switch-line-size-dot-small - $switch-size-small-line-gap);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .#{$switch-prefix-cls} {
+    &-handle,
+    &-text {
+      transition: none;
+    }
+
+    &:active:not([disabled], .#{$switch-prefix-cls}-loading) &-handle {
+      transform: none;
+    }
   }
 }

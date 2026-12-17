@@ -1796,7 +1796,7 @@
         {
           "key": "auto-complete-popup-box-shadow",
           "name": "auto-complete-popup-box-shadow",
-          "value": "0 2px 6px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08)",
+          "value": "0 2px 4px rgba(0, 0, 0, 0.05), 0 12px 32px -6px rgba(0, 0, 0, 0.16)",
           "dependencies": ["shadow-2-down"]
         },
         {
@@ -2373,7 +2373,7 @@
         {
           "key": "bloom-menu-shadow",
           "name": "bloom-menu-shadow",
-          "value": "0 2px 6px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08)",
+          "value": "0 2px 4px rgba(0, 0, 0, 0.05), 0 12px 32px -6px rgba(0, 0, 0, 0.16)",
           "dependencies": ["shadow-2-down"]
         }
       ]
@@ -6034,7 +6034,7 @@
         {
           "key": "dropdown-box-shadow",
           "name": "dropdown-box-shadow",
-          "value": "0 2px 6px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08)",
+          "value": "0 2px 4px rgba(0, 0, 0, 0.05), 0 12px 32px -6px rgba(0, 0, 0, 0.16)",
           "dependencies": ["shadow-2-down"]
         },
         {
@@ -9262,7 +9262,7 @@
         {
           "key": "menu-pop-button-box-shadow",
           "name": "menu-pop-button-box-shadow",
-          "value": "0 2px 6px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08)",
+          "value": "0 2px 4px rgba(0, 0, 0, 0.05), 0 12px 32px -6px rgba(0, 0, 0, 0.16)",
           "dependencies": ["shadow-2-down"]
         },
         {
@@ -10681,7 +10681,7 @@
         {
           "key": "popconfirm-shadow",
           "name": "popconfirm-shadow",
-          "value": "0 2px 6px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08)",
+          "value": "0 2px 4px rgba(0, 0, 0, 0.05), 0 12px 32px -6px rgba(0, 0, 0, 0.16)",
           "dependencies": ["shadow-2-down"]
         },
         {
@@ -10728,7 +10728,7 @@
         {
           "key": "popup-shadow",
           "name": "popup-shadow",
-          "value": "0 2px 6px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08)",
+          "value": "0 2px 4px rgba(0, 0, 0, 0.05), 0 12px 32px -6px rgba(0, 0, 0, 0.16)",
           "dependencies": ["shadow-2-down"]
         },
         {
@@ -12073,7 +12073,7 @@
         {
           "key": "select-popup-box-shadow",
           "name": "select-popup-box-shadow",
-          "value": "0 2px 6px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08)",
+          "value": "0 2px 4px rgba(0, 0, 0, 0.05), 0 12px 32px -6px rgba(0, 0, 0, 0.16)",
           "dependencies": ["shadow-2-down"]
         },
         {
@@ -12449,13 +12449,13 @@
         {
           "key": "sender-box-shadow",
           "name": "sender-box-shadow",
-          "value": "0 4px 20px rgba(0, 0, 0, 0.035)",
+          "value": "0 2px 4px rgba(0, 0, 0, 0.03), 0 8px 24px -6px rgba(0, 0, 0, 0.09)",
           "dependencies": []
         },
         {
           "key": "sender-box-shadow-focus",
           "name": "sender-box-shadow-focus",
-          "value": "0 4px 20px rgba(var(--sd-primary-6), 0.1)",
+          "value": "0 2px 4px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(var(--sd-primary-6), 0.1)",
           "dependencies": ["sd-cssvars-prefix"]
         },
         {
@@ -15708,7 +15708,7 @@
         {
           "key": "tour-shadow",
           "name": "tour-shadow",
-          "value": "0 2px 6px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08)",
+          "value": "0 2px 4px rgba(0, 0, 0, 0.05), 0 12px 32px -6px rgba(0, 0, 0, 0.16)",
           "dependencies": ["shadow-2-down"]
         },
         {

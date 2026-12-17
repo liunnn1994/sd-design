@@ -3,6 +3,16 @@ describe('React tabs', () => {
 
   it('switches Tabs by keyboard, skips disabled panes and preserves update/change/click order', () => {
     cy.contains('button', 'Mount Tabs').click();
+    cy.get('[data-testid="tabs-basic"] .sd-tabs-nav-ink').should(
+      'have.css',
+      'transition-duration',
+      '0.2s, 0.2s',
+    );
+    cy.get('[data-testid="tabs-basic"] .sd-tabs-content-item-active').should(
+      'have.css',
+      'transition-duration',
+      '0.2s',
+    );
     cy.contains('[data-testid="tabs-basic"] [role="tab"]', 'Basic zero')
       .focus()
       .type('{rightarrow}');
@@ -260,7 +270,12 @@ describe('React tabs', () => {
     cy.contains('[data-testid="tabs-style"] [role="tab"]', 'A substantially longer title').click();
     const content = '[data-testid="tabs-style"] .sd-tabs-content-list';
     const ink = '[data-testid="tabs-style"] .sd-tabs-nav-ink';
-    cy.get(content).should('have.css', 'transition-property', 'transform');
+    cy.get(content).should('have.css', 'transition-duration', '0s');
+    cy.get(`${content} > .sd-tabs-content-item-active`).should(
+      'have.css',
+      'transition-property',
+      'transform',
+    );
     cy.get(content).should('have.attr', 'style').and('include', 'translateX(-100%)');
     cy.contains('button', 'Toggle Tabs RTL').click();
     cy.get(content).should('have.attr', 'style').and('include', 'translateX(100%)');

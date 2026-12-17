@@ -6,6 +6,8 @@ import Switch from '../index';
 describe('Switch', () => {
   it('emits change on click', () => {
     cy.mount(Switch);
+    cy.get('.sd-switch-handle').should('have.css', 'transition-property', 'left, transform, color');
+    cy.get('button').focus().should('have.css', 'outline-style', 'solid');
     cy.get('button').click();
     cy.get('@vue').should(({ wrapper }) => {
       const changeEvent = wrapper.emitted('change') as Array<[boolean]> | undefined;

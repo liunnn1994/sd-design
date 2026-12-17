@@ -33,7 +33,7 @@ describe('React Sender', () => {
     cy.get('.sd-sender-content').click(8, 8);
     cy.get('textarea').should('be.focused');
     cy.get('.sd-sender-main').should(($main) => {
-      expect($main.css('box-shadow')).to.contain('0px 4px 20px 0px');
+      expect($main.css('box-shadow')).to.contain('0px 6px 20px 0px');
       expect($main.css('border-top-color')).to.equal('rgba(22, 93, 255, 0.6)');
     });
     control('Toggle readonly');

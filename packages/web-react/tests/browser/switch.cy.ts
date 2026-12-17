@@ -2,6 +2,11 @@ describe('React switch', () => {
   beforeEach(() => cy.visit('/switch.html'));
 
   it('keeps defaultChecked after mount and changes on click', () => {
+    cy.get('[aria-label="默认开启"] .sd-switch-handle').should(
+      'not.have.css',
+      'box-shadow',
+      'none',
+    );
     cy.get('[aria-label="默认开启"]')
       .should('have.attr', 'aria-checked', 'true')
       .click()

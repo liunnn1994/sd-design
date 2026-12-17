@@ -53,8 +53,8 @@
 .zoom-in-fade-out-enter-active,
 .zoom-in-fade-out-appear-active {
   transition:
-    opacity $transition-duration-3 $transition-timing-function-overshoot,
-    transform $transition-duration-3 $transition-timing-function-overshoot;
+    opacity $transition-duration-snap $transition-timing-function-standard,
+    transform $transition-duration-2 $transition-timing-function-overshoot;
 }
 
 .zoom-in-fade-out-leave-from {
@@ -68,9 +68,7 @@
 }
 
 .zoom-in-fade-out-leave-active {
-  transition:
-    opacity $transition-duration-3 $transition-timing-function-overshoot,
-    transform $transition-duration-3 $transition-timing-function-overshoot;
+  transition: opacity $transition-duration-snap $transition-timing-function-accelerate;
 }
 
 // used by slide, table filter

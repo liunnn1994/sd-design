@@ -1,4 +1,113 @@
 describe('文档站与 SD Design 样式一致性', () => {
+  for (const prefix of ['', '/react']) {
+    it(`${prefix || 'Vue'} 切换画布和宽度时保留开关状态及焦点空间`, () => {
+      cy.viewport(1440, 900);
+      cy.visit(`${prefix}/components/switch/`);
+      cy.get('[data-example="switch/basic"]').within(() => {
+        const control = () => cy.get('[role="switch"]').first();
+        control().should('have.attr', 'aria-checked', 'false');
+        control().click();
+        control().should('have.attr', 'aria-checked', 'true');
+        cy.contains('button', '点阵').click();
+        control().should('have.attr', 'aria-checked', 'true');
+        cy.contains('button', '窄屏').click();
+        cy.get('.demo-block__preview-content')
+          .should('have.css', 'width', '390px')
+          .and('have.css', 'overflow', 'visible');
+        cy.get('.demo-block__preview').should('have.css', 'overflow-x', 'auto');
+        control().should('have.attr', 'aria-checked', 'true');
+        cy.contains('button', '窄屏').click();
+        cy.get('.demo-block__preview-content').should('have.css', 'max-width', '100%');
+        control().should('have.attr', 'aria-checked', 'true');
+        cy.contains('button', '点阵').click();
+        control().should('have.attr', 'aria-checked', 'true');
+      });
+    });
+
+    it(`${prefix || 'Vue'} 跨标签切换时指示条滑动且第 20ms 已能看到目标内容`, () => {
+      cy.visit(`${prefix}/components/tabs/`);
+      cy.get('[data-example="tabs/basic"]').within(() => {
+        cy.get('[role="tab"]').first().click();
+        cy.get('.sd-tabs').then(async ([tabs]) => {
+          const frame = () =>
+            new Promise<number>((resolve) =>
+              tabs.ownerDocument.defaultView!.requestAnimationFrame(resolve),
+            );
+          await frame();
+          await Promise.all(
+            tabs.getAnimations({ subtree: true }).map((animation) => animation.finished),
+          );
+          const ink = tabs.querySelector('.sd-tabs-nav-ink')!;
+          const content = tabs.querySelector('.sd-tabs-content')!;
+          const target = tabs.querySelectorAll('[role="tabpanel"]')[2]!;
+          tabs.querySelectorAll<HTMLElement>('[role="tab"]')[2]!.click();
+          await frame();
+          await frame();
+          const slide = content
+            .getAnimations({ subtree: true })
+            .find((animation) => (animation as CSSTransition).transitionProperty === 'transform');
+          if (!slide) throw new Error('标签内容没有开始滑动');
+          expect(
+            ink
+              .getAnimations()
+              .some((animation) => (animation as CSSTransition).transitionProperty === 'left'),
+          ).to.equal(true);
+          slide.pause();
+          slide.currentTime = 20;
+          const viewport = content.getBoundingClientRect();
+          const text = target.ownerDocument.createRange();
+          const node = target.ownerDocument
+            .createTreeWalker(target, NodeFilter.SHOW_TEXT, {
+              acceptNode: (node) =>
+                node.textContent?.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP,
+            })
+            .nextNode()!;
+          expect(node.textContent).to.include('标签页面板内容 3');
+          text.selectNodeContents(node);
+          const rect = text.getBoundingClientRect();
+          expect(rect.width).to.be.greaterThan(0);
+          expect(rect.height).to.be.greaterThan(0);
+          expect(rect.left).to.be.lessThan(viewport.right);
+          expect(rect.right).to.be.greaterThan(viewport.left);
+          expect(rect.top).to.be.lessThan(viewport.bottom);
+          expect(rect.bottom).to.be.greaterThan(viewport.top);
+          slide.finish();
+        });
+        cy.get('[role="tab"]').eq(2).should('have.attr', 'aria-selected', 'true');
+      });
+    });
+
+    it(`${prefix || 'Vue'} 总览按名称筛选，清空后恢复全部分类`, () => {
+      cy.visit(`${prefix}/components/`);
+      cy.get('.catalog a:visible')
+        .its('length')
+        .then((total) => {
+          expect(total).to.be.greaterThan(80);
+          cy.get('.catalog input').type('BuTToN');
+          cy.get('.catalog a:visible').should('have.length', 1).click();
+          cy.location('pathname').should('eq', `${prefix}/components/button/`);
+          cy.go('back');
+          cy.get('.catalog input').clear().type('不存在的组件');
+          cy.get('.catalog output').should('have.text', '未找到组件');
+          cy.get('.catalog input').clear();
+          cy.get('.catalog a:visible').should('have.length', total);
+        });
+    });
+  }
+
+  it('手机下的定宽示例允许横向滚动，工具栏保留在可见区域', () => {
+    cy.viewport(320, 720);
+    cy.visit('/components/button/');
+    cy.get('.demo-block')
+      .first()
+      .within(() => {
+        cy.get('.sd-btn-primary').should('be.visible');
+        cy.get('.demo-block__preview').should('have.css', 'overflow-x', 'auto').scrollTo('right');
+        cy.contains('button', '在线编辑').should('be.visible');
+        cy.get('.demo-block__preview-skeleton').should('have.css', 'overflow', 'hidden');
+      });
+  });
+
   it('RichTextEditor 组件节点与光标后的文字保持间距', () => {
     cy.viewport(1440, 1000);
     cy.visit('/components/rich-text-editor/');
@@ -172,6 +281,7 @@ describe('文档站与 SD Design 样式一致性', () => {
       });
       cy.get('.sidebar-content a[aria-current="page"]:not(.framework-switch a)').should(($link) => {
         const style = getComputedStyle($link[0]);
+        expect(style.boxShadow).to.equal('none');
         expect(style.color).to.equal(
           `rgb(${style
             .getPropertyValue('--sd-primary-7')
@@ -211,8 +321,16 @@ describe('文档站与 SD Design 样式一致性', () => {
         .within(() => {
           cy.get('.sd-btn-primary', { timeout: 60000 }).should('be.visible');
           cy.root()
-            .should('have.css', 'border-radius', '8px')
-            .and('have.css', 'box-shadow', 'none');
+            .should('have.css', 'border-radius', '14px')
+            .and('not.have.css', 'box-shadow', 'none');
+          cy.contains('button', '点阵').click().should('have.attr', 'aria-pressed', 'true');
+          cy.get('.demo-block__preview')
+            .should('have.css', 'background-image')
+            .and('include', 'radial-gradient');
+          cy.contains('button', '窄屏').click();
+          cy.get('.demo-block__preview-content').should('have.css', 'width', '390px');
+          cy.contains('button', '窄屏').click();
+          cy.get('.demo-block__preview-content').should('have.css', 'max-width', '100%');
           cy.get('.demo-editor__button').should('have.css', 'min-height', '32px').click();
           cy.get('.demo-editor__panel').should('be.visible');
           cy.get('.demo-editor__button').click();

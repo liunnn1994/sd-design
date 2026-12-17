@@ -55,8 +55,8 @@ $tabs-prefix-cls-vertical: string.unquote('#{$tabs-prefix-cls}-vertical');
     left: initial;
     width: $tabs-line-size-ink-stroke;
     transition:
-      top theme.$transition-duration-2 theme.$transition-timing-function-standard,
-      height theme.$transition-duration-2 theme.$transition-timing-function-standard;
+      top theme.$transition-duration-2 theme.$transition-timing-function-decelerate,
+      height theme.$transition-duration-2 theme.$transition-timing-function-decelerate;
 
     &:not(.#{$tabs-prefix-cls}-nav-ink-animation) {
       transition: none;

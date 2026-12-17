@@ -230,9 +230,11 @@ $tabs-prefix-cls: string.unquote('#{theme.$prefix}-tabs');
     bottom: 0;
     height: $tabs-line-size-ink-stroke;
     background-color: $tabs-line-color-ink-bg;
+    corner-shape: theme.$corner-shape;
+    border-radius: $tabs-line-size-ink-stroke;
     transition:
-      left theme.$transition-duration-2 theme.$transition-timing-function-standard,
-      width theme.$transition-duration-2 theme.$transition-timing-function-standard;
+      left theme.$transition-duration-2 theme.$transition-timing-function-decelerate,
+      width theme.$transition-duration-2 theme.$transition-timing-function-decelerate;
 
     &:not(.#{$tabs-prefix-cls}-nav-ink-animation) {
       transition: none;
@@ -643,6 +645,7 @@ $tabs-prefix-cls: string.unquote('#{theme.$prefix}-tabs');
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .#{$tabs-prefix-cls}-nav-ink,
   .#{$tabs-prefix-cls}-nav-ink-capsule {
     transition: none !important;
   }
@@ -693,9 +696,28 @@ $tabs-prefix-cls: string.unquote('#{theme.$prefix}-tabs');
     }
   }
 
-  &-content-animation {
-    // transform 位移动画由合成器处理，避免重型面板逐帧 reflow
-    transition: transform theme.$transition-duration-2 theme.$transition-timing-function-standard;
+  // 列表立即定位，避免跨页时滑过已折叠或未挂载的面板。
+  @media (prefers-reduced-motion: no-preference) {
+    &-rtl > .#{$tabs-prefix-cls}-content > .#{$tabs-prefix-cls}-content-animation {
+      --#{theme.$prefix}-tabs-slide-offset: -12px;
+    }
+
+    &-content-animation {
+      --#{theme.$prefix}-tabs-slide-offset: 12px;
+
+      > .#{$tabs-prefix-cls}-content-item:not(.#{$tabs-prefix-cls}-content-item-active) {
+        transform: translateX(calc(-1 * var(--#{theme.$prefix}-tabs-slide-offset)));
+      }
+
+      > .#{$tabs-prefix-cls}-content-item-active {
+        transition: transform theme.$transition-duration-2
+          theme.$transition-timing-function-standard;
+
+        ~ .#{$tabs-prefix-cls}-content-item {
+          transform: translateX(var(--#{theme.$prefix}-tabs-slide-offset));
+        }
+      }
+    }
   }
 
   &-horizontal#{&}-justify {

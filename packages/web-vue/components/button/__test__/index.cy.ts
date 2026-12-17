@@ -5,6 +5,7 @@ import Button, { ButtonGroup } from '../index';
 describe('Button', () => {
   it('should emit click event', () => {
     cy.mount(Button);
+    cy.get('button').should('have.css', 'transition-duration', '0.06s, 0.06s, 0.06s, 0.3s');
     cy.get('button').click();
     cy.get('@vue').should(({ wrapper }) => {
       expect(wrapper.emitted('click')).to.have.length(1);

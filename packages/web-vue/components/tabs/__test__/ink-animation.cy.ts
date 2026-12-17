@@ -12,12 +12,11 @@ describe('Tabs ink animation', () => {
             [1, 2].map((key) => h(TabPane, { key, title: `Tab ${key}` }, () => `Panel ${key}`)),
         },
       });
+      cy.get('.sd-tabs-nav-ink').should('have.css', 'transition-duration', '0.2s, 0.2s');
+      cy.get('.sd-tabs-content-item-active').should('have.css', 'transition-duration', '0.2s');
+      cy.get('@vue').then(({ wrapper }) => wrapper.setProps({ animation: false }));
       cy.get('.sd-tabs-nav-ink').should('have.css', 'transition-duration', '0s');
-      cy.get('@vue').then(({ wrapper }) => wrapper.setProps({ animation: true }));
-      cy.get('.sd-tabs-nav-ink').should(($ink) => {
-        const durations = getComputedStyle($ink[0]).transitionDuration.split(',');
-        expect(durations.every((duration) => parseFloat(duration) > 0)).to.equal(true);
-      });
+      cy.get('.sd-tabs-content-item-active').should('have.css', 'transition-duration', '0s');
     });
   }
 });

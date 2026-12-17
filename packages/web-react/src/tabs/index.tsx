@@ -118,7 +118,7 @@ function TabsRoot({
   destroyOnHide = false,
   lazyLoad = false,
   justify = false,
-  animation = false,
+  animation = true,
   headerPadding = true,
   autoSwitch = false,
   hideContent = false,

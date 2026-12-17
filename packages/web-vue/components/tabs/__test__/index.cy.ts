@@ -440,7 +440,8 @@ describe('Tabs', () => {
       props: { animation: true },
       slots: { default: panes3 },
     });
-    cy.get('.sd-tabs-content-list').should('have.css', 'transition-property', 'transform');
+    cy.get('.sd-tabs-content-list').should('have.css', 'transition-duration', '0s');
+    cy.get('.sd-tabs-content-item-active').should('have.css', 'transition-property', 'transform');
     cy.get('.sd-tabs-tab').eq(2).click();
     cy.get('.sd-tabs-content-list')
       .should('have.attr', 'style')

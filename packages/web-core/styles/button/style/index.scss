@@ -69,7 +69,7 @@ $token-var-aliases: (
     color theme.$transition-duration-1 theme.$transition-timing-function-standard,
     background-color theme.$transition-duration-1 theme.$transition-timing-function-standard,
     border-color theme.$transition-duration-1 theme.$transition-timing-function-standard,
-    transform theme.$transition-duration-1 theme.$transition-timing-function-standard;
+    transform theme.$transition-duration-3 theme.$transition-timing-function-overshoot;
   appearance: none;
   user-select: none;
 
@@ -77,8 +77,9 @@ $token-var-aliases: (
     color: currentcolor;
   }
 
-  &:active {
+  &:active:where(:not(.#{$btn-prefix-cls}-disabled, .#{$btn-prefix-cls}-loading)) {
     transform: scale(0.97);
+    transition-duration: theme.$transition-duration-1;
   }
 
   &-long {
