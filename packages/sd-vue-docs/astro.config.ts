@@ -121,6 +121,11 @@ export default defineConfig({
       // Pre-bundle lazy renderers before the first demo opens. Discovering these
       // on demand invalidates URLs already held by hydrated Vue islands.
       include: [
+        // The global Vue plugin and icon barrels otherwise fan out into thousands of dev requests.
+        '@sdata/web-vue',
+        '@sdata/web-vue/es/icon.js',
+        '@sdata/web-vue/es/icon/index.js',
+        'vue/jsx-runtime',
         'livecodes',
         '@mlc-ai/web-llm',
         ...dayjsLocaleDependencies,

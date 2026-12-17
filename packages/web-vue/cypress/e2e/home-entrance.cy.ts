@@ -1,5 +1,6 @@
 describe('首页首屏入场', () => {
-  it('水合前已有虚线，标题、框架行和输入框同步进入', () => {
+  it('水合前虚线已开始播放，入场不滚动页面，标题、框架行和输入框同步进入', () => {
+    cy.viewport(1440, 650);
     let initialOutline = false;
     let synchronized = false;
     cy.intercept('**/HomeAIWorkbench*.js*', (request) => {
@@ -13,8 +14,11 @@ describe('首页首屏入场', () => {
           const root = win.document.querySelector<HTMLElement>(
             '.home-workbench .sd-skeleton-reveal',
           );
-          if (root?.dataset.state === 'idle' && root.querySelector('[data-reveal-initial] rect')) {
-            initialOutline = root.getBoundingClientRect().height > 0;
+          const outline = root?.querySelector('[data-reveal-initial] rect');
+          if (root?.dataset.state === 'idle' && outline) {
+            initialOutline =
+              root.getBoundingClientRect().height > 0 &&
+              outline.getAnimations().some((animation) => animation.playState === 'running');
             const elements = [
               win.document.querySelector('#home-title'),
               win.document.querySelector('.home-framework')?.closest('[data-home-enter]'),
@@ -36,7 +40,7 @@ describe('首页首屏入场', () => {
       },
     });
     cy.wrap(null).should(() => {
-      expect(initialOutline, 'outline exists before Vue hydration').to.equal(true);
+      expect(initialOutline, 'outline animates before Vue hydration').to.equal(true);
       expect(synchronized, 'hero animations start together').to.equal(true);
     });
     cy.get('.home-workbench [data-state]', { timeout: 60000 }).should(
@@ -44,6 +48,7 @@ describe('首页首屏入场', () => {
       'data-state',
       'complete',
     );
+    cy.window().its('scrollY').should('equal', 0);
     cy.get('.home-workbench [data-reveal-initial]').should('not.exist');
     cy.get('.home-workbench__suggestions').should('not.exist');
     cy.contains('.home-workbench [contenteditable="true"] a', 'android-chrome-192x192.png').focus();

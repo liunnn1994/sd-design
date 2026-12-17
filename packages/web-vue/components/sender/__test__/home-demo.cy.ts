@@ -310,6 +310,7 @@ function createTestPdf() {
 describe('首页输入面板', () => {
   it('词槽可编辑，默认组件按钮可以发送', () => {
     cy.mount(HomeAIWorkbench);
+    cy.get('.home-workbench [contenteditable="true"]').should('not.be.focused');
     cy.get('[data-rich-text-component-key="detail"] input').clear().type('可搜索的组件目录');
     cy.get('[aria-label="发送需求"]').should('not.have.class', 'sd-btn-size-large').click();
     cy.get('.home-workbench__result').should('not.exist');

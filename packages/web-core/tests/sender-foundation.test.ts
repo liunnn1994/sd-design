@@ -1,6 +1,6 @@
 import type { Writable } from 'type-fest';
 
-import { createEditor } from 'lexical';
+import { createEditor, SKIP_DOM_SELECTION_TAG } from 'lexical';
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 
@@ -328,7 +328,7 @@ test('Sender editor synchronization is ready-gated and rebuilds values before ch
     fixture.calls.map((c) => c[0]),
     ['get', 'set'],
   );
-  assert.deepEqual(fixture.calls[1][2], { tag: 'sd-sender-slot-sync' });
+  assert.deepEqual(fixture.calls[1][2], { tag: ['sd-sender-slot-sync', SKIP_DOM_SELECTION_TAG] });
   state.configByKey = new Map([['zero', state.configs[0]]]);
   fixture.content = [{ key: 'zero', name: 'input', value: 0 }];
   callbacks.change = (value) => {

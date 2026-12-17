@@ -1,4 +1,4 @@
-import { INSERT_LINE_BREAK_COMMAND } from 'lexical';
+import { INSERT_LINE_BREAK_COMMAND, SKIP_DOM_SELECTION_TAG } from 'lexical';
 
 import type {
   RichTextEditorChangeContext,
@@ -119,15 +119,17 @@ export function createSenderFoundation<
         return state.activeSkill;
       },
     });
-  const syncSlotEditor = () => {
+  const syncSlotEditor = (initial = false) => {
     if (!state.editorReady || !state.editor) return;
     const content = createSlotEditorContent(state.editor.getContent());
-    state.editor.setContent(content, { tag: 'sd-sender-slot-sync' });
+    state.editor.setContent(content, {
+      tag: initial ? ['sd-sender-slot-sync', SKIP_DOM_SELECTION_TAG] : 'sd-sender-slot-sync',
+    });
   };
   const handleSlotEditorReady = (editor?: RichTextEditorChangeContext['editor']) => {
     readyEditor = editor;
     state.editorReady = true;
-    syncSlotEditor();
+    syncSlotEditor(true);
   };
   const handleSlotEditorChange = (
     _value?: unknown,

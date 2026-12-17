@@ -25,6 +25,7 @@ import { ListItemNode, ListNode } from '@lexical/list';
 import { $convertFromMarkdownString, $convertToMarkdownString } from '@lexical/markdown';
 import { HeadingNode, QuoteNode, registerRichText } from '@lexical/rich-text';
 import {
+  $addUpdateTag,
   $createLineBreakNode,
   $createParagraphNode,
   $createTextNode,
@@ -44,6 +45,7 @@ import {
   createEditor,
   FORMAT_TEXT_COMMAND,
   REDO_COMMAND,
+  SKIP_DOM_SELECTION_TAG,
   SKIP_SCROLL_INTO_VIEW_TAG,
   UNDO_COMMAND,
 } from 'lexical';
@@ -177,6 +179,7 @@ export function createRichTextEditorFoundation(adapter: RichTextEditorAdapter) {
       const paragraph = $createParagraphNode();
       paragraph.append(...createContentNodes(content));
       $getRoot().clear().append(paragraph);
+      if (options?.tag === 'sd-rich-text-initial') $addUpdateTag(SKIP_DOM_SELECTION_TAG);
       paragraph.selectEnd();
     }, withDiscreteUpdate(options));
   };
