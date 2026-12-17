@@ -3,9 +3,10 @@ import type { Plugin } from 'vite';
 
 import { existsSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { componentExports } from './component-exports.ts';
 
 export interface SdDesignResolverOptions {
   /** @default 'Sd' */
@@ -25,114 +26,16 @@ const SASS_EXTENSIONS = ['.scss', '.sass', '.css'];
 
 let cachedComponentSet: Set<string> | undefined;
 
-const parseImportClause = (
-  clause: string,
-  modulePath: string,
-  importPathMap: Map<string, string>,
-) => {
-  const trimmedClause = clause.trim();
-
-  if (!trimmedClause) {
-    return;
+function getComponentExportSet() {
+  if (!cachedComponentSet) {
+    const source = readFileSync(path.join(getComponentsDir(PACKAGE_NAME), 'index.js'), 'utf8');
+    const entries = componentExports(source);
+    cachedComponentSet = new Set(
+      [...entries].filter(([, entry]) => entry.plugin).map(([key]) => key),
+    );
   }
-
-  const namedOnlyMatch = /^\{([\s\S]*)\}$/.exec(trimmedClause);
-
-  if (namedOnlyMatch) {
-    const namedImports =
-      namedOnlyMatch[1]
-        ?.split(',')
-        .map((item) => item.trim())
-        .filter(Boolean) ?? [];
-
-    for (const namedImport of namedImports) {
-      const [sourceName, localName] = namedImport.split(/\s+as\s+/i).map((item) => item.trim());
-      importPathMap.set(localName ?? sourceName, modulePath);
-    }
-
-    return;
-  }
-
-  const [defaultImport, namedImportsClause] = trimmedClause
-    .split(/,\s*(?=\{)/)
-    .map((item) => item.trim());
-
-  if (defaultImport) {
-    importPathMap.set(defaultImport, modulePath);
-  }
-
-  if (!namedImportsClause) {
-    return;
-  }
-
-  parseImportClause(namedImportsClause, modulePath, importPathMap);
-};
-
-const getPackageRoot = () => {
-  const require = createRequire(import.meta.url);
-  return path.dirname(require.resolve(`${PACKAGE_NAME}/package.json`));
-};
-
-const getComponentExportSet = (): Set<string> => {
-  if (cachedComponentSet) {
-    return cachedComponentSet;
-  }
-
-  const packageRoot = getPackageRoot();
-  const entryPath = path.resolve(packageRoot, 'es/index.js');
-  const source = readFileSync(entryPath, 'utf8');
-  const importPathMap = new Map<string, string>();
-
-  for (const match of source.matchAll(/import\s+([\s\S]*?)\s+from\s+["'](\.[^"']+)["'];/g)) {
-    const clause = match[1];
-    const modulePath = match[2];
-
-    if (!clause || !modulePath) {
-      continue;
-    }
-
-    parseImportClause(clause, modulePath, importPathMap);
-  }
-
-  // 取文件中最后一个 `export { ... }` 块。原来用 `$` 锚点把它钉在文件末尾，
-  // 一旦构建在末尾追加 sourcemap 注释之类内容就会整段失配，
-  // 结果是组件集合变空、自动导入对所有组件静默失效。语义与原来一致，
-  // 只是不再依赖「必须是文件最后一段」这个脆弱前提。
-  const exportBlocks = [...source.matchAll(/export\s*\{([\s\S]*?)\}\s*;?/g)];
-  const lastExportBlock = exportBlocks.at(-1);
-
-  if (!lastExportBlock?.[1]) {
-    cachedComponentSet = new Set();
-    return cachedComponentSet;
-  }
-
-  const exportSpecifiers = lastExportBlock[1]
-    .split(',')
-    .map((item) => item.trim())
-    .filter(Boolean);
-
-  const componentSet = new Set<string>();
-
-  for (const exportSpecifier of exportSpecifiers) {
-    const [localName, exportedName] = exportSpecifier.split(/\s+as\s+/i).map((item) => item.trim());
-    const importName = exportedName ?? localName;
-
-    if (!localName || !importName || importName === 'default') {
-      continue;
-    }
-
-    const modulePath = importPathMap.get(localName);
-
-    if (!modulePath || modulePath.startsWith('./_') || modulePath === './sd-vue.js') {
-      continue;
-    }
-
-    componentSet.add(importName);
-  }
-
-  cachedComponentSet = componentSet;
-  return componentSet;
-};
+  return cachedComponentSet;
+}
 
 /**
  * Resolver for SD Design Vue
@@ -201,7 +104,7 @@ function resolveAliasedPath(url: string, componentsDir: string): string | null {
 
 function getComponentsDir(packageName: string): string {
   const packageRoot = path.dirname(
-    createRequire(import.meta.url).resolve(`${packageName}/package.json`),
+    fileURLToPath(import.meta.resolve(`${packageName}/package.json`)),
   );
 
   return path.resolve(packageRoot, 'es');

@@ -55,16 +55,12 @@ export function createPickerRangeInputFoundation(state: PickerRangeInputState) {
   function focus(index?: number) {
     const targetIndex = isNumber(index) ? index : state.focusedIndex;
     const targetElement = targetIndex === 0 ? state.inputs[0] : state.inputs[1];
-    !isUndefined(targetIndex) &&
-      !getDisabled(targetIndex) &&
-      targetElement &&
-      targetElement.focus &&
-      targetElement.focus();
+    if (!isUndefined(targetIndex) && !getDisabled(targetIndex)) targetElement?.focus?.();
   }
 
   function blur() {
     const targetElement = state.focusedIndex === 0 ? state.inputs[0] : state.inputs[1];
-    targetElement && targetElement.blur && targetElement.blur();
+    targetElement?.blur?.();
   }
 
   return { getDisabled, getDisplayValue, changeFocusedInput, focus, blur };

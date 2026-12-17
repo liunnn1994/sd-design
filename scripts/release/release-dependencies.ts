@@ -30,7 +30,7 @@ const dependencyGroups = [
 export function sharedDependenciesChanged(
   cwd: string,
   hash: string,
-  paths: string[],
+  paths: readonly string[],
   base?: string,
 ) {
   const git = (...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
@@ -39,15 +39,17 @@ export function sharedDependenciesChanged(
   );
   const state = (revision?: string) => {
     const read = (file: string) =>
-      revision && git('ls-tree', '--name-only', revision, '--', file)
+      revision && git('ls-tree', '--full-tree', '--name-only', revision, '--', file)
         ? git('show', `${revision}:${file}`)
         : '{}';
+    let workspace: Workspace | undefined;
+    let lock: Lockfile | undefined;
     return packagePaths.map((prefix) => {
       const manifest: PackageJson = JSON.parse(read(`${prefix}package.json`));
       // A package has no dependencies before it exists, regardless of historical config formats.
       if (!manifest.name) return null;
-      const workspace = parseYAML<Workspace>(read('pnpm-workspace.yaml'));
-      const lock = parseYAML<Lockfile>(read('pnpm-lock.yaml'));
+      workspace ??= parseYAML<Workspace>(read('pnpm-workspace.yaml'));
+      lock ??= parseYAML<Lockfile>(read('pnpm-lock.yaml'));
       const catalogs: Record<string, string | undefined> = {};
       for (const group of dependencyGroups) {
         for (const [name, range] of Object.entries(manifest[group] ?? {})) {
@@ -62,13 +64,14 @@ export function sharedDependenciesChanged(
         }
       }
 
+      const { snapshots, packages } = lock;
       const importer = lock.importers?.[prefix ? prefix.slice(0, -1) : '.'];
       const resolved: Record<string, unknown> = {};
       const visit = (name: string, version: string) => {
-        const key = lock.snapshots?.[`${name}@${version}`] ? `${name}@${version}` : version;
-        const snapshot = lock.snapshots?.[key];
+        const key = snapshots?.[`${name}@${version}`] ? `${name}@${version}` : version;
+        const snapshot = snapshots?.[key];
         if (!snapshot || Object.hasOwn(resolved, key)) return;
-        resolved[key] = { snapshot, package: lock.packages?.[key.split('(')[0]] };
+        resolved[key] = { snapshot, package: packages?.[key.split('(')[0]] };
         for (const [dependency, reference] of Object.entries({
           ...snapshot.dependencies,
           ...snapshot.optionalDependencies,

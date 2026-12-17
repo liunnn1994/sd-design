@@ -5,7 +5,7 @@ import { Carousel, CarouselItem, Radio, RadioGroup, Space } from '@sdata/web-rea
 import { useState } from 'react';
 
 export default function Example() {
-  const [images, setImages] = useState([
+  const [images] = useState([
     'https://picsum.photos/1200/480',
     'https://picsum.photos/1200/480',
     'https://picsum.photos/1200/480',

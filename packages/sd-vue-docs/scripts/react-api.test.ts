@@ -6,6 +6,8 @@ import { parseDocument, renderDocument } from './framework-docs.ts';
 
 test('API tables use the public React contract and leave slot context tables intact', () => {
   const api = buildReactApiManifest();
+  assert.ok(Object.getOwnPropertyDescriptor(api.Sender!, 'value')?.get);
+  assert.match(api.Sender!.value!, /string/);
   const source = `---
 title: Sender
 ---

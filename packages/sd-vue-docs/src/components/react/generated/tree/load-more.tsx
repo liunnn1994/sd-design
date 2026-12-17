@@ -5,7 +5,7 @@ import { Tree } from '@sdata/web-react';
 import { useState } from 'react';
 
 export default function Example() {
-  const [treeData, setTreeData] = useState<TreeNodeData[]>([
+  const [treeData] = useState<TreeNodeData[]>([
     {
       title: '主干节点 0-0',
       key: '0-0',

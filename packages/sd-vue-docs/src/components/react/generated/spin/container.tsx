@@ -3,7 +3,7 @@ import { Card, Spin } from '@sdata/web-react';
 import { useState } from 'react';
 
 export default function Example() {
-  const [loading, setLoading] = useState(true);
+  const [loading] = useState(true);
 
   return (
     <>

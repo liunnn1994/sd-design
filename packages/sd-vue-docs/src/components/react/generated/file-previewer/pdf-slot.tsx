@@ -3,7 +3,7 @@ import type { PDFDocumentProxy } from 'pdfjs-dist';
 
 import { Button, FilePreviewer } from '@sdata/web-react';
 import { useEffect, useRef } from 'react';
-import { createElement, useState } from 'react';
+import { useState } from 'react';
 
 function formatValue(value: unknown): string {
   return value == null

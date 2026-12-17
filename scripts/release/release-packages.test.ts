@@ -1,4 +1,4 @@
-import { stringifyYAML } from 'confbox/yaml';
+import { parseYAML, stringifyYAML } from 'confbox/yaml';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFile, glob, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -8,13 +8,12 @@ import test, { type TestContext } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import semanticRelease from 'semantic-release';
 
-import { bootstrapCoreRelease } from './bootstrap-core-release.ts';
 import { npmReleaseState, waitForNpmTarball } from './npm-release-state.ts';
 import { createReleaseConfig, releasePackages } from './release-config.ts';
 import { sharedDependenciesChanged } from './release-dependencies.ts';
 
 test('all publishable workspace packages declare the repository required by npm provenance', async (t) => {
-  const root = fileURLToPath(new URL('../../../', import.meta.url));
+  const root = fileURLToPath(new URL('../../', import.meta.url));
   let publishedPackages = 0;
   for await (const packagePath of glob('packages/*/package.json', { cwd: root })) {
     const manifest = JSON.parse(await readFile(path.join(root, packagePath), 'utf8'));
@@ -63,8 +62,8 @@ async function fixture(t: TestContext) {
     path.join(root, 'package.json'),
     JSON.stringify({ name: 'release-fixture', private: true, type: 'module' }),
   );
-  await mkdir(path.join(root, 'packages/web-vue/scripts'), { recursive: true });
-  const script = path.join(root, 'packages/web-vue/scripts/prepare-release-package.ts');
+  await mkdir(path.join(root, 'scripts/release'), { recursive: true });
+  const script = path.join(root, 'scripts/release/prepare-release-package.ts');
   await copyFile(new URL('./prepare-release-package.ts', import.meta.url), script);
   const workspace = {
     catalog: { 'vue': '^3.5.0', 'es-toolkit': '^1.0.0', 'astro': '^5.0.0' },
@@ -145,6 +144,39 @@ test('dependency comparison ignores root scripts and docs dependencies, but dete
   git('add', '.');
   git('commit', '--quiet', '-m', 'build: change Node engine');
   assert.equal(sharedDependenciesChanged(root, 'HEAD', paths, base), true);
+});
+
+test('catalog and lockfile snapshots use repository paths from independent package directories', async (t) => {
+  const { root, git, workspace, lock } = await fixture(t);
+  const resolver = 'packages/auto-import-resolver/';
+  const mcp = 'packages/sd-mcp/';
+  for (const prefix of [resolver, mcp]) {
+    await mkdir(path.join(root, prefix), { recursive: true });
+    await writeFile(
+      path.join(root, prefix, 'package.json'),
+      JSON.stringify({
+        name: path.basename(prefix),
+        dependencies: { [prefix === resolver ? 'vue' : 'astro']: 'catalog:' },
+      }),
+    );
+  }
+  const importer = { dependencies: { astro: { specifier: 'catalog:', version: '5.0.0' } } };
+  const mcpLock = { ...lock, importers: { ...lock.importers, 'packages/sd-mcp': importer } };
+  await writeFile(path.join(root, 'pnpm-lock.yaml'), stringifyYAML(mcpLock));
+  git('add', '.');
+  git('commit', '--quiet', '-m', 'chore: independent packages');
+  workspace.catalog.vue = '^3.6.0';
+  await writeFile(path.join(root, 'pnpm-workspace.yaml'), stringifyYAML(workspace));
+  git('commit', '-am', 'fix: resolver dependency');
+  const changed = (prefix: string) =>
+    sharedDependenciesChanged(path.join(root, prefix), 'HEAD', [prefix]);
+  assert.equal(changed(resolver), true);
+  assert.equal(changed(mcp), false);
+  importer.dependencies.astro.version = '5.1.0';
+  await writeFile(path.join(root, 'pnpm-lock.yaml'), stringifyYAML(mcpLock));
+  git('commit', '-am', 'fix: MCP dependency');
+  assert.equal(changed(mcp), true);
+  assert.equal(changed(resolver), false);
 });
 
 test('dependency history before package creation does not parse unrelated historical YAML', async (t) => {
@@ -245,29 +277,10 @@ test('invalid package or Core dependency fails without rewriting manifests', asy
   assert.deepEqual(await Promise.all(releasePackages.map(manifest)), before);
 });
 
-test('Core migration inherits the actual coordinated release once, without tagging HEAD', async (t) => {
-  const { root, git, commit } = await fixture(t);
-  git('tag', '-d', 'web-core-v7.3.2', 'web-vue-v8.1.0');
-  git('tag', 'web-vue-v7.3.2');
-  const baseline = git('rev-parse', 'HEAD');
-  await commit('packages/web-core/change.ts', 'fix: Core after coordinated release');
-  bootstrapCoreRelease(root);
-  assert.equal(git('rev-parse', 'web-core-v7.3.2'), baseline);
-  bootstrapCoreRelease(root);
-  assert.equal(git('tag', '--list', 'web-core-v*'), 'web-core-v7.3.2');
-});
-
-test('Core migration rejects a mismatched historical manifest', async (t) => {
-  const { root, git } = await fixture(t);
-  git('tag', '-d', 'web-core-v7.3.2');
-  assert.throws(() => bootstrapCoreRelease(root), /does not match/);
-  assert.equal(git('tag', '--list', 'web-core-v*'), '');
-});
-
 test('package release configs isolate version tags and Git assets', async () => {
   for (const name of releasePackages) {
     const { default: config }: { default: ReturnType<typeof createReleaseConfig> } = await import(
-      `../../${name}/release.config.ts`
+      `../../packages/${name}/release.config.ts`
     );
     assert.equal(config.tagFormat, `${name}-v\${version}`);
     const gitOptions = config.plugins.find(([entry]) =>
@@ -279,7 +292,22 @@ test('package release configs isolate version tags and Git assets', async () => 
       `packages/${name}/package.json`,
     ]);
   }
-  const { default: mcpConfig } = await import('../../sd-mcp/release.config.ts');
+  const { default: mcpConfig } = await import('../../packages/sd-mcp/release.config.ts');
+  const docs = 'packages/sd-vue-docs/src/content/shared/components/';
+  assert.ok(
+    mcpConfig.plugins.some(
+      ([, options]) =>
+        typeof options === 'object' && 'paths' in options && options.paths.includes(docs),
+    ),
+  );
+  const workflow = await readFile(
+    new URL('../../.github/workflows/release-mcp.yml', import.meta.url),
+    'utf8',
+  );
+  const { paths } = parseYAML<{ on: { push: { paths: string[] } } }>(workflow).on.push;
+  for (const file of [docs + '**', 'pnpm-lock.yaml', 'pnpm-workspace.yaml']) {
+    assert.ok(paths.includes(file), `MCP push.paths must include ${file}`);
+  }
   assert.equal(mcpConfig.tagFormat, 'mcp-v${version}');
 });
 

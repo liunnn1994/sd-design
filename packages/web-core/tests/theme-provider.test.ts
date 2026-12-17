@@ -72,16 +72,12 @@ class Target {
     return child;
   }
   closest(selector: string): Target | null {
-    let target: Target | null = this;
-    while (target) {
-      if (
-        target.hasAttribute('sd-theme') ||
-        (selector.includes('data-sd-theme') && target.hasAttribute('data-sd-theme'))
-      )
-        return target;
-      target = target.parentElement;
-    }
-    return null;
+    if (
+      this.hasAttribute('sd-theme') ||
+      (selector.includes('data-sd-theme') && this.hasAttribute('data-sd-theme'))
+    )
+      return this;
+    return this.parentElement?.closest(selector) ?? null;
   }
   get element() {
     return this as unknown as HTMLElement;

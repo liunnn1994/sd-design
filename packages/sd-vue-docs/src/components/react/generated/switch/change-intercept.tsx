@@ -3,7 +3,7 @@ import { Message } from '@sdata/web-react';
 import { Space, Switch } from '@sdata/web-react';
 
 export default function Example() {
-  const handleChangeIntercept = async (newValue: string | number | boolean) => {
+  const handleChangeIntercept = async () => {
     await new Promise((resolve) => setTimeout(resolve, 1000));
     return true;
   };
@@ -15,7 +15,7 @@ export default function Example() {
     }
     return true;
   };
-  const handleChangeIntercept3 = async (newValue: string | number | boolean) => {
+  const handleChangeIntercept3 = async () => {
     await new Promise((_, reject) =>
       setTimeout(() => {
         Message.error('操作失败，请重试');

@@ -1,6 +1,6 @@
 import { Menu, MenuItem, MenuItemGroup, SubMenu } from '@sdata/web-react';
 /** @jsxImportSource react */
-import { IconMenuFold, IconMenuUnfold, IconApps, IconBug, IconBulb } from '@sdata/web-react/icon';
+import { IconApps, IconBug, IconBulb } from '@sdata/web-react/icon';
 
 export default function Example() {
   return (

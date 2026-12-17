@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import type { FileItem, UploadInstance } from '@sdata/web-react';
+import type { FileItem } from '@sdata/web-react';
 
 import { Button, Space, Upload } from '@sdata/web-react';
 import { type ComponentRef, type MouseEvent, useRef, useState } from 'react';

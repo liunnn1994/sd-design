@@ -94,7 +94,7 @@ export default function Example() {
           type={'button'}
           value={treeCheckedStrategy}
           onValueChange={(next) => setTreeCheckedStrategy(next as typeof treeCheckedStrategy)}
-          onChange={(value) => {
+          onChange={() => {
             setSelected([]);
           }}
         >

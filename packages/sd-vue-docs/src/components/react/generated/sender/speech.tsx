@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import type { RecorderCoreOptions, SenderRef } from '@sdata/web-react';
+import type { RecorderCoreOptions } from '@sdata/web-react';
 
 import { Sender } from '@sdata/web-react';
 import { type ComponentRef, useMemo, useRef, useState } from 'react';

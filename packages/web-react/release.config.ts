@@ -1,3 +1,3 @@
-import { createReleaseConfig } from '../web-vue/scripts/release-config.ts';
+import { createReleaseConfig } from '../../scripts/release/release-config.ts';
 
 export default createReleaseConfig('web-react');

@@ -1,5 +1,5 @@
-import { ConfigProvider } from '@sdata/web-react';
 import { ColorPicker } from '@sdata/web-react/color-picker';
+import { ConfigProvider } from '@sdata/web-react/config-provider';
 import { useState } from 'react';
 
 export function ColorPickerRootFixture() {

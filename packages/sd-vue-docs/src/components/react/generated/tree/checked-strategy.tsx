@@ -82,7 +82,7 @@ export default function Example() {
         type={'button'}
         value={checkedStrategy}
         onValueChange={(next) => setCheckedStrategy(next as typeof checkedStrategy)}
-        onChange={(value) => {
+        onChange={() => {
           setCheckedKeys([]);
         }}
       >

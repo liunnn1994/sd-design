@@ -57,7 +57,8 @@ export default function Example() {
                   size={'small'}
                   disabled={loading ? actions.cancelDisabled : actions.submitDisabled}
                   onClick={() => {
-                    loading ? actions.cancel() : actions.send();
+                    if (loading) actions.cancel();
+                    else actions.send();
                   }}
                 >
                   {formatValue(loading ? '停止' : '发送')}

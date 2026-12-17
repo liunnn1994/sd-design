@@ -48,7 +48,7 @@ describe('React Markdown text measurement probes', () => {
     cy.get('.node-slot > .node-content').should('have.length', 1);
     cy.get('.height-estimation-probes > [data-probe]').then(($nodes) =>
       cy.writeFile(
-        '../../.local/markdown-probe-react-profile.json',
+        'cypress/downloads/markdown-probe-react-profile.json',
         [...$nodes].map((node) => ({
           probe: node.dataset.probe,
           profile: readMarkdownTextFontProfile(

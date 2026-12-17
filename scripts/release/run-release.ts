@@ -1,7 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import semanticRelease from 'semantic-release';
 
-import { bootstrapCoreRelease } from './bootstrap-core-release.ts';
 import {
   coreDependencyRange,
   npmReleaseState,
@@ -27,10 +26,9 @@ function checkMainTip() {
 const dryRun = flag === '--dry-run';
 const cwd = process.cwd();
 checkMainTip();
-bootstrapCoreRelease(cwd);
 let coreVersion: string | undefined;
 for (const name of releasePackages) {
-  const { default: config } = await import(`../../${name}/release.config.ts`);
+  const { default: config } = await import(`../../packages/${name}/release.config.ts`);
   // semantic-release 26.0.1 lets default plugins override plugins loaded through extends.
   const result = await semanticRelease({
     ...config,

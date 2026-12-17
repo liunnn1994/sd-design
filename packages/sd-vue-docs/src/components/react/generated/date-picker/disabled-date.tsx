@@ -12,7 +12,7 @@ export default function Example() {
     }
     return result;
   }
-  function getDisabledTime(date: Date): DisabledTimeProps {
+  function getDisabledTime(): DisabledTimeProps {
     return {
       disabledHours: () => range(6, 24),
       disabledMinutes: () => range(30, 60),

@@ -285,6 +285,13 @@ test('React fixture dependencies select connected specs and deleted sources fall
       (component) => reactRoot + `tests/browser/${component}.cy.ts`,
     ),
   );
+  const release = [reactRoot + 'CHANGELOG.md', 'packages/web-core/CHANGELOG.md'];
+  assert.deepEqual(selectReactSpecs(graph, release, root).specs, []);
+  assert.deepEqual(
+    selectReactSpecs(graph, [...release, reactRoot + 'tests/browser/main.tsx'], root),
+    selectReactSpecs(graph, [reactRoot + 'tests/browser/main.tsx'], root),
+  );
+  assert.deepEqual(selectReactSpecs(graph, [reactRoot + 'package.json'], root).specs, graph.specs);
   const fallback = selectReactSpecs(graph, [reactRoot + 'src/removed.ts'], root);
   assert.deepEqual(fallback.specs, graph.specs);
   const sharedSnapshot = selectReactSpecs(
@@ -329,7 +336,17 @@ test('React fixture dependencies select connected specs and deleted sources fall
   for (const spec of ['markdown-root', 'markdown-docs', 'docs-scenarios', 'cascader-entry']) {
     assert.ok(renderer.specs.includes(reactRoot + `tests/browser/${spec}.cy.ts`), spec);
   }
-  for (const spec of ['affix', 'alert', 'button', 'hover-intent', 'tree-select-parity']) {
+  for (const spec of [
+    'affix',
+    'alert',
+    'button',
+    'hover-intent',
+    'tree-select-parity',
+    'calendar-view-body',
+    'color-picker',
+    'theme-provider',
+    'cascader-docs-preview',
+  ]) {
     assert.ok(!renderer.specs.includes(reactRoot + `tests/browser/${spec}.cy.ts`), spec);
   }
   assert.deepEqual(renderer.docsPages, ['components/markdown-render']);

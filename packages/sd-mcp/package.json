@@ -57,10 +57,8 @@
   "devDependencies": {
     "@babel/types": "catalog:",
     "@modelcontextprotocol/client": "^2.5.0",
-    "@semantic-release/commit-analyzer": "catalog:",
     "@semantic-release/exec": "catalog:",
     "@semantic-release/github": "catalog:",
-    "@semantic-release/release-notes-generator": "catalog:",
     "@types/node": "catalog:",
     "fast-glob": "catalog:",
     "semantic-release": "catalog:",

@@ -11,11 +11,6 @@ function formatValue(value: unknown): string {
 }
 
 export default function Example() {
-  interface ScrollbarInstance {
-    scrollTo: (options?: number | { left?: number; top?: number }, y?: number) => void;
-    state: () => { hasOverflow: { x: boolean; y: boolean } } | undefined;
-    update: (force?: boolean) => boolean;
-  }
   const scrollbarRef = useRef<ComponentRef<typeof Scrollbar> | null>(null);
   const [statusText, setStatusText] = useState('ready');
   const scrollToCenter = () => {

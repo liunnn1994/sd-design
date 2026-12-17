@@ -93,7 +93,9 @@ test('model writes remain delegated when a controlled owner has not accepted the
   Object.defineProperty(f.state, 'modelValue', {
     configurable: true,
     get: () => current,
-    set: (value: ToolbarModelValue) => requests.push(value),
+    set: (value: ToolbarModelValue) => {
+      requests.push(value);
+    },
   });
   f.foundation.reset();
   assert.deepEqual(requests, [{ term: 'initial' }]);

@@ -1,6 +1,7 @@
 import zhCN from '@sdata/web-core/locale/lang/zh-cn';
-import { ConfigProvider, addI18nMessages, useLocale } from '@sdata/web-react';
 import { Calendar } from '@sdata/web-react/calendar';
+import { ConfigProvider } from '@sdata/web-react/config-provider';
+import { addI18nMessages, useLocale } from '@sdata/web-react/locale';
 import { useState } from 'react';
 
 export function CalendarLocaleRootFixture() {

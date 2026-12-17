@@ -14,6 +14,7 @@
     "types": ["node"]
   },
   "include": [
+    "vite.config.ts",
     "scripts/**/*.ts",
     "packages/*/scripts/**/*.ts",
     "packages/sd-mcp/test/**/*.ts",

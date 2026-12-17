@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 import { promisify } from 'node:util';
 
 import { buildVueHtmlData } from './build-vue-html-data.ts';
@@ -55,7 +55,18 @@ if (createHash('sha256').update(data).digest('hex') !== checksum) {
   throw new Error(`LiveCodes archive checksum mismatch: remove ${archive} and retry`);
 }
 await mkdir(destination, { recursive: true });
-await run('tar', ['-xzf', archive, '-C', destination, '--strip-components=1']);
+// GNU tar treats a Windows drive prefix as a remote host.
+await run(
+  'tar',
+  [
+    '-xzf',
+    relative(root, archive).replaceAll('\\', '/'),
+    '-C',
+    relative(root, destination).replaceAll('\\', '/'),
+    '--strip-components=1',
+  ],
+  { cwd: root },
+);
 const bundle = (await readdir(resolve(destination, 'livecodes'))).find((file) =>
   /^embed\..*\.js$/.test(file),
 );

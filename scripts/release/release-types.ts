@@ -4,6 +4,7 @@ export interface ReleaseCommit {
   [key: string]: unknown;
 }
 export interface ReleaseContext {
+  cwd: string;
   commits: ReleaseCommit[];
   logger: { log: (...args: unknown[]) => void };
   [key: string]: unknown;

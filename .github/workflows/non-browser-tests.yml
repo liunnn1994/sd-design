@@ -1,24 +1,15 @@
 name: Non-browser tests
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'packages/web-core/**'
-      - 'packages/web-vue/scripts/browser-source-imports.ts'
-      - 'packages/web-vue/scripts/find-affected-cypress-specs*.ts'
-      - 'packages/web-vue/scripts/run-cypress-shard*.ts'
-      - 'scripts/*browser*.ts'
-      - '.github/workflows/non-browser-tests.yml'
   pull_request:
     branches: [main]
     paths:
-      - 'packages/web-core/**'
-      - 'packages/web-vue/scripts/browser-source-imports.ts'
-      - 'packages/web-vue/scripts/find-affected-cypress-specs*.ts'
-      - 'packages/web-vue/scripts/run-cypress-shard*.ts'
-      - 'scripts/*browser*.ts'
+      - 'packages/web-*/**'
+      - 'scripts/**'
       - '.github/workflows/non-browser-tests.yml'
+      - 'package.json'
+      - 'pnpm-*.yaml'
+      - 'vite.config.ts'
   schedule:
     - cron: '0 18 * * *'
   workflow_dispatch:
@@ -41,9 +32,7 @@ jobs:
       - name: Install dependencies
         run: pnpm run install:ci
       - name: Prepare Vue test dependencies
-        run: |
-          pnpm --filter @sdata/web-react... run build
-          pnpm --filter @sdata/web-vue run icongen
+        run: pnpm run typecheck:prepare
       - name: Run Vue non-browser tests
         run: pnpm --filter @sdata/web-vue run test:non-browser
 

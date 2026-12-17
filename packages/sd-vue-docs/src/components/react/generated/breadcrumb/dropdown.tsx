@@ -3,7 +3,7 @@ import { Breadcrumb, BreadcrumbItem, Button, Doption, Dsubmenu, Space } from '@s
 import { useState } from 'react';
 
 export default function Example() {
-  const [routes, setRoutes] = useState([
+  const [routes] = useState([
     {
       path: '/',
       label: '首页',
@@ -27,7 +27,7 @@ export default function Example() {
       label: '新闻',
     },
   ]);
-  const [droplist, setDroplist] = useState([
+  const [droplist] = useState([
     {
       path: '/goods',
       label: '商品',

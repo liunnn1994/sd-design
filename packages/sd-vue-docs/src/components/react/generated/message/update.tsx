@@ -1,14 +1,14 @@
 /** @jsxImportSource react */
 import { Message } from '@sdata/web-react';
 import { Button } from '@sdata/web-react';
-import { useState } from 'react';
+import { useRef } from 'react';
 
 export default function Example() {
-  const [index, setIndex] = useState(0);
+  const index = useRef(0);
   function handleClick() {
     Message.info({
       id: 'myInfo',
-      content: `提示消息 ${setIndex((previous) => previous + 1)}`,
+      content: `提示消息 ${index.current++}`,
       duration: 2000,
     });
   }

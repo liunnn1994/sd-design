@@ -1,7 +1,6 @@
 /** @jsxImportSource react */
 import type {
   RichTextEditorComponentNodeData,
-  RichTextEditorInstance,
   RichTextEditorJsonFormNodeName,
 } from '@sdata/web-react';
 

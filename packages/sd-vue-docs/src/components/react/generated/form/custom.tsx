@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 /** @jsxImportSource react */
 import { Form, FormItem, useFormItem } from '@sdata/web-react';
 import { Space, Switch } from '@sdata/web-react';
-import { createElement, useState } from 'react';
+import { useState } from 'react';
 
 function formatValue(value: unknown): string {
   return value == null

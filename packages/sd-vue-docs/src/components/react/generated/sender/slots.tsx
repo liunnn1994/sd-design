@@ -1,10 +1,5 @@
 /** @jsxImportSource react */
-import type {
-  SenderInstance,
-  SenderResolvedSlotConfig,
-  SenderSkill,
-  SenderSlotConfig,
-} from '@sdata/web-react';
+import type { SenderResolvedSlotConfig, SenderSkill, SenderSlotConfig } from '@sdata/web-react';
 
 import { Alert, Button, Sender } from '@sdata/web-react';
 import { type ComponentRef, useRef, useState } from 'react';

@@ -24,7 +24,7 @@ test('workflow requires authentication and both test suites before publishing', 
         steps?: { if?: string; run?: string }[];
       }
     >;
-  }>(await readFile(new URL('../../../.github/workflows/release.yml', import.meta.url), 'utf8'));
+  }>(await readFile(new URL('../../.github/workflows/release.yml', import.meta.url), 'utf8'));
   assert.deepEqual(workflow.on.push, { branches: ['main'] });
   assert.deepEqual(workflow.concurrency, {
     'group':
@@ -33,12 +33,20 @@ test('workflow requires authentication and both test suites before publishing', 
   });
   const { preflight, browser, 'non-browser': nonBrowser, release } = workflow.jobs;
   const verify = preflight.steps?.find(
-    (step) => step.run === 'node packages/web-vue/scripts/verify-npm-publishing.ts',
+    (step) => step.run === 'node scripts/release/verify-npm-publishing.ts',
   );
   assert.equal(verify?.if, "github.event_name != 'workflow_dispatch' || !inputs.dry_run");
   assert.equal(browser.needs, 'preflight');
   assert.equal(browser.uses, './.github/workflows/browser-tests.yml');
-  assert.equal(browser.with?.full_suite, true);
+  assert.equal(browser.with, undefined);
+  for (const file of ['browser-tests', 'non-browser-tests']) {
+    const workflow = parseYAML<{ on: Record<string, unknown> }>(
+      await readFile(new URL(`../../.github/workflows/${file}.yml`, import.meta.url), 'utf8'),
+    );
+    assert.equal('push' in workflow.on, false);
+    for (const trigger of ['workflow_call', 'pull_request', 'schedule', 'workflow_dispatch'])
+      assert.ok(trigger in workflow.on);
+  }
   assert.equal(nonBrowser.needs, 'preflight');
   assert.equal(nonBrowser.uses, './.github/workflows/non-browser-tests.yml');
   assert.deepEqual(release.needs, ['browser', 'non-browser']);

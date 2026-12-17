@@ -1,40 +1,32 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 
-import { filterResolverCommits } from './path-scoped-release.ts';
+import { analyzeCommits } from '../../../scripts/release/path-scoped-release.ts';
+import config from '../release.config.ts';
 
-test('keeps only commits that modify auto-import-resolver', () => {
-  const commits = [
-    { hash: 'component', message: 'feat: add component functionality' },
-    { hash: 'mixed', message: 'fix: update resolver and documentation' },
-    { hash: 'resolver', message: 'fix: update resolver behavior' },
-  ];
-  const changedFiles = new Map([
-    ['component', ['packages/web-vue/components/select/select.tsx']],
-    [
-      'mixed',
-      [
-        'packages/sd-vue-docs/src/content/docs/components/select/index.mdx',
-        'packages/auto-import-resolver/index.ts',
-      ],
-    ],
-    ['resolver', ['packages/auto-import-resolver/release.config.ts']],
-  ]);
-
-  assert.deepEqual(
-    filterResolverCommits(commits, (hash) => changedFiles.get(hash) ?? []),
-    [commits[1], commits[2]],
-  );
-});
-
-test('excludes component catalog changes because exports are discovered at runtime', () => {
-  const commits = [{ hash: 'new-component', message: 'feat: add a component' }];
-
-  assert.deepEqual(
-    filterResolverCommits(commits, () => [
-      'packages/web-vue/components/new-component/index.ts',
-      'packages/web-vue/components/index.ts',
-    ]),
-    [],
-  );
+test('resolver ignores new components and includes mixed commits', async (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'sd-resolver-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+  git('init', '--quiet');
+  git('config', 'user.email', 'test@example.org');
+  git('config', 'user.name', 'Test');
+  const [, options] = config.plugins[0];
+  const commits = [];
+  for (const folder of ['web-vue/components', 'auto-import-resolver']) {
+    const message =
+      folder === 'auto-import-resolver' ? 'fix: update resolver and docs' : 'feat: add component';
+    mkdirSync(join(cwd, 'packages', folder), { recursive: true });
+    writeFileSync(join(cwd, 'packages', folder, 'index.ts'), message);
+    writeFileSync(join(cwd, 'README.md'), message);
+    git('add', '.');
+    git('commit', '--quiet', '-m', message);
+    commits.push({ hash: git('rev-parse', 'HEAD'), message });
+    const result = await analyzeCommits(options, { cwd, commits, logger: { log: t.mock.fn() } });
+    assert.equal(result, commits.length === 1 ? null : 'patch');
+  }
 });

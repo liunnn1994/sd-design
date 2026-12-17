@@ -241,6 +241,24 @@ importers:
       '@commitlint/config-conventional':
         specifier: ^21.3.0
         version: 21.3.0
+      '@semantic-release/changelog':
+        specifier: 'catalog:'
+        version: 8.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))
+      '@semantic-release/commit-analyzer':
+        specifier: 'catalog:'
+        version: 14.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
+      '@semantic-release/exec':
+        specifier: 'catalog:'
+        version: 8.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
+      '@semantic-release/git':
+        specifier: 'catalog:'
+        version: 12.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
+      '@semantic-release/github':
+        specifier: 'catalog:'
+        version: 13.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
+      '@semantic-release/release-notes-generator':
+        specifier: 'catalog:'
+        version: 15.0.1(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -286,6 +304,9 @@ importers:
       rimraf:
         specifier: ^6.1.5
         version: 6.1.5
+      semantic-release:
+        specifier: 'catalog:'
+        version: 26.0.2(supports-color@8.1.1)
       simple-git-hooks:
         specifier: ^2.14.0
         version: 2.14.0
@@ -316,6 +337,9 @@ importers:
 
   packages/auto-import-resolver:
     dependencies:
+      acorn:
+        specifier: ^8.19.0
+        version: 8.19.0
       vite:
         specifier: '*'
         version: 8.4.3(@types/node@26.6.12)(jiti@2.7.0)(sass@1.109.0)(yaml@2.9.1)
@@ -323,21 +347,12 @@ importers:
       '@sdata/web-vue':
         specifier: workspace:*
         version: link:../web-vue
-      '@semantic-release/changelog':
-        specifier: 'catalog:'
-        version: 8.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))
-      '@semantic-release/commit-analyzer':
-        specifier: 'catalog:'
-        version: 14.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
       '@semantic-release/exec':
         specifier: 'catalog:'
         version: 8.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
       '@semantic-release/github':
         specifier: 'catalog:'
         version: 13.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
-      '@semantic-release/release-notes-generator':
-        specifier: 'catalog:'
-        version: 15.0.1(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
       semantic-release:
         specifier: 'catalog:'
         version: 26.0.2(supports-color@8.1.1)
@@ -365,18 +380,12 @@ importers:
       '@modelcontextprotocol/client':
         specifier: ^2.5.0
         version: 2.5.0
-      '@semantic-release/commit-analyzer':
-        specifier: 'catalog:'
-        version: 14.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
       '@semantic-release/exec':
         specifier: 'catalog:'
         version: 8.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
       '@semantic-release/github':
         specifier: 'catalog:'
         version: 13.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
-      '@semantic-release/release-notes-generator':
-        specifier: 'catalog:'
-        version: 15.0.1(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -486,6 +495,9 @@ importers:
       rolldown:
         specifier: ^1.5.0
         version: 1.5.0
+      sirv:
+        specifier: ^3.0.2
+        version: 3.0.2
       tsdown:
         specifier: 'catalog:'
         version: 0.23.10(@volar/typescript@2.4.33(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))(@vue/language-core@3.4.1)(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)(vue-tsc@3.4.1(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
@@ -756,24 +768,6 @@ importers:
       '@d2lang/d2':
         specifier: 'catalog:'
         version: 0.4.0
-      '@semantic-release/changelog':
-        specifier: 'catalog:'
-        version: 8.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))
-      '@semantic-release/commit-analyzer':
-        specifier: 'catalog:'
-        version: 14.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
-      '@semantic-release/exec':
-        specifier: 'catalog:'
-        version: 8.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
-      '@semantic-release/git':
-        specifier: 'catalog:'
-        version: 12.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
-      '@semantic-release/github':
-        specifier: 'catalog:'
-        version: 13.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
-      '@semantic-release/release-notes-generator':
-        specifier: 'catalog:'
-        version: 15.0.1(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
       '@types/clean-css':
         specifier: ^4.2.11
         version: 4.2.11
@@ -807,9 +801,6 @@ importers:
       sass:
         specifier: 'catalog:'
         version: 1.109.0
-      semantic-release:
-        specifier: 'catalog:'
-        version: 26.0.2(supports-color@8.1.1)
       svgo:
         specifier: ^4.1.0
         version: 4.1.0

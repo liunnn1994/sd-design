@@ -6,7 +6,7 @@ import {
   type JsonFormProviderConfig,
 } from '@sdata/web-react';
 import { Alert, ConfigProvider, JsonForm } from '@sdata/web-react';
-import { createElement, useState } from 'react';
+import { useState } from 'react';
 
 function formatValue(value: unknown): string {
   return value == null

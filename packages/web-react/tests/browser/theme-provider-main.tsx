@@ -1,4 +1,4 @@
-import { ConfigProvider } from '@sdata/web-react';
+import { ConfigProvider } from '@sdata/web-react/config-provider';
 import { ThemeProvider } from '@sdata/web-react/theme-provider';
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';

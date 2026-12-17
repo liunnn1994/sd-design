@@ -11,7 +11,7 @@ import {
   removeCustomComponents,
 } from '@sdata/web-react';
 import { useState } from 'react';
-import { createElement, useEffect, useId } from 'react';
+import { useEffect, useId } from 'react';
 
 function CodeNode({ node }: Pick<CodeBlockNodeProps, 'node'>) {
   const [expanded, setExpanded] = useState(false);

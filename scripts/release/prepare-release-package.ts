@@ -7,7 +7,7 @@ if (!['web-core', 'web-vue', 'web-react'].includes(name) || !nextVersion) {
   throw new Error('Expected a release package (web-core, web-vue, web-react) and version.');
 }
 
-const url = new URL(`../../${name}/package.json`, import.meta.url);
+const url = new URL(`../../packages/${name}/package.json`, import.meta.url);
 const manifest: PackageJson = JSON.parse(await readFile(url, 'utf8'));
 if (
   manifest.name !== `@sdata/${name}` ||

@@ -159,7 +159,12 @@ test('commit writes JSON before bulk and stops at a rejected JSON setter', () =>
       throw new Error('rejected');
     },
   });
-  Object.defineProperty(state, 'bulk', { get: () => '', set: () => events.push('bulk') });
+  Object.defineProperty(state, 'bulk', {
+    get: () => '',
+    set: () => {
+      events.push('bulk');
+    },
+  });
   assert.throws(() => api.updateItem(0, { id: 0, key: 'a', value: '1' }), /rejected/);
   assert.deepEqual(events, ['json']);
   assert.equal(state.rows[0]?.key, 'a');

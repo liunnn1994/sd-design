@@ -4,7 +4,7 @@ export default {
   // 导致对方的 tag 被本包误判为「最后一次发布」而跳过发布。
   tagFormat: 'resolver-v${version}',
   plugins: [
-    './scripts/path-scoped-release.ts',
+    ['../../scripts/release/path-scoped-release.ts', { paths: ['packages/auto-import-resolver/'] }],
     [
       '@semantic-release/exec',
       {
@@ -18,5 +18,5 @@ export default {
         assets: [],
       },
     ],
-  ],
+  ] as const,
 };

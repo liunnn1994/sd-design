@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import type { FieldRule, FormInstance } from '@sdata/web-react';
+import type { FieldRule } from '@sdata/web-react';
 
 import { Button, Checkbox, Form, FormItem, Input } from '@sdata/web-react';
 import { type ComponentRef, useRef, useState } from 'react';

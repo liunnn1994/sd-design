@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 export const releasePackages = ['web-core', 'web-vue', 'web-react'] as const;
 export type ReleasePackage = (typeof releasePackages)[number];
 
-// Resolve plugins beside the existing release tooling, including for Core and React.
 const plugin = (name: string) => fileURLToPath(import.meta.resolve(name));
 
 export const createReleaseConfig = (name: ReleasePackage) =>
@@ -21,7 +20,7 @@ export const createReleaseConfig = (name: ReleasePackage) =>
       [
         plugin('@semantic-release/exec'),
         {
-          prepareCmd: `node packages/web-vue/scripts/prepare-release-package.ts ${name} \${nextRelease.version}`,
+          prepareCmd: `node scripts/release/prepare-release-package.ts ${name} \${nextRelease.version}`,
           // npm scans uploads before making versions installable, which can take 15 minutes or more.
           publishCmd: `pnpm --filter @sdata/${name} publish --no-git-checks --access public --publish-wait-timeout 1200000`,
         },

@@ -3,10 +3,6 @@ import { Message, Notification } from '@sdata/web-react';
 import { Button, ConfigProvider, Space } from '@sdata/web-react';
 
 export default function Example() {
-  const context = {
-    proxy: { $message: Message, $notification: Notification },
-    appContext: undefined,
-  }!.appContext;
   const showMessage = (deduplicate?: boolean) =>
     Message.success({ content: '保存成功', deduplicate });
   const showNotification = (deduplicate?: boolean) =>

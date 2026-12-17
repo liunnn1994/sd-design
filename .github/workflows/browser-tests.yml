@@ -1,17 +1,11 @@
 name: Browser tests
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
   schedule:
     - cron: '0 18 * * *'
   workflow_call:
-    inputs:
-      full_suite:
-        type: boolean
-        required: true
   workflow_dispatch:
     inputs:
       real_webllm:
@@ -21,6 +15,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: browser-tests-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
@@ -45,15 +40,17 @@ jobs:
         id: suites
         shell: bash
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          FULL_SUITE: ${{ inputs.full_suite }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           vue=false
           react=false
           docs=false
-          # Push and PR checkouts are compared to their previous tip or PR base.
-          # Releases, scheduled/manual runs and unavailable bases use full coverage.
-          if [ "$FULL_SUITE" = true ] || [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+          # Include changes from failed or superseded pushes that have not passed release checks.
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            BASE=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty') || BASE=
+          fi
+          if [ -z "$BASE" ] || ! git merge-base --is-ancestor "$BASE" HEAD; then
             BASE=
             vue=true
             react=true
@@ -62,7 +59,7 @@ jobs:
             git diff --name-only --no-renames -z "$BASE" HEAD > "$RUNNER_TEMP/browser-changes"
             while IFS= read -r -d '' file; do
               case "$file" in
-                .github/workflows/browser-tests.yml|scripts/select-browser-specs.ts|scripts/browser-dependency-graph.ts|packages/web-vue/scripts/browser-source-imports.ts|.mise.toml|.npmrc|package.json|pnpm-lock.yaml|pnpm-workspace.yaml)
+                .github/workflows/browser-tests.yml|.github/workflows/release.yml|vite.config.ts|scripts/release/release-dependencies.ts|scripts/select-browser-specs.ts|scripts/browser-dependency-graph.ts|packages/web-vue/scripts/browser-source-imports.ts|.mise.toml|.npmrc|package.json|pnpm-lock.yaml|pnpm-workspace.yaml)
                   BASE=; vue=true; react=true; docs=true ;;
                 .github/workflows/vue-browser-shards.yml|packages/web-vue/scripts/find-affected-cypress-specs.ts|packages/web-vue/scripts/run-cypress-shard.ts)
                   BASE=; vue=true ;;
@@ -70,7 +67,7 @@ jobs:
                   ;;
                 packages/web-core/*)
                   vue=true; react=true ;;
-                packages/sd-vue-docs/*|packages/web-vue/cypress/e2e/*|packages/web-vue/cypress.theme.config.ts|packages/web-vue/cypress.markdown.config.ts|packages/web-react/cypress.docs.config.ts)
+                packages/auto-import-resolver/component-exports.ts|packages/sd-vue-docs/*|packages/web-vue/cypress/e2e/*|packages/web-vue/cypress.theme.config.ts|packages/web-vue/cypress.markdown.config.ts|packages/web-react/cypress.docs.config.ts)
                   docs=true ;;
                 packages/web-vue/*)
                   vue=true ;;

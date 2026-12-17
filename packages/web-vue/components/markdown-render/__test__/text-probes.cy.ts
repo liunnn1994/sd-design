@@ -100,7 +100,7 @@ describe('Markdown native text measurement probes', () => {
       cy.get('.node-slot > .node-content').should('have.length', 1);
       cy.get('.height-estimation-probes > [data-probe]').then(($nodes) =>
         cy.writeFile(
-          '../../.local/markdown-probe-vue-profile.json',
+          'cypress/downloads/markdown-probe-vue-profile.json',
           [...$nodes].map((node) => ({
             probe: node.dataset.probe,
             profile: readMarkdownTextFontProfile(
@@ -139,7 +139,7 @@ describe('Markdown native text measurement probes', () => {
         expect(captured.narrow[0]).to.be.greaterThan(captured.wide[0]);
         expect(captured.withinBucket.at(-1)).to.be.lessThan(captured.wide.at(-1)!);
       });
-      cy.writeFile(`../../.local/markdown-probe-vue-heights-${viewportWidth}.json`, captured);
+      cy.writeFile(`cypress/downloads/markdown-probe-vue-heights-${viewportWidth}.json`, captured);
     });
   }
   for (const width of [1000, 1280])

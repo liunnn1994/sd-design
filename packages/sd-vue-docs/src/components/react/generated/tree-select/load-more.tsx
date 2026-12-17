@@ -34,7 +34,7 @@ export default function Example() {
       ],
     },
   ];
-  const [treeData, setTreeData] = useState<TreeNodeData[]>(defaultTreeData);
+  const [treeData] = useState<TreeNodeData[]>(defaultTreeData);
   const loadMore: TreeSelectLoadMore = (nodeData) => {
     const { title, key } = nodeData;
     const children = [

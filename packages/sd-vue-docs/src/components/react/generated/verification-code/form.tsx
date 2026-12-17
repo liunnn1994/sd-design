@@ -4,7 +4,6 @@ import { Button, Form, FormItem, VerificationCode } from '@sdata/web-react';
 import { type ComponentRef, useRef, useState } from 'react';
 
 export default function Example() {
-  const [value, setValue] = useState('654321');
   const formRef = useRef<ComponentRef<typeof Form> | null>(null);
   const [form, setForm] = useState({
     code: '',

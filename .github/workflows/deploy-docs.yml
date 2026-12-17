@@ -10,7 +10,10 @@ on:
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
+      - packages/auto-import-resolver/component-exports.ts
       - packages/sd-vue-docs/**
+      - packages/web-core/**
+      - packages/web-react/**
       - packages/web-vue/**
   workflow_dispatch:
 

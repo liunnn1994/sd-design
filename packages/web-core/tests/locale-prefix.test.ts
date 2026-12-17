@@ -82,7 +82,11 @@ test('registry message resolution follows live selection and current default dic
 
 test('translator resolves nested objects, numeric array keys and sparse holes without coercing leaves', () => {
   const translate = createLocaleTranslator({
-    message: { array: ['zero', 'one'], sparse: [, 'value'], object: { n: 3, b: false } },
+    message: {
+      array: ['zero', 'one'],
+      sparse: Array<string>(1).concat('value'),
+      object: { n: 3, b: false },
+    },
     fallback: { sparse: ['fallback'], object: { n: 'number fallback' } },
   });
   assert.equal(translate('array.01'), 'one');

@@ -2,12 +2,12 @@ import { analyzeCommits as analyzeConventionalCommits } from '@semantic-release/
 import { generateNotes as generateConventionalNotes } from '@semantic-release/release-notes-generator';
 import { execFileSync } from 'node:child_process';
 
-import type { ReleaseContext } from '../../auto-import-resolver/scripts/release-types.ts';
+import type { ReleaseContext } from './release-types.ts';
 
 import { sharedDependenciesChanged } from './release-dependencies.ts';
 
 interface ScopedConfig {
-  paths: string[];
+  paths: readonly string[];
 }
 
 const scopedContext = ({ paths }: ScopedConfig, context: ReleaseContext) => ({
@@ -15,13 +15,13 @@ const scopedContext = ({ paths }: ScopedConfig, context: ReleaseContext) => ({
   commits: context.commits.filter((commit) => {
     const files = execFileSync(
       'git',
-      ['diff-tree', '--no-commit-id', '--name-only', '-r', '-m', '--root', commit.hash],
-      { cwd: context.cwd as string, encoding: 'utf8' },
-    ).split(/\r?\n/);
+      ['diff-tree', '--no-commit-id', '--name-only', '-z', '-r', '-m', '--root', commit.hash],
+      { cwd: context.cwd, encoding: 'utf8' },
+    ).split('\0');
     return (
       files.some((file) => paths.some((prefix) => file.startsWith(prefix))) ||
       (files.some((file) => file === 'pnpm-workspace.yaml' || file === 'pnpm-lock.yaml') &&
-        sharedDependenciesChanged(context.cwd as string, commit.hash, paths))
+        sharedDependenciesChanged(context.cwd, commit.hash, paths))
     );
   }),
 });

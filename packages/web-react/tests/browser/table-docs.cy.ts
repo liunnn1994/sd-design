@@ -27,7 +27,7 @@ describe('Table documentation', () => {
         '切换团队列',
       );
       expect(preview?.querySelector('tbody')?.textContent).to.contain('3 个');
-      expect(preview?.querySelector('button[aria-label="Expand row"]')).to.exist;
+      expect(Boolean(preview?.querySelector('button[aria-label="Expand row"]'))).to.equal(true);
     });
   });
 

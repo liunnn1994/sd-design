@@ -1,4 +1,4 @@
-import { Button } from '@sdata/web-react';
+import { Button } from '@sdata/web-react/button';
 import {
   Cascader,
   CascaderPanel,

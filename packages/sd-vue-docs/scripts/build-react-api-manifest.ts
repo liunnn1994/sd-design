@@ -38,11 +38,18 @@ export function buildReactApiManifest(
         ? props.types.filter((part) => part.flags & ts.TypeFlags.Object || part.isIntersection())
         : [props];
     for (const prop of variants.flatMap((part) => checker.getPropertiesOfType(part))) {
-      const declaration = prop.valueDeclaration ?? prop.declarations?.[0] ?? source;
-      const propType = checker.getTypeOfSymbolAtLocation(prop, declaration);
-      entries[prop.getName()] = checker
-        .typeToString(propType, source, ts.TypeFormatFlags.NoTruncation)
-        .replace(/ \| undefined$/, '');
+      // Only format types referenced by a documentation table. DOM props can expand to megabytes.
+      Object.defineProperty(entries, prop.getName(), {
+        enumerable: true,
+        configurable: true,
+        get() {
+          const declaration = prop.valueDeclaration ?? prop.declarations?.[0] ?? source;
+          const propType = checker.getTypeOfSymbolAtLocation(prop, declaration);
+          return checker
+            .typeToString(propType, source, ts.TypeFormatFlags.NoTruncation)
+            .replace(/ \| undefined$/, '');
+        },
+      });
     }
     for (const index of checker.getIndexInfosOfType(props)) {
       entries[checker.typeToString(index.keyType)] = checker.typeToString(

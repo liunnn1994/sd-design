@@ -1,5 +1,4 @@
 /** @jsxImportSource react */
-import type { TourInstance } from '@sdata/web-react';
 
 import { Button, Tour } from '@sdata/web-react';
 import { type ComponentRef, useRef } from 'react';

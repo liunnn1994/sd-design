@@ -55,7 +55,6 @@ export default function Example() {
     },
   ];
   const [treeData, setTreeData] = useState<TreeNodeData[]>(defaultTreeData);
-  const [checkedKeys, setCheckedKeys] = useState<TreeNodeKey[]>([]);
   const [checked, setChecked] = useState(false);
   function onDrop({
     dragNode,
@@ -66,13 +65,13 @@ export default function Example() {
     dropNode: TreeNodeData;
     dropPosition: number;
   }) {
-    const data = treeData;
+    const data = structuredClone(treeData);
     const loop = (
       data: TreeNodeData[],
       key: TreeNodeKey,
       callback: (item: TreeNodeData, index: number, arr: TreeNodeData[]) => void,
-    ) => {
-      data.some((item, index, arr) => {
+    ): boolean => {
+      return data.some((item, index, arr) => {
         if (item.key === key) {
           callback(item, index, arr);
           return true;
@@ -98,6 +97,7 @@ export default function Example() {
         arr.splice(dropPosition < 0 ? index : index + 1, 0, dragNode);
       });
     }
+    setTreeData(data);
   }
 
   return (

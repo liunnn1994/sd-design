@@ -48,7 +48,14 @@ if (BASE && (vue.length || react.length)) {
   if (react.length) {
     const selected = selectReactSpecs(
       graph,
-      git('diff', '--name-only', '--no-renames', '-z', BASE, 'HEAD'),
+      git('diff', '--name-only', '--no-renames', '-z', BASE, 'HEAD').filter((file) => {
+        if (!/^packages\/web-(core|react)\/package\.json$/.test(file)) return true;
+        // Release commits change only the top-level version. Keep exports and dependencies in scope.
+        return (
+          git('diff', '--name-only', '-z', '-I', '^  "version": ', BASE, 'HEAD', '--', file)
+            .length > 0
+        );
+      }),
       process.cwd(),
     );
     react = selected.specs;

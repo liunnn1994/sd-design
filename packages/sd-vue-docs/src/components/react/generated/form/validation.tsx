@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import type { FormInstance, Size, ValidatedError } from '@sdata/web-react';
+import type { Size, ValidatedError } from '@sdata/web-react';
 
 import {
   Button,

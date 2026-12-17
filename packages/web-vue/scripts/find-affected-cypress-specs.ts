@@ -9,7 +9,7 @@ import {
   buildBrowserDependencyGraph,
   coreBrowserFixtureRoots,
 } from '../../../scripts/browser-dependency-graph.ts';
-import { sharedDependenciesChanged } from './release-dependencies.ts';
+import { sharedDependenciesChanged } from '../../../scripts/release/release-dependencies.ts';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repositoryRoot = path.resolve(packageRoot, '../..');
@@ -230,11 +230,11 @@ export function findAffectedSpecs(
   const changedFiles = [];
   const additiveFiles = new Set<string>();
   if (!forceAll) {
-    const numstat = execFileSync('git', ['diff', '--numstat', '--no-renames', base, head], {
+    const numstat = execFileSync('git', ['diff', '--numstat', '-z', '--no-renames', base, head], {
       cwd: repositoryRoot,
       encoding: 'utf8',
     });
-    for (const line of numstat.split(/\r?\n/)) {
+    for (const line of numstat.split('\0')) {
       if (!line.trim()) continue;
       const parts = line.split('\t');
       const filePath = parts.slice(2).join('\t');

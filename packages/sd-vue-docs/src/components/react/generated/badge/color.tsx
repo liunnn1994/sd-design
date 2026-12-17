@@ -32,8 +32,8 @@ export default function Example() {
     '#168CFF',
     '#FF5722',
   ];
-  const [colors, setColors] = useState(COLORS);
-  const [customColors, setCustomColors] = useState(COLORS_CUSTOM);
+  const [colors] = useState(COLORS);
+  const [customColors] = useState(COLORS_CUSTOM);
 
   return (
     <>

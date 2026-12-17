@@ -2,7 +2,7 @@
 import type { FileItem, RequestOption, UploadRequest } from '@sdata/web-react';
 
 import { Input, Space, Upload } from '@sdata/web-react';
-import { type ComponentProps, useState } from 'react';
+import { useState } from 'react';
 
 function formatValue(value: unknown): string {
   return value == null

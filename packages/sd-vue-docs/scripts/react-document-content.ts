@@ -146,11 +146,11 @@ export function adaptReactContent(
         const root = mapped.split('.')[0]!;
         let definition = api[component]![root];
         if (!definition) {
-          for (const [pattern, value] of Object.entries(api[component]!)) {
+          for (const pattern of Object.keys(api[component]!)) {
             if (!pattern.startsWith('`') || !pattern.includes('${string}')) continue;
             const [prefix, suffix = ''] = pattern.slice(1, -1).split('${string}');
             if (root.startsWith(prefix!) && root.endsWith(suffix)) {
-              definition = value;
+              definition = api[component]![pattern];
               break;
             }
           }

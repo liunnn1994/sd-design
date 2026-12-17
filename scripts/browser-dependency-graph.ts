@@ -210,9 +210,12 @@ export function selectReactSpecs(
   const all = () => ({ specs, docsPages: [] as string[] });
   const changed = changes.filter(
     (file) =>
-      file.startsWith(react) ||
-      (file.startsWith(core) && !path.matchesGlob(file, core + 'tests/*.test.ts')),
+      file !== react + 'CHANGELOG.md' &&
+      file !== core + 'CHANGELOG.md' &&
+      (file.startsWith(react) ||
+        (file.startsWith(core) && !path.matchesGlob(file, core + 'tests/*.test.ts'))),
   );
+  if (!changed.length) return { specs: [], docsPages: [] };
   // A removed dependency cannot be resolved against the current checkout.
   if (
     changed.some(

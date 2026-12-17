@@ -12,6 +12,7 @@ on:
         default: true
 
 permissions:
+  actions: read
   id-token: write
   contents: write
   issues: write
@@ -41,13 +42,11 @@ jobs:
           cache: false
       - name: Verify npm trusted publishing before validation and tagging
         if: github.event_name != 'workflow_dispatch' || !inputs.dry_run
-        run: node packages/web-vue/scripts/verify-npm-publishing.ts
+        run: node scripts/release/verify-npm-publishing.ts
 
   browser:
     needs: preflight
     uses: ./.github/workflows/browser-tests.yml
-    with:
-      full_suite: true
 
   non-browser:
     needs: preflight
@@ -91,12 +90,8 @@ jobs:
       - name: Validate shared foundations and compatibility
         run: pnpm run test:foundations
 
-      - name: Validate affected-specs selector
-        working-directory: packages/web-vue
-        run: pnpm run test:affected:unit
-
       - name: Validate independent package releases
-        run: node --test packages/web-vue/scripts/release-packages.test.ts packages/web-vue/scripts/verify-npm-publishing.test.ts
+        run: pnpm run test:release
 
       - name: Build release package
         env:
@@ -116,7 +111,7 @@ jobs:
         run: |
           args=()
           if [ "$RELEASE_DRY_RUN" = "true" ]; then args+=(--dry-run); fi
-          node packages/web-vue/scripts/run-release.ts "${args[@]}"
+          node scripts/release/run-release.ts "${args[@]}"
 
       - name: Show error
         if: failure()

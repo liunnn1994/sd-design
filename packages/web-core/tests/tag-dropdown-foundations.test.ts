@@ -497,7 +497,8 @@ test('dropdown reach-bottom precedes scroll and callback errors stop forwarding'
     p.state,
     {
       activeElement: null,
-      isElement: (_): _ is HTMLElement => false,
+      isElement: (value): value is HTMLElement =>
+        !!value && typeof value === 'object' && 'focus' in value,
       requestFrame: () => 0,
       cancelFrame() {},
     },

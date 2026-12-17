@@ -1,5 +1,4 @@
 /** @jsxImportSource react */
-import type { InputInstance } from '@sdata/web-react';
 
 import { Input, Space, Tag } from '@sdata/web-react';
 import { IconPlus } from '@sdata/web-react/icon';

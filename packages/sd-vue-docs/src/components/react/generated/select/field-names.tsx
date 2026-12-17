@@ -5,7 +5,7 @@ import { useState } from 'react';
 export default function Example() {
   const [value, setValue] = useState('bj');
   const fieldNames = { value: 'city', label: 'text' };
-  const [options, setOptions] = useState([
+  const [options] = useState([
     {
       city: 'bj',
       text: '北京',

@@ -39,7 +39,7 @@ test('Markstream Worker package exports retain their message handlers in a Vite 
         },
       },
     ],
-    build: { write: false, minify: false, rollupOptions: { input: entry } },
+    build: { write: false, minify: false, rolldownOptions: { input: entry } },
   });
   assert.ok('output' in result);
   for (const name of names) {

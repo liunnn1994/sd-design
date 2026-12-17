@@ -5,9 +5,9 @@
   "description": "SD Design 文档站",
   "type": "module",
   "scripts": {
-    "dev": "pnpm run docs:vendor && astro dev --host --force",
-    "dev:serve": "astro dev --host --force",
-    "start": "pnpm run docs:vendor && astro dev --host --force",
+    "dev": "astro dev --host",
+    "dev:serve": "pnpm run dev",
+    "start": "pnpm run dev",
     "build": "pnpm run build:site",
     "build:site": "pnpm run docs:vendor && astro build",
     "build:site:prepared": "astro build",
@@ -18,11 +18,14 @@
     "verify:theme-runtime": "node ./scripts/verify-theme-runtime-paths.ts",
     "preview": "pnpm run docs:vendor && astro preview",
     "astro": "astro",
-    "docs:prepare": "pnpm --filter @sdata/web-vue run build:module && pnpm --filter @sdata/web-vue run build:dts && pnpm --filter @sdata/web-vue run jsongen && pnpm --filter @sdata/web-react build",
+    "docs:runtime": "pnpm --filter @sdata/web-vue run build:module && pnpm --filter @sdata/web-react build",
+    "docs:prepare": "pnpm run docs:runtime && pnpm --filter @sdata/web-vue run dts:prepared && pnpm --filter @sdata/web-vue run jsongen",
+    "docs:playground": "pnpm --filter @sdata/web-vue run dts:prepared && pnpm run docs:assets",
     "docs:pages": "node ./scripts/framework-docs.ts",
     "docs:check": "node ./scripts/framework-docs.ts --check",
     "docs:vendor": "pnpm run docs:prepare && pnpm run docs:vendor:only",
-    "docs:vendor:only": "node ./scripts/sync-vendor.ts && node ./scripts/sync-react-vendor.ts && node ./scripts/sync-playground-types.ts && node ./scripts/sync-livecodes.ts"
+    "docs:vendor:only": "pnpm run docs:assets && node ./scripts/sync-playground-types.ts",
+    "docs:assets": "node ./scripts/sync-vendor.ts && node ./scripts/sync-react-vendor.ts && node ./scripts/sync-livecodes.ts"
   },
   "dependencies": {
     "@antv/infographic": "^0.2.20",
@@ -56,6 +59,7 @@
   },
   "devDependencies": {
     "rolldown": "^1.5.0",
+    "sirv": "^3.0.2",
     "tsdown": "catalog:",
     "vue-tsc": "catalog:"
   }

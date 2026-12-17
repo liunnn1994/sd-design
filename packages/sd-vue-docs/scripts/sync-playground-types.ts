@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { existsSync, globSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { isAbsolute, resolve } from 'node:path';
+import { dirname, isAbsolute, resolve } from 'node:path';
 import { build } from 'tsdown';
 
 const root = resolve(import.meta.dirname, '..');
-for (const framework of ['vue', 'react']) {
+export async function playgroundTypes(framework: string) {
   const packageRoot = resolve(root, `../web-${framework}`);
   const vendor = resolve(root, `public/vendor/sd-web-${framework}`);
   const entry: Record<string, string> = {};
@@ -19,7 +19,7 @@ for (const framework of ['vue', 'react']) {
       : specifier === `@sdata/web-${framework}`
         ? 'index'
         : specifier.slice(`@sdata/web-${framework}/`.length).replace(/\.js$/, '');
-    entry[name] = file;
+    entry[`types/${name}.d.ts`] = file;
     imports[specifier] = `types/${name}.d.ts`;
   }
   if (framework === 'vue') {
@@ -62,42 +62,45 @@ for (const framework of ['vue', 'react']) {
         );
     }
   }
-  const outDir = resolve(vendor, 'types');
-  await rm(outDir, { recursive: true, force: true });
-  await mkdir(outDir, { recursive: true });
-  const entries = Object.entries(entry);
-  for (let start = 0; start < entries.length; start += 4)
-    await Promise.all(
-      entries.slice(start, start + 4).map(([name, file]) =>
-        build({
-          config: false,
-          entry: { [name]: file },
-          outDir,
-          format: 'esm',
-          fixedExtension: false,
-          outputOptions: { codeSplitting: false },
-          dts: { dtsOnly: true, tsconfig: false },
-          deps: {
-            neverBundle: (id) =>
-              !id.startsWith('.') && !isAbsolute(id) && !id.startsWith('@sdata/web-core'),
-            dts: { alwaysBundle: [/^@sdata\/web-core/] },
-          },
-          clean: false,
-          logLevel: 'warn',
+  return { vendor, entry, imports };
+}
+
+export async function bundleDeclaration(file: string) {
+  const { bundles } = await build({
+    config: false,
+    entry: { index: file },
+    write: false,
+    format: 'esm',
+    outputOptions: { codeSplitting: false },
+    dts: { dtsOnly: true, tsconfig: false },
+    deps: {
+      neverBundle: (id) =>
+        !id.startsWith('.') && !isAbsolute(id) && !id.startsWith('@sdata/web-core'),
+      dts: { alwaysBundle: [/^@sdata\/web-core/] },
+    },
+    clean: false,
+    logLevel: 'warn',
+  });
+  const [chunk] = bundles[0]!.chunks;
+  assert.ok(chunk?.type === 'chunk' && bundles[0]!.chunks.length === 1, file);
+  // Global Vue registrations belong to the docs app; standalone examples import their components.
+  return chunk.code.replace(/^\/\/\/ <reference path="\.\/components\.d\.ts" \/>\r?\n/gm, '');
+}
+
+if (import.meta.main) {
+  for (const framework of ['vue', 'react']) {
+    const { vendor, entry, imports } = await playgroundTypes(framework);
+    await rm(resolve(vendor, 'types'), { recursive: true, force: true });
+    const entries = Object.entries(entry);
+    for (let start = 0; start < entries.length; start += 4)
+      await Promise.all(
+        entries.slice(start, start + 4).map(async ([name, file]) => {
+          const path = resolve(vendor, name);
+          await mkdir(dirname(path), { recursive: true });
+          await writeFile(path, await bundleDeclaration(file));
         }),
-      ),
-    );
-  for (const file of globSync('**/*.d.ts', { cwd: outDir })) {
-    const path = resolve(outDir, file);
-    const code = await readFile(path, 'utf8');
-    // Global Vue registrations belong to the docs app; standalone examples import their components.
-    await writeFile(
-      path,
-      code.replace(/^\/\/\/ <reference path="\.\/components\.d\.ts" \/>\r?\n/gm, ''),
-    );
+      );
+    await writeFile(resolve(vendor, 'types-map.json'), JSON.stringify({ imports }));
+    console.log(`${framework}: ${entries.length} local playground type entries`);
   }
-  for (const path of Object.values(imports))
-    assert.ok(existsSync(resolve(vendor, path)), `Missing bundled declarations: ${path}`);
-  await writeFile(resolve(vendor, 'types-map.json'), JSON.stringify({ imports }));
-  console.log(`${framework}: ${Object.keys(imports).length} local playground type entries`);
 }

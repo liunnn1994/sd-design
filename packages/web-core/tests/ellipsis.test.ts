@@ -31,13 +31,8 @@ class Target {
     assert.equal(selector, ':hover');
     return this.hovered;
   }
-  closest() {
-    let target: Target | undefined = this;
-    while (target) {
-      if (target.interactive) return target;
-      target = target.parent;
-    }
-    return null;
+  closest(): Target | null {
+    return this.interactive ? this : (this.parent?.closest() ?? null);
   }
   contains(child: Target) {
     let target: Target | undefined = child;

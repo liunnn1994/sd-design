@@ -73,7 +73,7 @@ flowchart TD
 
 根目录 `package.json` 统一调度共享 Core、Vue 适配层和文档消费层。
 
-- `dev` / `dev:all`：组织组件库预构建、文档站 vendor 准备和双服务并行启动。
+- `dev` / `dev:all`：启动 Astro，由根目录 `vite.config.ts` 定义文档开发任务。
 - `build` / `build:all`：组织组件库构建与文档站构建。
 - `check` / `check:ci` / `release:check`：统一格式、lint、测试和全量构建校验。
 
@@ -158,23 +158,13 @@ SkeletonReveal 的 `web-core/src/skeleton-reveal` 负责有界轮廓测量、几
 
 ```mermaid
 flowchart TD
-	Start[开发者执行 pnpm run dev]
-	Root[根目录调度脚本]
-	ModuleBuild[预构建 web-vue 模块产物\npnpm --filter @sdata/web-vue run build:module]
-	VendorSync[准备文档站 vendor 资源\npnpm --filter @sd-design/sd-vue-docs run docs:vendor:only]
-	Parallel[并行启动开发服务]
-	WatchBuild[组件库 watch 构建\n#64;sdata/web-vue dev:serve]
-	DocsDev[文档站开发服务\n#64;sd-design/sd-vue-docs dev:serve]
-	Feedback[组件修改 -> 产物刷新 -> 文档站联调反馈]
-
-	Start --> Root
-	Root --> ModuleBuild
-	ModuleBuild --> VendorSync
-	VendorSync --> Parallel
-	Parallel --> WatchBuild
-	Parallel --> DocsDev
-	WatchBuild --> Feedback
-	DocsDev --> Feedback
+    Start[pnpm dev] --> Astro[Astro 配置阶段]
+    Astro --> Prepare[prepare:runtime 恢复或构建组件]
+    Prepare --> Pages[prepare:pages 生成或恢复双框架页面]
+    Pages --> Server[Astro 文档开发服务]
+    Server -->|类型提示| References[按框架从源码生成类型引用清单]
+    Server -->|首次请求编辑器资源| Assets[prepare:playground 编辑器资源]
+    Assets -->|请求声明| Types[tsdown 按入口打包]
 ```
 
 ## 构建流程图
@@ -203,13 +193,11 @@ flowchart TD
 
 ### 本地开发流程
 
-根目录 `pnpm run dev` 的实际语义不是简单地“起两个服务”，而是分成三步：
+根目录的 Vite+ 任务分别跟踪组件、文档页面和编辑器资源。Astro 开发钩子直接运行 Vite+ 任务。命中时恢复对应输入的产物，切换分支后仍以当前源码为准。普通文档的类型引用清单按框架从源码生成，在开发服务进程中复用，不触发编辑器构建。开发服务按导出清单提供类型声明，同一源文件在进程内复用。生产构建生成全部声明和静态资源。开发时通过 sirv 仅为 `/vendor` 提供跨域静态资源，其他路径保留 Astro 校验。
 
-1. 先构建 `web-vue` 的模块产物。
-2. 再同步文档站 vendor 资源。
-3. 最后并行启动组件库 watch 构建和文档站开发服务。
+自动导入解析器与文档站共用 `packages/auto-import-resolver/component-exports.ts`，通过 Acorn 读取 Vue ESM 入口的导入、别名和再导出。浏览器运行时依赖复用测试选择器的 Oxc 导入分析。
 
-这个顺序说明文档站并不独立，它依赖组件库的最新构建结果和同步出的浏览器资源。
+文档服务监听共享内容，更新两套页面。组件库源码调试使用 `pnpm dev:web-vue`，文档服务启动时使用构建产物。
 
 ### 组件库构建流程
 
@@ -259,7 +247,7 @@ flowchart TD
 
 根目录的 `check`、`check:ci` 和 `release:check` 把格式化检查、lint、测试和全量构建串成统一质量门。
 
-`release.yml` 在同一个提交上调用全量 `browser-tests.yml` 和 `non-browser-tests.yml`。两个流程都通过后，发布 job 才执行 Foundation 校验、类型检查、构建和 semantic-release。发布时校验 `main` 的远端提交，分支推进后由新提交的流程重新验证。
+主分支由 `release.yml` 调用一次 `browser-tests.yml` 和 `non-browser-tests.yml`，通过后才构建发布。浏览器测试从最近一次成功的主分支发布工作流提交计算差异，覆盖失败或被替换的推送。PR 使用目标分支基线。React 选择器排除 Core 与 React 发布自动生成的版本号和 CHANGELOG，保留依赖与导出变化的全量检查。缺失或非祖先基线、共享基础设施变更、手动及定时运行使用全量矩阵。发布前再次核对远端 main。
 
 这套设计的意图很明确：所有最终要进主干或发版的改动，都应该经过根目录级别的统一校验，而不是只在单包里做局部验证。
 
@@ -500,11 +488,11 @@ UploadPictureItem 的 Vue 复用模板显式接收 ReuseAction 插槽，恢复�
 
 Tooltip/Popover 使用 trigger/compat-state 的 createPopupWrapperFoundation：受控 popupVisible 优先，否则读取本地快照；每次请求无条件写入本地值，再按顺序调用 onUpdate/onChange。事件名只在 Vue 中映射，Core 接收普通布尔回调。它不复用带别名事件、去重和受控同步的 createCompatTriggerFoundation，确保默认值仅初始化一次、外部受控变化不覆盖最后请求。
 
-Core、Vue、React 使用独立版本协议：`release.yml` 由 `main` 的每次推送触发，从仓库根目录按 Core→Vue→React 顺序运行各自的 semantic-release 配置。共享发布配置位于 `packages/web-vue/scripts/release-config.ts`，插件沿用现有 Vue 包的开发依赖，不增加运行时依赖。各包使用 `web-core-v${version}`、`web-vue-v${version}`、`web-react-v${version}` tag，单独更新自身清单和 CHANGELOG。提交分析与发布说明都按文件路径及共享依赖变更影响过滤；默认/命名 catalog 按包清单解析，锁文件按包的 importer 与可达依赖快照比较，docs 专属依赖变更不触发这些包发版；两个适配包同时接收 Core 变更，并保守继承其 major/minor/patch 级别，适配包修改不反向传播。MCP 按构建输入过滤提交，resolver 保持独立路径过滤。
+Core、Vue、React 使用独立版本协议：`release.yml` 由 `main` 的每次推送触发，从仓库根目录按 Core→Vue→React 顺序运行各自的 semantic-release 配置。共享发布实现位于 `scripts/release/`，插件由根目录开发依赖提供。各包使用 `web-core-v${version}`、`web-vue-v${version}`、`web-react-v${version}` tag，单独更新自身清单和 CHANGELOG。提交分析与发布说明都按文件路径及共享依赖变更影响过滤；默认/命名 catalog 按包清单解析，锁文件按包的 importer 与可达依赖快照比较，docs 专属依赖变更不触发这些包发版；两个适配包同时接收 Core 变更，并保守继承其 major/minor/patch 级别，适配包修改不反向传播。MCP 和 Resolver 复用同一提交过滤插件。MCP 跟踪共享组件文档源文件和侧边栏。两者均在构建前检出 main。
 
 正式运行在安装依赖前由 `verify-npm-publishing.ts` 请求 GitHub OIDC 身份，并逐包调用 npm 官方 token exchange；认证不通过时在构建、提交和打 tag 之前失败。手动 dry-run 跳过该检查；凭据仅保存在内存中，不写入文件或日志。新连接需在两天内完成首次 OIDC 发布，否则必须重建。由于 semantic-release 在 npm 发布前创建 tag，已有 tag 但 npm 缺失的版本需要从对应 tag 补发，或显式发布后续修复版本，不能依赖直接重跑恢复。
 
-首次迁移由 `bootstrap-core-release.ts` 在最新可达的 Vue 联合发布提交上校验 Core 清单版本，并创建对应 Core 基线 tag；已有 Core tag 时不重复迁移。发布准备脚本只修改当前包。确认 Core 已可下载后，pnpm 将 Vue 和 React 的 `workspace:^` 转换为以该 Core 版本为下限的兼容范围。同步 main 在安装、检查和构建前完成，避免构建后引入未经验证的源码；每次发布只提交当前包的清单和 CHANGELOG。发布测试在本地临时 Git 远端执行真实 dry-run，验证版本隔离、依赖传播、历史迁移和无发布副作用；GitHub 鉴权及 npm OIDC 发布仍由 CI 验证。
+发布准备脚本只修改当前包。确认 Core 已可下载后，pnpm 将 Vue 和 React 的 `workspace:^` 转换为以该 Core 版本为下限的兼容范围。同步 main 在安装、检查和构建前完成，避免构建后引入未经验证的源码；每次发布只提交当前包的清单和 CHANGELOG。发布测试在本地临时 Git 远端执行真实 dry-run，验证版本隔离、依赖传播和无发布副作用；GitHub 鉴权及 npm OIDC 发布仍由 CI 验证。
 
 Clamp 的四个 Foundation 还管理测量内核之外的完整流程：Inline 持有宽度/字形提示历史、测量失效与取消；Line 持有行拟合缓存、原生/测量选择和提交；RichLine 持有可见/探测游标、克隆安全回退、密度提示和探测树同步；Wrap 持有宽度历史、分块物化与增长/收缩验证及最终计数收敛。控制器只读取结构化 value cell、属性 getter 和调度端口，不导入 Vue；Vue 保留 ref/computed、VNode/slot、post-flush 队列、nextTick 实现和生命周期接线。Wrap 的 itemKey 函数/字段/索引回退也由 Core 共享，原回调 receiver、继承字段和假值 key 语义保持。`TextClampLayoutInput.simpleLineFit` 显式接纳 undefined，以匹配已有调用与严格 optional 类型消费。
 

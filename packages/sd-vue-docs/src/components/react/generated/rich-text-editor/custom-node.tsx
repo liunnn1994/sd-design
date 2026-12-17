@@ -1,5 +1,4 @@
 /** @jsxImportSource react */
-import type { RichTextEditorInstance } from '@sdata/web-react';
 
 import { Button, RichTextEditor, Tag } from '@sdata/web-react';
 import { type ComponentRef, useRef } from 'react';

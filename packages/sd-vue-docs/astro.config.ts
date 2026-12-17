@@ -92,6 +92,11 @@ export default defineConfig({
   // hand-written .astro components; revisit when adopting the new default.
   compressHTML: true,
   vite: {
+    ssr: { external: ['@sdata/web-vue', '@sdata/web-react'] },
+    server: {
+      watch: { ignored: ['**/public/vendor/**'] },
+      warmup: { ssrFiles: ['./src/components/home/HomeLanding.astro', './src/pages/_app.ts'] },
+    },
     build: {
       target: browserTargets,
       cssTarget: browserTargets,
@@ -100,24 +105,12 @@ export default defineConfig({
     resolve: {
       alias: [
         {
-          find: /^@sdata\/web-vue$/,
-          replacement: fileURLToPath(new URL('../web-vue/es/index.js', import.meta.url)),
-        },
-        {
           find: /^@style\/(.*)$/,
           replacement: `${fileURLToPath(new URL('../web-vue/components/style/', import.meta.url))}$1`,
         },
         {
           find: /^@components\/(.*)$/,
           replacement: `${fileURLToPath(new URL('../web-vue/components/', import.meta.url))}$1`,
-        },
-        {
-          find: /^@sdata\/web-vue\/es\/icon$/,
-          replacement: fileURLToPath(new URL('../web-vue/es/icon.js', import.meta.url)),
-        },
-        {
-          find: /^@sdata\/web-vue\/es\/icon\.js$/,
-          replacement: fileURLToPath(new URL('../web-vue/es/icon.js', import.meta.url)),
         },
       ],
     },

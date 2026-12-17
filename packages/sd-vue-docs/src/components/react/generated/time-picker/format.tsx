@@ -3,7 +3,7 @@ import { TimePicker } from '@sdata/web-react';
 import { type ComponentProps, useState } from 'react';
 
 export default function Example() {
-  const [defaultValue, setDefaultValue] =
+  const [defaultValue] =
     useState<NonNullable<ComponentProps<typeof TimePicker>['defaultValue']>>('09:24');
 
   return (

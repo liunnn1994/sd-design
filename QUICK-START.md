@@ -49,7 +49,7 @@ Tour 使用 driver.js，通过 `v-bind="config"` 传入原生配置，挂载后�
 # 1. 安装项目所有依赖
 pnpm install
 
-# 2. 一键启动开发环境（同时启动组件库监听和文档站服务）
+# 2. 启动 Vue 和 React 文档站
 pnpm run dev
 ```
 
@@ -91,16 +91,21 @@ pnpm run dev:docs
 
 Vue 和 React 示例由同一个 Astro 服务承载。React TSX 放在 `src/components/react/` 并沿用该目录的 React JSX tsconfig；开发模式的 Fast Refresh 只作用于 React 客户端模块。修改框架编译配置后，运行 `pnpm --filter @sd-design/sd-vue-docs run test:dev` 检查 Vue/React 的服务端和客户端编译边界。
 
-### 3. 全量开发
+### 3. 启动与缓存
 
-如果是日常需求开发，需要同时看到组件和文档的实时反馈：
+根目录的 `dev`、`dev:all` 和 `dev:docs` 启动同一个 Astro 服务。文档示例支持热更新。组件库源码变更后重启服务，Vite+ 会恢复当前源码对应的产物或重新构建。首次打开编辑器会准备 LiveCodes 和浏览器模块，后续按导入获取类型。普通页面的类型提示独立生成，无需下载 LiveCodes。
 
 ```bash
-# 全量启动
+# 日常启动
 pnpm run dev
 # 或
 pnpm run dev:all
+
+# 本地构建产物损坏时，停止开发服务后重新准备
+pnpm --filter @sd-design/sd-vue-docs run docs:vendor
 ```
+
+主分支从最近一次成功的发布工作流提交计算浏览器测试范围，PR 使用目标分支的基线。手动、定时、共享基础设施变化或基线不可用时执行全量。根目录的 `pnpm test` 保持全量组件检查。
 
 ## 代码规范与检查
 
@@ -153,7 +158,9 @@ Node 24 可直接运行 `node scripts/upgradeEngines.ts` 这类脚本。原生�
 
 ## 测试与验证
 
-PR 和主分支推送的浏览器 CI 自动选择受影响的测试。可在根目录用 `pnpm --filter @sdata/web-vue run test:affected -- --base <基线提交> --head HEAD` 查看 Vue 组件选择结果，也可用 `--all` 查看全量。Core、Vue、React 发布前都要求同一提交的全量浏览器和非浏览器测试通过。
+PR 和主分支推送的浏览器 CI 自动选择受影响的测试。可在根目录用 `pnpm --filter @sdata/web-vue run test:affected -- --base <基线提交> --head HEAD` 查看 Vue 组件选择结果，也可用 `--all` 查看全量。Core、Vue、React 发布前要求同一提交的选中浏览器测试和非浏览器检查通过。仅版本号及发版日志变更不会扩大浏览器测试范围。
+
+验证自动导入时，先运行 `pnpm --filter @sdata/web-vue run build:module`，再运行 `node --test packages/auto-import-resolver/scripts/resolver.test.ts`。测试读取实际构建入口，覆盖组件别名、分段导出和直接再导出。
 
 正式发布会先检查三个包的 npm OIDC 认证。每个包的可信发布必须绑定 `liunnn1994/sd-design`、`release.yml`，不设置 environment（当前 job 未使用 environment）；本地登录后可用 `npm trust list @sdata/web-react` 核对。新连接必须在两天内完成首次 OIDC 发布，过期后需要重建。如果发布失败时已经创建 Git tag，重跑 semantic-release 不会补发该版本；应从该 tag 补发缺失版本，或显式发布后续修复版本，不能将 tag 存在视为 npm 发布成功。
 
@@ -211,7 +218,7 @@ pnpm --filter @sdata/web-vue run test:model-selector:production
 
 消费者安装和使用 `@sdata/web-vue` 或 `@sdata/web-react`。两个包的 `workspace:^` 在打包时都会转换为以对应 Core 版本为下限的兼容范围。Core、Vue、React 无需保持相同版本。
 
-`release.yml` 由 `main` 的每次推送触发，从仓库根目录依次加载各自的 semantic-release 配置，串行判断 Core→Vue→React。各包使用独立 tag、清单版本和 CHANGELOG；仅修改共享 catalog 或锁文件时，按引用及锁定依赖识别受影响包；Core 的发布级别向两个适配包传播，Vue/React 的修改不会反向影响 Core 或另一个适配包。首次迁移将已发布的 Core/Vue 联合 tag 映射为同一提交上的 Core tag；React 没有正式 tag 时从 `1.0.0` 开始。Actions 手动运行默认开启 `dry_run`，只预览版本和发布说明。维护发布脚本后运行 `mise exec -- node --test packages/web-vue/scripts/release-packages.test.ts`；测试在临时仓库运行真实 semantic-release dry-run（跳过 GitHub 鉴权）以及本地准备、提交和 tag 流程，不发布 npm 包，也不推送到项目远端。
+`release.yml` 由 `main` 的每次推送触发，从仓库根目录依次加载各自的 semantic-release 配置，串行判断 Core→Vue→React。各包使用独立 tag、清单版本和 CHANGELOG；仅修改共享 catalog 或锁文件时，按引用及锁定依赖识别受影响包；Core 的发布级别向两个适配包传播，Vue/React 的修改不会反向影响 Core 或另一个适配包。React 没有正式 tag 时从 `1.0.0` 开始。Actions 手动运行默认开启 `dry_run`，只预览版本和发布说明。维护发布脚本后运行 `mise exec -- pnpm run test:release`；测试在临时仓库运行真实 semantic-release dry-run（跳过 GitHub 鉴权）以及本地准备、提交和 tag 流程，不发布 npm 包，也不推送到项目远端。
 
 共享样式可通过 `@sdata/web-core/styles/index.scss` 或具体组件子路径使用；Vue 消费者继续使用原 CSS/SCSS 入口。直接维护共享样式时可运行 `mise exec -- pnpm --filter @sdata/web-core run theme:generate`；Vue 的常规主题生成还会同步旧的目录 JSON。`mise exec -- pnpm run test:foundations` 覆盖核心行为、独立 Sass 编译、Vue 样式兼容和在线编辑器类型参考。
 

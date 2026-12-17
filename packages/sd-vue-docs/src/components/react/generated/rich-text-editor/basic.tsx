@@ -1,5 +1,5 @@
 /** @jsxImportSource react */
-import type { RichTextEditorInstance, RichTextEditorValue } from '@sdata/web-react';
+import type { RichTextEditorValue } from '@sdata/web-react';
 
 import { RichTextEditor } from '@sdata/web-react';
 import { type ComponentRef, useRef, useState } from 'react';

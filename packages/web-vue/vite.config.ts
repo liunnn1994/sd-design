@@ -31,24 +31,6 @@ const { styleAliasEntries, compileStyleEntry } = createSassStyleSupport({
   styleRoot: webVueStyleRoot,
 });
 
-// Explicit entries retain legacy re-exports and typed helper facades after extraction.
-const coreCompatibilityFiles = globSync('components/**/*.ts', {
-  cwd: packageRoot,
-  posix: true,
-}).filter((file) => {
-  const source = readFileSync(resolveFromRoot(file), 'utf8');
-  return (
-    /^export (?:\{[^}]*\}|\*) from '@sdata\/web-core\//m.test(source) ||
-    (/^import[\s\S]*?\bfrom ['"]@sdata\/web-core\//m.test(source) &&
-      /^export (?:default )?(?:async )?(?:const|function)\b/m.test(source))
-  );
-});
-
-const langFiles = globSync('components/locale/lang/*.ts', {
-  cwd: packageRoot,
-  posix: true,
-});
-
 function createTestSupportConfig(): UserConfig {
   return {
     resolve: {
@@ -75,10 +57,6 @@ function createTestSupportConfig(): UserConfig {
 function createRunConfig() {
   return {
     tasks: {
-      'clean:outputs': {
-        command: 'pnpm exec rimraf es lib dist .temp-types',
-        cache: false,
-      },
       'gen:icons': {
         command: 'node ./scripts/gen-icons.ts',
         cache: false,
@@ -87,22 +65,19 @@ function createRunConfig() {
         command: 'node ./scripts/gen-web-types.ts',
       },
       'task:dev-component': {
-        command:
-          'node ./node_modules/vite/bin/vite.js build --config vite.config.ts --mode dev-component --watch',
+        command: 'vite build --mode dev-component --watch',
         cache: false,
       },
       'task:build-module': {
         command:
-          'vp run clean:outputs && vp run task:build-module-main && vp run task:build-module-icon && vp run write:icon-compat',
+          'vp run task:build-module-main && vp run task:build-module-icon && vp run write:icon-compat',
       },
       'task:build-module-main': {
-        command:
-          'node ./node_modules/vite/bin/vite.js build --config vite.config.ts --mode build-module',
+        command: 'vite build --mode build-module',
         cache: false,
       },
       'task:build-module-icon': {
-        command:
-          'node ./node_modules/vite/bin/vite.js build --config vite.config.ts --mode build-module-icon',
+        command: 'vite build --mode build-module-icon',
         cache: false,
       },
       'write:icon-compat': {
@@ -110,39 +85,49 @@ function createRunConfig() {
         cache: false,
       },
       'task:build-umd-component': {
-        command:
-          'node ./node_modules/vite/bin/vite.js build --config vite.config.ts --mode build-umd-component',
+        command: 'vite build --mode build-umd-component',
         cache: false,
       },
       'task:build-umd-component-min': {
-        command:
-          'node ./node_modules/vite/bin/vite.js build --config vite.config.ts --mode build-umd-component-min',
+        command: 'vite build --mode build-umd-component-min',
         cache: false,
       },
       'task:build-umd-icon': {
-        command:
-          'node ./node_modules/vite/bin/vite.js build --config vite.config.ts --mode build-umd-icon',
+        command: 'vite build --mode build-umd-icon',
       },
       'task:build-umd-icon-min': {
-        command:
-          'node ./node_modules/vite/bin/vite.js build --config vite.config.ts --mode build-umd-icon-min',
+        command: 'vite build --mode build-umd-icon-min',
       },
       'task:build-component': {
         command:
-          'vp run clean:outputs && vp run task:build-module && vp run task:build-umd-component && vp run task:build-umd-component-min && vp run task:build-umd-icon && vp run task:build-umd-icon-min',
+          'vp run task:build-module && vp run task:build-umd-component && vp run task:build-umd-component-min && vp run task:build-umd-icon && vp run task:build-umd-icon-min',
       },
       'task:build-style': {
-        command:
-          'node ./node_modules/vite/bin/vite.js build --config vite.config.ts --mode build-style',
-      },
-      'task:build-dts': {
-        command: 'node ./scripts/build-dts.ts',
+        command: 'vite build --mode build-style',
       },
     },
   };
 }
 
 function createModuleBuildConfig(): UserConfig {
+  // Explicit entries retain legacy re-exports and typed helper facades after extraction.
+  const coreCompatibilityFiles = globSync('components/**/*.ts', {
+    cwd: packageRoot,
+    posix: true,
+  }).filter((file) => {
+    const source = readFileSync(resolveFromRoot(file), 'utf8');
+    return (
+      /^export (?:\{[^}]*\}|\*) from '@sdata\/web-core\//m.test(source) ||
+      (/^import[\s\S]*?\bfrom ['"]@sdata\/web-core\//m.test(source) &&
+        /^export (?:default )?(?:async )?(?:const|function)\b/m.test(source))
+    );
+  });
+
+  const langFiles = globSync('components/locale/lang/*.ts', {
+    cwd: packageRoot,
+    posix: true,
+  });
+
   return {
     mode: 'production',
     resolve: {
@@ -151,10 +136,10 @@ function createModuleBuildConfig(): UserConfig {
     build: {
       target: 'es2015',
       outDir: 'es',
-      emptyOutDir: false,
+      emptyOutDir: true,
       minify: false,
       reportCompressedSize: false,
-      rollupOptions: {
+      rolldownOptions: {
         input: [
           'components/index.ts',
           'components/markdown-render/upstream.ts',
@@ -199,7 +184,7 @@ function createModuleBuildConfig(): UserConfig {
               emptyOutDir: false,
               minify: false,
               reportCompressedSize: false,
-              rollupOptions: {
+              rolldownOptions: {
                 input: Object.fromEntries(
                   ['katexRenderer.worker', 'mermaidParser.worker'].map((name) => [
                     name,
@@ -229,7 +214,7 @@ function createIconModuleBuildConfig(): UserConfig {
       emptyOutDir: false,
       minify: false,
       reportCompressedSize: false,
-      rollupOptions: {
+      rolldownOptions: {
         output: {
           format: 'es',
           entryFileNames: 'icon.js',
@@ -258,11 +243,11 @@ function createUmdBuildConfig(type: 'component' | 'icon', minify: boolean): User
     build: {
       target: 'es2015',
       outDir: 'dist',
-      emptyOutDir: false,
+      emptyOutDir: type === 'component' && !minify,
       sourcemap: !minify,
       minify,
       reportCompressedSize: false,
-      rollupOptions: {
+      rolldownOptions: {
         external: ['vue'],
         output: {
           format: 'umd',
@@ -397,7 +382,7 @@ function createStyleBuildConfig(): UserConfig {
       emptyOutDir: false,
       minify: false,
       reportCompressedSize: false,
-      rollupOptions: {
+      rolldownOptions: {
         external: /scss$/,
         input: rollupInput,
         output: {
@@ -427,7 +412,7 @@ function createDevBuildConfig(): UserConfig {
       emptyOutDir: true,
       minify: false,
       reportCompressedSize: false,
-      rollupOptions: {
+      rolldownOptions: {
         output: {
           entryFileNames: '[name].js',
           preserveModules: true,

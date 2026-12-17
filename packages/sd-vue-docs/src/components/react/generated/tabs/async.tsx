@@ -25,7 +25,7 @@ const rows = Array.from({ length: 500 }, (_, i) => ({
   value: (i * 37) % 1000,
   updated: `2026-09-${String((i % 28) + 1).padStart(2, '0')} 12:00`,
 }));
-function ReuseLoading(props: {}) {
+function ReuseLoading() {
   return (
     <>
       <div className={'sd:flex sd:justify-center sd:py-10'}>
@@ -34,7 +34,7 @@ function ReuseLoading(props: {}) {
     </>
   );
 }
-function ReuseReport(props: {}) {
+function ReuseReport() {
   return (
     <>
       <div className={'sd:mb-3 sd:text-sm sd:text-gray-500'}>

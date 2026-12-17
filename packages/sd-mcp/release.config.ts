@@ -5,14 +5,14 @@ export default {
   tagFormat: 'mcp-v${version}',
   plugins: [
     [
-      '../web-vue/scripts/path-scoped-release.ts',
+      '../../scripts/release/path-scoped-release.ts',
       {
         paths: [
           'packages/sd-mcp/',
           'packages/web-core/src/',
           'packages/web-vue/components/',
           'packages/sd-vue-docs/src/generated/docs-sidebar.ts',
-          'packages/sd-vue-docs/src/content/docs/components/',
+          'packages/sd-vue-docs/src/content/shared/components/',
         ],
       },
     ],

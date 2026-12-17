@@ -7,7 +7,7 @@ import { AutoComplete } from '@sdata/web-react';
 import { useState } from 'react';
 
 export default function Example() {
-  const [data, setData] = useState([...Array(100)].map((_, index) => `option-${index}`));
+  const [data] = useState([...Array(100)].map((_, index) => `option-${index}`));
   const handleScroll: AutoCompleteDropdownScrollHandler = (ev) => {
     console.log('滚动', ev);
   };

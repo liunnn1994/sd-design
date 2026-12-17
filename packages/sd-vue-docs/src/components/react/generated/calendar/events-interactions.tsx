@@ -24,7 +24,7 @@ export default function Example() {
     drag: canDrag,
     delete: canDelete,
   }))();
-  const [createEvents, setCreateEvents] = useState([
+  const [createEvents] = useState([
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 11, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 13, 0),
@@ -100,7 +100,7 @@ export default function Example() {
   };
   const [dragEnabled, setDragEnabled] = useState(true);
   const [snapDragToHour, setSnapDragToHour] = useState(false);
-  const [dragEvents, setDragEvents] = useState([
+  const [dragEvents] = useState([
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 11, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 13, 0),
@@ -177,7 +177,7 @@ export default function Example() {
   );
   const [preventOverlapDrop, setPreventOverlapDrop] = useState(true);
   const [preventOverlapResize, setPreventOverlapResize] = useState(true);
-  const [rejectOverlapEvents, setRejectOverlapEvents] = useState([
+  const [rejectOverlapEvents] = useState([
     {
       start: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 11, 0),
       end: new Date(today.getFullYear(), today.getMonth(), today.getDate(), 13, 0),

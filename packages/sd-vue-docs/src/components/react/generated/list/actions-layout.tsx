@@ -33,7 +33,7 @@ export default function Example() {
       imageSrc: imageSrc[index % imageSrc.length],
     };
   });
-  const [paginationProps, setPaginationProps] = useState({
+  const [paginationProps] = useState({
     defaultPageSize: 3,
     total: dataSource.length,
   });

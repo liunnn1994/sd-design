@@ -284,7 +284,7 @@ export default function Example() {
                   {'▶'}
                 </Button>
                 <div data-v-2ec44646="" style={{ display: 'flex', gap: '4px', marginLeft: 'auto' }}>
-                  {Object.entries(availableViews).map(([viewId, grid]) => (
+                  {Object.keys(availableViews).map((viewId) => (
                     <Button
                       data-v-2ec44646=""
                       key={viewId}

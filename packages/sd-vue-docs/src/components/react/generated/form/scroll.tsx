@@ -1,5 +1,4 @@
 /** @jsxImportSource react */
-import type { FormInstance } from '@sdata/web-react';
 
 import { Button, Form, FormItem, Input, Space } from '@sdata/web-react';
 import { type ComponentRef, useRef, useState } from 'react';
@@ -19,21 +18,21 @@ export default function Example() {
       <Space>
         <Button
           onClick={() => {
-            formRef.current && formRef.current.validate();
+            formRef.current?.validate();
           }}
         >
           {'提交'}
         </Button>
         <Button
           onClick={() => {
-            formRef.current && formRef.current.resetFields();
+            formRef.current?.resetFields();
           }}
         >
           {'重置'}
         </Button>
         <Button
           onClick={() => {
-            formRef.current && formRef.current.scrollToField('name19');
+            formRef.current?.scrollToField('name19');
           }}
         >
           {'滚动到最后一个字段'}

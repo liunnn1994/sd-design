@@ -5,6 +5,16 @@ const interactions: Record<string, (() => void) | undefined> = {
     cy.get('.d2-block, .d2-block-container').first().scrollIntoView();
     cy.get('.d2-svg svg', { timeout: 40000 }).should('contain.text', 'Renderer');
   },
+  'message/update': () => {
+    cy.contains('button', '更新提示消息').click();
+    cy.document().its('body').find('.sd-message').should('contain.text', '提示消息 0');
+    cy.contains('button', '更新提示消息').click();
+    cy.document()
+      .its('body')
+      .find('.sd-message')
+      .should('have.length', 1)
+      .and('contain.text', '提示消息 1');
+  },
   'switch/basic': () => {
     const control = () => cy.get('[role="switch"]');
     control().should('have.attr', 'aria-checked', 'false');

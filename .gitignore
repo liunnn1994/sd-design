@@ -143,4 +143,7 @@ packages/web-vue-debug/src/App.vue
 .codex/config.toml
 packages/web-vue/cypress/downloads/
 packages/web-vue/cypress/screenshots/
+packages/web-react/cypress/downloads/
 packages/web-react/cypress/screenshots/
+packages/web-react/isolated-e2e-*/
+packages/web-react/*-diagnostic*.json

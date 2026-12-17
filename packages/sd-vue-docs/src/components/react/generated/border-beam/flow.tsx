@@ -1,5 +1,4 @@
 /** @jsxImportSource react */
-import type { BorderBeamInstance } from '@sdata/web-react';
 
 import { BorderBeam, Button, Space } from '@sdata/web-react';
 import { type ComponentRef, useRef } from 'react';

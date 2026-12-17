@@ -1,13 +1,13 @@
 declare module '@semantic-release/commit-analyzer' {
   export function analyzeCommits(
-    config: import('../packages/auto-import-resolver/scripts/release-types').ReleasePluginConfig,
-    context: import('../packages/auto-import-resolver/scripts/release-types').ReleaseContext,
-  ): Promise<import('../packages/auto-import-resolver/scripts/release-types').ReleaseType | null>;
+    config: import('./release/release-types.ts').ReleasePluginConfig,
+    context: import('./release/release-types.ts').ReleaseContext,
+  ): Promise<import('./release/release-types.ts').ReleaseType | null>;
 }
 declare module '@semantic-release/release-notes-generator' {
   export function generateNotes(
-    config: import('../packages/auto-import-resolver/scripts/release-types').ReleasePluginConfig,
-    context: import('../packages/auto-import-resolver/scripts/release-types').ReleaseContext,
+    config: import('./release/release-types.ts').ReleasePluginConfig,
+    context: import('./release/release-types.ts').ReleaseContext,
   ): Promise<string>;
 }
 

@@ -11,7 +11,7 @@ function formatValue(value: unknown): string {
 }
 
 export default function Example() {
-  const [routes, setRoutes] = useState([
+  const [routes] = useState([
     {
       path: '/',
       label: '首页',

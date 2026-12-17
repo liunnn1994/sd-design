@@ -17,7 +17,7 @@
       </template>
     </progress-steps>
     <progress-line
-      v-else-if="type === 'line' && mergedSize !== 'mini'"
+      v-else-if="mergedType === 'line' && mergedSize !== 'mini'"
       :stroke-width="strokeWidth"
       :animation="animation"
       :percent="percent"
@@ -35,7 +35,7 @@
     </progress-line>
     <progress-circle
       v-else
-      :type="type"
+      :type="mergedType"
       :stroke-width="circleStrokeWidth"
       :path-stroke-width="circleStrokeWidth"
       :width="circleWidth"
@@ -168,13 +168,13 @@
   const foundation = createProgressFoundation(props);
   const circleWidth = computed(foundation.getCircleWidth);
   const circleStrokeWidth = computed(foundation.getCircleStrokeWidth);
-  const type = computed(foundation.getType);
+  const mergedType = computed(foundation.getType);
   const computedStatus = computed(foundation.getStatus);
   const { mergedSize } = useSize(size);
 
   const cls = computed(() => [
     prefixCls,
-    `${prefixCls}-type-${type.value}`,
+    `${prefixCls}-type-${mergedType.value}`,
     `${prefixCls}-size-${mergedSize.value}`,
     `${prefixCls}-status-${computedStatus.value}`,
   ]);
