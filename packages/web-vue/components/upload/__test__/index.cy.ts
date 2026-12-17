@@ -1,5 +1,6 @@
 import type { FileItem, RequestOption } from '../interfaces';
 
+import { checkUploadStartHover } from '../../../cypress/support/upload';
 import Upload from '../index';
 
 describe('Upload', () => {
@@ -383,6 +384,7 @@ describe('Upload', () => {
       .should('have.attr', 'role', 'button')
       .and('have.attr', 'tabindex', '0')
       .and('have.attr', 'aria-label');
+    checkUploadStartHover();
     cy.get('.sd-upload-icon-start').focus().type('{enter}');
     cy.get('.sd-upload-list-item-done').should('have.length', 1);
     cy.get('@vue').should(({ wrapper }) => {

@@ -313,6 +313,10 @@ $upload-prefix-cls: string.unquote('#{theme.$prefix}-upload');
       }
     }
 
+    &-init .#{$upload-prefix-cls}-progress:hover .#{theme.$prefix}-progress-circle-bg {
+      stroke: $upload-text-item-color-progress-bg_hover_active;
+    }
+
     &-operation {
       margin-left: $upload-text-item-margin-remove-icon-left;
       color: $upload-text-item-color-remove-icon;
