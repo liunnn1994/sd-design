@@ -190,16 +190,19 @@ describe('液态玻璃标志文档预览', () => {
         .type('999')
         .blur()
         .should('have.value', '6');
-      cy.get('input[type=file]').selectFile(
-        {
-          contents: Cypress.Buffer.from(
-            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="blue"/></svg>',
-          ),
-          fileName: 'my-logo.svg',
-          mimeType: 'image/svg+xml',
-        },
-        { force: true },
-      );
+      cy.get('file-pond')
+        .shadow()
+        .find('input[type=file]')
+        .selectFile(
+          {
+            contents: Cypress.Buffer.from(
+              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="blue"/></svg>',
+            ),
+            fileName: 'my-logo.svg',
+            mimeType: 'image/svg+xml',
+          },
+          { force: true },
+        );
       cy.contains('my-logo.svg').should('be.visible');
       cy.contains('button', '恢复默认值').click();
       cy.contains('SD Design 官方 Logo').should('be.visible');

@@ -34,7 +34,8 @@ describe('文档站与 SD Design 样式一致性', () => {
               tabs.ownerDocument.defaultView!.requestAnimationFrame(resolve),
             );
           await frame();
-          await Promise.all(
+          // Initial transitions can be cancelled before the measured tab switch.
+          await Promise.allSettled(
             tabs.getAnimations({ subtree: true }).map((animation) => animation.finished),
           );
           const ink = tabs.querySelector('.sd-tabs-nav-ink')!;
