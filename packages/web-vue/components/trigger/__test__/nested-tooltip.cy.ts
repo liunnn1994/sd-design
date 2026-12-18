@@ -46,8 +46,8 @@ describe('Nested tooltip closing animation', () => {
           'hidden before a closing frame is painted',
         ).to.equal(false);
       });
-      cy.get('.parent-popup-body').should('not.be.visible');
-      cy.get('[role="tooltip"]').should('not.be.visible');
+      cy.get('.parent-popup-body').should('not.exist');
+      cy.get('[role="tooltip"]').should('not.exist');
     });
   }
 
