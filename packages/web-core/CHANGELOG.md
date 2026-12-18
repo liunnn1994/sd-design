@@ -1,3 +1,9 @@
+# [9.2.0](https://github.com/liunnn1994/sd-design/compare/web-core-v9.1.1...web-core-v9.2.0) (2026-12-15)
+
+### Features
+
+* 🆕 更新全部依赖 ([1a6bb16](https://github.com/liunnn1994/sd-design/commit/1a6bb16efbf6b4125a77568ef39a77f1775d3233))
+
 ## [9.1.1](https://github.com/liunnn1994/sd-design/compare/web-core-v9.1.0...web-core-v9.1.1) (2026-12-13)
 
 
