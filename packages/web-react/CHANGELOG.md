@@ -1,3 +1,22 @@
+# [4.0.0](https://github.com/liunnn1994/sd-design/compare/web-react-v3.2.0...web-react-v4.0.0) (2026-12-18)
+
+### Bug Fixes
+
+* 🐛 修复文档首页线框入场延迟和自动滚动问题 ([2df8b7a](https://github.com/liunnn1994/sd-design/commit/2df8b7adf1faf174f5915ca7d66fa58f2d12b544))
+
+### Features
+
+* 🆕 优化架构 ([215bf32](https://github.com/liunnn1994/sd-design/commit/215bf327e5d9f5b40deafc326a612e85ba854c7f))
+* 🆕 优化组件交互动效和文档站预览体验 ([c0ed1bd](https://github.com/liunnn1994/sd-design/commit/c0ed1bddd146a402d511abf3d24fb8174fd53cba))
+* 🆕 更新 icon 组件 ([33bed7c](https://github.com/liunnn1994/sd-design/commit/33bed7cc6370fd58e36db02c344e14a18ec1552c))
+* 🆕 更新 uploader 组件 ([118f54c](https://github.com/liunnn1994/sd-design/commit/118f54c40522ace0956a24235fe95495ddca6c63))
+* 优化上传组件 ([bffa4ea](https://github.com/liunnn1994/sd-design/commit/bffa4eafd443c4aac436a0061e90b12bd5bff6c0))
+
+### BREAKING CHANGES
+
+* 不再自己维护 icon，直接使用 kubai
+* 使用 filepond 作为基座
+
 # [3.2.0](https://github.com/liunnn1994/sd-design/compare/web-react-v3.1.1...web-react-v3.2.0) (2026-12-15)
 
 ### Features
