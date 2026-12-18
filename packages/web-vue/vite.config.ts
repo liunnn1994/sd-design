@@ -41,6 +41,10 @@ function createTestSupportConfig(): UserConfig {
           replacement: resolveFromRoot('components/index.ts'),
         },
         {
+          find: '@sdata/web-vue/icons',
+          replacement: resolveFromRoot('components/icon-component/icons'),
+        },
+        {
           find: /^@sdata\/web-vue\/es\/icon(\/index\.js)?$/,
           replacement: resolveFromRoot('components/icon/index.ts'),
         },

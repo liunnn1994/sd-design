@@ -54,7 +54,7 @@ test('Menu SSR matches collapsed icons and popButton collapse rules', () => {
     ),
   );
   assert.match(collapsed, /sd-icon-menu-unfold/);
-  assert.match(collapsed, /M6 11h36M22 24h20/);
+  assert.match(collapsed, /kubai-icon-panel-left-open/);
   const popup = renderToStaticMarkup(
     h(
       Menu,

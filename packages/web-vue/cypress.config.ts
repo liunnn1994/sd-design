@@ -36,6 +36,10 @@ const resolveAlias = [
     replacement: toPosix(path.resolve(componentsRoot, 'index.ts')),
   },
   {
+    find: '@sdata/web-vue/icons',
+    replacement: toPosix(path.resolve(componentsRoot, 'icon-component/icons')),
+  },
+  {
     find: /^@sdata\/web-vue\/es\/icon(\/index\.js)?$/,
     replacement: toPosix(path.resolve(componentsRoot, 'icon/index.ts')),
   },
