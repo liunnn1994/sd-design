@@ -3,6 +3,8 @@
   "compilerOptions": {
     "paths": {
       "@sdata/web-vue": ["../web-vue/components/index.ts"],
+      "@sdata/web-vue/icons": ["../web-vue/components/icon-component/icons/index.ts"],
+      "@sdata/web-vue/icons/*": ["../web-vue/components/icon-component/icons/*.ts"],
       "@sdata/web-vue/es/icon": ["../web-vue/components/icon-component/index.ts"],
       "@sdata/web-vue/es/icon.js": ["../web-vue/components/icon-component/index.ts"],
       "@sdata/web-vue/es/locale/lang/*": ["../web-vue/components/locale/lang/*"],

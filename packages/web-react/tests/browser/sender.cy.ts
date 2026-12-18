@@ -22,6 +22,17 @@ describe('React Sender', () => {
     cy.get('textarea').type('{shift+enter}');
     metrics().its('submits').should('deep.equal', ['Hello\nworld']);
     control('Toggle loading');
+    cy.get<SVGPathElement>('.sd-sender-actions-btn-loading-icon [data-l="encl"] path').should(
+      ([ring]) => {
+        const length = ring.getTotalLength();
+        expect(ring.isPointInStroke(ring.getPointAtLength(length * 0.5)), 'painted arc').to.equal(
+          true,
+        );
+        expect(ring.isPointInStroke(ring.getPointAtLength(length * 0.9)), 'rotating gap').to.equal(
+          false,
+        );
+      },
+    );
     cy.get('button[aria-label="Stop generating"]').click();
     metrics().its('cancels').should('equal', 1);
     cy.visit('/sender.html?frozen');

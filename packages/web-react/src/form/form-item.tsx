@@ -13,6 +13,7 @@ import {
   getFormElementId,
 } from '@sdata/web-core/form/utils';
 import { runCssTransition } from '@sdata/web-core/transition/css';
+import Asterisk from 'kubai-icons-react/line/icons/asterisk';
 import { createElement, useContext, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import type { ColProps, RowProps } from '../grid/index.js';
@@ -21,6 +22,7 @@ import type { FormItemContextValue } from './context.js';
 import { useAfterRender } from '../_shared/use-after-render.js';
 import { usePrefix } from '../config-provider/index.js';
 import { Col, Row } from '../grid/index.js';
+import IconQuestionCircle from '../icon/icon-question-circle.js';
 import { useI18n } from '../locale/index.js';
 import { Tooltip } from '../tooltip/index.js';
 import { FormContext, FormItemContext } from './context.js';
@@ -62,7 +64,6 @@ export function FormItem(props: FormItemProps) {
   const parent = useContext(FormItemContext);
   const { i18nMessage } = useI18n();
   const prefix = usePrefix('form-item');
-  const iconPrefix = usePrefix('icon');
   const uid = useId();
   const fieldId = `sd-form-item-${uid}`;
   const {
@@ -214,9 +215,7 @@ export function FormItem(props: FormItemProps) {
   if (flexible) wrapperCol.flex = 'auto';
   const symbol = !hideAsterisk && mergedRules.some((rule) => rule.required) && (
     <strong className={`${prefix}-label-required-symbol`}>
-      <svg fill="currentColor" viewBox="0 0 1024 1024" width="1em" height="1em">
-        <path d="M583.338667 17.066667c18.773333 0 34.133333 15.36 34.133333 34.133333v349.013333l313.344-101.888a34.133333 34.133333 0 0 1 43.008 22.016l42.154667 129.706667a34.133333 34.133333 0 0 1-21.845334 43.178667l-315.733333 102.4 208.896 287.744a34.133333 34.133333 0 0 1-7.509333 47.786666l-110.421334 80.213334a34.133333 34.133333 0 0 1-47.786666-7.509334L505.685333 706.218667 288.426667 1005.226667a34.133333 34.133333 0 0 1-47.786667 7.509333l-110.421333-80.213333a34.133333 34.133333 0 0 1-7.509334-47.786667l214.186667-295.253333L29.013333 489.813333a34.133333 34.133333 0 0 1-22.016-43.008l42.154667-129.877333a34.133333 34.133333 0 0 1 43.008-22.016l320.512 104.106667L412.672 51.2c0-18.773333 15.36-34.133333 34.133333-34.133333h136.533334z" />
-      </svg>
+      <Asterisk size="1em" trigger="none" />
     </strong>
   );
   return (
@@ -265,18 +264,11 @@ export function FormItem(props: FormItemProps) {
               label,
               tooltip && (
                 <Tooltip content={tooltip}>
-                  <svg
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={4}
-                    viewBox="0 0 48 48"
-                    className={`${iconPrefix} ${iconPrefix}-question-circle ${prefix}-label-tooltip`}
+                  <IconQuestionCircle
+                    className={`${prefix}-label-tooltip`}
                     tabIndex={0}
                     aria-label={tooltip}
-                  >
-                    <path d="M42 24c0 9.941-8.059 18-18 18S6 33.941 6 24 14.059 6 24 6s18 8.059 18 18Z" />
-                    <path d="M24.006 31v4.008m0-6.008L24 28c0-3 3-4 4.78-6.402C30.558 19.195 28.288 15 23.987 15c-4.014 0-5.382 2.548-5.388 4.514v.465" />
-                  </svg>
+                  />
                 </Tooltip>
               ),
               asteriskPosition === 'end' && symbol,

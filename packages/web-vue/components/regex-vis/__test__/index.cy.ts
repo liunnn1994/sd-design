@@ -14,6 +14,26 @@ describe('RegexVis', () => {
     cy.get('.sd-regex-vis-quantifier').should('exist');
   });
 
+  it('draws gaps only on lazy quantifiers', () => {
+    cy.mount(RegexVis, { props: { modelValue: 'a+?' } });
+    cy.get<SVGPathElement>('.sd-regex-vis-quantifier .kubai-icon-repeat path').should((paths) => {
+      expect(paths).to.have.length(2);
+      for (const path of paths) {
+        const length = path.getTotalLength();
+        expect(path.isPointInStroke(path.getPointAtLength(length * 0.06)), 'painted dash').to.equal(
+          true,
+        );
+        expect(path.isPointInStroke(path.getPointAtLength(length * 0.19)), 'gap').to.equal(false);
+      }
+    });
+    cy.get('@vue').then(({ wrapper }) => wrapper.setProps({ modelValue: 'a+' }));
+    cy.get<SVGPathElement>('.sd-regex-vis-quantifier .kubai-icon-repeat path').each(([$path]) => {
+      expect($path.isPointInStroke($path.getPointAtLength($path.getTotalLength() * 0.19))).to.equal(
+        true,
+      );
+    });
+  });
+
   it('matches vendor labels and renders quantifiers below their nodes', () => {
     cy.mount(RegexVis, { props: { modelValue: '/^\\d*\\.\\d+$/' } });
 

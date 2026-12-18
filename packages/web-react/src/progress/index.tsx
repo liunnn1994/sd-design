@@ -13,6 +13,9 @@ import {
 import { useId } from 'react';
 
 import { useConfig, usePrefix } from '../config-provider/index.js';
+import IconCheck from '../icon/icon-check.js';
+import IconExclamationCircleFill from '../icon/icon-exclamation-circle-fill.js';
+import IconExclamation from '../icon/icon-exclamation.js';
 
 export type { ProgressType };
 export interface ProgressProps extends Omit<ComponentPropsWithRef<'div'>, 'children' | 'color'> {
@@ -39,38 +42,12 @@ function StatusIcon({
   kind: 'check' | 'exclamation' | 'exclamation-circle-fill';
   style?: CSSProperties;
 }) {
-  const cls = usePrefix('icon');
-  return (
-    <svg
-      viewBox="0 0 48 48"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={4}
-      className={`${cls} ${cls}-${kind}`}
-      style={style}
-      aria-hidden="true"
-      focusable="false"
-    >
-      {kind === 'check' ? (
-        <path d="M41.678 11.05 19.05 33.678 6.322 20.95" />
-      ) : kind === 'exclamation' ? (
-        <>
-          <path d="M23 9h2v21h-2z" />
-          <path fill="currentColor" stroke="none" d="M23 9h2v21h-2z" />
-          <path d="M23 37h2v2h-2z" />
-          <path fill="currentColor" stroke="none" d="M23 37h2v2h-2z" />
-        </>
-      ) : (
-        <path
-          fill="currentColor"
-          fillRule="evenodd"
-          stroke="none"
-          clipRule="evenodd"
-          d="M24 44c11.046 0 20-8.954 20-20S35.046 4 24 4 4 12.954 4 24s8.954 20 20 20m-2-11a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1zm4-18a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"
-        />
-      )}
-    </svg>
-  );
+  const Glyph = {
+    'check': IconCheck,
+    'exclamation': IconExclamation,
+    'exclamation-circle-fill': IconExclamationCircleFill,
+  }[kind];
+  return <Glyph style={style} focusable="false" />;
 }
 
 export function Progress({

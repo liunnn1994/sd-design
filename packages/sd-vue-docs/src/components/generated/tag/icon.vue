@@ -2,27 +2,27 @@
   <sd-space>
     <sd-tag color="gray">
       <template #icon>
-        <icon-github />
+        <icon-folder />
       </template>
-      Github
+      文件夹
     </sd-tag>
     <sd-tag color="orangered">
       <template #icon>
-        <icon-gitlab />
+        <icon-notification />
       </template>
-      Gitlab
+      通知
     </sd-tag>
     <sd-tag color="blue">
       <template #icon>
-        <icon-twitter />
+        <icon-email />
       </template>
-      Twitter
+      邮件
     </sd-tag>
     <sd-tag color="sdblue">
       <template #icon>
-        <icon-facebook />
+        <icon-calendar />
       </template>
-      Facebook
+      日历
     </sd-tag>
   </sd-space>
 </template>

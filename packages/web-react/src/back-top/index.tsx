@@ -6,6 +6,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import { useTransitionPresence } from '../_shared/use-transition-presence.js';
 import { usePrefix } from '../config-provider/index.js';
+import IconToTop from '../icon/icon-to-top.js';
 import { useI18n } from '../locale/index.js';
 
 export interface BackTopProps extends ComponentPropsWithRef<'div'> {
@@ -27,7 +28,6 @@ export function BackTop({
   ...attrs
 }: BackTopProps) {
   const prefix = usePrefix('back-top');
-  const iconPrefix = usePrefix('icon');
   const { t } = useI18n();
   const live = useRef({ visibleHeight, targetContainer, easing, duration });
   live.current = { visibleHeight, targetContainer, easing, duration };
@@ -87,17 +87,7 @@ export function BackTop({
     >
       {children === undefined ? (
         <button type="button" className={`${prefix}-btn`} aria-label={t('a11y.backToTop')}>
-          <svg
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={4}
-            viewBox="0 0 48 48"
-            className={`${iconPrefix} ${iconPrefix}-to-top`}
-          >
-            <path d="M43 7H5M24 20v23M24 13.96 30.453 21H17.546zm.736-.804" />
-            <path fill="currentColor" stroke="none" d="m24 14-6 7h12z" />
-          </svg>
+          <IconToTop />
         </button>
       ) : (
         children

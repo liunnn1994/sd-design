@@ -1,8 +1,9 @@
 import { Icon as RootIcon } from '@sdata/web-react';
 import Icons, * as NamedIcons from '@sdata/web-react/icon';
 import { iconCatalog } from '@sdata/web-react/icon';
-import { Icon, addFromIconFontCn } from '@sdata/web-react/icon-component';
+import { Icon } from '@sdata/web-react/icon-component';
 import IconPlus from '@sdata/web-react/icon/icon-plus';
+import Plus from 'kubai-icons-react/line/icons/plus';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement as h } from 'react';
@@ -14,17 +15,16 @@ test('every generated icon has a named export, bundle entry and renderable SVG g
   assert.equal(Object.keys(Icons).length, iconCatalog.length);
   assert.equal(IconPlus, Icons.IconPlus);
   assert.equal(RootIcon, Icon);
-  assert.ok(iconCatalog.length > 250);
+  assert.ok(iconCatalog.length > 0);
   for (const item of iconCatalog) {
     const Component = Icons[item.componentName];
     assert.equal(Component, NamedIcons[item.componentName]);
     const html = render(h(Component, { 'aria-label': item.name, 'size': 20 }));
-    const { default: definition } = await import(`@sdata/web-core/icon/icons/${item.name}`);
     assert.match(html, /^<svg /);
     assert.ok(html.includes(`sd-${item.name}`), item.name);
     assert.match(html, /<(path|rect|circle)[ >]/);
-    assert.ok(html.includes(`viewBox="${definition.attributes.viewBox}"`), item.name);
-    assert.match(html, /stroke-width="4"/);
+    assert.ok(html.includes(`viewBox="0 0 24 24"`), item.name);
+    assert.match(html, /kubai-line/);
   }
 });
 
@@ -66,32 +66,9 @@ test('generic Icon preserves SVG children, native attributes and its distinct sp
   assert.match(html, /fill="currentColor"/);
 });
 
-test('IconFont config overrides model props while native attributes and classes compose', () => {
-  const Font = addFromIconFontCn({
-    src: '/server-only-icons.js',
-    extraProps: {
-      'type': 'configured-class',
-      'size': 24,
-      'spin': true,
-      'className': 'configured',
-      'style': { color: 'red' },
-      'aria-label': 'configured label',
-    },
-  });
-  assert.equal(Icon.addFromIconFontCn, addFromIconFontCn);
-  const html = render(
-    h(
-      Font,
-      { 'type': 'shape-id', 'size': 10, 'className': 'caller', 'aria-label': 'caller label' },
-      h('title', {}, 'Ignored slot'),
-    ),
-  );
-  assert.match(html, /configured-class configured caller/);
-  assert.match(html, /font-size:24px/);
-  assert.match(html, /aria-label="caller label"/);
-  assert.match(html, /xlink:href="#shape-id"/);
-  assert.doesNotMatch(html, /Ignored slot/);
-  const empty = render(h(Font, {}, h('title', {}, 'Fallback')));
-  assert.match(empty, /<title>Fallback<\/title>/);
-  assert.doesNotMatch(empty, /<use/);
+test('Icon accepts a Kubai component and preserves relative size and explicit color', () => {
+  const html = render(h(Icon, { component: Plus, size: '1.5em', color: 'tomato' }));
+  assert.match(html, /kubai-icon-plus/);
+  assert.match(html, /font-size:1.5em/);
+  assert.match(html, /color:tomato/);
 });

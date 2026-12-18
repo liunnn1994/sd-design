@@ -1,83 +1,16 @@
 import { h } from 'vue';
 
-import { addFromIconFontCn } from '../add-from-icon-font-cn';
+import Plus from 'kubai-icons-vue/line/icons/plus';
+
 import Icon from '../icon.vue';
 
-describe('IconFont', () => {
-  it('renders the icon type and applies configured extra props', () => {
-    const IconFont = addFromIconFontCn({
-      extraProps: {
-        class: 'configured-icon',
-        size: 24,
-        spin: true,
-      },
-    });
-
-    cy.mount(IconFont, { props: { size: 16, type: 'example' } });
-
-    cy.get('svg')
-      .should('have.class', 'configured-icon')
-      .and('have.class', 'sd-icon-loading')
-      .and('have.css', 'font-size', '24px');
-    cy.get('use').should('have.attr', 'xlink:href', '#example');
-  });
-
-  it('renders the default slot when type is not set', () => {
-    const IconFont = addFromIconFontCn({});
-
-    cy.mount(() => h(IconFont, null, () => h('title', 'Custom icon')));
-
-    cy.get('svg title').should('have.text', 'Custom icon');
-    cy.get('use').should('not.exist');
-  });
-
-  it('applies rotate and string size directly on the component', () => {
-    const IconFont = addFromIconFontCn({});
-    cy.mount(IconFont, { props: { rotate: 90, size: '1.5em' } });
-
-    cy.get('svg')
-      .should('have.attr', 'style')
-      .and('contain', 'rotate(90deg)')
-      .and('contain', 'font-size: 1.5em');
-  });
-
-  it('passes through arbitrary extraProps as attributes on the svg', () => {
-    const IconFont = addFromIconFontCn({
-      extraProps: {
-        'aria-hidden': 'true',
-        'data-testid': 'icon-font-under-test',
-      },
-    });
-
-    cy.mount(IconFont);
-
-    cy.get('svg')
-      .should('have.attr', 'aria-hidden', 'true')
-      .and('have.attr', 'data-testid', 'icon-font-under-test');
-  });
-
-  it('ignores the default slot when type is set', () => {
-    const IconFont = addFromIconFontCn({});
-    cy.mount(() => h(IconFont, { type: 'example' }, () => h('title', 'Custom icon')));
-
-    cy.get('use').should('have.attr', 'xlink:href', '#example');
-    cy.get('svg title').should('not.exist');
-  });
-
-  it('injects the iconfont script once per unique src', () => {
-    const src = '/iconfont-under-test.js';
-    cy.intercept('GET', src, { body: '' }).as('iconfontScript');
-
-    cy.then(() => cy.mount(addFromIconFontCn({ src }), { props: { type: 'example' } }));
-    cy.wait('@iconfontScript');
-    cy.then(() => cy.mount(addFromIconFontCn({ src }), { props: { type: 'example' } }));
-
-    cy.get(`body script[src="${src}"]`).should('have.length', 1);
-    cy.get('@iconfontScript.all').should('have.length', 1);
-  });
-});
-
 describe('Icon', () => {
+  it('renders a Kubai component using the requested size and color', () => {
+    cy.mount(Icon, { props: { component: Plus, size: 18 }, attrs: { color: 'tomato' } });
+    cy.get('svg.kubai-icon-plus').should('have.css', 'width', '18px');
+    cy.get('svg.kubai-icon-plus path').should('have.css', 'stroke', 'rgb(255, 99, 71)');
+  });
+
   it('applies the type as a class on the svg', () => {
     cy.mount(Icon, { props: { type: 'my-custom-icon' } });
 

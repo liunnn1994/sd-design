@@ -11,22 +11,19 @@ describe('Icon', () => {
   it('should render the default viewBox and stroke attributes', () => {
     cy.mount(IconPlus);
     cy.get('svg.sd-icon')
-      .should('have.attr', 'viewBox', '0 0 48 48')
-      .and('have.attr', 'fill', 'none')
-      .and('have.attr', 'stroke', 'currentColor')
-      .and('have.attr', 'stroke-width', 4)
-      .and('have.attr', 'stroke-linecap', 'butt')
-      .and('have.attr', 'stroke-linejoin', 'miter');
+      .should('have.attr', 'viewBox', '0 0 24 24')
+      .and('have.class', 'kubai-icon-plus');
+    cy.get('svg.sd-icon path').should('have.attr', 'stroke', 'currentColor');
   });
 
   it('should support strokeWidth, strokeLinecap and strokeLinejoin props', () => {
     cy.mount(IconLoading, {
-      props: { strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' },
+      props: { strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' },
     });
     cy.get('svg.sd-icon')
-      .should('have.attr', 'stroke-width', 2)
-      .and('have.attr', 'stroke-linecap', 'round')
+      .should('have.attr', 'stroke-linecap', 'round')
       .and('have.attr', 'stroke-linejoin', 'round');
+    cy.get('svg.sd-icon [stroke-width]').first().should('have.attr', 'stroke-width', '1.5');
   });
 
   it('should apply numeric size as font-size and derive width from it', () => {

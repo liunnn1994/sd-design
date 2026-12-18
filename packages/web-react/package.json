@@ -108,6 +108,30 @@
       "types": "./dist/image/index.d.ts",
       "import": "./dist/image/index.js"
     },
+    "./icons": {
+      "types": "./dist/icon-component/icons/index.d.ts",
+      "import": "./dist/icon-component/icons/index.js"
+    },
+    "./icons/line": {
+      "types": "./dist/icon-component/icons/line.d.ts",
+      "import": "./dist/icon-component/icons/line.js"
+    },
+    "./icons/duotone": {
+      "types": "./dist/icon-component/icons/duotone.d.ts",
+      "import": "./dist/icon-component/icons/duotone.js"
+    },
+    "./icons/dynamic": {
+      "types": "./dist/icon-component/icons/dynamic.d.ts",
+      "import": "./dist/icon-component/icons/dynamic.js"
+    },
+    "./icons/line/dynamic": {
+      "types": "./dist/icon-component/icons/line/dynamic.d.ts",
+      "import": "./dist/icon-component/icons/line/dynamic.js"
+    },
+    "./icons/duotone/dynamic": {
+      "types": "./dist/icon-component/icons/duotone/dynamic.d.ts",
+      "import": "./dist/icon-component/icons/duotone/dynamic.js"
+    },
     "./icon": {
       "types": "./dist/icon/index.d.ts",
       "import": "./dist/icon/index.js"
@@ -466,6 +490,7 @@
     "@tanstack/react-table": "9.3.1",
     "css-tree": "3.2.1",
     "framer-motion": "15.0.2",
+    "kubai-icons-react": "0.28.2",
     "markstream-react": "2.0.38",
     "virtua": "catalog:"
   },

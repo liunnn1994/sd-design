@@ -7,6 +7,10 @@ import { resolveResultStatus } from '@sdata/web-core/result/utils';
 import { useId } from 'react';
 
 import { usePrefix } from '../config-provider/index.js';
+import IconCheck from '../icon/icon-check.js';
+import IconClose from '../icon/icon-close.js';
+import IconExclamation from '../icon/icon-exclamation.js';
+import IconInfo from '../icon/icon-info.js';
 
 export type { ResultStatus } from '@sdata/web-core/result/utils';
 export interface ResultProps extends Omit<ComponentPropsWithRef<'div'>, 'title'> {
@@ -18,7 +22,6 @@ export interface ResultProps extends Omit<ComponentPropsWithRef<'div'>, 'title'>
 }
 
 function ResultIcon({ status }: { status: ResultStatus }) {
-  const prefix = usePrefix('icon');
   const id = useId();
   if (status === null) return null;
   if (status === '403' || status === '404' || status === '500') {
@@ -37,37 +40,10 @@ function ResultIcon({ status }: { status: ResultStatus }) {
       />
     );
   }
-  const name = { info: 'info', success: 'check', warning: 'exclamation', error: 'close' }[status];
-  return (
-    <svg
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={4}
-      viewBox="0 0 48 48"
-      className={`${prefix} ${prefix}-${name}`}
-    >
-      {status === 'success' ? (
-        <path d="M41.678 11.05 19.05 33.678 6.322 20.95" />
-      ) : status === 'error' ? (
-        <path d="M9.857 9.858 24 24m0 0 14.142 14.142M24 24 38.142 9.858M24 24 9.857 38.142" />
-      ) : (
-        <>
-          <path d={status === 'info' ? 'M25 39h-2V18h2z' : 'M23 9h2v21h-2z'} />
-          <path
-            fill="currentColor"
-            stroke="none"
-            d={status === 'info' ? 'M25 39h-2V18h2z' : 'M23 9h2v21h-2z'}
-          />
-          <path d={status === 'info' ? 'M25 11h-2V9h2z' : 'M23 37h2v2h-2z'} />
-          <path
-            fill="currentColor"
-            stroke="none"
-            d={status === 'info' ? 'M25 11h-2V9h2z' : 'M23 37h2v2h-2z'}
-          />
-        </>
-      )}
-    </svg>
-  );
+  const Glyph = { info: IconInfo, success: IconCheck, warning: IconExclamation, error: IconClose }[
+    status
+  ];
+  return <Glyph />;
 }
 
 export function Result({

@@ -12,6 +12,9 @@ import { createContext, useContext, useLayoutEffect, useState } from 'react';
 import { getRenderItems } from '../_shared/children.js';
 import { usePrefix } from '../config-provider/index.js';
 import { Dropdown, Doption, type DropdownProps } from '../dropdown/index.js';
+import IconDown from '../icon/icon-down.js';
+import IconMore from '../icon/icon-more.js';
+import IconObliqueLine from '../icon/icon-oblique-line.js';
 import { useI18n } from '../locale/index.js';
 
 export type { BreadcrumbRoute };
@@ -47,29 +50,8 @@ const BreadcrumbContext = createContext<
 >(undefined);
 
 function BreadcrumbIcon({ name }: { name: 'more' | 'down' | 'oblique-line' }) {
-  const prefix = usePrefix('icon');
-  return (
-    <svg
-      viewBox="0 0 48 48"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="4"
-      width="1em"
-      height="1em"
-      aria-hidden="true"
-      className={`${prefix} ${prefix}-${name}`}
-    >
-      {name === 'more' ? (
-        <path fill="currentColor" d="M38 25v-2h2v2zM23 25v-2h2v2zM8 25v-2h2v2z" />
-      ) : (
-        <path
-          d={
-            name === 'down' ? 'M39.6 17.443 24.043 33 8.487 17.443' : 'M29.506 6.502 18.493 41.498'
-          }
-        />
-      )}
-    </svg>
-  );
+  const Glyph = { 'more': IconMore, 'down': IconDown, 'oblique-line': IconObliqueLine }[name];
+  return <Glyph />;
 }
 function BreadcrumbRoot({
   maxCount = 0,

@@ -432,14 +432,9 @@
     ]
   },
   {
-    "source": "components/icon-component/index.mdx",
-    "slug": "components/icon-component",
-    "demos": ["icon-component/basic"]
-  },
-  {
     "source": "components/icon/index.mdx",
     "slug": "components/icon",
-    "demos": ["icon/catalog"]
+    "demos": ["icon/imports", "icon/animation", "icon/catalog"]
   },
   {
     "source": "components/image/index.mdx",

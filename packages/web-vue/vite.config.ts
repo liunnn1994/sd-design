@@ -142,6 +142,7 @@ function createModuleBuildConfig(): UserConfig {
       rolldownOptions: {
         input: [
           'components/index.ts',
+          ...globSync('components/icon-component/icons/**/*.ts', { posix: true }),
           'components/markdown-render/upstream.ts',
           ...globSync('components/markdown-render/compat/**/*.{ts,js}', {
             posix: true,

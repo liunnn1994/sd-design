@@ -8,6 +8,7 @@ import type { EllipsisTooltipProps } from '../ellipsis/index.js';
 import { LoadingIcon } from '../_shared/loading-icon.js';
 import { usePrefix } from '../config-provider/index.js';
 import { PerformantEllipsis } from '../ellipsis/index.js';
+import IconLink from '../icon/icon-link.js';
 import { Tooltip } from '../tooltip/index.js';
 
 export interface LinkProps extends ComponentPropsWithRef<'a'> {
@@ -43,24 +44,9 @@ export function Link({
   ...attrs
 }: LinkProps) {
   const prefix = usePrefix('link');
-  const iconPrefix = usePrefix('icon');
   const hasContent = children != null && typeof children !== 'boolean';
   const showIcon = icon !== false && icon != null;
-  const glyph =
-    icon === true ? (
-      <svg
-        className={`${iconPrefix} ${iconPrefix}-link`}
-        viewBox="0 0 48 48"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={4}
-        aria-hidden="true"
-      >
-        <path d="m14.1 25.414-4.95 4.95a6 6 0 0 0 8.486 8.485l8.485-8.485a6 6 0 0 0 0-8.485m7.779.707 4.95-4.95a6 6 0 1 0-8.486-8.485l-8.485 8.485a6 6 0 0 0 0 8.485" />
-      </svg>
-    ) : (
-      icon
-    );
+  const glyph = icon === true ? <IconLink /> : icon;
   const { handleClick } = createPressableFoundation<MouseEvent<HTMLAnchorElement>>(
     { disabled, loading },
     (event) => onClick?.(event),

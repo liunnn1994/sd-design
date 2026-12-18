@@ -16,7 +16,7 @@ test('RegexVis renders groups, choices, assertions and lazy quantifiers', () => 
   for (const variant of ['group', 'choice', 'assertion', 'character']) {
     assert.match(html, new RegExp(`sd-regex-vis-node-${variant}`));
   }
-  assert.match(html, /stroke-dasharray="4 4"/);
+  assert.match(html, /stroke-dasharray="0\.13 0\.13"/);
   assert.match(html, /sd-regex-vis-quantifier/);
   assert.doesNotMatch(html, /sd-regex-vis-controls|<input/);
 });

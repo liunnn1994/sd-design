@@ -36,6 +36,30 @@
       "import": "./es/index.js",
       "default": "./es/index.js"
     },
+    "./icons": {
+      "types": "./es/icon-component/icons/index.d.ts",
+      "import": "./es/icon-component/icons/index.js"
+    },
+    "./icons/line": {
+      "types": "./es/icon-component/icons/line.d.ts",
+      "import": "./es/icon-component/icons/line.js"
+    },
+    "./icons/duotone": {
+      "types": "./es/icon-component/icons/duotone.d.ts",
+      "import": "./es/icon-component/icons/duotone.js"
+    },
+    "./icons/dynamic": {
+      "types": "./es/icon-component/icons/dynamic.d.ts",
+      "import": "./es/icon-component/icons/dynamic.js"
+    },
+    "./icons/line/dynamic": {
+      "types": "./es/icon-component/icons/line/dynamic.d.ts",
+      "import": "./es/icon-component/icons/line/dynamic.js"
+    },
+    "./icons/duotone/dynamic": {
+      "types": "./es/icon-component/icons/duotone/dynamic.d.ts",
+      "import": "./es/icon-component/icons/duotone/dynamic.js"
+    },
     "./es/icon": {
       "types": "./es/icon/index.d.ts",
       "import": "./es/icon.js",
@@ -160,6 +184,7 @@
     "dayjs": "catalog:",
     "driver.js": "catalog:",
     "es-toolkit": "catalog:",
+    "kubai-icons-vue": "0.28.2",
     "lexical": "catalog:",
     "markstream-vue": "2.0.38",
     "motion-v": "catalog:",
@@ -185,7 +210,6 @@
     "glob": "^15.0.5",
     "qrcode": "catalog:",
     "sass": "catalog:",
-    "svgo": "^4.1.0",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:",

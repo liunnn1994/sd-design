@@ -27,15 +27,15 @@ export async function playgroundTypes(framework: string) {
       await readFile(resolve(vendor, 'deps/component-manifest.json'), 'utf8'),
     ) as { exports: Record<string, { specifier: string }> };
     add('@sdata/web-vue', resolve(packageRoot, 'es/index.d.ts'));
-    add(
-      '@sdata/web-core/icon/icons/catalog',
-      resolve(root, '../web-core/dist/icon/icons/catalog.d.ts'),
-    );
     for (const { specifier } of Object.values(manifest.exports)) {
       add(
         specifier,
         resolve(packageRoot, specifier.slice('@sdata/web-vue/'.length).replace(/\.js$/, '.d.ts')),
       );
+    }
+    for (const file of globSync('es/icon-component/icons/**/*.d.ts', { cwd: packageRoot })) {
+      const name = file.replaceAll('\\', '/').slice('es/icon-component/icons/'.length, -5);
+      add(`@sdata/web-vue/icons${name === 'index' ? '' : '/' + name}`, resolve(packageRoot, file));
     }
     for (const path of ['es/icon.js', 'es/icon/index.js'])
       add(`@sdata/web-vue/${path}`, resolve(packageRoot, 'es/icon/index.d.ts'));
@@ -75,8 +75,11 @@ export async function bundleDeclaration(file: string) {
     dts: { dtsOnly: true, tsconfig: false },
     deps: {
       neverBundle: (id) =>
-        !id.startsWith('.') && !isAbsolute(id) && !id.startsWith('@sdata/web-core'),
-      dts: { alwaysBundle: [/^@sdata\/web-core/] },
+        !id.startsWith('.') &&
+        !isAbsolute(id) &&
+        !id.startsWith('@sdata/web-core') &&
+        !id.startsWith('kubai-icons'),
+      dts: { alwaysBundle: [/^@sdata\/web-core/, /^kubai-icons/] },
     },
     clean: false,
     logLevel: 'warn',

@@ -15,6 +15,9 @@ import type { PaginationProps, PaginationConfig } from './types.js';
 
 import { useAfterRender } from '../_shared/use-after-render.js';
 import { useConfig, usePrefix } from '../config-provider/index.js';
+import IconLeft from '../icon/icon-left.js';
+import IconMore from '../icon/icon-more.js';
+import IconRight from '../icon/icon-right.js';
 import { InputNumber } from '../input-number/index.js';
 import { useI18n } from '../locale/index.js';
 import { Select } from '../select/index.js';
@@ -134,7 +137,6 @@ function PageItem({
   onChange(value: number): void;
 }) {
   const prefix = usePrefix('pagination-item');
-  const iconPrefix = usePrefix('icon');
   const { t } = useI18n();
   const state = {
     disabled,
@@ -190,34 +192,12 @@ function PageItem({
         children
       ) : type === 'page' ? (
         page
+      ) : type === 'more' ? (
+        <IconMore />
+      ) : type === 'next' ? (
+        <IconRight />
       ) : (
-        <svg
-          className={`${iconPrefix} ${iconPrefix}-${type === 'more' ? 'more' : type === 'next' ? 'right' : 'left'}`}
-          viewBox="0 0 48 48"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="4"
-          aria-hidden="true"
-        >
-          {type === 'more' ? (
-            <>
-              <path
-                fill="currentColor"
-                stroke="none"
-                d="M38 25v-2h2v2zM23 25v-2h2v2zM8 25v-2h2v2z"
-              />
-              <path d="M38 25v-2h2v2zM23 25v-2h2v2zM8 25v-2h2v2z" />
-            </>
-          ) : (
-            <path
-              d={
-                type === 'next'
-                  ? 'm16 39.513 15.556-15.557L16 8.4'
-                  : 'M32 8.4 16.444 23.956 32 39.513'
-              }
-            />
-          )}
-        </svg>
+        <IconLeft />
       )}
     </Tag>
   );

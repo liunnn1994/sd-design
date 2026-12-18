@@ -9,6 +9,9 @@ import type { InputLabelProps } from './input-label.js';
 
 import { useConfig, usePrefix } from '../config-provider/index.js';
 import { useFormItem } from '../form/context.js';
+import IconClose from '../icon/icon-close.js';
+import IconDown from '../icon/icon-down.js';
+import IconSearch from '../icon/icon-search.js';
 import { InputTag } from '../input-tag/index.js';
 import { useI18n } from '../locale/index.js';
 import { InputLabel } from './input-label.js';
@@ -134,16 +137,7 @@ export function SelectView(props: SelectViewProps) {
           onMouseDown={(event) => event.stopPropagation()}
         >
           <span className={`${icon}-hover`}>
-            <svg
-              className={`${icon} ${icon}-close`}
-              viewBox="0 0 48 48"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={4}
-              aria-hidden="true"
-            >
-              <path d="m12 12 24 24M12 36l24-24" />
-            </svg>
+            <IconClose />
           </span>
         </button>
       )}
@@ -151,31 +145,8 @@ export function SelectView(props: SelectViewProps) {
         {mode === 'loading'
           ? (loadingIcon ?? <LoadingIcon spin />)
           : mode === 'search'
-            ? (searchIcon ?? (
-                <svg
-                  className={`${icon} ${icon}-search`}
-                  viewBox="0 0 48 48"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={4}
-                  aria-hidden="true"
-                >
-                  <path d="M33.072 33.071c6.248-6.248 6.248-16.379 0-22.627-6.249-6.249-16.38-6.249-22.628 0s-6.248 16.379 0 22.627 16.38 6.248 22.628 0Zm0 0 8.485 8.485" />
-                </svg>
-              ))
-            : (arrowIcon ??
-              (showArrow && (
-                <svg
-                  className={`${icon} ${icon}-down ${prefix}-arrow-icon`}
-                  viewBox="0 0 48 48"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={4}
-                  aria-hidden="true"
-                >
-                  <path d="M39.6 17.443 24.043 33 8.487 17.443" />
-                </svg>
-              )))}
+            ? (searchIcon ?? <IconSearch />)
+            : (arrowIcon ?? (showArrow && <IconDown className={`${prefix}-arrow-icon`} />))}
       </span>
       {form.feedback && (
         <span className={`${feedbackPrefix} ${feedbackPrefix}-status-${form.feedback}`}>

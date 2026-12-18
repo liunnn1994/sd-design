@@ -22,6 +22,8 @@ import {
 } from 'react';
 
 import { usePrefix } from '../config-provider/index.js';
+import IconCaretLeft from '../icon/icon-caret-left.js';
+import IconCaretRight from '../icon/icon-caret-right.js';
 
 export type { CollapseKey };
 export interface CollapseIconContext {
@@ -255,23 +257,10 @@ export function CollapseItem({
           >
             {icon !== undefined ? (
               iconContent
+            ) : position === 'right' ? (
+              <IconCaretLeft className={`${prefix}-expand-icon`} />
             ) : (
-              <svg
-                className={`${prefix}-expand-icon`}
-                viewBox="0 0 48 48"
-                width="1em"
-                height="1em"
-                aria-hidden="true"
-              >
-                <path
-                  fill="currentColor"
-                  d={
-                    position === 'right'
-                      ? 'M13.171 24.937a1.2 1.2 0 0 1 0-1.874L30.051 9.56c.785-.629 1.949-.07 1.949.937v27.006c0 1.006-1.164 1.566-1.95.937z'
-                      : 'M34.829 23.063a1.2 1.2 0 0 1 0 1.874L17.949 38.44C17.164 39.069 16 38.51 16 37.503V10.497c0-1.006 1.164-1.566 1.95-.937z'
-                  }
-                />
-              </svg>
+              <IconCaretRight className={`${prefix}-expand-icon`} />
             )}
           </span>
         )}

@@ -12,6 +12,14 @@
   vertical-align: -0.125em;
   outline: none;
   stroke: currentcolor;
+
+  &.kubai-line[stroke-linecap] path {
+    stroke-linecap: inherit;
+  }
+
+  &.kubai-line[stroke-linejoin] path {
+    stroke-linejoin: inherit;
+  }
 }
 
 .#{$prefix}-icon-loading,

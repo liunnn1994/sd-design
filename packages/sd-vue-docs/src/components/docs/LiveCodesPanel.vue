@@ -92,6 +92,16 @@
           'vue': new URL(`${vendor}vue.runtime.esm-browser.js`, baseUrl()).href,
           '@sdata/web-vue': new URL('es/index.js', new URL(vendor, baseUrl())).href,
           '@sdata/web-vue/': new URL(vendor, baseUrl()).href,
+          '@sdata/web-vue/icons': new URL(
+            'es/icon-component/icons/index.js',
+            new URL(vendor, baseUrl()),
+          ).href,
+          ...Object.fromEntries(
+            ['line', 'duotone', 'dynamic', 'line/dynamic', 'duotone/dynamic'].map((entry) => [
+              `@sdata/web-vue/icons/${entry}`,
+              new URL(`es/icon-component/icons/${entry}.js`, new URL(vendor, baseUrl())).href,
+            ]),
+          ),
           '@sdata/web-vue/es/icon.js': new URL('es/icon/index.js', new URL(vendor, baseUrl())).href,
         });
       // Their styles are already included in the shared compiled stylesheet.

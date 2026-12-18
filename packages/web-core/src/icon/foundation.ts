@@ -9,31 +9,3 @@ export function getIconStyle({ size, rotate }: IconBaseProps) {
   }
   return style;
 }
-
-const scriptUrls = new WeakMap<Document, Set<string>>();
-
-export function loadIconFontScript(
-  src: string | undefined,
-  owner: Document | undefined = typeof document === 'undefined' ? undefined : document,
-) {
-  if (!owner || !src?.length) return;
-  let cache = scriptUrls.get(owner);
-  if (!cache) {
-    cache = new Set();
-    scriptUrls.set(owner, cache);
-  }
-  if (cache.has(src)) return;
-  const script = owner.createElement('script');
-  script.setAttribute('src', src);
-  script.setAttribute('data-namespace', src);
-  script.addEventListener(
-    'error',
-    () => {
-      cache.delete(src);
-      script.remove();
-    },
-    { once: true },
-  );
-  cache.add(src);
-  owner.body.appendChild(script);
-}

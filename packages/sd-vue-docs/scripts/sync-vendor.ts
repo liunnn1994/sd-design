@@ -175,9 +175,6 @@ async function bundleVendorDependencies(vendorDependencyOutputs: Record<string, 
 
 async function collectVendorDependencyOutputs(webVueEsRoot: string) {
   const specifiers = new Set<string>();
-  // The icon gallery imports this data directly; components do not import it.
-  specifiers.add('@sdata/web-core/icon/icons/catalog');
-
   for await (const file of fs.glob('**/*.js', { cwd: webVueEsRoot })) {
     const source = await fs.readFile(path.resolve(webVueEsRoot, file), 'utf8');
     for (const specifier of imports(file, source)) {

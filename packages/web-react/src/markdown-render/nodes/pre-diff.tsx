@@ -14,6 +14,8 @@ import {
 } from '@sdata/web-core/markdown/pre-diff';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+import IconDown from '../../icon/icon-down.js';
+
 export function MarkdownPreDiff({
   node,
   style,
@@ -127,9 +129,7 @@ export function MarkdownPreDiff({
                     <span className="markstream-pre__diff-rail" aria-hidden="true" />
                     {line.kind === 'collapsed' && (
                       <span className="markstream-pre__diff-collapsed-icon" aria-hidden="true">
-                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-                          <path d="M3.47 5.47a.75.75 0 0 1 1.06 0L8 8.94l3.47-3.47a.75.75 0 1 1 1.06 1.06l-4 4a.75.75 0 0 1-1.06 0l-4-4a.75.75 0 0 1 0-1.06" />
-                        </svg>
+                        <IconDown size={16} />
                       </span>
                     )}
                     <span className="markstream-pre__diff-number" aria-hidden="true">

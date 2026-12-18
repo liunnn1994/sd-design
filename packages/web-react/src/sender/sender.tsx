@@ -5,6 +5,8 @@ import {
   indexSenderSlotConfig,
   toSenderJsonValue,
 } from '@sdata/web-core/sender/values';
+import SenderRecordingIcon from 'kubai-icons-react/line/icons/audio-lines';
+import SenderStopLoadingIcon from 'kubai-icons-react/line/icons/circle-stop';
 import { useImperativeHandle, useLayoutEffect, useReducer, useRef, useState } from 'react';
 
 import type { RichTextEditorRef } from '../rich-text-editor/index.js';
@@ -31,7 +33,6 @@ import { Textarea } from '../textarea/index.js';
 import { Tooltip } from '../tooltip/index.js';
 import { VoiceGlow } from '../voice-glow/index.js';
 import { SenderContext } from './context.js';
-import { SenderRecordingIcon, SenderStopLoadingIcon } from './icons.js';
 import { SenderSkillTag } from './skill.js';
 import { useSenderRecorder } from './use-recorder.js';
 
@@ -336,7 +337,11 @@ export function SenderView(props: SenderProps) {
               onClick={foundation.triggerSpeech}
               icon={
                 recorder.recording ? (
-                  <SenderRecordingIcon className={`${prefix}-actions-btn-recording-icon`} />
+                  <SenderRecordingIcon
+                    trigger="none"
+                    title={t('sender.recording')}
+                    className={`${prefix}-actions-btn-recording-icon`}
+                  />
                 ) : actions.speechDisabled ? (
                   <IconMute />
                 ) : (
@@ -353,7 +358,13 @@ export function SenderView(props: SenderProps) {
               className={`${prefix}-actions-btn ${prefix}-actions-btn-loading-button`}
               aria-label={t('sender.stopGenerating')}
               onClick={foundation.triggerCancel}
-              icon={<SenderStopLoadingIcon className={`${prefix}-actions-btn-loading-icon`} />}
+              icon={
+                <SenderStopLoadingIcon
+                  trigger="none"
+                  title={t('sender.stopGenerating')}
+                  className={`${prefix}-actions-btn-loading-icon`}
+                />
+              }
             />
           ) : (
             <Button

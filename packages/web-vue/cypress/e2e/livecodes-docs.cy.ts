@@ -117,24 +117,30 @@ for (const framework of ['vue', 'react']) {
         });
     });
   }
-  for (const component of ['icon', 'icon-component']) {
-    it(`${framework}: renders ${component} including stylesheet imports`, () => {
-      cy.visit(`${framework === 'react' ? '/react' : ''}/components/${component}/`);
-      cy.get('.demo-block')
+  it(`${framework}: renders icon including stylesheet imports`, () => {
+    cy.visit(`${framework === 'react' ? '/react' : ''}/components/icon/`);
+    for (const glyph of ['grid', 'smartphone']) {
+      cy.get(`.demo-editor__tool svg.kubai-icon-${glyph}`)
         .first()
+        .should('have.css', 'width', '16px')
+        .and('have.css', 'height', '16px');
+    }
+    for (const [name, selector] of [
+      ['imports', '.kubai-icon-folder.kubai-duotone'],
+      ['animation', 'button .kubai-icon-calendar.kubai-line'],
+      ['catalog', '[data-testid="icon-demo-preview"]'],
+    ] as const) {
+      cy.get(`[data-example="icon/${name}"]`)
         .scrollIntoView()
         .within(() => {
           cy.contains('button', '在线编辑', { timeout: 30000 }).click();
           cy.get<HTMLIFrameElement>('iframe.livecodes', { timeout: 90000 }).should((frames) => {
-            const selector =
-              component === 'icon'
-                ? '[data-testid="icon-demo-preview"]'
-                : '[data-testid="icon-font-demo"]';
-            expect(Boolean(preview(frames[0])?.querySelector(selector))).to.equal(true);
+            expect(Boolean(preview(frames[0])?.querySelector(selector)), name).to.equal(true);
           });
+          cy.contains('button', '收起').click();
         });
-    });
-  }
+    }
+  });
 }
 
 it('Vue completes template props and typed script members with word suggestions disabled', () => {

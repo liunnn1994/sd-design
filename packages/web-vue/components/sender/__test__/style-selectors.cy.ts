@@ -58,6 +58,17 @@ describe('Sender focus styles', () => {
 describe('Sender action button styles', () => {
   it('applies the primary color token to the cancel text button', () => {
     cy.mount(Sender, { props: { loading: true } });
+    cy.get<SVGPathElement>('.sd-sender-actions-btn-loading-icon [data-l="encl"] path').should(
+      ([ring]) => {
+        const length = ring.getTotalLength();
+        expect(ring.isPointInStroke(ring.getPointAtLength(length * 0.5)), 'painted arc').to.equal(
+          true,
+        );
+        expect(ring.isPointInStroke(ring.getPointAtLength(length * 0.9)), 'rotating gap').to.equal(
+          false,
+        );
+      },
+    );
     cy.get('.sd-sender').invoke('css', '--component-sender-color-primary', 'rgb(12, 34, 56)');
     cy.get('.sd-sender-actions-btn.sd-btn-text')
       .invoke('css', 'transition', 'none')

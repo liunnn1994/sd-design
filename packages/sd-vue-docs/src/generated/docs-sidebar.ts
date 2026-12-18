@@ -86,10 +86,6 @@ export const docsSidebar = [
             label: '图标 Icon',
           },
           {
-            slug: 'components/icon-component',
-            label: '自定义图标 IconFont',
-          },
-          {
             slug: 'components/markdown-render',
             label: 'Markdown 渲染 MarkdownRender',
           },

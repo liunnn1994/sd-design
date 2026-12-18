@@ -2,6 +2,7 @@ import type { RegexVisError, RegexVisFlag } from '@sdata/web-core/regex-vis/type
 import type { ComponentRef as ReactComponentRef } from 'react';
 
 import { createRegexVisFoundation } from '@sdata/web-core/regex-vis/foundation';
+import Repeat from 'kubai-icons-react/line/icons/repeat';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import type { RegexVisProps } from './types.js';
@@ -202,25 +203,14 @@ export function RegexVis(props: RegexVisProps) {
                   data-y={item.y}
                   aria-hidden="true"
                 >
-                  <svg
+                  <Repeat
                     x={item.x}
                     y={item.y}
-                    width={16}
-                    height={16}
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+                    size={16}
+                    trigger="none"
                     strokeWidth={1.5}
-                  >
-                    <path d="M17 1l4 4-4 4" />
-                    <path
-                      d="M3 11V9a4 4 0 0 1 4-4h14M21 13v2a4 4 0 0 1-4 4H3"
-                      strokeDasharray={item.greedy ? undefined : '4 4'}
-                    />
-                    <path d="M7 23l-4-4 4-4" />
-                  </svg>
+                    strokeDasharray={item.greedy ? undefined : '0.13 0.13'}
+                  />
                   <text x={item.x + 20} y={item.y + 8} dominantBaseline="middle">
                     {item.text}
                   </text>

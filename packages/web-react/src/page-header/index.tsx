@@ -4,6 +4,7 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { onActivate } from '@sdata/web-core/_utils/keyboard';
 
 import { usePrefix } from '../config-provider/index.js';
+import IconLeft from '../icon/icon-left.js';
 import { useI18n } from '../locale/index.js';
 
 export interface PageHeaderProps extends Omit<ComponentPropsWithRef<'div'>, 'title'> {
@@ -30,7 +31,6 @@ export function PageHeader({
 }: PageHeaderProps) {
   const prefix = usePrefix('page-header');
   const hoverPrefix = usePrefix('icon-hover');
-  const iconPrefix = usePrefix('icon');
   const { t } = useI18n();
   const back = (event: Event) => onBack?.(event);
   const backKeydown = onActivate(back);
@@ -59,20 +59,7 @@ export function PageHeader({
                 onClick={(event) => back(event.nativeEvent)}
                 onKeyDown={(event) => backKeydown(event.nativeEvent)}
               >
-                {backIcon === undefined ? (
-                  <svg
-                    aria-hidden="true"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={4}
-                    viewBox="0 0 48 48"
-                    className={`${iconPrefix} ${iconPrefix}-left`}
-                  >
-                    <path d="M32 8.4 16.444 23.956 32 39.513" />
-                  </svg>
-                ) : (
-                  backIcon
-                )}
+                {backIcon === undefined ? <IconLeft /> : backIcon}
               </span>
             )}
             <span className={`${prefix}-title`}>{title}</span>

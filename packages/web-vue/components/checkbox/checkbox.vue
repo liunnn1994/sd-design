@@ -51,8 +51,8 @@
   import { useFormItem } from '../_hooks/use-form-item';
   import { getPrefixCls } from '../_utils/global-config';
   import { isArray } from '../_utils/is';
+  import IconCheck from '../icon/icon-check';
   import { checkboxGroupKey } from './context';
-  import IconCheck from './icon-check.vue';
 
   defineOptions({ name: 'Checkbox' });
 

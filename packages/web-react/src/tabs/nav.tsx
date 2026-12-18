@@ -25,6 +25,12 @@ import { updateScrollOffset } from '@sdata/web-core/tabs/utils';
 import { useLayoutEffect, useRef, useState } from 'react';
 
 import { useConfig, usePrefix } from '../config-provider/index.js';
+import IconClose from '../icon/icon-close.js';
+import IconDown from '../icon/icon-down.js';
+import IconLeft from '../icon/icon-left.js';
+import IconPlus from '../icon/icon-plus.js';
+import IconRight from '../icon/icon-right.js';
+import IconUp from '../icon/icon-up.js';
 import { useI18n } from '../locale/index.js';
 
 export interface ReactTab extends TabItem {
@@ -51,27 +57,15 @@ interface Props {
   onDelete(key: TabKey, event: Event): void;
 }
 function TabIcon({ name }: { name: 'plus' | 'close' | 'left' | 'right' | 'up' | 'down' }) {
-  const prefix = usePrefix('icon');
-  const paths = {
-    plus: 'M5 24h38M24 5v38',
-    close: 'M9.857 9.858 24 24m0 0 14.142 14.142M24 24 38.142 9.858M24 24 9.857 38.142',
-    left: 'M32 8.4 16.444 23.956 32 39.513',
-    right: 'm16 39.513 15.556-15.557L16 8.4',
-    up: 'M39.6 30.557 24.043 15 8.487 30.557',
-    down: 'M39.6 17.443 24.043 33 8.487 17.443',
-  };
-  return (
-    <svg
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={4}
-      viewBox="0 0 48 48"
-      className={`${prefix} ${prefix}-${name}`}
-    >
-      <path d={paths[name]} />
-    </svg>
-  );
+  const Glyph = {
+    plus: IconPlus,
+    close: IconClose,
+    left: IconLeft,
+    right: IconRight,
+    up: IconUp,
+    down: IconDown,
+  }[name];
+  return <Glyph />;
 }
 export function TabsNav(props: Props) {
   const prefix = usePrefix('tabs-nav');

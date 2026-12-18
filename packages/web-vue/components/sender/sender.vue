@@ -19,7 +19,12 @@
             @click="triggerSpeech()"
           >
             <template #icon>
-              <RecordingIcon v-if="recording" :class="`${prefixCls}-actions-btn-recording-icon`" />
+              <RecordingIcon
+                v-if="recording"
+                trigger="none"
+                :title="t('sender.recording')"
+                :class="`${prefixCls}-actions-btn-recording-icon`"
+              />
               <IconMute v-else-if="actionContext.speechDisabled" />
               <IconVoice v-else />
             </template>
@@ -35,7 +40,11 @@
             @click="triggerCancel"
           >
             <template #icon>
-              <StopLoadingIcon :class="`${prefixCls}-actions-btn-loading-icon`" />
+              <StopLoadingIcon
+                trigger="none"
+                :title="t('sender.stopGenerating')"
+                :class="`${prefixCls}-actions-btn-loading-icon`"
+              />
             </template>
           </Button>
           <Button
@@ -236,6 +245,8 @@
     indexSenderSlotConfig,
   } from '@sdata/web-core/sender/values';
   import { createReusableTemplate } from '@vueuse/core';
+  import RecordingIcon from 'kubai-icons-vue/line/icons/audio-lines';
+  import StopLoadingIcon from 'kubai-icons-vue/line/icons/circle-stop';
 
   import type { RichTextEditorRef } from '../rich-text-editor';
   import type { VoiceGlowProps } from '../voice-glow';
@@ -265,9 +276,7 @@
   import Tooltip from '../tooltip';
   import VoiceGlow from '../voice-glow';
   import { senderInjectionKey } from './context';
-  import RecordingIcon from './sender-recording-icon.vue';
   import SkillTag from './sender-skill-tag.vue';
-  import StopLoadingIcon from './sender-stop-loading-icon.vue';
   import { useRecorder } from './use-recorder';
 
   defineOptions({ name: 'Sender', inheritAttrs: false });

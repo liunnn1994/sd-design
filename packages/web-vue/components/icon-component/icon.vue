@@ -1,5 +1,13 @@
 <template>
-  <svg :class="cls" :style="innerStyle" fill="currentColor">
+  <component
+    v-if="component"
+    :is="component"
+    size="1em"
+    :title="$attrs['aria-label']"
+    :class="[prefixCls, type && `${prefixCls}-${type}`, { [`${prefixCls}-spin`]: spin }]"
+    :style="innerStyle"
+  />
+  <svg v-else :class="cls" :style="innerStyle" fill="currentColor">
     <slot />
   </svg>
 </template>
@@ -14,6 +22,7 @@
   defineOptions({ name: 'Icon' });
 
   const props = defineProps({
+    component: Object as import('vue').PropType<import('vue').Component>,
     type: String as import('vue').PropType<string | undefined>,
     size: [Number, String] as import('vue').PropType<number | string | undefined>,
     rotate: Number as import('vue').PropType<number | undefined>,
@@ -22,7 +31,12 @@
 
   const prefixCls = getPrefixCls('icon');
 
-  const innerStyle = computed(() => getIconStyle(props));
+  const innerStyle = computed(() =>
+    getIconStyle({
+      size: props.size,
+      rotate: props.rotate ?? (props.component && props.type === 'oblique-line' ? -60 : 0),
+    }),
+  );
 
   const cls = computed(() => [
     prefixCls,

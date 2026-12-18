@@ -15,6 +15,7 @@ import { Button } from '../button/index.js';
 import { useConfig, usePrefix } from '../config-provider/index.js';
 import { ThemeContext } from '../config-provider/theme-provider.js';
 import { Ellipsis } from '../ellipsis/index.js';
+import IconClose from '../icon/icon-close.js';
 import { useI18n } from '../locale/index.js';
 
 export function ModalView(props: ModalProps) {
@@ -256,16 +257,7 @@ export function ModalView(props: ModalProps) {
                   onKeyDown={(event) => onActivate(cancel)(event.nativeEvent)}
                 >
                   <span className={`${icon}-hover`}>
-                    <svg
-                      className={`${icon} ${icon}-close`}
-                      viewBox="0 0 48 48"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                      aria-hidden="true"
-                    >
-                      <path d="m12 12 24 24M12 36l24-24" />
-                    </svg>
+                    <IconClose />
                   </span>
                 </div>
               )}

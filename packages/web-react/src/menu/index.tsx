@@ -51,6 +51,10 @@ import {
 
 import { usePrefix } from '../config-provider/index.js';
 import { Ellipsis, type EllipsisProps } from '../ellipsis/index.js';
+import IconDown from '../icon/icon-down.js';
+import IconMenuFold from '../icon/icon-menu-fold.js';
+import IconMenuUnfold from '../icon/icon-menu-unfold.js';
+import IconRight from '../icon/icon-right.js';
 import { SiderContext } from '../layout/index.js';
 import { Tooltip, type TooltipProps } from '../tooltip/index.js';
 import { Trigger, type TriggerProps, type FloatingOptions } from '../trigger/index.js';
@@ -203,29 +207,13 @@ function Arrow({ right = false }: { right?: boolean }) {
   return <MenuIcon name={right ? 'right' : 'down'} />;
 }
 function MenuIcon({ name }: { name: 'right' | 'down' | 'menu-fold' | 'menu-unfold' }) {
-  const prefix = usePrefix('icon');
-  const paths = {
-    'right': 'm16 39.513 15.556-15.557L16 8.4',
-    'down': 'M39.6 17.443 24.043 33 8.487 17.443',
-    'menu-fold': 'M42 11H6M42 24H22M42 37H6M13.66 26.912l-4.82-3.118 4.82-3.118z',
-    'menu-unfold': 'M6 11h36M22 24h20M6 37h36M8 20.882 12.819 24 8 27.118z',
-  };
-  return (
-    <svg
-      className={`${prefix} ${prefix}-${name}`}
-      width="1em"
-      height="1em"
-      viewBox="0 0 48 48"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="4"
-      strokeLinecap="butt"
-      strokeLinejoin="miter"
-      aria-hidden="true"
-    >
-      <path d={paths[name]} />
-    </svg>
-  );
+  const Glyph = {
+    'right': IconRight,
+    'down': IconDown,
+    'menu-fold': IconMenuFold,
+    'menu-unfold': IconMenuUnfold,
+  }[name];
+  return <Glyph />;
 }
 function Indent({ level }: { level: number }) {
   const menu = useMenu();

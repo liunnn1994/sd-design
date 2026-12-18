@@ -39,10 +39,18 @@ describe('React RegexVis shared foundation adapter', () => {
     cy.get('[data-testid="selected"]').should('have.text', '2');
   });
   it('supports uncontrolled editing and renders lazy quantifiers', () => {
-    cy.get('#uncontrolled .sd-regex-vis-quantifier [stroke-dasharray]').should(
-      'have.attr',
-      'stroke-dasharray',
-      '4 4',
+    cy.get<SVGPathElement>('#uncontrolled .sd-regex-vis-quantifier .kubai-icon-repeat path').should(
+      (paths) => {
+        expect(paths).to.have.length(2);
+        for (const path of paths) {
+          const length = path.getTotalLength();
+          expect(
+            path.isPointInStroke(path.getPointAtLength(length * 0.06)),
+            'painted dash',
+          ).to.equal(true);
+          expect(path.isPointInStroke(path.getPointAtLength(length * 0.19)), 'gap').to.equal(false);
+        }
+      },
     );
     cy.get('#uncontrolled input[type="text"]').clear().type('x');
     cy.get('#uncontrolled .sd-regex-vis-node-character').should('have.text', '"x"');

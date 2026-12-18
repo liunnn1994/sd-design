@@ -21,6 +21,8 @@ import { usePopupVisible } from '../_shared/use-popup-visible.js';
 import { Button, ButtonGroup, type ButtonProps } from '../button/index.js';
 import { usePrefix } from '../config-provider/index.js';
 import { Empty } from '../empty/index.js';
+import IconMore from '../icon/icon-more.js';
+import IconRight from '../icon/icon-right.js';
 import { Scrollbar } from '../scrollbar/index.js';
 import { Trigger, type TriggerProps } from '../trigger/index.js';
 
@@ -318,23 +320,7 @@ export function Dsubmenu({
         active={visibility.getVisible()}
         uninjectContext
         icon={icon}
-        suffix={
-          suffix === undefined ? (
-            <svg
-              viewBox="0 0 48 48"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="4"
-              width="1em"
-              height="1em"
-              aria-hidden="true"
-            >
-              <path d="m18 10 14 14-14 14" />
-            </svg>
-          ) : (
-            suffix
-          )
-        }
+        suffix={suffix === undefined ? <IconRight /> : suffix}
       >
         {children}
       </Doption>
@@ -421,19 +407,7 @@ export function DropdownButton({
           icon={
             typeof icon === 'function'
               ? icon({ popupVisible: visibility.getVisible() })
-              : (icon ?? (
-                  <svg
-                    viewBox="0 0 48 48"
-                    fill="currentColor"
-                    width="1em"
-                    height="1em"
-                    aria-label="…"
-                  >
-                    <circle cx="10" cy="24" r="3" />
-                    <circle cx="24" cy="24" r="3" />
-                    <circle cx="38" cy="24" r="3" />
-                  </svg>
-                ))
+              : (icon ?? <IconMore aria-label="…" />)
           }
         />
       </DropdownRoot>

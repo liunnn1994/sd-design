@@ -18,6 +18,10 @@ import { useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '../button/index.js';
 import { useConfig, usePrefix } from '../config-provider/index.js';
 import { useFormItem } from '../form/context.js';
+import IconDown from '../icon/icon-down.js';
+import IconMinus from '../icon/icon-minus.js';
+import IconPlus from '../icon/icon-plus.js';
+import IconUp from '../icon/icon-up.js';
 import { Input, type InputInstance, type InputProps } from '../input/index.js';
 import { useI18n } from '../locale/index.js';
 
@@ -101,7 +105,6 @@ export function InputNumber(props: InputNumberProps) {
   const prefix = usePrefix('input-number');
   const config = useConfig();
   const size = form.mergedSize ?? config.size ?? 'medium';
-  const icon = usePrefix('icon');
   const { t } = useI18n();
   const input = useRef<InputInstance>(null);
   const current = useRef({ props, form });
@@ -221,18 +224,6 @@ export function InputNumber(props: InputNumberProps) {
     }),
     [],
   );
-  const glyph = (path: string) => (
-    <svg
-      className={icon}
-      viewBox="0 0 48 48"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={4}
-      aria-hidden="true"
-    >
-      <path d={path} />
-    </svg>
-  );
   const stepButton = (method: 'plus' | 'minus', embedded: boolean) => {
     const disabled = form.mergedDisabled || (method === 'plus' ? state.max : state.min);
     const attributes = {
@@ -247,15 +238,10 @@ export function InputNumber(props: InputNumberProps) {
     };
     return embedded ? (
       <button {...attributes} type="button">
-        {(method === 'plus' ? plus : minus) ??
-          glyph(method === 'plus' ? 'm12 30 12-12 12 12' : 'm12 18 12 12 12-12')}
+        {(method === 'plus' ? plus : minus) ?? (method === 'plus' ? <IconUp /> : <IconDown />)}
       </button>
     ) : (
-      <Button
-        {...attributes}
-        size={size}
-        icon={glyph(method === 'plus' ? 'M8 24h32M24 8v32' : 'M8 24h32')}
-      />
+      <Button {...attributes} size={size} icon={method === 'plus' ? <IconPlus /> : <IconMinus />} />
     );
   };
   const emitted = foundation.getEmittedValue();

@@ -125,6 +125,12 @@ $sender-prefix-cls: string.unquote('#{theme.$prefix}-sender');
       width: $sender-control-height;
       height: $sender-control-height;
       vertical-align: top;
+
+      [data-l='encl'] {
+        stroke-dasharray: 0.8 0.2;
+        transform-origin: center;
+        animation: sender-loading-rotate 1s linear infinite;
+      }
     }
 
     &-recording-icon {
@@ -134,12 +140,7 @@ $sender-prefix-cls: string.unquote('#{theme.$prefix}-sender');
     }
   }
 
-  &-loading-spinner {
-    transform-origin: center;
-    animation: sender-loading-rotate 1s linear infinite;
-  }
-
-  &-recording-bar {
+  &-actions-btn-recording-icon path {
     transform-box: fill-box;
     transform-origin: center;
     animation: sender-recording-bar 0.8s ease-in-out infinite;
@@ -376,7 +377,7 @@ $sender-prefix-cls: string.unquote('#{theme.$prefix}-sender');
   }
 
   50% {
-    transform: scaleY(2);
+    transform: scaleY(0.5);
   }
 }
 
@@ -386,8 +387,8 @@ $sender-prefix-cls: string.unquote('#{theme.$prefix}-sender');
       transition: none;
     }
 
-    &-loading-spinner,
-    &-recording-bar {
+    &-actions-btn-loading-icon [data-l='encl'],
+    &-actions-btn-recording-icon path {
       animation: none;
     }
 

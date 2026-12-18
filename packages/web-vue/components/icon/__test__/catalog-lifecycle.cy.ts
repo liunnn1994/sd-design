@@ -42,12 +42,13 @@ describe('Generated icon catalog and updates', () => {
       wrapper.setProps({
         spin: false,
         rotate: 0,
-        strokeWidth: 0,
+        strokeWidth: 1.5,
         strokeLinecap: 'round',
         strokeLinejoin: 'round',
       }),
     );
-    cy.get('svg').should('have.css', 'transform', 'none').and('have.attr', 'stroke-width', '0');
+    cy.get('svg').should('have.css', 'transform', 'none');
+    cy.get('svg [stroke-width]').first().should('have.attr', 'stroke-width', '1.5');
     cy.get('svg')
       .should('have.attr', 'stroke-linecap', 'round')
       .and('have.attr', 'stroke-linejoin', 'round');
@@ -56,8 +57,7 @@ describe('Generated icon catalog and updates', () => {
       expect($svg[0].style.getPropertyValue('--icon-rotate')).to.equal('');
     });
     cy.get('@vue').then(({ wrapper }) => wrapper.setProps({ rotate: 180, strokeWidth: 2 }));
-    cy.get('svg')
-      .should('have.css', 'transform', 'matrix(-1, 0, 0, -1, 0, 0)')
-      .and('have.attr', 'stroke-width', '2');
+    cy.get('svg').should('have.css', 'transform', 'matrix(-1, 0, 0, -1, 0, 0)');
+    cy.get('svg [stroke-width]').first().should('have.attr', 'stroke-width', '2');
   });
 });

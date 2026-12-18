@@ -1,23 +1,15 @@
 export interface IconCategory {
   title: string;
   type: string;
-  list: { name: string; componentName: string; path: string }[];
+  list: { name: string; componentName: string; kubai: string }[];
 }
-interface IconData {
-  name: string;
-  componentName: string;
-  svgHtml: string;
-}
-
 // oxlint-disable no-console
-import { globSync } from 'glob';
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { optimize } from 'svgo';
 
 import { generateReactIcons } from './gen-react-icons.ts';
-import { toKebabCase, toPascalCase } from './utils/convert-case.ts';
+import { toPascalCase } from './utils/convert-case.ts';
 import paths from './utils/paths.ts';
 
 const maps = {
@@ -26,120 +18,158 @@ const maps = {
   interactiveButton: '交互按钮类图标',
   edit: '编辑类图标',
   media: '影音类图标',
-  logo: '商标类图标',
   general: '通用类图标',
 };
 
-const svgoConfig: import('svgo').Config = {
-  plugins: [
-    'preset-default',
-    'removeStyleElement',
-    'removeScripts',
-    'removeDimensions',
-    {
-      name: 'removeAttrs',
-      params: {
-        attrs: ['class', 'style', 'stroke-width', 'stroke-linecap', 'stroke-linejoin'],
-      },
-    },
-    {
-      name: 'addAttributesToSVGElement',
-      params: {
-        attributes: [
-          { ':class': 'cls' },
-          { ':style': 'innerStyle' },
-          { 'v-bind': 'svgAttrs' },
-          { '@click': 'onClick' },
-        ],
-      },
-    },
-  ],
+const icons = {
+  direction: {
+    'up': 'chevron-up',
+    'to-top': 'arrow-up-to-line',
+    'rotate-right': 'rotate-cw',
+    'rotate-left': 'rotate-ccw',
+    'right': 'chevron-right',
+    'menu-unfold': 'panel-left-open',
+    'menu-fold': 'panel-left-close',
+    'left': 'chevron-left',
+    'down': 'chevron-down',
+    'double-up': 'chevrons-up',
+    'double-right': 'chevrons-right',
+    'double-left': 'chevrons-left',
+    'double-down': 'chevrons-down',
+    'caret-up': 'chevron-up',
+    'caret-right': 'chevron-right',
+    'caret-left': 'chevron-left',
+    'caret-down': 'chevron-down',
+    'arrow-up': 'arrow-up',
+    'arrow-rise': 'trending-up',
+    'arrow-right': 'arrow-right',
+    'arrow-left': 'arrow-left',
+    'arrow-down': 'arrow-down',
+  },
+  tips: {
+    'stop': 'stop',
+    'question': 'question-mark',
+    'question-circle': 'circle-help',
+    'plus': 'plus',
+    'plus-circle': 'circle-plus',
+    'minus': 'minus',
+    'minus-circle': 'circle-minus',
+    'info': 'info',
+    'info-circle': 'info',
+    'exclamation': 'exclamation-mark',
+    'exclamation-circle': 'circle-alert',
+    'close': 'x',
+    'close-circle': 'circle-x',
+    'clock-circle': 'clock',
+    'check': 'check',
+    'check-circle': 'circle-check',
+    'info-circle-fill': 'info',
+    'exclamation-circle-fill': 'circle-alert',
+    'close-circle-fill': 'circle-x',
+    'check-circle-fill': 'circle-check',
+  },
+  interactiveButton: {
+    'voice': 'mic',
+    'upload': 'upload',
+    'thumb-up': 'thumbs-up',
+    'sync': 'sync',
+    'star': 'star',
+    'share-internal': 'share',
+    'settings': 'settings',
+    'send': 'send',
+    'search': 'search',
+    'refresh': 'rotate-cw',
+    'more': 'more-horizontal',
+    'message': 'message-square',
+    'list': 'list',
+    'home': 'home',
+    'heart': 'heart',
+    'eye': 'eye',
+    'eye-invisible': 'eye-off',
+    'download': 'download',
+    'at': 'at-sign',
+    'thumb-up-fill': 'thumbs-up',
+    'star-fill': 'star',
+    'heart-fill': 'heart',
+  },
+  edit: {
+    'zoom-out': 'zoom-out',
+    'zoom-in': 'zoom-in',
+    'original-size': 'scan',
+    'oblique-line': 'minus',
+    'link': 'link',
+    'filter': 'filter',
+    'edit': 'square-pen',
+    'delete': 'trash',
+    'copy': 'copy',
+    'bg-colors': 'paint-bucket',
+    'align-left': 'align-left',
+  },
+  media: {
+    mute: 'mic-off',
+    fullscreen: 'fullscreen',
+  },
+  general: {
+    'video-camera': 'video',
+    'user': 'user',
+    'trophy': 'trophy',
+    'sun': 'sun',
+    'safe': 'shield-check',
+    'pen': 'pen',
+    'notification': 'bell',
+    'menu': 'menu',
+    'location': 'map-pin',
+    'loading': 'loader-circle',
+    'image': 'image',
+    'image-close': 'image-off',
+    'folder': 'folder',
+    'fire': 'flame',
+    'file': 'file',
+    'empty': 'inbox',
+    'email': 'mail',
+    'drive-file': 'file-text',
+    'drag-dot': 'grip-horizontal',
+    'drag-dot-vertical': 'grip-vertical',
+    'dashboard': 'gauge',
+    'cloud': 'cloud',
+    'camera': 'camera',
+    'calendar': 'calendar',
+    'bulb': 'lightbulb',
+    'bug': 'bug',
+    'apps': 'grid',
+    'sun-fill': 'sun',
+    'face-smile-fill': 'smile',
+    'face-meh-fill': 'meh',
+    'face-frown-fill': 'frown',
+  },
 };
 
-const getIconVue = ({ name, componentName, svgHtml }: IconData) => `<template>
-  ${svgHtml}
+type IconData = IconCategory['list'][number];
+
+const getIconVue = ({ name, componentName, kubai }: IconData) => `<template>
+  <Icon
+    :component="Glyph"
+    trigger="none"
+    type="${name.slice(5)}"
+    variant="${name.endsWith('-fill') ? 'fill' : 'outline'}"
+    :size="props.size"
+    :spin="props.spin"
+    :rotate="props.rotate"
+    :stroke-width="props.strokeWidth"
+    :stroke-linecap="props.strokeLinecap"
+    :stroke-linejoin="props.strokeLinejoin"
+    @click="emit('click', $event)"
+  />
 </template>
 
 <script setup lang="ts">
-  import { getIconStyle } from '@sdata/web-core/icon/foundation';
-  import { computed } from 'vue';
-
-  import { getPrefixCls } from '../../_utils/global-config';
+  import type { IconStrokeProps } from '@sdata/web-core/icon/types';
+  import Glyph from 'kubai-icons-vue/line/icons/${kubai}';
+  import Icon from '../../icon-component/icon.vue';
 
   defineOptions({ name: '${componentName}' });
-
-  export interface Props {
-    /**
-     * @zh 图标大小
-     * @en Icon size
-     */
-    size?: number | string;
-    /**
-     * @zh 描边宽度
-     * @en Stroke width
-     */
-    strokeWidth?: number;
-    /**
-     * @zh 描边端点样式
-     * @en Stroke linecap
-     * @values 'butt', 'round', 'square'
-     */
-    strokeLinecap?: 'butt' | 'round' | 'square';
-    /**
-     * @zh 描边连接样式
-     * @en Stroke linejoin
-     * @values 'arcs', 'bevel', 'miter', 'miter-clip', 'round'
-     */
-    strokeLinejoin?: 'arcs' | 'bevel' | 'miter' | 'miter-clip' | 'round';
-    /**
-     * @zh 旋转角度
-     * @en Rotate degree
-     */
-    rotate?: number;
-    /**
-     * @zh 是否开启旋转动画
-     * @en Whether to enable spin animation
-     */
-    spin?: boolean;
-  }
-
-  const {
-    size,
-    strokeWidth = 4,
-    strokeLinecap = 'butt',
-    strokeLinejoin = 'miter',
-    rotate,
-    spin,
-  } = defineProps<Props>();
-
-  const emit = defineEmits<{
-    /**
-     * @zh 点击图标时触发
-     * @en Triggered when icon is clicked
-     * @param {MouseEvent} ev
-     */
-    click: [_ev: MouseEvent];
-  }>();
-
-  const prefixCls = getPrefixCls('icon');
-
-  const cls = computed(() => [
-    prefixCls,
-    \`\${prefixCls}-${name.replace('icon-', '')}\`,
-    { [\`\${prefixCls}-spin\`]: spin },
-  ]);
-
-  const svgAttrs = computed<Record<string, string | number>>(() => ({
-    'stroke-width': strokeWidth,
-    'stroke-linecap': strokeLinecap,
-    'stroke-linejoin': strokeLinejoin,
-  }));
-
-  const innerStyle = computed(() => getIconStyle({ size, rotate }));
-
-  const onClick = (ev: MouseEvent) => {
-    emit('click', ev);
-  };
+  const props = defineProps<IconStrokeProps>();
+  const emit = defineEmits<{ click: [event: MouseEvent] }>();
 </script>
 `;
 
@@ -203,39 +233,6 @@ ${exports.map((item: string) => `${' '.repeat(4)}${item}`).join('\n')}
 export {};
 `;
 
-function getSvgData() {
-  const data: IconCategory[] = [];
-
-  for (const key of Object.keys(maps)) {
-    const iconData: IconCategory = {
-      title: maps[key as keyof typeof maps],
-      type: key,
-      list: [],
-    };
-    const files = globSync(`${toKebabCase(key)}/**/*.svg`, {
-      cwd: paths.iconSvgs,
-      absolute: true,
-    });
-
-    // Keep the published catalog order independent of glob's traversal order.
-    for (const filePath of files.sort().reverse()) {
-      // 'faceBook-circle-fill' 是 288 个 svg 名里唯一的非 camelCase：
-      // 归一化为 facebook，保证目录名/导出名稳定
-      const basename = path.basename(filePath, '.svg').replace(/faceBook/g, 'facebook');
-      const name = `icon-${basename}`;
-      iconData.list.push({
-        name,
-        componentName: toPascalCase(name),
-        path: filePath,
-      });
-    }
-
-    data.push(iconData);
-  }
-
-  return data;
-}
-
 async function ensureCleanIconDir() {
   if (
     path.resolve(paths.iconComponents) !== path.resolve(import.meta.dirname, '../components/icon')
@@ -253,27 +250,9 @@ async function ensureCleanIconDir() {
 async function buildIconComponent(data: IconCategory[]) {
   for (const iconData of data) {
     for (const item of iconData.list) {
-      const svgFile = await readFile(item.path, 'utf8');
-      const optimizedSvg = optimize(svgFile, {
-        path: item.path,
-        ...svgoConfig,
-      });
-
-      if (!('data' in optimizedSvg)) {
-        continue;
-      }
-
       const componentRoot = path.resolve(paths.iconComponents, item.name);
       await mkdir(componentRoot, { recursive: true });
-      await writeFile(
-        path.resolve(componentRoot, `${item.name}.vue`),
-        getIconVue({
-          name: item.name,
-          componentName: item.componentName,
-          svgHtml: optimizedSvg.data,
-        }),
-        'utf8',
-      );
+      await writeFile(path.resolve(componentRoot, `${item.name}.vue`), getIconVue(item), 'utf8');
       await writeFile(
         path.resolve(componentRoot, 'index.ts'),
         getComponentIndex({
@@ -305,6 +284,7 @@ async function buildIndex(data: IconCategory[]) {
     'utf8',
   );
   await writeFile(path.resolve(paths.iconComponents, 'index.ts'), getIndex({ exports }), 'utf8');
+  await mkdir(paths.icon, { recursive: true });
   await writeFile(path.resolve(paths.icon, 'icons.json'), JSON.stringify(data, null, 2), 'utf8');
   await writeFile(
     path.resolve(paths.iconComponents, 'icon-components.ts'),
@@ -318,13 +298,21 @@ async function buildIndex(data: IconCategory[]) {
 }
 
 export default async function generateIcons() {
-  const data = getSvgData();
+  const data = Object.entries(icons).map(([type, entries]) => ({
+    type,
+    title: maps[type as keyof typeof maps],
+    list: Object.entries(entries).map(([name, kubai]) => ({
+      name: `icon-${name}`,
+      componentName: `Icon${toPascalCase(name)}`,
+      kubai,
+    })),
+  }));
   if (!process.argv.includes('--react-only')) {
     await ensureCleanIconDir();
     await buildIconComponent(data);
     await buildIndex(data);
   }
-  await generateReactIcons(data, svgoConfig);
+  await generateReactIcons(data);
   console.log('Generated icon components.');
 }
 

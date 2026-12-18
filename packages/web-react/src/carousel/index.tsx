@@ -32,6 +32,10 @@ import {
 
 import { useItemIndex } from '../_shared/use-item-index.js';
 import { usePrefix } from '../config-provider/index.js';
+import IconDown from '../icon/icon-down.js';
+import IconLeft from '../icon/icon-left.js';
+import IconRight from '../icon/icon-right.js';
+import IconUp from '../icon/icon-up.js';
 import { useI18n } from '../locale/index.js';
 
 export type {
@@ -108,7 +112,6 @@ function CarouselRoot({
   const ownerId = encodeURIComponent(useId());
   const prefix = usePrefix('carousel');
   const indicatorPrefix = usePrefix('carousel-indicator');
-  const iconPrefix = usePrefix('icon');
   const { t } = useI18n();
   const [items, setItems] = useState(new Map<string, number>());
   const [collector] = useState(() => ({
@@ -364,14 +367,9 @@ function CarouselRoot({
                       ? 'left'
                       : 'right';
                 const action = which === 'previous' ? foundation.prev : foundation.next;
-                const path =
-                  side === 'left'
-                    ? 'M32 8.4 16.444 23.956 32 39.513'
-                    : side === 'right'
-                      ? 'm16 39.513 15.556-15.557L16 8.4'
-                      : side === 'top'
-                        ? 'M39.6 30.557 24.043 15 8.487 30.557'
-                        : 'M39.6 17.443 24.043 33 8.487 17.443';
+                const Arrow = { left: IconLeft, right: IconRight, top: IconUp, bottom: IconDown }[
+                  side
+                ];
                 return (
                   <div
                     key={which}
@@ -382,16 +380,7 @@ function CarouselRoot({
                     onClick={action}
                     onKeyDown={(event) => onActivate(action)(event.nativeEvent)}
                   >
-                    <svg
-                      className={iconPrefix}
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={4}
-                      viewBox="0 0 48 48"
-                      aria-hidden="true"
-                    >
-                      <path d={path} />
-                    </svg>
+                    <Arrow />
                   </div>
                 );
               })}

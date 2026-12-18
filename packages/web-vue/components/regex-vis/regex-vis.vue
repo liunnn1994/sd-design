@@ -68,25 +68,14 @@
           :data-y="quantifier.y"
           aria-hidden="true"
         >
-          <svg
+          <Repeat
             :x="quantifier.x"
             :y="quantifier.y"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.5"
-          >
-            <path d="M17 1l4 4-4 4" />
-            <path
-              d="M3 11V9a4 4 0 0 1 4-4h14M21 13v2a4 4 0 0 1-4 4H3"
-              :stroke-dasharray="quantifier.greedy ? undefined : '4 4'"
-            />
-            <path d="M7 23l-4-4 4-4" />
-          </svg>
+            :size="16"
+            trigger="none"
+            :stroke-width="1.5"
+            :stroke-dasharray="quantifier.greedy ? undefined : '0.13 0.13'"
+          />
           <text :x="quantifier.x + 20" :y="quantifier.y + 8" dominant-baseline="middle">
             {{ quantifier.text }}
           </text>
@@ -149,6 +138,7 @@
   import { computed, shallowRef, watch } from 'vue';
 
   import { createRegexVisFoundation } from '@sdata/web-core/regex-vis/foundation';
+  import Repeat from 'kubai-icons-vue/line/icons/repeat';
 
   import type { RegexVisDiagram, RegexVisGraphNode } from './layout';
   import type {

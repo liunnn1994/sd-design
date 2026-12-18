@@ -9,6 +9,8 @@ import { useLayoutEffect, useRef, useState } from 'react';
 
 import { Button, type ButtonProps } from '../button/index.js';
 import { usePrefix } from '../config-provider/index.js';
+import IconCheck from '../icon/icon-check.js';
+import IconCopy from '../icon/icon-copy.js';
 import { Link, type LinkProps } from '../link/index.js';
 import { useI18n } from '../locale/index.js';
 import { useMessage } from '../message/index.js';
@@ -49,7 +51,6 @@ export function Copy(props: CopyProps) {
     ...triggerProps
   } = props;
   const prefix = usePrefix('copy');
-  const iconPrefix = usePrefix('icon');
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const [message, holder] = useMessage();
@@ -114,24 +115,7 @@ export function Copy(props: CopyProps) {
     'aria-label':
       props['aria-label'] ??
       (children == null || typeof children === 'boolean' ? label : undefined),
-    'icon': icon ?? (
-      <svg
-        className={`${iconPrefix} ${iconPrefix}-${copied ? 'check' : 'copy'}${copied ? ` ${prefix}-feedback` : ''}`}
-        viewBox="0 0 48 48"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={4}
-        aria-hidden="true"
-      >
-        <path
-          d={
-            copied
-              ? 'M41.678 11.05 19.05 33.678 6.322 20.95'
-              : 'M20 6h18a2 2 0 0 1 2 2v22M8 16v24c0 1.105.891 2 1.996 2h20.007A1.99 1.99 0 0 0 32 40.008V15.997A1.997 1.997 0 0 0 30 14H10a2 2 0 0 0-2 2Z'
-          }
-        />
-      </svg>
-    ),
+    'icon': icon ?? (copied ? <IconCheck className={`${prefix}-feedback`} /> : <IconCopy />),
   };
   let trigger;
   if (triggerProps.component === 'button') {

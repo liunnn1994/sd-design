@@ -12,6 +12,7 @@ import { useDialog } from '../_shared/use-dialog.js';
 import { Button, type ButtonProps } from '../button/index.js';
 import { useConfig, usePrefix } from '../config-provider/index.js';
 import { Ellipsis, type EllipsisProps } from '../ellipsis/index.js';
+import IconClose from '../icon/icon-close.js';
 import { useI18n } from '../locale/index.js';
 import { openDrawer } from './imperative.js';
 export type { DrawerConfig, DrawerMethod, DrawerReturn, DrawerUpdateConfig } from './imperative.js';
@@ -185,17 +186,7 @@ export function DrawerView(props: DrawerProps) {
                     onKeyDown={(event) => onActivate(cancel)(event.nativeEvent)}
                   >
                     <span className={iconPrefix}>
-                      <svg
-                        viewBox="0 0 48 48"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                        width="1em"
-                        height="1em"
-                        aria-hidden="true"
-                      >
-                        <path d="m12 12 24 24M12 36l24-24" />
-                      </svg>
+                      <IconClose />
                     </span>
                   </div>
                 )}

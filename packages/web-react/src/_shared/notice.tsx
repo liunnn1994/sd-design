@@ -14,6 +14,7 @@ import type { ConfigProviderProps } from '../config-provider/index.js';
 
 import { ConfigProvider, useConfig, usePrefix } from '../config-provider/index.js';
 import { ThemeContext } from '../config-provider/theme-provider.js';
+import IconClose from '../icon/icon-close.js';
 import { useI18n } from '../locale/index.js';
 import { LoadingIcon } from './loading-icon.js';
 import { StatusIcon } from './status-icon.js';
@@ -134,20 +135,7 @@ const NoticeView = memo(
       ) : null;
     const closeIcon = (
       <span className={`${iconPrefix}-hover ${prefix}-icon-hover`}>
-        {item.closeIcon !== undefined ? (
-          renderContent(item.closeIcon)
-        ) : (
-          <svg
-            className={`${iconPrefix} ${iconPrefix}-close`}
-            viewBox="0 0 48 48"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={4}
-            aria-hidden="true"
-          >
-            <path d="m12 12 24 24M12 36l24-24" />
-          </svg>
-        )}
+        {item.closeIcon !== undefined ? renderContent(item.closeIcon) : <IconClose />}
       </span>
     );
     return (

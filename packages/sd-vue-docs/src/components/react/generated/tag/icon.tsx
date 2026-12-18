@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import { Space, Tag } from '@sdata/web-react';
-import { IconFacebook, IconGithub, IconGitlab, IconTwitter } from '@sdata/web-react/icon';
+import { IconCalendar, IconFolder, IconNotification, IconEmail } from '@sdata/web-react/icon';
 
 export default function Example() {
   return (
@@ -10,41 +10,41 @@ export default function Example() {
           color={'gray'}
           icon={
             <>
-              <IconGithub />
+              <IconFolder />
             </>
           }
         >
-          {' Github '}
+          {' 文件夹 '}
         </Tag>
         <Tag
           color={'orangered'}
           icon={
             <>
-              <IconGitlab />
+              <IconNotification />
             </>
           }
         >
-          {' Gitlab '}
+          {' 通知 '}
         </Tag>
         <Tag
           color={'blue'}
           icon={
             <>
-              <IconTwitter />
+              <IconEmail />
             </>
           }
         >
-          {' Twitter '}
+          {' 邮件 '}
         </Tag>
         <Tag
           color={'sdblue'}
           icon={
             <>
-              <IconFacebook />
+              <IconCalendar />
             </>
           }
         >
-          {' Facebook '}
+          {' 日历 '}
         </Tag>
       </Space>
     </>

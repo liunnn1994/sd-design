@@ -26,6 +26,9 @@ import {
 import { useThemeMode } from '../_shared/use-theme-mode.js';
 import { useConfig, usePrefix } from '../config-provider/index.js';
 import { Drawer, type DrawerProps } from '../drawer/index.js';
+import IconLeft from '../icon/icon-left.js';
+import IconMenu from '../icon/icon-menu.js';
+import IconRight from '../icon/icon-right.js';
 import { useI18n } from '../locale/index.js';
 import { Scrollbar, type ScrollbarProps } from '../scrollbar/index.js';
 
@@ -306,21 +309,7 @@ export function LayoutSider({
   const menu = temporary || foundation.hasZeroWidth;
   const reverse = rtl === !reverseArrow;
   const right = foundation.mergedCollapsed ? !reverse : reverse;
-  const triggerContent = trigger ?? (
-    <svg
-      viewBox="0 0 48 48"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="4"
-      width="1em"
-      height="1em"
-      aria-hidden="true"
-    >
-      <path
-        d={menu ? 'M8 12h32M8 24h32M8 36h32' : right ? 'm18 10 14 14-14 14' : 'm30 10-14 14 14 14'}
-      />
-    </svg>
-  );
+  const triggerContent = trigger ?? (menu ? <IconMenu /> : right ? <IconRight /> : <IconLeft />);
   const triggerElement = foundation.renderTrigger && (
     <span
       role="button"

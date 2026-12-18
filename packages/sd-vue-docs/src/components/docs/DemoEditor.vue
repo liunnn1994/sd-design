@@ -2,6 +2,9 @@
   import type { Component } from 'vue';
   import { onBeforeUnmount, shallowRef, useId } from 'vue';
 
+  import Grid from 'kubai-icons-vue/line/icons/grid';
+  import Smartphone from 'kubai-icons-vue/line/icons/smartphone';
+
   import type { DocsFramework } from '../../utils/framework-navigation';
 
   const props = withDefaults(
@@ -55,9 +58,7 @@
         aria-pressed="false"
         @click="togglePreview($event, 'data-grid')"
       >
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M3 3h10v10H3zM8 3v10M3 8h10" fill="none" stroke="currentColor" />
-        </svg>
+        <Grid :size="16" trigger="none" />
         点阵
       </button>
       <button
@@ -67,10 +68,7 @@
         title="将示例容器限制在 390px 内"
         @click="togglePreview($event, 'data-narrow')"
       >
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-          <rect x="4" y="1.5" width="8" height="13" rx="2" stroke="currentColor" fill="none" />
-          <circle cx="8" cy="12" r="0.8" fill="currentColor" />
-        </svg>
+        <Smartphone :size="16" trigger="none" />
         窄屏
       </button>
       <button

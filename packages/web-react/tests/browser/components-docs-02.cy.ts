@@ -24,4 +24,24 @@ describe('shared React documentation 2', () => {
       checkComponentDocs(component),
     );
   }
+
+  for (const framework of ['vue', 'react']) {
+    it(`${framework}: tag examples pair labels with matching icons`, () => {
+      cy.visit(`${framework === 'react' ? '/react' : ''}/components/tag/`);
+      cy.get('[data-example="tag/icon"]')
+        .scrollIntoView()
+        .within(() => {
+          for (const [label, name] of [
+            ['文件夹', 'folder'],
+            ['通知', 'bell'],
+            ['邮件', 'mail'],
+            ['日历', 'calendar'],
+          ] as const) {
+            cy.contains('.sd-tag', label)
+              .find('.kubai-icon-' + name)
+              .should('be.visible');
+          }
+        });
+    });
+  }
 });

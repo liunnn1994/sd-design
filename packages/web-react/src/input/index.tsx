@@ -18,6 +18,8 @@ import { useReadonlyTip } from '../_shared/use-readonly-tip.js';
 import { useTextInput } from '../_shared/use-text-input.js';
 import { Button } from '../button/index.js';
 import { useConfig, usePrefix } from '../config-provider/index.js';
+import IconClose from '../icon/icon-close.js';
+import IconSearch from '../icon/icon-search.js';
 import { useI18n } from '../locale/index.js';
 import { Tooltip } from '../tooltip/index.js';
 
@@ -255,16 +257,7 @@ function InputRoot(props: InputProps) {
             }
           }}
         >
-          <svg
-            className={`${icon} ${icon}-close`}
-            viewBox="0 0 48 48"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={4}
-            aria-hidden="true"
-          >
-            <path d="m12 12 24 24M12 36l24-24" />
-          </svg>
+          <IconClose />
         </span>
       )}
       {(hasContent(suffix) || (!!maxLength && showWordLimit) || form.feedback) && (
@@ -411,21 +404,7 @@ export interface InputSearchProps extends Omit<InputProps, 'ref'> {
 export interface InputSearchInstance extends Pick<InputInstance, 'focus' | 'blur'> {
   readonly inputRef: InputInstance | null;
 }
-function SearchIcon() {
-  const prefix = usePrefix('icon');
-  return (
-    <svg
-      className={`${prefix} ${prefix}-search`}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={4}
-      viewBox="0 0 48 48"
-      aria-hidden="true"
-    >
-      <path d="M33.072 33.071c6.248-6.248 6.248-16.379 0-22.627-6.249-6.249-16.38-6.249-22.628 0s-6.248 16.379 0 22.627 16.38 6.248 22.628 0Zm0 0 8.485 8.485" />
-    </svg>
-  );
-}
+
 export function InputSearch({
   searchButton = false,
   loading = false,
@@ -491,7 +470,7 @@ export function InputSearch({
                   }
                 }}
               >
-                <SearchIcon />
+                <IconSearch />
               </span>
             )}
             {suffix}
@@ -507,7 +486,7 @@ export function InputSearch({
             className={[`${prefix}-btn`, buttonProps?.className].filter(Boolean).join(' ')}
             disabled={props.disabled || buttonProps?.disabled}
             loading={loading || buttonProps?.loading}
-            icon={buttonIcon ?? (!hasContent(buttonText) ? <SearchIcon /> : undefined)}
+            icon={buttonIcon ?? (!hasContent(buttonText) ? <IconSearch /> : undefined)}
             onClick={(event: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
               if (buttonProps?.href !== undefined)
                 buttonProps.onClick?.(event as React.MouseEvent<HTMLAnchorElement>);

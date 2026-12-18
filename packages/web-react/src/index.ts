@@ -666,14 +666,7 @@ export {
   type PanelInstance,
   type PanelSeparatorInstance,
 } from './panel-group/index.js';
-export {
-  Icon,
-  addFromIconFontCn,
-  type IconProps,
-  type IconFontProps,
-  type IconFontOptions,
-  type IconInstance,
-} from './icon-component/index.js';
+export { Icon, type IconProps, type IconInstance } from './icon-component/index.js';
 export {
   Image,
   ImagePreview,

@@ -6,14 +6,12 @@ const resolvePath = (...relativePath: string[]) => path.resolve(root, ...relativ
 
 const components = resolvePath('components');
 const icon = resolvePath('icon');
-const iconSvgs = resolvePath('icon', '_svgs');
 const iconComponents = resolvePath('components', 'icon');
 
 export default {
   root,
   components,
   icon,
-  iconSvgs,
   iconComponents,
   resolvePath,
 };
