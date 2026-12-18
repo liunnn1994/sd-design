@@ -857,12 +857,11 @@ export type {
 } from './typography';
 export { default as Upload } from './upload';
 export type {
-  CustomIcon,
-  FileItem,
-  FileStatus,
-  RequestOption,
   UploadInstance,
-  UploadRequest,
+  UploadFile,
+  UploadError,
+  UploadServer,
+  UploadOptions,
 } from './upload';
 export { default as VerificationCode } from './verification-code';
 export type { VerificationCodeInstance, VerificationCodeProps } from './verification-code';

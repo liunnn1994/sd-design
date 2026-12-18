@@ -36,7 +36,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/copy-pdf-worker.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "pnpm run build && node --test tests/*.test.ts",
     "theme:generate": "node ./scripts/theme-catalog.ts"
@@ -61,11 +61,13 @@
     "chroma-js": "^3.3.0",
     "compute-scroll-into-view": "^4.0.0",
     "copy-to-clipboard": "^4.0.2",
+    "core-js": "catalog:",
     "cropperjs": "catalog:",
     "csstype": "^3.2.4",
     "dayjs": "catalog:",
     "driver.js": "catalog:",
     "es-toolkit": "catalog:",
+    "filepond": "catalog:",
     "lexical": "catalog:",
     "markstream-core": "2.0.38",
     "number-precision": "^1.6.0",

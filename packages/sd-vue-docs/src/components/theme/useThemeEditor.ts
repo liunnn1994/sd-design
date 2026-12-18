@@ -95,8 +95,6 @@ export function useThemeEditor() {
     } catch {
       error.value = '读取文件失败，请重新选择 JSON 文件。';
     }
-    // Upload only selects the local file; no network upload or retained file list.
-    return false;
   }
   function download() {
     const url = URL.createObjectURL(new Blob([serialized.value], { type: 'application/json' }));

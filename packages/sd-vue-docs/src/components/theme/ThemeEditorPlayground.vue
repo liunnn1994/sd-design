@@ -218,11 +218,13 @@
             <div class="developer-actions">
               <sd-upload
                 data-testid="theme-import"
-                accept=".json,application/json"
+                accept=".json"
                 :show-file-list="false"
                 :auto-upload="false"
-                :on-before-upload="editor.importFile"
-                ><template #upload-button><sd-button>导入主题文件</sd-button></template></sd-upload
+                @add="editor.importFile($event.file)"
+                ><template #trigger="{ browse }"
+                  ><sd-button @click="browse">导入主题文件</sd-button></template
+                ></sd-upload
               >
               <sd-button @click="editor.openJson">编辑主题文件</sd-button>
               <sd-button @click="editor.reset">恢复默认主题</sd-button>

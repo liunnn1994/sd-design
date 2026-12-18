@@ -1,225 +1,183 @@
 ---
 title: 上传 Upload
-description: 用户可传输文件或提交相应的内容。
+description: 使用 FilePond 5 选择、拖放、校验和上传文件。
 ---
 
-### 用户头像上传
+### 本地选择
 
-点击上传用户头像，可使用 beforeUpload 限制用户上传的图片格式和大小。
-
-<Demo id="upload/avatar" />
-
-### 基本使用
-
-上传组件的基本用法。
+选择或拖入最多三个文件。未设置 `server` 时，文件只保留在浏览器中。下方的文件名随受控列表同步更新。
 
 <Demo id="upload/basic" />
 
-### 移除前校验
+`limit` 限制多选时可添加和显示的文件数。降低上限或切换为单选时，超出容量的已有文件暂时隐藏。隐藏文件已发出的请求会继续执行，尚未开始的上传会等到文件重新可见后再执行。手动模式下，未提交的文件仍需手动提交。
 
-`on-before-remove` 会在每一个文件移除之前执行。如果返回 `false` 或者` Promise.reject`， 那么将会取消当前文件的操作。
+### 文件列表布局
 
-<Demo id="upload/before-remove" />
+在「文本」「列表」「卡片」之间切换，已选文件和顺序保持不变。列表与卡片均显示图片缩略图、PDF 首页和视频截帧。没有画面或无法解码时，列表只显示一行文件信息，卡片显示格式图标。音频可点击文件名播放。
 
-### 上传前校验
+缩略图默认等比铺满预览区（`cover`），超出部分会被裁切。点击「显示完整画面」切换到 `contain`，留白使用统一的主题底色。切换仅影响缩略图，打开预览仍显示完整文件。
 
-`beforeUpload` 会在每一个文件上传之前执行。如果返回 `false` 或者` Promise.reject`， 那么将会取消当前文件的上传。
+<Demo id="upload/layout" />
 
-<Demo id="upload/before-upload" />
+### 本地文件预览
 
-### 自定义上传节点
+点击文件名或缩略图，通过 FilePreviewer 打开图片、PDF、音频或视频。文件来自浏览器本地，无需先上传。按 MIME 类型识别文件，音视频播放取决于浏览器支持的编码。其他类型仅显示文件名。
 
-可以通过插槽 `upload-button` 传入自定义内容作为文件上传的触发节点。
+<Demo id="upload/preview" />
 
-<Demo id="upload/custom-button" />
+### 初始文件
 
-### 自定义图标
+用 `defaultFileList` 提供本地文件，后续列表交由组件维护。拖动条目可以调整顺序。
 
-自定义图标
+<Demo id="upload/default-files" />
 
-<Demo id="upload/custom-icon" />
+### 图片格式和大小
 
-### 文件夹上传
+只接受不超过 2 MB 的图片。选择其他类型或超过上限的文件，查看校验提示。混合使用扩展名和 MIME 类型时，匹配任一条件即可。例如 `image/*,.pdf` 接受图片和 PDF。文件没有 MIME 类型时，只能通过扩展名匹配。服务端仍需独立校验文件。
 
-可以通过 `directory` 开启文件夹上传
-
-<Demo id="upload/directory" />
-
-### 拖拽上传
-
-通过设置 `draggable` 开启对拖拽的支持。
-
-<Demo id="upload/draggable" />
-
-### 限制上传数量
-
-通过 `limit` 限制上传的最大数量。超出后上传按钮会隐藏.
+大小配置使用字节数或带单位的字符串，例如 `1024`、`1kb`、`1.5MB` 和 `1 KiB`。单位不区分大小写，KB 为 1000 字节，KiB 为 1024 字节。小数点统一使用英文句点，负数、非有限值和无法解析的配置会抛出 `RangeError`。
 
 <Demo id="upload/limit" />
 
-### 跨标签页上传互斥
+### 禁用与恢复
 
-通过 `lock-key` 传入业务定义的互斥标识，例如用户 ID、用户名或上传任务 ID，组件不解释其含义。同源的标签页和组件实例中，相同 key 同时只允许一个文件上传，不同 key 可并行；未传入时不启用互斥。也可传入 `(fileItem) => key` 为每个文件计算标识，返回 `undefined` 表示该文件不加锁。空字符串仍是有效的锁标识。
+已有附件可以保留在禁用的上传区中。点击「允许编辑」后再添加或移除文件。
 
-锁被占用时，本次上传不会发送请求，也不会排队自动重传。文件状态变为 `error`，通过现有 `error` 事件返回 `fileItem.response.code === 'UPLOAD_LOCK_BUSY'`，可在原任务结束后手动重试。锁覆盖默认 XHR 和 `custom-request`，上传成功、失败、取消、移除或组件卸载后释放。每次开始上传时确定 key，修改 prop 不会迁移进行中的锁。
+禁用组件或移除 `server` 时，已发出的请求继续执行，排队中的文件暂停。恢复可用后，已提交的文件会继续排队，手动模式下无需再次调用 `submit()`。暂停不会触发 `abort`。用户主动取消或上传失败的文件需要显式重试。
 
-<Demo id="upload/lock" />
+<Demo id="upload/disabled" />
 
-`lock-key` 为字符串时，该组件所有文件共用一个 key，因此批量上传时也会互斥。若业务允许不同任务并行，应通过函数返回各任务稳定的业务标识；不要使用组件自动生成的 `uid` 作为跨标签页任务标识。
+### 自定义触发按钮
 
-此功能使用 [Web Locks API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API)，要求支持该 API 的安全上下文（HTTPS 或 localhost）。启用互斥但 API 不可用时，不发送请求，通过 `error` 事件返回 `UPLOAD_LOCK_UNSUPPORTED`；其他锁请求异常保留原始错误。自定义请求应在完成时调用 `onSuccess` / `onError`，并提供能实际终止传输的 `abort`，以便正确结束锁的生命周期。互斥仅协调同一浏览器存储分区内同源、使用相同 key 的上传，不记录已完成任务，也不替代服务端跨设备的幂等校验。
+隐藏上传区，保留一个按钮和文件名。可以反复选择配置文件，示例不会发送请求。
 
-### 照片墙
+<Demo id="upload/custom-button" />
 
-通过设置 `list-type="picture-card"` 开启照片墙模式。
+### 选择与移除事件
 
-<Demo id="upload/picture-card" />
+依次添加、移除文件，观察单个文件事件与列表变更事件的先后顺序。下方保留最近六条记录。
 
-### 图标列表样式
+<Demo id="upload/events" />
 
-通过设置 `list-type="picture"` 开启图片列表样式
+### 表单字段名
 
-<Demo id="upload/picture-list" />
+上传区可以直接放进表单。点击「读取表单」，查看原生 `FormData` 中名为 `attachments` 的文件数量。
 
-### 自定义上传请求
+原生表单只校验和提交容量范围内的文件。未配置上传服务时，表单值为本地文件，配置后为上传结果。修改 `name` 会立即更新原生表单字段。已提交的上传请求仍使用提交时的服务地址和字段名。调用 `form.reset()` 时，受控列表由父组件确认是否清空。
 
-可以通过 `custom-request` 实现自定义上传请求。
+<Demo id="upload/form" />
+
+### 自动上传、进度与取消
+
+下面三个上传示例均在浏览器中模拟请求。这个示例用五秒钟演示上传过程。上传时点击中止按钮，可观察取消事件，再点击上传按钮可重新开始。
 
 <Demo id="upload/request" />
 
-### 手动上传
+### 失败与重试
 
-设置 `auto-upload` 为 `false` 时候，可以通过调用 `submit` 方法进行手动上传。
+每个新文件的第一次请求都会失败。点击该条目的上传按钮重试，第二次请求会成功。
+
+<Demo id="upload/retry" />
+
+### 手动提交
+
+关闭自动上传后，通过组件实例调用 `browse()`、`submit()` 和 `clear()`。也可以直接使用条目上的上传按钮。
 
 <Demo id="upload/submit" />
 
-### 已上传的文件列表
+### 对接上传接口
 
-可以指定默认的已上传文件列表。
+把地址换成自己的接口。组件为每个文件单独发送 multipart/form-data POST 请求，字段名为 `attachment`，响应正文保存在 `item.state.value` 中。移除条目只清理本地列表。
 
-<Demo id="upload/upload-list" />
+<Framework only="vue">
+
+```vue
+<template>
+  <sd-upload server="/api/upload" name="attachment" @success="onSuccess" @error="onError" />
+</template>
+
+<script setup lang="ts">
+  import type { UploadError, UploadFile } from '@sdata/web-vue';
+
+  const onSuccess = (item: UploadFile) => console.log(item.state.value);
+  const onError = (error: UploadError) => console.error(error.code);
+</script>
+```
+
+</Framework>
+
+<Framework only="react">
+
+```tsx
+import { Upload } from '@sdata/web-react';
+
+export default function Example() {
+  return (
+    <Upload
+      server="/api/upload"
+      name="attachment"
+      onSuccess={(item) => console.log(item.state.value)}
+      onError={(error) => console.error(error.code)}
+    />
+  );
+}
+```
+
+</Framework>
 
 ## API
 
+新版基于 [FilePond 5](https://filepond.com/)，替换了旧版列表、请求和图标接口。受控值使用原生 `File[]`，更新时请传入新数组。事件中的 `UploadFile` 是 FilePond 条目，包含 `id`、`file`、`name` 和 `state`。
+
+<Framework only="vue">
+
+使用 `v-model:file-list` 双向绑定，在组件上通过 `@preview`、`@add`、`@change`、`@remove`、`@progress`、`@success`、`@abort`、`@error` 监听事件。通过 `#trigger="{ browse, disabled }"` 自定义按钮。
+
+</Framework>
+
+<Framework only="react">
+
+使用 `fileList` 和 `onFileListChange` 控制列表。事件回调为 `onPreview`、`onAdd`、`onChange`、`onRemove`、`onProgress`、`onSuccess`、`onAbort`、`onError`。通过 `renderTrigger(browse, disabled)` 自定义按钮。
+
+</Framework>
+
 ### `<upload>` 属性
 
-| 参数名 | 描述 | 类型 | 默认值 | 版本 |
-| --- | --- | --- | :-: | :-- |
-| file-list **(v-model)** | 文件列表 | `FileItem[]` | `-` |  |
-| default-file-list | 默认的文件列表（非受控状态） | `FileItem[]` | `[]` |  |
-| accept | 接收的上传文件类型，具体参考 [HTML标准](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/file#htmlattrdefaccept '_blank') | `string` | `-` |  |
-| action | 上传的URL | `string` | `-` |  |
-| disabled | 是否禁用 | `boolean` | `false` |  |
-| multiple | 是否支持多文件上传 | `boolean` | `false` |  |
-| directory | 是否支持文件夹上传（需要浏览器支持） | `boolean` | `false` |  |
-| draggable | 是否支持拖拽上传 | `boolean` | `false` |  |
-| tip | 提示文字 | `string` | `-` |  |
-| headers | 上传请求附加的头信息 | `Record<string, string>` | `-` |  |
-| data | 上传请求附加的数据 | `Record<string, string \| Blob>\| ((fileItem: FileItem) => Record<string, string \| Blob>)` | `-` |  |
-| name | 上传的文件名 | `string \| ((fileItem: FileItem) => string)` | `-` |  |
-| with-credentials | 上传请求是否携带 cookie | `boolean` | `false` |  |
-| custom-request | 自定义上传行为 | `(option: RequestOption) => UploadRequest` | `-` |  |
-| lock-key | 跨标签页上传互斥标识；相同 key 同时只允许一个文件上传，函数返回 undefined 时不加锁 | `string \| ((fileItem: FileItem) => string \| undefined)` | `-` |  |
-| limit | 限制上传文件的数量。`0`表示不限制 | `number` | `0` |  |
-| auto-upload | 是否自动上传文件 | `boolean` | `true` |  |
-| show-file-list | 是否显示文件列表 | `boolean` | `true` |  |
-| show-remove-button | 是否显示删除按钮 | `boolean` | `true` | 2.11.0 |
-| show-start-button | 是否显示开始按钮 | `boolean` | `true` |  |
-| show-retry-button | 是否显示重试按钮 | `boolean` | `true` | 2.11.0 |
-| show-cancel-button | 是否显示取消按钮 | `boolean` | `true` | 2.11.0 |
-| show-upload-button | 是否显示上传按钮。2.14.0 版本新增 `showOnExceedLimit` 支持 | `boolean \| { showOnExceedLimit: boolean }` | `true` | 2.11.0 |
-| show-preview-button | 照片墙是否显示预览按钮 | `boolean` | `true` | 2.42.0 |
-| download | 是否在 `<a>` 链接上添加 download 属性 | `boolean` | `false` | 2.11.0 |
-| show-link | 在列表模式下，如果上传的文件存在 URL 则展示链接。如果关闭仅展示文字并且点击可以触发 `preview` 事件。 | `boolean` | `true` | 2.13.0 |
-| image-loading | `__SD_PLACEHOLDER_0__` 的原生 HTML 属性，需要浏览器支持 | `'eager' \| 'lazy'` | `-` | 2.11.0 |
-| list-type | 图片列表类型 | `'text' \| 'picture' \| 'picture-card'` | `'text'` |  |
-| response-url-key | Response中获取图片URL的key，开启后会用上传的图片替换预加载的图片 | `string \| ((fileItem: FileItem) => string)` | `-` |  |
-| custom-icon | 自定义图标 | `CustomIcon` | `-` |  |
-| image-preview | 是否使用 ImagePreview 组件进行预览 | `boolean` | `false` | 2.14.0 |
-| on-before-upload | 上传文件前触发 | `(file: File) => boolean \| File \| Promise<boolean \| File>` | `-` |  |
-| on-before-remove | 移除文件前触发 | `(fileItem: FileItem) => Promise<boolean>` | `-` |  |
-| on-button-click | 点击上传按钮触发（如果返回 Promise 则会关闭默认 input 上传） | `(event: Event) => Promise<FileList> \| void` | `-` |  |
+| 参数名 | 描述 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| list-type | 文本（text）、列表（picture）、卡片（picture-card） | `'text' \| 'picture' \| 'picture-card'` | `'text'` |
+| object-fit | 图片、PDF 和视频缩略图的填充方式 | `'cover' \| 'contain'` | `'cover'` |
+| file-list | 受控文件列表 | `File[]` | - |
+| default-file-list | 初始文件 | `File[]` | `[]` |
+| server | POST 地址或自定义上传函数 | `UploadServer` | - |
+| name | POST 文件字段名 | `string` | `file` |
+| multiple | 多选 | `boolean` | `false` |
+| limit | 多选时可添加和显示的文件数上限 | `number` | 不限 |
+| accept | 以逗号分隔的扩展名或 MIME 类型 | `string` | - |
+| max-file-size | 字节数或带单位的大小，如 2MB | `number \| string` | - |
+| auto-upload | 通过校验后自动上传 | `boolean` | `true` |
+| disabled | 禁用操作，继承表单状态 | `boolean` | `false` |
+| show-file-list | 使用自定义触发按钮时显示 FilePond 区域 | `boolean` | `true` |
+
+自定义上传函数接收 `(file, { signal, onProgress })`，返回 `Promise<string>`。将 `signal` 传给网络请求以支持取消。调用 `onProgress({ lengthComputable: true, loaded, total })` 报告已传和总字节数。
 
 ### `<upload>` 事件
 
-| 事件名       | 描述                         | 参数                                             |
-| ------------ | ---------------------------- | ------------------------------------------------ |
-| exceed-limit | 上传的文件超出限制后触发     | fileList: `FileItem[]`<br />files: `File[]`      |
-| change       | 上传的文件状态发生改变时触发 | fileList: `FileItem[]`<br />fileItem: `fileItem` |
-| progress     | 上传中的文件进度改变时触发   | fileItem: `fileItem`<br />ev: `ProgressEvent`    |
-| preview      | 点击图片预览时的触发         | fileItem: `FileItem`                             |
-| success      | 上传成功时触发               | fileItem: `FileItem`                             |
-| error        | 上传失败时触发               | fileItem: `FileItem`                             |
+| 事件名   | 描述                  | 参数                      |
+| -------- | --------------------- | ------------------------- |
+| preview  | 打开本地预览          | `UploadFile`              |
+| change   | 有效列表变化          | `File[]`                  |
+| add      | 文件通过校验          | `UploadFile`              |
+| remove   | 文件移除              | `UploadFile`              |
+| progress | 上传进度，范围 0 到 1 | `UploadFile, number`      |
+| success  | 上传完成              | `UploadFile`              |
+| abort    | 上传取消              | `UploadFile`              |
+| error    | 校验或上传失败        | `UploadError, UploadFile` |
 
-### `<upload>` 方法
+### 实例方法
 
-| 方法名     | 描述                             | 参数                           | 返回值 | 版本   |
-| ---------- | -------------------------------- | ------------------------------ | ------ | :----- |
-| submit     | 上传文件（已经初始化完成的文件） | fileItem: `FileItem`           | -      |        |
-| abort      | 中止上传                         | fileItem: `FileItem`           | -      |        |
-| updateFile | 更新文件                         | id: `string`<br />file: `File` | -      |        |
-| upload     | 上传文件                         | files: `File[]`                | -      | 2.41.0 |
+通过组件 ref 调用 `browse()` 选择文件、`submit()` 提交待上传文件、`clear()` 清空列表。
 
-### `<upload>` 插槽
+### 浏览器兼容
 
-| 插槽名        |       描述       | 参数                                      | 版本   |
-| ------------- | :--------------: | ----------------------------------------- | :----- |
-| extra-button  | 上传列表额外按钮 | fileItem: `FileItem`                      | 2.43.0 |
-| image         |    自定义图片    | fileItem: `FileItem`                      | 2.23.0 |
-| file-name     |     文件名称     | fileItem: `FileItem`                      | 2.23.0 |
-| file-icon     |     文件图标     | fileItem: `FileItem`                      | 2.23.0 |
-| remove-icon   |     删除图标     | -                                         | 2.23.0 |
-| preview-icon  |     预览图标     | -                                         | 2.23.0 |
-| cancel-icon   |     取消图标     | -                                         | 2.23.0 |
-| start-icon    |     开始图标     | -                                         | 2.23.0 |
-| error-icon    |     失败图标     | -                                         | 2.23.0 |
-| success-icon  |     成功图标     | -                                         | 2.23.0 |
-| retry-icon    |     重试图标     | -                                         | 2.23.0 |
-| upload-button |     上传按钮     | -                                         |        |
-| upload-item   |  上传列表的项目  | fileItem: `FileItem`<br />index: `number` |        |
-
-### FileItem
-
-| 参数名   | 描述                       | 类型         | 默认值 |
-| -------- | -------------------------- | ------------ | :----: |
-| uid      | 当前上传文件的唯一标示     | `string`     |  `-`   |
-| status   | 当前上传文件的状态         | `FileStatus` |  `-`   |
-| file     | 文件对象                   | `File`       |  `-`   |
-| percent  | 上传进度百分比             | `number`     |  `-`   |
-| response | 当前文件上传请求返回的响应 | `any`        |  `-`   |
-| url      | 文件地址                   | `string`     |  `-`   |
-| name     | 文件名                     | `string`     |  `-`   |
-
-### CustomIcon
-
-| 参数名      | 描述     | 类型                                      | 默认值 |
-| ----------- | -------- | ----------------------------------------- | :----: |
-| startIcon   | 开始图标 | `RenderFunction`                          |  `-`   |
-| cancelIcon  | 取消图标 | `RenderFunction`                          |  `-`   |
-| retryIcon   | 重试图标 | `RenderFunction`                          |  `-`   |
-| successIcon | 成功图标 | `RenderFunction`                          |  `-`   |
-| errorIcon   | 失败图标 | `RenderFunction`                          |  `-`   |
-| removeIcon  | 移除图标 | `RenderFunction`                          |  `-`   |
-| previewIcon | 预览图标 | `RenderFunction`                          |  `-`   |
-| fileIcon    | 文件图标 | `(fileItem: FileItem) => VNode`           |  `-`   |
-| fileName    | 文件名   | `(fileItem: FileItem) => string \| VNode` |  `-`   |
-
-### RequestOption
-
-| 参数名 | 描述 | 类型 | 默认值 |
-| --- | --- | --- | :-: |
-| action | 上传的URL | `string` | `-` |
-| headers | 请求报文的头信息 | `Record<string, string>` | `-` |
-| name | 上传文件的文件名 | `string \| ((fileItem: FileItem) => string)` | `-` |
-| fileItem | 上传文件 | `FileItem` | `-` |
-| data | 附加的请求信息 | `Record<string, string \| Blob>    \| ((fileItem: FileItem) => Record<string, string \| Blob>)` | `-` |
-| withCredentials | 是否携带cookie信息 | `boolean` | `false` |
-| onProgress | 更新当前文件的上传进度。percent: 当前上传进度百分比 | `(percent: number, event?: ProgressEvent) => void` | `-` |
-| onSuccess | 上传成功后，调用onSuccess方法，传入的response参数将会附加到当前上传文件的response字段上 | `(response?: any) => void` | `-` |
-| onError | 上传失败后，调用onError方法，传入的response参数将会附加到当前上传文件的response字段上 | `(response?: any) => void` | `-` |
-
-### UploadRequest
-
-| 参数名 | 描述     | 类型         | 默认值 |
-| ------ | -------- | ------------ | :----: |
-| abort  | 终止上传 | `() => void` |  `-`   |
+Upload 已包含 FilePond 在 Chrome 109 等浏览器上需要的 `Array.prototype.toSpliced` 兼容支持。

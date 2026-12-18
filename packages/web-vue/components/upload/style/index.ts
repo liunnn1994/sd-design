@@ -1,6 +1,3 @@
 import '../../style/index.scss';
-import '../../button/style';
-import '../../trigger/style';
-import '../../progress/style';
-import '../../image/style';
+import '../../file-previewer/style';
 import './index.scss';

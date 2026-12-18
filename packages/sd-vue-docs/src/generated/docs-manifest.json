@@ -1233,21 +1233,18 @@
     "source": "components/upload/index.mdx",
     "slug": "components/upload",
     "demos": [
-      "upload/avatar",
       "upload/basic",
-      "upload/before-remove",
-      "upload/before-upload",
-      "upload/custom-button",
-      "upload/custom-icon",
-      "upload/directory",
-      "upload/draggable",
+      "upload/layout",
+      "upload/preview",
+      "upload/default-files",
       "upload/limit",
-      "upload/lock",
-      "upload/picture-card",
-      "upload/picture-list",
+      "upload/disabled",
+      "upload/custom-button",
+      "upload/events",
+      "upload/form",
       "upload/request",
-      "upload/submit",
-      "upload/upload-list"
+      "upload/retry",
+      "upload/submit"
     ]
   },
   {

@@ -329,10 +329,13 @@ describe('文档站主题编辑器', () => {
       .should((config) => expect(config.components?.button?.['btn-border-radius']).to.equal('22px'))
       .then((config) => {
         cy.get('[data-testid="theme-editor"]').contains('button', '恢复默认主题').click();
-        cy.get('[data-testid="theme-import"] input[type="file"]').selectFile(
-          { contents: Cypress.Buffer.from(JSON.stringify(config)), fileName: 'round-trip.json' },
-          { force: true },
-        );
+        cy.get('[data-testid="theme-import"] file-pond')
+          .shadow()
+          .find('input[type="file"]')
+          .selectFile(
+            { contents: Cypress.Buffer.from(JSON.stringify(config)), fileName: 'round-trip.json' },
+            { force: true },
+          );
       });
     cy.get('[data-testid="theme-demo"] .sd-btn-primary')
       .first()

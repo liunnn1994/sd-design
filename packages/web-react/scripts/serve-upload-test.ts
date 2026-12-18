@@ -29,8 +29,9 @@ const server = createServer(async (request, response) => {
     response.end('{}');
     return;
   }
-  if (request.url === '/release') {
-    for (const target of pending) target.end(JSON.stringify({ url: '/late' }));
+  if (request.url === '/release' || request.url === '/reject') {
+    for (const target of pending)
+      target.writeHead(request.url === '/reject' ? 500 : 200).end(JSON.stringify({ url: '/late' }));
     pending.clear();
     response.end('{}');
     return;

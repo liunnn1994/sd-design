@@ -217,7 +217,6 @@ test('React fixture dependencies select connected specs and deleted sources fall
     ['trigger-fixture', 'trigger'],
     ['tree-select-parity-main', 'tree-select-parity'],
     ['typography-fixture', 'typography'],
-    ['upload-list-main', 'upload-list'],
     ['verification-code-fixture', 'verification-code'],
     ['virtual-list-fixture', 'virtual-list'],
     ['voice-glow-fixture', 'voice-glow'],

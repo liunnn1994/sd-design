@@ -300,7 +300,9 @@ TimePicker 的 Foundation 通过 Adapter 读取受控值/面板草稿、发送�
 
 DatePicker 的单日期与范围 Foundation 保留各自的选择/确认/输入语义，通过 Adapter 访问受控值、过程值、预览值及当前配置，回写状态并发送模型/表单事件。范围排序、exchangeTime/fixedTime、排序后端点禁用与锁定端点检查位于共享层。日期格式/时区转换、周期禁用、快捷值解析、日/月/年/季度单元格、单/双面板翻页与间距也归 core；Vue 保留响应式缓存/监听、nextTick、100ms 预览清理和生命周期。单元格范围通过 getter 延迟读取，保留自定义日期比较函数内的同步更新；ShortcutType 的 VNode 标签及 HeaderIcons 的 Slot 类型继续留在 Vue。
 
-Upload Foundation 持有文件索引、请求身份、异步校验预占名额及自建预览 URL；通过 Adapter 创建响应式/普通条目、读写当前列表并发送事件。受控列表可替换条目对象，现存请求回调按 uid 查找当前条目；取消先移除请求身份，再 abort，抑制同步和迟到回调。Web Locks 在请求开始时捕获 key，锁回调返回的 Promise 到请求结束/取消/卸载才释放。默认 XHR、FormData、进度计算、接受类型筛选、目录遍历和输入/拖放流程也位于 core，仅调用时访问浏览器 API。Vue 保留 watch 的列表同步/URL 回收时机、生命周期、输入 ref、图标/插槽及图片预览视图；CustomIcon 的 RenderFunction/VNode 类型留在 Vue。
+Upload 的 Vue 和 React 组件在挂载时调用 `upload/foundation` 的 `mountUpload` 创建 FilePond 5 实例。框架层同步配置、转发事件并在卸载时销毁实例。Core 按 File 对象及其出现次数匹配受控列表，用 FilePond 条目 ID 关联请求与移除操作。校验失败的候选项不会占用受控列表中的位置。
+
+FilePond 负责选择、拖放、校验调度和并发队列。每项提交记录当时的 server 与 name。Core 使用 XHR 发送 FormData，或向自定义上传函数传递 AbortSignal 和进度回调。取消后忽略迟到的结果与进度。`upload/form-field` 负责原生表单值、有效性和重置，容量之外的文件保留在队列中，恢复可见后可继续上传。
 
 RichTextEditor 的 core 引擎使用无框架 Lexical，负责初始化节点/插件/历史、内容与组件节点操作、光标替换、JSON/HTML/Markdown、命令/监听注册、受控判等和清理。InlineComponentNode 及序列化/插件/实例契约在 core，旧 Vue 深入口转发同一节点类，保留 instanceof 与自定义节点注册的身份。Adapter 提供 editor/root getter、可撤销/空态等状态写回、事件、监听器存在性和渲染后调度；Vue 负责 refs/watch/lifecycle、Teleport、VNode/Slot/CSS 类型与 JsonForm 组件渲染。共享模块导入不触发 DOM 初始化；HTML 与挂载操作仍需要浏览器环境。Vue 保留 lexical 作为公开类型及原生节点集成依赖，七个 Lexical 功能包的运行依赖迁入 core。
 
@@ -482,9 +484,7 @@ grid/column 提供 flex 值解析、含零值的断点类映射和 gutter 半间
 
 Table 的异步子树加载和表头/操作列选择规则由 `table/foundation` 管理。breadcrumb/foundation 处理路径累积、customUrl/空值回退与 total/maxCount/index 折叠；Vue 负责插槽可用性、VNode 渲染、条目总数同步和下拉状态生命周期。
 
-date-picker/header 的标题 Foundation 共享模式选择与语言格式回退，保持两次 value 读取、format 方法在翻译前查找及原 receiver。PageHeader/Carousel/Upload 复用既有 Core onActivate，Vue 仅做事件名与参数映射；Upload 可选动作仍在读按键前守卫，实际动作仍以零参数调用。WeekPanel 已直接调用 Core 周运算；TimeColumn 的元素映射/滚动调度和 MenuInline 的展开视图投影/上下文调用保留在 Vue。
-
-UploadPictureItem 的 Vue 复用模板显式接收 ReuseAction 插槽，恢复缺省图标；父默认插槽存在时继续优先使用它，包括显式空插槽。该 View 接线修复不改变 Foundation、公开 props/事件或父插槽协议。
+date-picker/header 的标题 Foundation 共享模式选择与语言格式回退，保持两次 value 读取、format 方法在翻译前查找及原 receiver。PageHeader/Carousel 复用既有 Core onActivate，Vue 仅做事件名与参数映射。WeekPanel 已直接调用 Core 周运算；TimeColumn 的元素映射/滚动调度和 MenuInline 的展开视图投影/上下文调用保留在 Vue。
 
 Tooltip/Popover 使用 trigger/compat-state 的 createPopupWrapperFoundation：受控 popupVisible 优先，否则读取本地快照；每次请求无条件写入本地值，再按顺序调用 onUpdate/onChange。事件名只在 Vue 中映射，Core 接收普通布尔回调。它不复用带别名事件、去重和受控同步的 createCompatTriggerFoundation，确保默认值仅初始化一次、外部受控变化不覆盖最后请求。
 
@@ -498,7 +498,7 @@ Clamp 的四个 Foundation 还管理测量内核之外的完整流程：Inline �
 
 Table 使用 `table/foundation` 构建 TanStack 实例及共享行列模型。拖拽位于 `table/drag` 与 `table/column-drag`，DOM 测量和渲染由 Vue、React 适配器负责。
 
-tree/drag 持有四分之一高度位置判定、自身/后代拒绝与 start/over/drop/leave/end 顺序；Vue 提供延迟 DOM 几何读取和普通状态 cell，事件载荷保留原节点。tree-select/interaction 不建立第二套受控状态，只通过实时 getter 和写入端口执行输入去重、只读提示、四个可见性别名及关闭时 blur；原选择提交仍使用 tree-select/foundation。tree-select/presentation 管理叶节点/回调选择策略、closable/option、标量与数组及标签投影，回调 cell 保持原 receiver。upload/files 在匹配预览 URL 后先写 current、visible，再通知 preview；无匹配或未启用仍保留原 preview 通知。
+tree/drag 持有四分之一高度位置判定、自身/后代拒绝与 start/over/drop/leave/end 顺序；Vue 提供延迟 DOM 几何读取和普通状态 cell，事件载荷保留原节点。tree-select/interaction 不建立第二套受控状态，只通过实时 getter 和写入端口执行输入去重、只读提示、四个可见性别名及关闭时 blur；原选择提交仍使用 tree-select/foundation。tree-select/presentation 管理叶节点/回调选择策略、closable/option、标量与数组及标签投影，回调 cell 保持原 receiver。Upload 的缩略图由 FilePond 图片视图和 upload/thumbnail 渲染，upload/foundation 管理本地预览 URL，Vue 和 React 分别打开 FilePreviewer。
 
 原生视图适配可以包含 DOM 代码：Menu 从真实可见 menuitem 收集焦点候选并调用 Core 导航决策；overflow-wrap 将 DOM 宽度与 margin 交给 Core 计算；Tabs 读取 offset、RTL 原生滚动和 computed style 后调用 Core 的 margin/目标偏移规则。Trigger 的 Vue watcher 管理窗口/祖先监听注册、每个实际滚动节点的起始坐标和生命周期取消，阈值与是否关闭的策略由 Core trigger/foundation 决定。这些节点与生命周期绑定不要求另造状态模型；不能以分支或 Core import 数量代替边界审核。
 

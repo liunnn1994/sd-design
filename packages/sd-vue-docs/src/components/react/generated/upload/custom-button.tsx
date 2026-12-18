@@ -1,26 +1,23 @@
 /** @jsxImportSource react */
-import { Upload } from '@sdata/web-react';
+import { Button, Space, Upload } from '@sdata/web-react';
+import { useState } from 'react';
 
 export default function Example() {
+  const [fileName, setFileName] = useState('未选择文件');
   return (
-    <>
+    <Space wrap>
       <Upload
-        action={'/'}
-        uploadButton={
-          <>
-            <div
-              className={
-                'sd:h-39.5 sd:w-95 sd:rounded-[2px] sd:border sd:border-dashed sd:border-[var(--color-fill-4)] sd:bg-[var(--color-fill-2)] sd:text-center sd:leading-39.5 sd:text-[var(--color-text-1)]'
-              }
-            >
-              <div>
-                {' 将文件拖到此处，或 '}
-                <span className={'sd:text-[#3370ff]'}>{' 点击上传'}</span>
-              </div>
-            </div>
-          </>
-        }
+        accept=".json"
+        showFileList={false}
+        onAdd={(item) => setFileName(item.file.name)}
+        onError={() => setFileName('仅支持 JSON 文件')}
+        renderTrigger={(browse, disabled) => (
+          <Button type="outline" disabled={disabled} onClick={browse}>
+            选择配置文件
+          </Button>
+        )}
       />
-    </>
+      <span role="status">{fileName}</span>
+    </Space>
   );
 }

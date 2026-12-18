@@ -208,19 +208,22 @@ describe('主题架构与编辑器', () => {
       .closest('.sd-theme-provider')
       .should('have.attr', 'sd-theme', 'dark');
     cy.contains('button', '恢复默认主题').click();
-    cy.get('[data-testid="theme-import"] input[type="file"]').selectFile(
-      {
-        contents: Cypress.Buffer.from(
-          JSON.stringify({
-            tokens: { primary6: '12,34,56' },
-            components: { button: { 'btn-border-radius': '16px' } },
-          }),
-        ),
-        fileName: 'import.json',
-        mimeType: 'application/json',
-      },
-      { force: true },
-    );
+    cy.get('[data-testid="theme-import"] file-pond')
+      .shadow()
+      .find('input[type="file"]')
+      .selectFile(
+        {
+          contents: Cypress.Buffer.from(
+            JSON.stringify({
+              tokens: { primary6: '12,34,56' },
+              components: { button: { 'btn-border-radius': '16px' } },
+            }),
+          ),
+          fileName: 'import.json',
+          mimeType: 'application/json',
+        },
+        { force: true },
+      );
     cy.get('[data-testid="theme-demo"] .sd-btn-primary')
       .first()
       .should('have.css', 'background-color', 'rgb(12, 34, 56)')

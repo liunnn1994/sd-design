@@ -216,6 +216,7 @@ export default defineConfig({
             href: '/site.webmanifest',
           },
         },
+        { tag: 'script', attrs: { type: 'module', src: '/vendor/sd-web-vue/dist/polyfills.js' } },
         { tag: 'script', content: themeBridgeScript },
         { tag: 'script', content: demoLazyLoadScript },
       ],

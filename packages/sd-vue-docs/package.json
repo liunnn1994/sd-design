@@ -58,6 +58,7 @@
     "vue": "catalog:"
   },
   "devDependencies": {
+    "@vitejs/plugin-legacy": "^8.2.4",
     "rolldown": "^1.5.0",
     "sirv": "^3.0.2",
     "tsdown": "catalog:",

@@ -1,14 +1,21 @@
 <template>
-  <sd-upload action="/">
-    <template #upload-button>
-      <div
-        class="sd:h-39.5 sd:w-95 sd:rounded-[2px] sd:border sd:border-dashed sd:border-[var(--color-fill-4)] sd:bg-[var(--color-fill-2)] sd:text-center sd:leading-39.5 sd:text-[var(--color-text-1)]"
-      >
-        <div>
-          将文件拖到此处，或
-          <span class="sd:text-[#3370ff]"> 点击上传</span>
-        </div>
-      </div>
-    </template>
-  </sd-upload>
+  <sd-space wrap
+    ><sd-upload
+      accept=".json"
+      :show-file-list="false"
+      @add="fileName = $event.file.name"
+      @error="fileName = '仅支持 JSON 文件'"
+    >
+      <template #trigger="{ browse, disabled }"
+        ><sd-button type="outline" :disabled="disabled" @click="browse"
+          >选择配置文件</sd-button
+        ></template
+      ></sd-upload
+    >
+    <span role="status">{{ fileName }}</span></sd-space
+  >
 </template>
+<script setup lang="ts">
+  import { ref } from 'vue';
+  const fileName = ref('未选择文件');
+</script>

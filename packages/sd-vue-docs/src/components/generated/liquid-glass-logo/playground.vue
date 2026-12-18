@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import type {
-    FileItem,
+    UploadFile,
     JsonFormSchema,
     JsonFormComponentType,
     LiquidGlassLogoTuning,
@@ -70,8 +70,7 @@
     if (localLogo) URL.revokeObjectURL(localLogo);
     localLogo = '';
   };
-  function selectLogo(_files: FileItem[], item: FileItem) {
-    if (!item.file) return;
+  function selectLogo(item: UploadFile) {
     clearLocalLogo();
     localLogo = URL.createObjectURL(item.file);
     settings.logo = localLogo;
@@ -272,10 +271,11 @@
           accept="image/svg+xml,image/png,image/jpeg,image/webp"
           :auto-upload="false"
           :show-file-list="false"
-          :file-list="[]"
-          @change="selectLogo"
+          @add="selectLogo"
         >
-          <template #upload-button><Button type="outline">选择本地 Logo</Button></template>
+          <template #trigger="{ browse }"
+            ><Button @click="browse" type="outline">选择本地 Logo</Button></template
+          >
         </Upload>
         <Button type="primary" @click="replay">重播预览</Button>
         <Button type="outline" status="warning" @click="reset">恢复默认值</Button>

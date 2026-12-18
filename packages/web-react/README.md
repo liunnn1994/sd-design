@@ -132,7 +132,7 @@ Tree 支持受控选中/勾选/展开、字段映射、异步加载、节点定�
 
 TreeSelect 支持树形下拉选择、父子勾选、标签值、搜索、异步加载与定制触发器，复用 Core TreeSelect 规则和 React Tree。按需入口为 `@sdata/web-react/tree-select`，样式为 `@sdata/web-react/styles/tree-select.scss`。`value` / `onValueChange` 控制选择；ref 提供 focus/blur，完整示例见 React TreeSelect 文档。
 
-Upload 复用共享上传请求、文件生命周期和输入驱动，支持受控文件列表、自动/手动上传、拖放、三类列表与图片预览。按需入口为 `@sdata/web-react/upload`，样式为 `@sdata/web-react/styles/upload.scss`；真实服务使用 action，自定义请求返回 abort 方法。完整用法和模拟进度示例见 React Upload 文档。
+Upload 基于 FilePond 5，使用 fileList 和 onFileListChange 管理文件，支持本地选择、自动或手动上传、拖放和校验。按需入口为 `@sdata/web-react/upload`，样式为 `@sdata/web-react/styles/upload.scss`。
 
 FilePreviewer 提供图片、音频、视频、PDF 和自定义内容预览，复用 Core 加载规则、媒体 Web Components 和 PDF 控制器。按需入口为 `@sdata/web-react/file-previewer`，样式为 `@sdata/web-react/styles/file-previewer.scss`。默认全屏，`fullscreen={false}` 始终内嵌显示；`visible` / `onVisibleChange` 控制弹层，ref 提供 close/onLoad/onError。完整配置和实际交互示例见 React FilePreviewer 文档。
 

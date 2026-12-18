@@ -1,3 +1,4 @@
+import legacy from '@vitejs/plugin-legacy';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,6 +88,12 @@ async function bundleVendorStyles(styleEntryPath: string) {
     publicDir: false,
     logLevel: 'silent',
     root: webVueRoot,
+    plugins: [
+      legacy({
+        renderLegacyChunks: false,
+        modernPolyfills: ['es.array.to-spliced', 'es.promise.with-resolvers', 'es.regexp.escape'],
+      }),
+    ],
     resolve: {
       alias: {
         '@style': webVueStyleRoot,
@@ -109,6 +116,11 @@ async function bundleVendorStyles(styleEntryPath: string) {
     },
   });
 
+  // Astro and the sandbox do not pass an HTML entry through Vite.
+  await fs.copyFile(
+    path.resolve(tempStyleBuildRoot, 'assets/polyfills.js'),
+    path.resolve(publicVendorRoot, 'dist/polyfills.js'),
+  );
   const cssFiles = await Array.fromAsync(fs.glob('**/*.css', { cwd: tempStyleBuildRoot }));
 
   if (cssFiles.length !== 1) {
@@ -131,6 +143,21 @@ async function bundleVendorDependencies(vendorDependencyOutputs: Record<string, 
       input: specifier,
       cwd: webVueRoot,
       external: Array.from(excludedSpecifiers),
+      // Keep the worker beside the standalone vendor bundle after chunking.
+      plugins: [
+        {
+          name: 'sd-upload-pdf-worker',
+          async load(id) {
+            if (path.basename(id) !== 'pdf-worker-url.js') return;
+            const ref = this.emitFile({
+              type: 'asset',
+              name: 'pdf.worker.min.mjs',
+              source: await fs.readFile(path.join(path.dirname(id), 'pdf.worker.min.mjs')),
+            });
+            return 'export default import.meta.ROLLUP_FILE_URL_' + ref + ';';
+          },
+        },
+      ],
       platform: 'browser',
       logLevel: 'silent',
       transform: { target: browserTargets },

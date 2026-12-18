@@ -1011,13 +1011,7 @@ export type {
 } from './timeline/index.js';
 export type { LabelValue } from './tree-select/index.js';
 export type { EllipsisConfig } from './typography/index.js';
-export type {
-  CustomIcon,
-  FileItem,
-  FileStatus,
-  RequestOption,
-  UploadRequest,
-} from './upload/index.js';
+export type { UploadFile, UploadError, UploadServer, UploadOptions } from './upload/index.js';
 export type { AlertInstance } from './alert/index.js';
 export type { AnchorInstance, AnchorLinkInstance } from './anchor/index.js';
 export type { AvatarInstance, AvatarGroupInstance } from './avatar/index.js';

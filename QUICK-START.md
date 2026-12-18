@@ -234,7 +234,7 @@ TimePicker 的规则位于 core 的 `src/time-picker`；列数据按小时/分�
 
 DatePicker 的规则位于 core 的 `src/date-picker`，包含单日期/范围 Foundation、面板导航、日历单元格、周期禁用与格式转换。Vue 提供状态 getter、状态回写、事件、焦点及预览计时；本地化月名通过回调提供，渲染型快捷选项标签留在 Vue。修改范围选择时须覆盖排序后的 start/end 禁用检查、锁定端点及 exchangeTime/fixedTime 行为，并验证旧工具和格式 hooks 的产物导出。
 
-Upload 的共享流程位于 core 的 `src/upload`。Vue Adapter 的 `createFileItem` 包装响应式对象，列表 getter/写回及事件用于发布状态；受控列表同步和 URL 回收保留原 watch 时机。修改请求流程时须覆盖同步自定义请求、取消后迟到回调、异步 limit 预占、卸载清理及真实双标签页锁；默认 XHR 还需验证 multipart、响应解析和 URL 回填。
+Upload 由 Vue 和 React 调用 Core 的 `mountUpload` 挂载 FilePond 5。修改上传流程后，运行两端的 Upload 浏览器用例，检查受控列表回写、校验、排队、取消和重试。用本地 HTTP 接收器核对请求地址、表单字段与文件内容，并检查原生表单的提交和重置。
 
 RichTextEditor 的共享引擎位于 core 的 `src/rich-text-editor`，Vue 在挂载/卸载时调用共享生命周期，并将组件 host 列表交给 Teleport。修改编辑流程时须覆盖光标替换、组件快照、受控回显/插件重入、历史和 HTML 片段；旧 InlineComponentNode 入口必须与 core 具有相同类身份，不能复制一份节点类。Vue 保留 lexical 依赖以支持公开 Lexical 类型/节点集成，其余 Lexical 运行插件依赖归 core。
 
@@ -412,7 +412,7 @@ Tooltip/Popover 的共享模型可通过 compatTrigger.createPopupWrapperFoundat
 
 Clamp 的完整控制器位于 Core 的 `clamp/inline/foundation`、`clamp/line/foundation`、`clamp/rich-line/foundation`、`clamp/wrap/foundation`，也可从根命名空间 `clampInline`、`clampLine`、`clampRichLine`、`clampWrap` 访问。适配器提供普通 value cell、实时属性 getter 和渲染/测量调度端口；Vue 组件原有 props、插槽、事件和 expand/collapse/toggle 方法保持不变。
 
-Table 的共享实例规则位于 `table/foundation`，拖放使用 `table/drag` 和 `table/column-drag`。Tree 拖放使用 `treeDrag`。TreeSelect 的输入/浮层和选择投影分别使用 `treeSelectInteraction`、`treeSelectPresentation`，并继续复用 `treeSelect` 的选择提交。Upload 预览使用 `uploadFiles.getUploadPreviewUrls`、`uploadFiles.previewUploadFile`。输入为普通状态/getter 和通知端口，不要求 Vue。保留回调顺序与异常传播，不要在适配器额外发送相同事件或添加拖放 finally 清理。
+Table 的共享实例规则位于 `table/foundation`，拖放使用 `table/drag` 和 `table/column-drag`。Tree 拖放使用 `treeDrag`。TreeSelect 的输入/浮层和选择投影分别使用 `treeSelectInteraction`、`treeSelectPresentation`，并继续复用 `treeSelect` 的选择提交。Upload 由 `upload/foundation` 管理预览 URL，调用框架层的 FilePreviewer。其他共享逻辑的输入为普通状态/getter 和通知端口，不要求 Vue。保留回调顺序与异常传播，不要在适配器额外发送相同事件或添加拖放 finally 清理。
 
 ## 首页模型演示
 

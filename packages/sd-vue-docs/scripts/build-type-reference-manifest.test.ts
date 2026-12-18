@@ -115,14 +115,10 @@ test('Upload file and request contracts resolve through existing public Vue type
     workspaceRoot,
     webVueRoot: path.join(workspaceRoot, 'packages/web-vue'),
   });
-  for (const name of ['FileItem', 'FileStatus', 'RequestOption', 'UploadRequest']) {
+  for (const name of ['UploadFile', 'UploadServer', 'UploadError', 'UploadOptions']) {
     assert.ok(manifest.types[name], `${name} missing from public type references`);
     assert.equal(manifest.types[name].modulePath, 'packages/web-core/src/upload/types.ts');
   }
-  assert.equal(
-    manifest.types.CustomIcon.modulePath,
-    'packages/web-vue/components/upload/interfaces.ts',
-  );
 });
 
 test('RichTextEditor engine types follow core while Vue render contracts retain their source', async () => {

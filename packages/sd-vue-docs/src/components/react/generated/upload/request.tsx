@@ -1,52 +1,27 @@
 /** @jsxImportSource react */
-import type { RequestOption, UploadRequest } from '@sdata/web-react';
-
-import { Upload } from '@sdata/web-react';
+import { Upload, type UploadServer } from '@sdata/web-react';
+import { useState } from 'react';
 
 export default function Example() {
-  const customRequest = (option: RequestOption): UploadRequest => {
-    const { onProgress, onError, onSuccess, fileItem, name } = option;
-    const fileName = typeof name === 'function' ? name(fileItem) : (name ?? 'file');
-    const xhr = new XMLHttpRequest();
-    if (xhr.upload) {
-      xhr.upload.onprogress = function (event) {
-        let percent: number | undefined;
-        if (event.total > 0) {
-          // 0 ~ 1
-          percent = event.loaded / event.total;
-        }
-        if (percent !== undefined) {
-          onProgress(percent, event);
-        }
-      };
+  const [message, setMessage] = useState('');
+  const send: UploadServer = async (file, { signal, onProgress }) => {
+    for (let loaded = 1; loaded <= 40; loaded++) {
+      await new Promise((resolve) => setTimeout(resolve, 125));
+      signal.throwIfAborted();
+      onProgress({ lengthComputable: true, loaded, total: 40 });
     }
-    xhr.onerror = function error(e) {
-      onError(e);
-    };
-    xhr.onload = function onload() {
-      if (xhr.status < 200 || xhr.status >= 300) {
-        return onError(xhr.responseText);
-      }
-      onSuccess(xhr.response);
-    };
-
-    const formData = new FormData();
-    if (fileItem.file) {
-      formData.append(fileName, fileItem.file);
-    }
-    xhr.open('post', '//upload-z2.qbox.me/', true);
-    xhr.send(formData);
-
-    return {
-      abort() {
-        xhr.abort();
-      },
-    };
+    return 'demo/' + file.name;
   };
-
   return (
     <>
-      <Upload customRequest={customRequest} />
+      <Upload
+        server={send}
+        onProgress={(_, value) => setMessage('已上传 ' + Math.round(value * 100) + '%')}
+        onAbort={() => setMessage('上传已取消')}
+        onSuccess={(item) => setMessage('上传完成 · ' + item.state.value)}
+        onRemove={() => setMessage('')}
+      />
+      {message && <p role="status">{message}</p>}
     </>
   );
 }

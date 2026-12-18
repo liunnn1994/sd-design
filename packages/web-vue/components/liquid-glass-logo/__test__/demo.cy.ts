@@ -143,16 +143,19 @@ runDemoTests('liquid-glass-logo', demos, (name) => {
     cy.get('@vue').should(({ wrapper }) => {
       expect(wrapper.findComponent(LiquidGlassLogo).props('depth')).to.equal(6);
     });
-    cy.get('.liquid-glass-playground input[type=file]').selectFile(
-      {
-        contents: Cypress.Buffer.from(
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="blue"/></svg>',
-        ),
-        fileName: 'custom-logo.svg',
-        mimeType: 'image/svg+xml',
-      },
-      { force: true },
-    );
+    cy.get('.liquid-glass-playground file-pond')
+      .shadow()
+      .find('input[type=file]')
+      .selectFile(
+        {
+          contents: Cypress.Buffer.from(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="blue"/></svg>',
+          ),
+          fileName: 'custom-logo.svg',
+          mimeType: 'image/svg+xml',
+        },
+        { force: true },
+      );
     cy.contains('custom-logo.svg').should('be.visible');
     cy.get('@remoteUploads.all').should('have.length', 0);
     cy.get('@vue').should(({ wrapper }) => {

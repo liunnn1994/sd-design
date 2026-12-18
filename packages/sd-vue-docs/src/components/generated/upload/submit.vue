@@ -1,37 +1,24 @@
 <template>
-  <div>
-    <sd-upload action="/" :auto-upload="false" ref="uploadRef" @change="onChange" multiple>
-      <template #upload-button>
-        <sd-space>
-          <sd-button> 选择文件</sd-button>
-          <sd-button type="primary" @click="submit"> 开始上传</sd-button>
-          <sd-button type="primary" @click="submitOne"> 仅上传一个文件 </sd-button>
-        </sd-space>
-      </template>
-    </sd-upload>
-  </div>
+  <sd-upload
+    ref="upload"
+    :auto-upload="false"
+    :server="send"
+    @success="message = '上传完成 · ' + $event.state.value"
+    @remove="message = ''"
+    @error="message = '上传失败'"
+  />
+  <sd-space wrap
+    ><sd-button @click="upload?.browse()">选择文件</sd-button
+    ><sd-button type="primary" @click="upload?.submit()">开始上传</sd-button
+    ><sd-button @click="upload?.clear()">清空</sd-button
+    ><span v-if="message" role="status">{{ message }}</span></sd-space
+  >
 </template>
-
 <script setup lang="ts">
-  import type { FileItem, UploadInstance } from '@sdata/web-vue';
+  import type { UploadInstance } from '@sdata/web-vue';
 
   import { ref } from 'vue';
-
-  const uploadRef = ref<UploadInstance | null>(null);
-  const files = ref<FileItem[]>([]);
-
-  const submitOne = (e: Event) => {
-    e.stopPropagation();
-    console.log(files.value);
-    uploadRef.value?.submit(files.value.find((x) => x.status === 'init'));
-  };
-
-  const submit = (e: Event) => {
-    e.stopPropagation();
-    uploadRef.value?.submit();
-  };
-
-  const onChange = (fileList: FileItem[]) => {
-    files.value = fileList;
-  };
+  const upload = ref<UploadInstance>();
+  const message = ref('');
+  const send = async (file: File) => 'demo/' + file.name;
 </script>

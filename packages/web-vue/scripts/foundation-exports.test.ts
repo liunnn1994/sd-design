@@ -1,15 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-test('built Upload renders the fallback button and forwards the upload-button slot', async () => {
+test('built Upload renders its host without a browser', async () => {
   const { renderToString } = await import('vue/server-renderer');
   const { h } = await import('vue');
   const { default: Upload } = await import('../es/upload/index.js');
-  assert.match(await renderToString(h(Upload)), /<button\b/);
-  const html = await renderToString(
-    h(Upload, { showFileList: false }, { 'upload-button': () => h('button', '上传许可') }),
-  );
-  assert.match(html, /<button>上传许可<\/button>/);
+  assert.match(await renderToString(h(Upload)), /sd-upload/);
 });
 
 test('Markstream Worker package exports retain their message handlers in a Vite build', async () => {
@@ -448,23 +444,6 @@ test('DatePicker utility and format deep entries retain their original runtime e
   assert.equal(typeof value.getReturnValue, 'function');
   assert.equal(typeof value.getReturnRangeValue, 'function');
   assert.equal(typeof value.useReturnValue, 'function');
-});
-
-test('Upload utility deep entry retains its original runtime exports', async () => {
-  const upload = await import('../es/upload/utils.js');
-  for (const name of [
-    'getProgressStatus',
-    'uploadRequest',
-    'loopDirectory',
-    'isImage',
-    'getFiles',
-  ]) {
-    assert.equal(
-      typeof upload[name as keyof typeof upload],
-      'function',
-      `missing old Upload utility: ${name}`,
-    );
-  }
 });
 
 test('BloomMenu legacy entry retains portable Vue slots and item types', async () => {
@@ -2105,7 +2084,7 @@ test('Date header and activation artifacts preserve labels, native roles and Vue
     (await import('../es/_utils/keyboard.js')).onActivate,
     (await import('@sdata/web-core/_utils/keyboard')).onActivate,
   );
-  const { h, defineComponent, provide } = await import('vue');
+  const { h } = await import('vue');
   const { renderToString } = await import('vue/server-renderer');
   const { dayjs } = await import('../es/_utils/date.js');
   const { PageHeader } = await import('../es/index.js');
@@ -2128,43 +2107,11 @@ test('Date header and activation artifacts preserve labels, native roles and Vue
   assert.match(html, />07<\/span>/);
   assert.match(html, /role="button"/);
   assert.match(html, /tabindex="0"/);
-  const { uploadInjectionKey } = await import('../es/upload/context.js');
-  const { default: Picture } = (await import(
-    new URL('../es/upload/upload-picture-item.js', import.meta.url).href
-  )) as { default: (typeof import('../es/upload/upload-picture-item.vue.d.ts'))['default'] };
-  const pictureHost = (override: boolean) =>
-    defineComponent({
-      setup() {
-        provide(uploadInjectionKey, {
-          slots: {},
-          iconCls: 'sd-upload-icon',
-          showRemoveButton: true,
-          onRemove() {},
-          onAbort() {},
-          onUpload() {},
-          onPreview() {},
-        });
-        return () =>
-          h(
-            Picture,
-            { file: { uid: 'ssr', name: 'image.png', status: 'done' } },
-            override
-              ? { default: () => h('b', { 'data-parent-action': '' }, 'Parent action') }
-              : {},
-          );
-      },
-    });
-  assert.match(await renderToString(h(pictureHost(false))), /sd-icon-delete/);
-  const overridden = await renderToString(h(pictureHost(true)));
-  assert.match(overridden, /data-parent-action/);
-  assert.doesNotMatch(overridden, /sd-icon-delete/);
   const { readFile } = await import('node:fs/promises');
   for (const file of [
     'date-picker/panels/header',
     'page-header/page-header',
     'carousel/carousel-arrow',
-    'upload/upload-progress',
-    'upload/upload-picture-item',
   ]) {
     const declaration = await readFile(new URL(`../es/${file}.vue.d.ts`, import.meta.url), 'utf8');
     assert.doesNotMatch(
@@ -2259,7 +2206,7 @@ test('root Table/Tree/TreeSelect/Upload views retain their entries while consumi
     ['tree-select/interaction', core.treeSelectInteraction, 'createTreeSelectInteraction'],
     ['tree-select/presentation', core.treeSelectPresentation, 'getTreeSelectViewValues'],
     ['table/foundation', core.table, 'createTableColumnHelper'],
-    ['upload/files', core.uploadFiles, 'previewUploadFile'],
+    ['upload/foundation', core.upload, 'mountUpload'],
   ] as const) {
     assert.equal(Reflect.get(shared, member), (await import(`@sdata/web-core/${module}`))[member]);
   }
@@ -2267,7 +2214,7 @@ test('root Table/Tree/TreeSelect/Upload views retain their entries while consumi
     ['table', 'Table', 'table/foundation'],
     ['tree', 'Tree', 'tree/drag'],
     ['tree-select', 'TreeSelect', 'tree-select/interaction'],
-    ['upload', 'Upload', 'upload/files'],
+    ['upload', 'Upload', 'upload/foundation'],
   ] as const) {
     const folder = new URL(`../es/${kind}/`, import.meta.url);
     assert.equal(vue[name], (await import(new URL(`${kind}.js`, folder).href)).default);

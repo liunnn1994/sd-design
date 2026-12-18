@@ -2408,88 +2408,6 @@ function applyDescriptionsTypeFixes(scriptContent: string) {
   return nextContent;
 }
 
-function applyUploadTypeFixes(scriptContent: string) {
-  let nextContent = ensureImportSpecifiers(
-    scriptContent,
-    '@sdata/web-vue',
-    ['CustomIcon', 'FileItem', 'FileStatus', 'RequestOption', 'UploadInstance', 'UploadRequest'],
-    true,
-  );
-
-  nextContent = nextContent.replace(
-    /const\s+file\s*=\s*ref\(\);/g,
-    'const file = ref<FileItem | undefined>();',
-  );
-  nextContent = nextContent.replace(
-    /const\s+files\s*=\s*ref\(\[\]\);/g,
-    'const files = ref<FileItem[]>([]);',
-  );
-  nextContent = nextContent.replace(
-    /const\s+uploadRef\s*=\s*ref\(\);/g,
-    'const uploadRef = ref<UploadInstance | null>(null);',
-  );
-  nextContent = nextContent.replace(
-    /const\s+type\s*=\s*ref(?:<[^>]+>)?\('text'\);/g,
-    "const type = ref<'text' | 'picture' | 'picture-card'>('text');",
-  );
-  nextContent = nextContent.replace(/const\s+fileList\s*=\s*\[/g, 'const fileList: FileItem[] = [');
-  nextContent = nextContent.replace(/status:\s*'error',/g, "status: 'error' as FileStatus,");
-  nextContent = nextContent.replace(
-    /const\s+beforeRemove\s*=\s*\(([^):]+)\)\s*=>\s*\{/g,
-    'const beforeRemove = ($1: FileItem) => {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+beforeUpload\s*=\s*\(([^):]+)\)\s*=>\s*\{/g,
-    'const beforeUpload = ($1: File) => {',
-  );
-  nextContent = nextContent.replace(
-    /return\s+new\s+Promise\(\(resolve,\s*reject\)\s*=>/g,
-    'return new Promise<boolean>((resolve, reject) =>',
-  );
-  nextContent = nextContent.replace(
-    /const\s+customRequest\s*=\s*\(([^):]+)\)\s*=>\s*\{/g,
-    'const customRequest = ($1: RequestOption): UploadRequest => {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+\{\s*onProgress,\s*onError,\s*onSuccess,\s*fileItem,\s*name\s*\}\s*=\s*option;/g,
-    "const { onProgress, onError, onSuccess, fileItem, name } = option;\n    const fileName = typeof name === 'function' ? name(fileItem) : (name ?? 'file');",
-  );
-  nextContent = nextContent.replace(
-    /formData\.append\(name\s*\|\|\s*'file',\s*fileItem\.file\);/g,
-    'formData.append(fileName, fileItem.file);',
-  );
-  nextContent = nextContent.replace(
-    /const\s+onChange\s*=\s*\(([^,)]+),\s*([^)]+)\)\s*=>\s*\{/g,
-    'const onChange = ($1: FileItem[], $2: FileItem) => {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+onProgress\s*=\s*\(([^):]+)\)\s*=>\s*\{/g,
-    'const onProgress = ($1: FileItem) => {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+getCustomIcon\s*=\s*\(\)\s*=>\s*\{/g,
-    'const getCustomIcon = (): CustomIcon => {',
-  );
-  nextContent = nextContent.replace(
-    /fileName:\s*\(([^):]+)\)\s*=>\s*\{/g,
-    'fileName: ($1: FileItem) => {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+submitOne\s*=\s*\(([^):]+)\)\s*=>\s*\{/g,
-    'const submitOne = ($1: Event) => {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+submit\s*=\s*\(([^):]+)\)\s*=>\s*\{/g,
-    'const submit = ($1: Event) => {',
-  );
-  nextContent = nextContent.replace(
-    /const\s+onChange\s*=\s*\((fileList)\)\s*=>\s*\{/g,
-    'const onChange = ($1: FileItem[]) => {',
-  );
-
-  return nextContent;
-}
-
 function applyFormTypeFixes(source: string, scriptContent: string) {
   let nextSource = source.replace(/\$refs\.formRef\./g, 'formRef?.');
   let nextContent = ensureImportSpecifiers(
@@ -2780,10 +2698,6 @@ function applyTypedScriptSetupFixes(source: string, relativePath: string) {
 
   if (relativePath.includes('/descriptions/')) {
     nextScriptContent = applyDescriptionsTypeFixes(nextScriptContent);
-  }
-
-  if (relativePath.includes('/upload/')) {
-    nextScriptContent = applyUploadTypeFixes(nextScriptContent);
   }
 
   if (relativePath.includes('/form/')) {

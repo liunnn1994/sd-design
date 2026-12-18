@@ -1,6 +1,6 @@
 /** @jsxImportSource react */
 import type {
-  FileItem,
+  UploadFile,
   JsonFormSchema,
   JsonFormComponentType,
   LiquidGlassLogoTuning,
@@ -78,8 +78,7 @@ export default function Example() {
     if (localLogo.current) URL.revokeObjectURL(localLogo.current);
     localLogo.current = '';
   };
-  function selectLogo(_files: FileItem[], item: FileItem) {
-    if (!item.file) return;
+  function selectLogo(item: UploadFile) {
     clearLocalLogo();
     localLogo.current = URL.createObjectURL(item.file);
     setSettings((previous) => {
@@ -309,15 +308,14 @@ export default function Example() {
               accept={'image/svg+xml,image/png,image/jpeg,image/webp'}
               autoUpload={false}
               showFileList={false}
-              fileList={[]}
-              onChange={selectLogo}
-              uploadButton={
+              onAdd={selectLogo}
+              renderTrigger={(browse) => (
                 <>
-                  <Button data-v-e383b889="" type={'outline'}>
+                  <Button onClick={browse} data-v-e383b889="" type={'outline'}>
                     {'选择本地 Logo'}
                   </Button>
                 </>
-              }
+              )}
             />
             <Button data-v-e383b889="" type={'primary'} onClick={replay}>
               {'重播预览'}

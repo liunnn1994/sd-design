@@ -139,7 +139,7 @@ TimePicker 的格式/列数据、禁用判断、输入草稿和确认/范围排�
 
 DatePicker 的单日期/范围选择、草稿与快捷选项、周期禁用、日期/时间合并、面板导航和单元格数据也由 core 提供。Vue 管理响应式监听、预览计时器、插槽/本地化和原生交互；公开类型及旧日期工具/格式入口继续保留。
 
-Upload 的队列、异步校验名额、请求/取消/重试、跨标签页锁和预览 URL 生命周期由 core 管理，并提供默认 XHR、文件筛选与目录遍历驱动。Vue 提供响应式条目、列表同步和卸载绑定，CustomIcon 的渲染类型留在 Vue；旧工具和类型入口继续转发。
+Upload 基于 FilePond 5。Vue 和 React 共用 `web-core/src/upload/foundation.ts` 的文件校验、受控列表同步、上传与取消逻辑。原生表单只提交容量范围内的文件，文件预览由两端的 FilePreviewer 展示。
 
 RichTextEditor 的 Lexical 编辑流程、内联组件节点、内容/JSON/HTML/Markdown 转换、历史与受控同步位于 core。Vue 管理编辑区 ref、生命周期和 Teleport/插槽渲染；原实例方法、节点类及旧类型入口保持可用。
 
@@ -307,11 +307,11 @@ GridCol 的 flex 解析、断点类与 gutter 计算由 Core grid/column 共享�
 
 Table 的树形行懒加载、选择和展开由 Core 的 `table/foundation` 提供。Breadcrumb 的累计路径、URL 回退和条目折叠位于 `breadcrumb/foundation`。
 
-日期面板标题的模式/语言格式回退由 Core date-picker/header 共享；PageHeader、Carousel 与 Upload 图标操作复用 Core 的键盘激活工具。Vue 保留事件名映射、原载荷和组件模板。
+日期面板标题的模式/语言格式回退由 Core date-picker/header 共享；PageHeader 和 Carousel 的图标操作复用 Core 的键盘激活工具。Vue 保留事件名映射、原载荷和组件模板。
 
 Tooltip/Popover 的可见性回退由 Core trigger/compat-state 共享，保留重复通知及受控释放后的本地请求。Vue 继续维护初始 ref、computed 和原事件映射，公开用法不变。
 
-Table 的 TanStack Table v9 实例、列宽、虚拟窗口和行拖放规则由 Core 的 `table` 模块共享，Vue 与 React 各自绑定 DOM、生命周期与渲染。Tree 的拖放判定与事件清理由 tree/drag 共享。TreeSelect 的输入/可见性事件与选择投影位于 tree-select/interaction、tree-select/presentation，Upload 的预览 URL、索引和通知顺序位于 upload/files。
+Table 的 TanStack Table v9 实例、列宽、虚拟窗口和行拖放规则由 Core 的 `table` 模块共享，Vue 与 React 各自绑定 DOM、生命周期与渲染。Tree 的拖放判定与事件清理由 tree/drag 共享。TreeSelect 的输入/可见性事件与选择投影位于 tree-select/interaction、tree-select/presentation，Upload 的缩略图和预览入口位于 upload/thumbnail 和 upload/foundation。
 
 ## 首页本地 AI 示例
 

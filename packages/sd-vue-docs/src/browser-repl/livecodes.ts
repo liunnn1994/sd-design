@@ -100,6 +100,7 @@ export function createLiveCodesConfig(options: {
       language: 'css',
       hiddenContent: `${options.css}\nbody{margin:0;padding:16px;background:var(--sd-color-bg-2);color:var(--sd-color-text-1);}`,
     },
+    scripts: [new URL('vendor/sd-web-vue/dist/polyfills.js', baseUrl).href],
     stylesheets: options.stylesheets.map((href) => new URL(href, baseUrl).href),
     imports,
     types: options.types,
