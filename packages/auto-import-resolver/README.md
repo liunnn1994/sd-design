@@ -1,42 +1,52 @@
-# @sdata/web-vue-auto-import-resolver
+# SD Design Vue 自动导入
 
-`@sdata/web-vue-auto-import-resolver` 为 `@sdata/web-vue` 提供 `unplugin-vue-components` 自动导入解析能力，以及 SCSS 别名解析。
-
-解析器会在运行时读取已安装的 `@sdata/web-vue` 发布产物来识别组件导出，因此新增组件后不需要再维护额外的组件映射文件。
-
-当前解析器仅面向模板自动导入场景，不支持 SSR。
+`@sdata/web-vue-auto-import-resolver` 配合 `unplugin-vue-components`，根据 Vue 模板中的标签自动导入已安装的 `@sdata/web-vue` 组件。仅适用于客户端模板，不支持 SSR。
 
 ## 安装
+
+在已有的 Vue 3 + Vite 项目中运行以下命令。
 
 ```bash
 pnpm add @sdata/web-vue
 pnpm add -D @sdata/web-vue-auto-import-resolver unplugin-vue-components
 ```
 
-## Vite（推荐）
+## 配置 Vite
+
+在 `vite.config.ts` 中注册解析器。
 
 ```ts
-import { SdDesignResolver, createSdDesignVitePlugin } from '@sdata/web-vue-auto-import-resolver';
+import { SdDesignResolver } from '@sdata/web-vue-auto-import-resolver';
 import vue from '@vitejs/plugin-vue';
 import Components from 'unplugin-vue-components/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  plugins: [
-    vue(),
-    createSdDesignVitePlugin(),
-    Components({
-      resolvers: [SdDesignResolver()],
-    }),
-  ],
+  plugins: [vue(), Components({ resolvers: [SdDesignResolver()] })],
 });
 ```
 
-`createSdDesignVitePlugin()` 会自动配置 Sass importer 来解析 `@sdata/web-vue` SCSS 文件中的 `@style/` 和 `@components/` 别名。
+解析器只负责组件导入。在 `main.ts` 中引入一次全量样式。
 
-## 手动配置 SCSS importer
+```ts
+import '@sdata/web-vue/dist/sd.css';
+```
 
-`createSdDesignVitePlugin()` 实际上就是在 `config` hook 里调用了 `createSdDesignScssImporter()` 并注入到 `css.preprocessorOptions.scss.importers`。如果你不想用 Vite 插件，或者需要在非 Vite 环境下使用，可以手动配置：
+现在可以在模板中直接使用按钮。脚本中调用的 `Message` 等服务仍需手动导入。
+
+```vue
+<template>
+  <sd-button type="primary">保存</sd-button>
+</template>
+```
+
+默认前缀为 `Sd`。将解析器改为 `SdDesignResolver({ prefix: 'Acme' })` 后，模板对应写作 `<acme-button>`。
+
+## 使用 SCSS 源文件
+
+如果直接编译组件库的 SCSS，安装 `sass`，从解析器包导入 `createSdDesignVitePlugin` 并把 `createSdDesignVitePlugin()` 加到 Vite 的 `plugins` 数组中。它负责解析 `@style/` 和 `@components/` 别名。使用预编译 CSS 时可以跳过这一步。
+
+如果已有 Sass 配置，可改用 `createSdDesignScssImporter()`。将下面的 `css` 配置合并到现有 Vite 配置中，保留原有插件。
 
 ```ts
 import { createSdDesignScssImporter } from '@sdata/web-vue-auto-import-resolver';
@@ -53,26 +63,10 @@ export default defineConfig({
 });
 ```
 
-## 选项
+两个 SCSS 工具都接受 `packageName` 参数，默认从 `@sdata/web-vue` 定位样式文件。
 
-### SdDesignResolver
+[Vue 使用指南](https://sd-design.js.org/guides/start/) · [组件示例](https://sd-design.js.org/components/button/)
 
-```ts
-interface SdDesignResolverOptions {
-  /** @default 'Sd' */
-  prefix?: string;
-}
-```
+## 许可证
 
-- `prefix`：组件前缀，默认是 `Sd`，对应模板里的 `<sd-button />`。
-
-### createSdDesignScssImporter / createSdDesignVitePlugin
-
-```ts
-interface SdDesignScssImporterOptions {
-  /** @default '@sdata/web-vue' */
-  packageName?: string;
-}
-```
-
-- `packageName`：`@sdata/web-vue` 的包名，默认不需要修改。
+[AGPL-3.0-only](https://github.com/liunnn1994/sd-design/blob/main/LICENSE)

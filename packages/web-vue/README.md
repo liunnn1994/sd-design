@@ -1,139 +1,67 @@
-<div align="center">
-  <a href="https://sd-design.js.org" target="_blank">
-    <img alt="SD Design Logo" width="200" src="https://raw.githubusercontent.com/liunnn1994/sd-design/refs/heads/main/packages/sd-vue-docs/public/logo-icon.png"/>
-  </a>
-</div>
+# SD Design Vue
 
-<div align="center">
-  <h1>SD Design</h1>
-</div>
+面向 Vue 3 的 UI 组件库，支持在单文件组件中按名称导入，也可以全局注册或按模板自动导入。
 
-<div align="center">
+[快速上手](https://sd-design.js.org/guides/start/) · [组件示例](https://sd-design.js.org/components/button/) · [主题编辑器](https://sd-design.js.org/guides/theme-editor/) · [更新记录](https://github.com/liunnn1994/sd-design/blob/main/packages/web-vue/CHANGELOG.md)
 
-</div>
+## 安装
 
-# 特性
-
-## 全面
-
-80+ 多个开箱即用的高质量组件, 可以覆盖绝大部份的业务场景。
-
-## 主题配置
-
-海量的样式 tokens, 支持全局以及组件级别的主题配置。
-
-## TypeScript 友好
-
-所有组件都是用 TypeScript 编写的，所以天然的类型友好。
-
-# 安装
-
-[npm package](https://www.npmjs.com/package/@sdata/web-vue)
+在使用 `vue@^3.5.47` 的项目中安装组件包。
 
 ```bash
-# pnpm
 pnpm add @sdata/web-vue
-
-# npm
-npm install @sdata/web-vue
-
-# yarn
-yarn add @sdata/web-vue
 ```
 
-# 例子
+## 第一个按钮
 
-```typescript
+在 `App.vue` 中引入按钮和全量样式。多个页面共用样式时，将样式导入移到应用入口，保留一份即可。
+
+```vue
+<script setup lang="ts">
+  import { Button } from '@sdata/web-vue';
+  import '@sdata/web-vue/dist/sd.css';
+</script>
+
+<template>
+  <Button type="primary">保存</Button>
+</template>
+```
+
+## 注册与按需导入
+
+上例只导入当前页面使用的组件。若希望在所有模板中直接使用 `<sd-button>`，可以在 `main.ts` 中全局注册。
+
+```ts
 import { createApp } from 'vue';
 
 import SDVue from '@sdata/web-vue';
-
-import App from './App.vue';
 import '@sdata/web-vue/dist/sd.css';
 
-const app = createApp(App);
-app.use(SDVue);
-app.mount('#app');
+import App from './App.vue';
+
+createApp(App).use(SDVue).mount('#app');
 ```
 
-默认组件前缀为 `sd-`，例如 `<sd-button />`、`<sd-form />`。如果需要自定义前缀，可以在 `app.use(SDVue, { componentPrefix: 'YourPrefix' })` 中覆盖。
+也可以使用[自动导入解析器](https://github.com/liunnn1994/sd-design/tree/main/packages/auto-import-resolver)按模板加载组件。解析器不支持 SSR，脚本中调用的 `Message` 等服务仍需手动导入。
 
-## 开发
+## 自定义主题
 
-仓库开发强制使用 pnpm workspace。不要在仓库根目录使用 npm 或 yarn 安装、联调或执行脚本。
+在[主题编辑器](https://sd-design.js.org/guides/theme-editor/)中调整品牌色、明暗模式和组件外观，将导出的配置传给 `ConfigProvider`，即可为它包裹的组件应用主题。下面只修改品牌色，样式沿用上例。
 
-推荐在仓库根目录执行：
+```vue
+<script setup lang="ts">
+  import { Button, ConfigProvider } from '@sdata/web-vue';
 
-```bash
-pnpm install
-pnpm run dev
+  const theme = { seed: { primary: '#2563eb' } };
+</script>
+
+<template>
+  <ConfigProvider :theme="theme">
+    <Button type="primary">保存</Button>
+  </ConfigProvider>
+</template>
 ```
 
-常用命令：
+## 许可证
 
-```bash
-# 根目录：启动组件库 watch + 文档站
-pnpm run dev
-
-# 根目录：显式全量开发入口
-pnpm run dev:all
-
-# 根目录：仅启动组件库开发构建
-pnpm run dev:component
-
-# 根目录：打包整个项目
-pnpm run build
-
-# 根目录：显式全量构建入口
-pnpm run build:all
-
-# 根目录：仅打包组件库
-pnpm run build:component
-
-# 根目录：运行测试
-pnpm run test
-
-# 根目录：运行组件与回归测试
-pnpm run test:all
-
-# 根目录：CI 检查
-pnpm run check:ci
-
-# 根目录：CI 构建入口
-pnpm run build:ci
-
-# 根目录：CI 测试入口
-pnpm run test:ci
-
-# 根目录：发版前全量校验
-pnpm run release:check
-```
-
-开发和构建使用 Vite+；`pnpm run test` 先执行 Node 回归测试，再运行 Cypress 组件测试。ModelSelector 的生产模式插槽回归可通过 `pnpm --filter @sdata/web-vue run test:model-selector:production` 单独执行。
-
-如果只想在组件包内执行命令，也可以直接运行：
-
-```bash
-pnpm --filter @sdata/web-vue run dev
-pnpm --filter @sdata/web-vue run build
-pnpm --filter @sdata/web-vue run test
-pnpm --filter @sdata/web-vue run test:update
-```
-
-# 相关链接
-
-- [暗黑模式](https://sd-design.js.org/guides/dark)
-- [主题配置](https://sd-design.js.org/guides/theme)
-- [Figma 设计资源](https://www.figma.com/file/FVu1DydEeXvJqXrkOb90Oi/SD Design%E7%BB%84%E4%BB%B6%E8%AE%BE%E8%AE%A1_2.0?node-id=5472%3A308)
-
-# 参与贡献
-
-贡献之前请先阅读 [行为准则](./CODE_OF_CONDUCT.md) 和 [贡献指南](./CONTRIBUTING.zh-CN.md)。
-
-感谢所有为 SD Design 做过贡献的人!
-
-<a href="https://github.com/liunnn1994/sd-design/graphs/contributors"><img src="https://contrib.rocks/image?repo=sd-design/sd-design" /></a>
-
-# License
-
-[GNU Affero General Public License v3.0](../../LICENSE)
+[AGPL-3.0-only](https://github.com/liunnn1994/sd-design/blob/main/LICENSE)

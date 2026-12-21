@@ -1,16 +1,14 @@
-# @sdata/web-vue-mcp
+# SD Design Vue MCP
 
-[SD Design Vue](https://sd-design.js.org) 组件库的 [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 服务。安装后，AI 助手可以直接查询 SD Design 组件的分类、Props、Events、Slots、导入方式与文档链接，在帮你写 Vue 代码时给出准确、最新的组件用法。
+`@sdata/web-vue-mcp` 让 AI 助手通过 [MCP](https://modelcontextprotocol.io/) 查询 Vue 组件的属性、事件、插槽和导入方式，也能查询 Message、Notification 等服务的配置与方法。
 
-## 这是什么
+服务使用随包发布的 API 数据。若项目使用了不同版本的组件库，请对照项目安装版本的类型声明确认接口。
 
-[MCP](https://modelcontextprotocol.io/) 是一个让 AI 模型连接外部工具与数据源的开放协议。本服务把 SD Design 组件库的 API 元数据暴露给 AI 助手，使其在编码时无需盲猜组件 Props，而是基于组件库真实导出的接口回答。
+## 接入客户端
 
-服务基于 MCP TypeScript SDK v2，支持当前的 `2026-07-28` 协议，并继续兼容使用 `initialize` 握手的旧版客户端。
+需要 Node.js 20 或更高版本和支持 stdio 的 MCP 客户端。选择下面一种配置方式，连接后可以试着问：
 
-SFC API 由 `vue-docgen-api` 从源码提取；对导入的运行时 props、第三方类型和服务 API，使用工作区 TypeScript 编译器 API 读取已有契约，覆盖全部文档化组件。
-
-## 安装
+> 请用 SD Design 的 `get_component` 查询 Table，给出带分页的 Vue 示例和对应文档链接。
 
 ### Claude Code
 
@@ -40,8 +38,6 @@ claude mcp remove sd-design # 移除服务
 
 > 参考：[Claude Code MCP 文档](https://code.claude.com/docs/en/mcp)
 
----
-
 ### VS Code (GitHub Copilot)
 
 在项目下创建 `.vscode/mcp.json`：
@@ -59,9 +55,7 @@ claude mcp remove sd-design # 移除服务
 
 添加后在 Copilot Chat 的 **Agent 模式** 下即可使用。
 
-> 参考：[VS Code MCP 文档](https://code.visualstudio.com/docs/copilot/chat/mcp-servers)
-
----
+> 参考：[VS Code MCP 文档](https://code.visualstudio.com/docs/agent-customization/mcp-servers)
 
 ### OpenAI Codex CLI
 
@@ -79,20 +73,16 @@ args = ["-y", "@sdata/web-vue-mcp"]
 
 > 参考：[OpenAI Codex MCP 文档](https://developers.openai.com/codex/mcp/)
 
----
-
 ### Zed
 
-编辑 Zed 设置文件（macOS：`~/Library/Application Support/Zed/settings.json`；Linux：`~/.config/zed/settings.json`）：
+在 Zed 的用户设置中加入以下配置。
 
 ```json
 {
   "context_servers": {
     "sd-design": {
-      "command": {
-        "path": "npx",
-        "args": ["-y", "@sdata/web-vue-mcp"]
-      }
+      "command": "npx",
+      "args": ["-y", "@sdata/web-vue-mcp"]
     }
   }
 }
@@ -100,78 +90,41 @@ args = ["-y", "@sdata/web-vue-mcp"]
 
 > 参考：[Zed MCP 文档](https://zed.dev/docs/ai/mcp)
 
+## 可用工具
+
+| 工具                   | 说明                                                       |
+| ---------------------- | ---------------------------------------------------------- |
+| `list_components`      | 列出所有组件（分类、双语标题、API 数量），可按分类过滤     |
+| `get_categories`       | 列出所有组件分类及各分类组件数量                           |
+| `get_component`        | 查询组件描述、导入语句、文档链接及组件或服务 API           |
+| `search_components`    | 跨名称、标题、描述及 API 文本搜索（含服务配置与方法）      |
+| `get_component_props`  | 查询组件 Props 或服务配置项                                |
+| `get_component_events` | 仅获取组件的 Events                                        |
+| `get_component_slots`  | 仅获取组件的 Slots                                         |
+| `find_by_prop`         | 查找暴露了某个 Prop 的组件（如「哪些组件有 size 属性？」） |
+
+## 数据来源与限制
+
+构建时从文档站提取分类、标题和说明，通过 `vue-docgen-api` 和 TypeScript 读取 Vue 单文件组件、公开类型及服务契约。生成的 `data/components.json` 会打包到 `dist/index.js`。
+
+- Message 和 Notification 的 `kind` 为 `service`，使用 `config` 和 `methods` 返回配置项与方法。
+- Clamp 对应 LineClamp、RichLineClamp、InlineClamp 和 WrapClamp。查询 `clamp` 或 `sd-clamp` 会返回 LineClamp。
+- 未提供的描述或默认值可能为空。需要完整示例时，可打开查询结果中的 `docUrl`。
+
 ## 本地开发
 
-直接用 npx 运行（与上文安装方式一致）：
+在仓库根目录执行以下命令。构建会自动生成组件数据，单独刷新数据时可运行 `pnpm --filter @sdata/web-vue-mcp run gen`。
 
 ```bash
-npx -y @sdata/web-vue-mcp
-```
-
-在本仓库内开发：
-
-```bash
-# 重新生成组件数据（当 web-vue 组件源码或文档侧边栏变更后执行）
-pnpm --filter @sdata/web-vue-mcp run gen
-
-# 构建 dist/index.js
-pnpm --filter @sdata/web-vue-mcp run build
-
-# 类型检查
 pnpm --filter @sdata/web-vue-mcp run typecheck
-
-# 构建后分别以 2026-07-28 和旧版协议运行 stdio 集成测试
+pnpm --filter @sdata/web-vue-mcp run build
 pnpm --filter @sdata/web-vue-mcp run test
 ```
 
-## 可用工具
+测试会构建服务并验证 `2026-07-28` 协议和旧版客户端的 stdio 握手。
 
-| 工具 | 说明 |
-| --- | --- |
-| `list_components` | 列出所有组件（分类、双语标题、API 数量），可按分类过滤 |
-| `get_categories` | 列出所有组件分类及各分类组件数量 |
-| `get_component` | 获取组件完整信息：描述、导入语句、文档链接、Props/Events/Slots 或服务配置与方法 |
-| `search_components` | 跨名称、标题、描述及 API 文本搜索（含服务配置与方法） |
-| `get_component_props` | 获取组件 Props；服务 API 同时返回配置项 |
-| `get_component_events` | 仅获取组件的 Events |
-| `get_component_slots` | 仅获取组件的 Slots |
-| `find_by_prop` | 查找暴露了某个 Prop 的组件（如「哪些组件有 size 属性？」） |
-
-## 示例提问
-
-安装后，可以试着这样问 AI 助手：
-
-- "SD Design 的 Button 组件有哪些 props？"
-- "帮我用 sd-table 实现一个带分页的表格"
-- "哪些组件支持 `size` 属性？"
-- "比较一下 Select 和 AutoComplete"
-- "日期选择器怎么用？给我一个示例"
-- "我想做一个上传组件，需要导入什么？"
-
-## 数据说明
-
-- 组件清单、分类与标题来自文档站侧边栏（`sd-vue-docs/src/generated/docs-sidebar.ts`）与各组件 MDX frontmatter。
-- Props / Events / Slots 由 `vue-docgen-api` 提取；`scripts/type-api.ts` 从 `components/index.ts` 的公开导出和 SFC `defineProps` 自动发现契约，并读取同目录下的 `组件名Props` / `组件名Slots`；没有 SFC 的服务按 `组件名Config` + `组件名Method` 识别。不维护逐组件清单，也不复制属性定义。
-- Message / Notification 标记为 `kind: "service"`，配置项和方法分别返回在 `config`、`methods`，不伪装成 SFC props。
-- 没有同名组件的文档分组按真实公开导出自动展开；Clamp 文档展开为 LineClamp、RichLineClamp、InlineClamp、WrapClamp 四个真实组件；`clamp` / `sd-clamp` 查询兼容指向 LineClamp。
-- 重新生成：`pnpm --filter @sdata/web-vue-mcp run gen`，产物为 `data/components.json`（`build` 时自动生成并内联进 `dist/index.js`，不提交到版本库）。
-
-### 已知限制
-
-补齐的 API 即使没有 `@en` 注释也会保留字段，缺失的描述为空。第三方组件未在本地声明的默认值为空，不推测上游默认值；Calendar 默认值从运行时 props 定义读取。需要具体行为和示例时，请参考返回的 `docUrl`。
-
-## 环境要求
-
-- Node.js 20+
-- 任一受支持的 AI 工具（Claude Code、Codex、VS Code + Copilot、Zed 等）
-
-## 相关链接
-
-- [SD Design 文档](https://sd-design.js.org)
-- [Model Context Protocol](https://modelcontextprotocol.io)
-- [GitHub 仓库](https://github.com/liunnn1994/sd-design)
-- [问题反馈](https://github.com/liunnn1994/sd-design/issues)
+[Vue 文档](https://sd-design.js.org/guides/start/) · [问题反馈](https://github.com/liunnn1994/sd-design/issues)
 
 ## 许可证
 
-AGPL-3.0-only
+[AGPL-3.0-only](https://github.com/liunnn1994/sd-design/blob/main/LICENSE)
