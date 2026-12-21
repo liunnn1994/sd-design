@@ -3,6 +3,7 @@ import type { TreeNodeContext } from '@sdata/web-core/tree/node';
 import type { TreeData, TreeModelNode, TreeNodeKey } from '@sdata/web-core/tree/types';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 
+import { bindIconHover } from '@sdata/web-core/icon/foundation';
 import { createTreeGestures, type TreeGestureEvents } from '@sdata/web-core/tree/gestures';
 import { createTreeNodeFoundation } from '@sdata/web-core/tree/node';
 import { useLayoutEffect, useRef } from 'react';
@@ -253,7 +254,11 @@ export function TreeNodeView<T extends TreeNodeData>({
         onTouchEnd={(event) => foundation.onNodeDomEvent('touchend', event.nativeEvent)}
         onTouchCancel={(event) => foundation.onNodeDomEvent('touchcancel', event.nativeEvent)}
       >
-        {icon != null && <span className={`${prefix}-icon ${prefix}-custom-icon`}>{icon}</span>}
+        {icon != null && (
+          <span ref={bindIconHover} className={`${prefix}-icon ${prefix}-custom-icon`}>
+            {icon}
+          </span>
+        )}
         <span
           className={[`${prefix}-title-text`, clipped && `${prefix}-title-text-ellipsis`]
             .filter(Boolean)

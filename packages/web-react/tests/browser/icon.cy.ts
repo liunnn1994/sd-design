@@ -1,3 +1,4 @@
+import { checkIconHover } from '../../../browser-tests/icon-hover';
 describe('React icon library', () => {
   const generated = '[data-testid="icon-generated"]';
   const generic = '[data-testid="icon-generic"]';
@@ -9,6 +10,7 @@ describe('React icon library', () => {
     cy.visit('/icon.html');
     cy.get('[data-testid="icon-fixture"]').scrollIntoView();
   });
+  it('animates only enabled slot icons over labels and padding', checkIconHover);
   it('updates inherited paint colors', () => {
     const fixture = '[data-testid="icon-fixture"]';
     for (const color of ['rgb(12, 34, 56)', 'rgb(98, 76, 54)']) {

@@ -1,6 +1,7 @@
 import type { TagFoundationState } from '@sdata/web-core/tag/foundation';
 import type { ComponentRef as ReactComponentRef } from 'react';
 
+import { bindIconHover } from '@sdata/web-core/icon/foundation';
 import { createTagFoundation } from '@sdata/web-core/tag/foundation';
 import { useLayoutEffect, useRef, useState } from 'react';
 
@@ -164,7 +165,11 @@ export function Tag(props: TagProps) {
         if (!event.defaultPrevented) foundation.handleTagKeydown(event.nativeEvent);
       }}
     >
-      {icon != null && <span className={`${prefix}-icon`}>{icon}</span>}
+      {icon != null && (
+        <span ref={bindIconHover} className={`${prefix}-icon`}>
+          {icon}
+        </span>
+      )}
       {state.shouldRenderEllipsis ? (
         <EllipsisComponent
           className={`${prefix}-text`}

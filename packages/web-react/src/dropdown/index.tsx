@@ -8,6 +8,7 @@ import {
   type DropdownValue,
 } from '@sdata/web-core/dropdown/foundation';
 import { createDropdownPanelFoundation } from '@sdata/web-core/dropdown/panel';
+import { bindIconHover } from '@sdata/web-core/icon/foundation';
 import {
   createContext,
   useContext,
@@ -251,7 +252,11 @@ export function Doption({
         ).handleClick(event.nativeEvent)
       }
     >
-      {icon != null && <span className={`${prefix}-icon`}>{icon}</span>}
+      {icon != null && (
+        <span ref={bindIconHover} className={`${prefix}-icon`}>
+          {icon}
+        </span>
+      )}
       <span className={`${prefix}-content`}>{children}</span>
       {suffix != null && <span className={`${prefix}-suffix`}>{suffix}</span>}
     </li>

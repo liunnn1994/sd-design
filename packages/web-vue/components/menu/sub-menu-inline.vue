@@ -13,7 +13,7 @@
     >
       <MenuIndent :level="level" />
       <template v-if="$slots.icon">
-        <span :class="`${menuPrefixCls}-icon`">
+        <span v-icon-hover :class="`${menuPrefixCls}-icon`">
           <slot name="icon"></slot>
         </span>
         <span
@@ -66,6 +66,7 @@
   import { computed } from 'vue';
 
   import ExpandTransition from '../_components/transition/expand-transition.vue';
+  import { vIconHover } from '../_utils/icon-hover';
   import Ellipsis from '../ellipsis';
   import useLevel from './hooks/use-level';
   import useMenu from './hooks/use-menu';

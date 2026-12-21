@@ -3,6 +3,7 @@ import type { StepData, StepStatus, StepsType } from '@sdata/web-core/steps/type
 import type { ComponentRef as ReactComponentRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 
+import { bindOuterIconHover } from '@sdata/web-core/icon/foundation';
 import { createStep, createSteps, type StepsState } from '@sdata/web-core/steps/foundation';
 import {
   createContext,
@@ -220,7 +221,9 @@ export function Step({
           {node !== undefined ? (
             renderNode(node)
           ) : type !== 'dot' ? (
-            <div className={iconPrefix}>{icon !== undefined ? renderNode(icon) : defaultIcon}</div>
+            <div ref={bindOuterIconHover} className={iconPrefix}>
+              {icon !== undefined ? renderNode(icon) : defaultIcon}
+            </div>
           ) : null}
         </div>
       )}

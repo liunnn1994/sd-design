@@ -1,6 +1,6 @@
 <template>
   <a :href="disabled ? undefined : href" :class="cls" @click="handleClick">
-    <span v-if="loading || showIcon" :class="`${prefixCls}-icon`">
+    <span v-icon-hover v-if="loading || showIcon" :class="`${prefixCls}-icon`">
       <icon-loading v-if="loading" />
       <Tooltip v-else-if="iconTooltip" :content="iconTooltip">
         <slot name="icon">
@@ -38,6 +38,7 @@
   import type { LinkProps } from './interface';
 
   import { getPrefixCls } from '../_utils/global-config';
+  import { vIconHover } from '../_utils/icon-hover';
   import { PerformantEllipsis } from '../ellipsis';
   import IconLink from '../icon/icon-link';
   import IconLoading from '../icon/icon-loading';

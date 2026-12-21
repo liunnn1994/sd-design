@@ -1,6 +1,7 @@
 import type { ComponentRef as ReactComponentRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode, MouseEvent } from 'react';
 
+import { bindIconHover } from '@sdata/web-core/icon/foundation';
 import { createPressableFoundation } from '@sdata/web-core/interaction/pressable';
 
 import type { EllipsisTooltipProps } from '../ellipsis/index.js';
@@ -70,7 +71,7 @@ export function Link({
         .join(' ')}
     >
       {(loading || showIcon) && (
-        <span className={`${prefix}-icon`}>
+        <span ref={bindIconHover} className={`${prefix}-icon`}>
           {loading ? (
             <LoadingIcon />
           ) : iconTooltip ? (

@@ -31,7 +31,7 @@
       <!-- header -->
       <MenuIndent :level="level" />
       <template v-if="$slots.icon">
-        <span :class="`${menuPrefixCls}-icon`">
+        <span v-icon-hover :class="`${menuPrefixCls}-icon`">
           <slot name="icon"></slot>
         </span>
         <span
@@ -104,6 +104,7 @@
   } from '@sdata/web-core/menu/foundation';
 
   import { getPrefixCls } from '../_utils/global-config';
+  import { vIconHover } from '../_utils/icon-hover';
   import { omit } from '../_utils/omit';
   import Ellipsis from '../ellipsis';
   import Trigger, { type TriggerProps } from '../trigger';

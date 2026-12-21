@@ -20,7 +20,7 @@
       @keydown="onKeydown"
     >
       <MenuIndent v-if="showIndent" :level="level" />
-      <span v-if="$slots.icon" :class="`${prefixCls}-icon`">
+      <span v-icon-hover v-if="$slots.icon" :class="`${prefixCls}-icon`">
         <slot name="icon" />
       </span>
       <span v-if="menuContext.ellipsis" :class="[titleClassNames, `${prefixCls}-ellipsis-wrapper`]">
@@ -60,6 +60,7 @@
   import { scrollMenuItemIntoView } from '@sdata/web-core/menu/scroll';
   import { createReusableTemplate } from '@vueuse/core';
 
+  import { vIconHover } from '../_utils/icon-hover';
   import { omit } from '../_utils/omit';
   import Ellipsis from '../ellipsis';
   import Tooltip from '../tooltip';

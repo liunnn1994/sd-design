@@ -10,7 +10,7 @@
       @focus="ellipsisRef?.setFocused(true)"
       @blur="ellipsisRef?.setFocused(false)"
     >
-      <span v-if="loading || $slots.icon" ref="iconRef" :class="`${prefixCls}-icon`">
+      <span v-icon-hover v-if="loading || $slots.icon" ref="iconRef" :class="`${prefixCls}-icon`">
         <icon-loading v-if="loading" spin />
         <slot v-else name="icon" />
       </span>
@@ -46,7 +46,7 @@
       @focus="ellipsisRef?.setFocused(true)"
       @blur="ellipsisRef?.setFocused(false)"
     >
-      <span v-if="loading || $slots.icon" ref="iconRef" :class="`${prefixCls}-icon`">
+      <span v-icon-hover v-if="loading || $slots.icon" ref="iconRef" :class="`${prefixCls}-icon`">
         <icon-loading v-if="loading" :spin="true" />
         <slot v-else name="icon" />
       </span>
@@ -107,6 +107,7 @@
   import { useSize } from '../_hooks/use-size';
   import { Status, Size, BorderShape } from '../_utils/constant';
   import { getPrefixCls } from '../_utils/global-config';
+  import { vIconHover } from '../_utils/icon-hover';
   import { isString } from '../_utils/is';
   import { configProviderInjectionKey } from '../config-provider/context';
   import { PerformantEllipsis } from '../ellipsis';

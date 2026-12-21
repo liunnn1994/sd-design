@@ -9,7 +9,7 @@
     @click="handleClick"
     @keydown="handleTagKeydown"
   >
-    <span v-if="$slots.icon" :class="`${prefixCls}-icon`">
+    <span v-icon-hover v-if="$slots.icon" :class="`${prefixCls}-icon`">
       <slot name="icon" />
     </span>
     <component
@@ -72,6 +72,7 @@
   import { useSize } from '../_hooks/use-size';
   import { Size } from '../_utils/constant';
   import { getPrefixCls } from '../_utils/global-config';
+  import { vIconHover } from '../_utils/icon-hover';
   import { configProviderInjectionKey } from '../config-provider/context';
   import Ellipsis, { PerformantEllipsis } from '../ellipsis';
   import IconClose from '../icon/icon-close';

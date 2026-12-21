@@ -4,6 +4,7 @@ import type { ComponentRef as ReactComponentRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode, Ref, MouseEvent as ReactMouseEvent } from 'react';
 
 import { createResponsiveSubscription } from '@sdata/web-core/_utils/responsive';
+import { bindIconHover } from '@sdata/web-core/icon/foundation';
 import { getMenuKeys } from '@sdata/web-core/menu/collector';
 import {
   createMenuFoundation,
@@ -239,7 +240,11 @@ function Title({
   const cls = join(`${menu.prefix}-item-inner`, !!icon && `${menu.prefix}-title`);
   return (
     <>
-      {icon && <span className={`${menu.prefix}-icon`}>{icon}</span>}
+      {icon && (
+        <span ref={bindIconHover} className={`${menu.prefix}-icon`}>
+          {icon}
+        </span>
+      )}
       {menu.ellipsis ? (
         <span className={`${cls} ${menu.prefix}-ellipsis-wrapper`}>
           <Ellipsis className={`${menu.prefix}-ellipsis`} {...menu.ellipsisProps}>

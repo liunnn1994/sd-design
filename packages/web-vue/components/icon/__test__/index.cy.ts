@@ -1,8 +1,14 @@
+import { checkIconHover } from '../../../../browser-tests/icon-hover';
 import IconLoading from '../icon-loading';
 import IconPlus from '../icon-plus';
 import SDVueIcon from '../index';
+import Hover from './hover.vue';
 
 describe('Icon', () => {
+  it('animates only enabled slot icons over labels and padding', () => {
+    cy.mount(Hover);
+    checkIconHover();
+  });
   it('should render an svg with sd-icon and icon-specific classes', () => {
     cy.mount(IconPlus);
     cy.get('svg').should('have.class', 'sd-icon').and('have.class', 'sd-icon-plus');

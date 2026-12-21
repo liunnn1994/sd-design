@@ -86,7 +86,11 @@
                     :class="`${prefixCls}-item-content`"
                   >
                     <slot name="item" :item="item" :index="index">
-                      <span v-if="item.icon || $slots.icon" :class="`${prefixCls}-item-icon`">
+                      <span
+                        v-icon-hover:outer
+                        v-if="item.icon || $slots.icon"
+                        :class="`${prefixCls}-item-icon`"
+                      >
                         <slot name="icon" :item="item" :index="index">
                           <component :is="item.icon" v-if="item.icon" />
                         </slot>
@@ -136,6 +140,7 @@
   import type { BloomMenuItem } from './types';
 
   import { getPrefixCls } from '../_utils/global-config';
+  import { vIconHover } from '../_utils/icon-hover';
   import Button from '../button';
   import IconClose from '../icon/icon-close';
   import IconPlus from '../icon/icon-plus';

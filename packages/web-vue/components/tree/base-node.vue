@@ -100,6 +100,7 @@
       @touchcancel="onNodeDomEvent('touchcancel', $event)"
     >
       <span
+        v-icon-hover
         v-if="$slots.icon || icon || treeNodeIcon"
         :class="[`${prefixCls}-icon`, `${prefixCls}-custom-icon`]"
       >
@@ -154,6 +155,7 @@
   import { onLongPress, useSwipe } from '@vueuse/core';
 
   import { getPrefixCls } from '../_utils/global-config';
+  import { vIconHover } from '../_utils/icon-hover';
   import Checkbox from '../checkbox';
   import Ellipsis, { PerformantEllipsis } from '../ellipsis';
   import useDraggable from './hooks/use-draggable';

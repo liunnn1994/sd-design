@@ -5,6 +5,7 @@ import {
   createBloomMenuFoundation,
   getBloomMenuInitialState,
 } from '@sdata/web-core/bloom-menu/foundation';
+import { bindOuterIconHover } from '@sdata/web-core/icon/foundation';
 import { motion } from 'framer-motion';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
@@ -265,7 +266,7 @@ export function BloomMenu({
                             ) : (
                               <>
                                 {(item.icon || renderIcon) && (
-                                  <span className={`${prefix}-item-icon`}>
+                                  <span ref={bindOuterIconHover} className={`${prefix}-item-icon`}>
                                     {renderIcon ? renderIcon({ item, index }) : item.icon}
                                   </span>
                                 )}

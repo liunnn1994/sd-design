@@ -1,8 +1,12 @@
+import Plus from 'kubai-icons-react/line/icons/plus';
 import { useRef, useState } from 'react';
 
+import { Button } from '../../src/button';
 import { ConfigProvider } from '../../src/config-provider/index.js';
 import { Icon } from '../../src/icon-component/index.js';
 import Icons, { iconCatalog, IconPlus } from '../../src/icon/index.js';
+import { Link } from '../../src/link';
+import { Tag } from '../../src/tag';
 
 export function IconFixture() {
   const [size, setSize] = useState<number | string | undefined>(24);
@@ -110,6 +114,29 @@ export function IconFixture() {
           })}
         </div>
       )}
+      {(
+        [
+          ['button', Button],
+          ['link', Link],
+          ['tag', Tag],
+        ] as const
+      ).map(([id, Control]) => (
+        <Control
+          key={id}
+          id={id}
+          style={{ padding: '12px 24px' }}
+          icon={
+            <>
+              <Plus className="animated" trigger="hover" />
+              <Plus className="still" trigger="none" />
+            </>
+          }
+        >
+          <span className="label">添加</span>
+          <Plus className="nested" />
+        </Control>
+      ))}
+      <div id="outside">移出</div>
     </section>
   );
 }

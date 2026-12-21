@@ -7,7 +7,7 @@
     :tabindex="disabled ? undefined : -1"
     @click="handleClick"
   >
-    <span v-if="$slots.icon" :class="`${prefixCls}-icon`">
+    <span v-icon-hover v-if="$slots.icon" :class="`${prefixCls}-icon`">
       <slot name="icon" />
     </span>
     <span :class="`${prefixCls}-content`">
@@ -25,6 +25,7 @@
   import { createDropdownOptionFoundation } from '@sdata/web-core/dropdown/foundation';
 
   import { getPrefixCls } from '../_utils/global-config';
+  import { vIconHover } from '../_utils/icon-hover';
   import { dropdownInjectionKey } from './context';
 
   defineOptions({ name: 'Doption' });

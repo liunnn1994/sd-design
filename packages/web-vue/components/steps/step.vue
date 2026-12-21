@@ -12,7 +12,7 @@
     <div v-if="showTail" :class="`${prefixCls}-tail`" />
     <div v-if="type !== 'arrow'" :class="`${prefixCls}-node`">
       <slot name="node" :step="stepNumber" :status="computedStatus">
-        <div v-if="type !== 'dot'" :class="iconCls">
+        <div v-icon-hover:outer v-if="type !== 'dot'" :class="iconCls">
           <slot name="icon" :step="stepNumber" :status="computedStatus">
             <icon-check v-if="computedStatus === 'finish'" />
             <icon-close v-else-if="computedStatus === 'error'" />
@@ -49,6 +49,7 @@
 
   import { useIndex } from '../_hooks/use-index';
   import { getPrefixCls } from '../_utils/global-config';
+  import { vIconHover } from '../_utils/icon-hover';
   import IconCheck from '../icon/icon-check';
   import IconClose from '../icon/icon-close';
   import { stepsInjectionKey } from './context';

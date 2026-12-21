@@ -6,6 +6,7 @@ import {
   getButtonText,
   observeButtonIconSpacing,
 } from '@sdata/web-core/button/text';
+import { bindIconHover } from '@sdata/web-core/icon/foundation';
 import { createPressableFoundation } from '@sdata/web-core/interaction/pressable';
 import {
   createContext,
@@ -13,6 +14,7 @@ import {
   useRef,
   useState,
   useLayoutEffect,
+  useCallback,
   useImperativeHandle,
 } from 'react';
 
@@ -85,6 +87,10 @@ function ButtonView(props: ButtonProps) {
   } = props;
   const element = useRef<HTMLButtonElement | HTMLAnchorElement | null>(null);
   const iconRef = useRef<HTMLSpanElement>(null);
+  const setIcon = useCallback((slot: HTMLSpanElement | null) => {
+    iconRef.current = slot;
+    if (slot) return bindIconHover(slot);
+  }, []);
   const ellipsisRef = useRef<PerformantEllipsisExposed>(null);
   const hasIcon = loading || icon != null;
   const hasEllipsis = ellipsis && children != null;
@@ -136,7 +142,7 @@ function ButtonView(props: ButtonProps) {
   const content = (
     <>
       {hasIcon && (
-        <span ref={iconRef} className={`${prefix}-icon`}>
+        <span ref={setIcon} className={`${prefix}-icon`}>
           {loading ? <LoadingIcon spin /> : icon}
         </span>
       )}
