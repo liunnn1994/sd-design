@@ -25,7 +25,7 @@ const props = () =>
     disableVertical: false,
   }) as ScrollbarProps & { hide: boolean; disableHorizontal: boolean; disableVertical: boolean };
 
-function fixture() {
+function fixture(endReached?: (edge: string) => void) {
   const values = props();
   const calls: unknown[][] = [];
   let destroyed = false;
@@ -49,7 +49,10 @@ function fixture() {
       }
       return currentOptions;
     },
-    state: () => ({ destroyed }),
+    state: () => ({
+      destroyed,
+      scrollCoordinates: { start: { x: 0, y: 0 }, end: { x: 200, y: viewport.scrollHeight - 100 } },
+    }),
     elements: () => elementRefs,
     on(...args: unknown[]) {
       calls.push(['on', ...args]);
@@ -74,6 +77,7 @@ function fixture() {
     },
   };
   const adapter = {
+    ...(endReached && { endReached }),
     props: values,
     outer: {} as HTMLElement | undefined,
     container: { scrollHeight: 200, scrollWidth: 300 } as HTMLElement | undefined,
@@ -347,4 +351,42 @@ test('scrollbar public methods become inert after native destruction without rec
   f.controller.on('scroll', () => {});
   f.controller.destroy();
   assert.deepEqual(f.calls, []);
+});
+
+test('content growth rearms a reached edge only after leaving its threshold', () => {
+  const edges: string[] = [];
+  const f = fixture((edge) => edges.push(edge));
+  f.values.distance = 10;
+  f.controller.mount();
+  const { scroll, updated } = f.initListeners;
+  assert.ok(typeof scroll === 'function');
+  assert.ok(typeof updated === 'function');
+  const instance = f.controller.getOSInstance()!;
+  const bottom = () => {
+    f.viewport.scrollTop = f.viewport.scrollHeight - 100;
+    scroll(instance, new Event('scroll'));
+  };
+  bottom();
+  for (const height of [205, 400]) {
+    f.viewport.scrollHeight = height;
+    updated(instance, {} as Parameters<typeof updated>[1]);
+    bottom();
+  }
+  assert.deepEqual(edges, ['bottom', 'bottom']);
+});
+
+test('a smaller distance rearms the edge without a layout update', () => {
+  const edges: string[] = [];
+  const f = fixture((edge) => edges.push(edge));
+  f.values.distance = 100;
+  f.controller.mount();
+  const { scroll } = f.initListeners;
+  assert.ok(typeof scroll === 'function');
+  const instance = f.controller.getOSInstance()!;
+  f.viewport.scrollTop = 20;
+  scroll(instance, new Event('scroll'));
+  f.values.distance = 10;
+  f.viewport.scrollTop = 100;
+  scroll(instance, new Event('scroll'));
+  assert.deepEqual(edges, ['bottom', 'bottom']);
 });

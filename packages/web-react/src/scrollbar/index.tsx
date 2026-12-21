@@ -40,6 +40,7 @@ export interface ScrollbarProps
   hide?: boolean;
   disableHorizontal?: boolean;
   disableVertical?: boolean;
+  onEndReached?: (direction: 'top' | 'bottom' | 'left' | 'right') => void;
   onScroll?: (event: Event) => void;
   ref?: Ref<ScrollbarExposed>;
 }
@@ -60,6 +61,8 @@ export function Scrollbar({
   overlayOptions,
   events,
   onScroll,
+  onEndReached,
+  distance,
   ref,
   children,
   className,
@@ -71,6 +74,7 @@ export function Scrollbar({
   const viewport = useRef<HTMLDivElement>(null);
   const [autoSize, setAutoSize] = useState<Record<string, string>>({});
   const props = {
+    distance,
     type,
     scrollRegionLabel,
     outerStyle,
@@ -101,8 +105,8 @@ export function Scrollbar({
       prefix,
     ],
   );
-  const live = useRef({ props, mergedOptions, onScroll, autoSize });
-  live.current = { props, mergedOptions, onScroll, autoSize };
+  const live = useRef({ props, mergedOptions, onScroll, onEndReached, autoSize });
+  live.current = { props, mergedOptions, onScroll, onEndReached, autoSize };
   const [foundation] = useState(() =>
     createScrollbar({
       get props() {
@@ -134,6 +138,7 @@ export function Scrollbar({
         );
       },
       readComputedStyle: (element) => getComputedStyle(element),
+      endReached: (direction) => live.current.onEndReached?.(direction),
       scroll: (event) => live.current.onScroll?.(event),
     }),
   );

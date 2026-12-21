@@ -25,6 +25,7 @@ export function createScrollbar(adapter: {
   removeListeners: (() => void) | null;
   autoSizeStyle: Record<string, string>;
   readComputedStyle(element: HTMLElement): Pick<CSSStyleDeclaration, 'maxHeight' | 'maxWidth'>;
+  endReached?(direction: 'top' | 'bottom' | 'left' | 'right'): void;
   scroll(event: Event): void;
   createInstance?: typeof OverlayScrollbars;
 }) {
@@ -144,6 +145,33 @@ export function createScrollbar(adapter: {
       return;
     }
 
+    let x = 0,
+      y = 0;
+    const reached = new Set<string>();
+    function checkEdge(
+      edge: 'top' | 'bottom' | 'left' | 'right',
+      remaining: number,
+      movement: number,
+    ) {
+      const distance = (adapter.props.distance ?? 0) + 0.5;
+      // Check both positions against the current threshold, even without a layout update.
+      if (remaining > distance || remaining + movement > distance) reached.delete(edge);
+      if (remaining <= distance && movement > 0 && !reached.has(edge)) {
+        reached.add(edge);
+        adapter.endReached?.(edge);
+      }
+    }
+
+    function checkEdges(instance: OverlayScrollbarsInstance, left: number, top: number) {
+      const { start, end } = instance.state().scrollCoordinates;
+      checkEdge('top', top - Math.min(start.y, end.y), y - top);
+      checkEdge('bottom', Math.max(start.y, end.y) - top, top - y);
+      checkEdge('left', left - Math.min(start.x, end.x), x - left);
+      checkEdge('right', Math.max(start.x, end.x) - left, left - x);
+      x = left;
+      y = top;
+    }
+
     adapter.instance = (adapter.createInstance ?? OverlayScrollbars)(
       adapter.viewport
         ? { target: adapter.container, elements: { viewport: adapter.viewport } }
@@ -158,8 +186,16 @@ export function createScrollbar(adapter: {
             listeners?.(instance);
           }
         },
-        updated: syncScrollRegion,
-        scroll: (_instance, event) => {
+        updated: (instance) => {
+          syncScrollRegion();
+          // Recheck the last position against new bounds without reporting movement.
+          if (reached.size) checkEdges(instance, x, y);
+        },
+        scroll: (instance, event) => {
+          if (adapter.endReached) {
+            const { scrollLeft, scrollTop } = instance.elements().scrollOffsetElement;
+            checkEdges(instance, scrollLeft, scrollTop);
+          }
           adapter.scroll(event);
         },
       },

@@ -59,3 +59,34 @@ describe('React scrollbar', () => {
     cy.get('[data-testid="scrollbar-destroyed"]').should('have.text', 'true');
   });
 });
+
+it('rearms after reducing distance without a layout change', () => {
+  cy.visit('/scrollbar.html');
+  const viewport = () =>
+    cy.get('[data-testid=scrollbar] [data-overlayscrollbars-viewport]').first();
+  viewport().then((el) => {
+    el[0].scrollTop = el[0].scrollHeight - el[0].clientHeight - 10;
+  });
+  cy.get('#edges').should('have.text', 'bottom');
+  cy.contains('button', 'Shrink distance').click();
+  viewport().scrollTo('bottom');
+  cy.get('#edges').should('have.text', 'bottom,bottom');
+});
+it('reports edges once per approach', () => {
+  cy.visit('/scrollbar.html');
+  const viewport = () =>
+    cy.get('[data-testid=scrollbar] [data-overlayscrollbars-viewport]').first();
+  viewport().then((el) => {
+    el[0].scrollTop = el[0].scrollHeight - el[0].clientHeight - 10;
+  });
+  cy.get('#edges').should('have.text', 'bottom');
+  viewport().scrollTo('bottom');
+  cy.contains('button', 'Append items').click();
+  cy.get('[data-testid=scrollbar] p').should('have.length', 20);
+  cy.contains('button', 'Refresh bounds').click();
+  cy.get('#edges').should('have.text', 'bottom');
+  viewport().scrollTo('bottom');
+  cy.get('#edges').should('have.text', 'bottom,bottom');
+  viewport().scrollTo('top');
+  cy.get('#edges').should('have.text', 'bottom,bottom,top');
+});

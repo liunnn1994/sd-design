@@ -13,12 +13,18 @@ export function ScrollbarFixture() {
   const auto = useRef<ScrollbarExposed>(null);
   const lastInstance = useRef<ReturnType<ScrollbarExposed['getOSInstance']>>(null);
   const [autoMounted, setAutoMounted] = useState(false);
+  const [distance, setDistance] = useState(15);
+  const [edges, setEdges] = useState<string[]>([]);
   const [limit, setLimit] = useState(100);
   const [explicitHeight, setExplicitHeight] = useState(false);
   const [destroyed, setDestroyed] = useState(false);
   return (
     <section>
+      <button onClick={() => setDistance(5)}>Shrink distance</button>
+      <output id="edges">{edges.join(',')}</output>
       <Scrollbar
+        distance={distance}
+        onEndReached={(d) => setEdges((old) => [...old, d])}
         ref={ref}
         data-testid="scrollbar"
         type={track ? 'track' : 'embed'}
@@ -36,6 +42,8 @@ export function ScrollbarFixture() {
       </Scrollbar>
       <button onClick={() => ref.current?.scrollTop(80)}>滚动到 80</button>
       <button onClick={() => setItems((n) => (n === 10 ? 2 : 10))}>改变滚动内容</button>
+      <button onClick={() => setItems((n) => n + 10)}>Append items</button>
+      <button onClick={() => ref.current?.update(true)}>Refresh bounds</button>
       <button onClick={() => setTrack(!track)}>切换滚动条类型</button>
       <button
         onClick={() => {

@@ -91,6 +91,8 @@ export type ScrollbarPlugin = InstancePlugin;
 
 export interface ScrollbarProps<Style = unknown> {
   type?: ScrollbarType;
+  /** Distance from an edge in pixels at which endReached fires. */
+  distance?: number | undefined;
   /** Accessible name that makes the viewport keyboard-focusable while it can scroll. */
   scrollRegionLabel?: string | undefined;
   outerClass?: string | Record<string, unknown> | unknown[];

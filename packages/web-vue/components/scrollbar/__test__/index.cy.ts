@@ -107,3 +107,51 @@ describe('Scrollbar', () => {
     });
   });
 });
+
+it('rearms after reducing distance without a layout change', () => {
+  const edges: string[] = [];
+  cy.mount(Scrollbar, {
+    props: {
+      distance: 15,
+      outerStyle: { height: '100px' },
+      onEndReached: (d: string) => edges.push(d),
+    },
+    slots: { default: '<div style="height:500px"></div>' },
+  });
+  const viewport = () => cy.get('[data-overlayscrollbars-viewport]').first();
+  viewport().then((el) => {
+    el[0].scrollTop = el[0].scrollHeight - el[0].clientHeight - 10;
+  });
+  viewport().should(() => expect(edges).to.deep.equal(['bottom']));
+  cy.get('@vue').then(({ wrapper }) => wrapper.setProps({ distance: 5 }));
+  viewport().scrollTo('bottom');
+  viewport().should(() => expect(edges).to.deep.equal(['bottom', 'bottom']));
+});
+it('reports edges once per approach', () => {
+  const edges: string[] = [];
+  cy.mount(Scrollbar, {
+    props: {
+      distance: 15,
+      outerStyle: { height: '100px' },
+      onEndReached: (d: string) => edges.push(d),
+    },
+    slots: { default: '<div style="height:500px"></div>' },
+  });
+  const viewport = () => cy.get('[data-overlayscrollbars-viewport]').first();
+  viewport().then((el) => {
+    el[0].scrollTop = el[0].scrollHeight - el[0].clientHeight - 10;
+  });
+  viewport().should(() => expect(edges).to.deep.equal(['bottom']));
+  viewport().scrollTo('bottom');
+  viewport().then(([el]) => {
+    el.insertAdjacentHTML('beforeend', '<div style="height:300px"></div>');
+  });
+  cy.get('@vue').then(({ wrapper }) => {
+    wrapper.vm.update(true);
+  });
+  viewport().should(() => expect(edges).to.deep.equal(['bottom']));
+  viewport().scrollTo('bottom');
+  viewport().should(() => expect(edges).to.deep.equal(['bottom', 'bottom']));
+  viewport().scrollTo('top');
+  viewport().should(() => expect(edges).to.deep.equal(['bottom', 'bottom', 'top']));
+});

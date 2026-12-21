@@ -26,6 +26,7 @@
   defineOptions({ name: 'Scrollbar', inheritAttrs: false });
 
   const props = defineProps({
+    distance: Number as PropType<ScrollbarProps['distance']>,
     /**
      * @zh 类型
      * @en Type
@@ -136,6 +137,7 @@
      * @zh 滚动时触发
      * @en Triggered when scroll
      */
+    endReached: [direction: 'top' | 'bottom' | 'left' | 'right'];
     scroll: [_ev: Event];
   }>();
 
@@ -181,6 +183,7 @@
       autoSizeStyleRef.value = value;
     },
     readComputedStyle: (element) => window.getComputedStyle(element),
+    endReached: (direction) => emit('endReached', direction),
     scroll: (event) => emit('scroll', event),
   });
   const outerStyle = computed(() => [props.outerStyle, autoSizeStyleRef.value]);
