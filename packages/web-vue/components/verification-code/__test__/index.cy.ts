@@ -3,6 +3,143 @@ import { h } from 'vue';
 import VerificationCode from '../index';
 
 describe('VerificationCode', () => {
+  for (const [text, expected] of [
+    ['123456', '123456'],
+    [' 123456 ', '123456'],
+    [' 1234 ', '981234'],
+  ]) {
+    it(`pastes ${JSON.stringify(text)} from the third cell`, () => {
+      cy.mount(VerificationCode, { props: { length: 6 } });
+      const cells = () => cy.get<HTMLInputElement>('.sd-verification-code input');
+      cells().first().type('9');
+      cells().eq(1).type('8');
+      cells()
+        .eq(2)
+        .should('be.focused')
+        .then(([cell]) => {
+          const data = new DataTransfer();
+          data.setData('text', text);
+          cell.dispatchEvent(
+            new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }),
+          );
+        });
+      cells().should((list) =>
+        expect(
+          list
+            .toArray()
+            .map((cell) => cell.value)
+            .join(''),
+        ).to.equal(expected),
+      );
+      cy.get('@vue').should(({ wrapper }) =>
+        expect(wrapper.emitted('finish')).to.deep.equal([[expected]]),
+      );
+    });
+  }
+  it('keeps previous digits when every autofill character is rejected', () => {
+    cy.mount(VerificationCode, {
+      props: { length: 6, formatter: (char: string) => /\d/.test(char) },
+    });
+    const cells = () => cy.get<HTMLInputElement>('.sd-verification-code input');
+    cells().first().type('9');
+    cells().eq(1).type('8');
+    cells().then((list) => {
+      const cell = list[2];
+      cell.value = 'abcdef';
+      cell.dispatchEvent(
+        new InputEvent('input', {
+          bubbles: true,
+          inputType: 'insertReplacementText',
+          data: 'abcdef',
+        }),
+      );
+    });
+    cells().should((list) =>
+      expect(list.toArray().map((cell) => cell.value)).to.deep.equal(['9', '8', '', '', '', '']),
+    );
+    cy.get('@vue').should(({ wrapper }) => {
+      expect(wrapper.emitted('change')).to.deep.equal([['9'], ['98']]);
+      expect(wrapper.emitted('finish')).to.equal(undefined);
+    });
+  });
+
+  it('uses insertText data when a previous digit remains in the cell', () => {
+    cy.mount(VerificationCode, { props: { length: 6 } });
+    const cells = () => cy.get<HTMLInputElement>('.sd-verification-code input');
+    cells().first().type('9');
+    cells()
+      .first()
+      .click()
+      .then(([cell]) => {
+        cell.value = '9123456';
+        cell.dispatchEvent(
+          new InputEvent('input', { bubbles: true, inputType: 'insertText', data: '123456' }),
+        );
+      });
+    cells().should((list) =>
+      expect(
+        list
+          .toArray()
+          .map((cell) => cell.value)
+          .join(''),
+      ).to.equal('123456'),
+    );
+    cy.get('@vue').should(({ wrapper }) =>
+      expect(wrapper.emitted('finish')).to.deep.equal([['123456']]),
+    );
+  });
+
+  for (const offset of [0, 2]) {
+    it(`replaces the entire OTP from cell ${offset + 1} with a single finish`, () => {
+      cy.mount(VerificationCode, { props: { autoComplete: 'one-time-code', length: 6 } });
+      const cells = () => cy.get<HTMLInputElement>('.sd-verification-code input');
+      if (offset) {
+        cells().first().type('9');
+        cells().eq(1).type('8');
+        cells().eq(2).should('be.focused');
+      }
+      cells().then((list) => {
+        const cell = list[offset];
+        cell.value = '123456';
+        cell.dispatchEvent(
+          new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText' }),
+        );
+      });
+      cells().should((list) =>
+        expect(list.toArray().map((cell) => cell.value)).to.deep.equal([
+          '1',
+          '2',
+          '3',
+          '4',
+          '5',
+          '6',
+        ]),
+      );
+      cy.get('@vue').should(({ wrapper }) => {
+        expect(wrapper.emitted('change')).to.deep.equal(
+          offset ? [['9'], ['98'], ['123456']] : [['123456']],
+        );
+        expect(wrapper.emitted('finish')).to.deep.equal([['123456']]);
+      });
+    });
+  }
+
+  it('focuses the first empty cell and forwards native OTP hints', () => {
+    cy.mount(VerificationCode, {
+      props: {
+        autoFocus: true,
+        inputMode: 'numeric',
+        autoComplete: 'one-time-code',
+        defaultValue: '1',
+      },
+    });
+    cy.get('.sd-verification-code input')
+      .eq(1)
+      .should('be.focused')
+      .and('have.attr', 'inputmode', 'numeric');
+    cy.focused().should('have.attr', 'autocomplete', 'one-time-code');
+  });
+
   it('marks the field group and gives each cell an accessible name', () => {
     cy.mount(VerificationCode, { props: { length: 4 } });
     cy.get('.sd-verification-code').should('have.attr', 'role', 'group');

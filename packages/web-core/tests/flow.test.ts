@@ -421,3 +421,89 @@ test('DOM item index scopes nested owners, honors explicit index and disconnects
   cleanup();
   assert.equal(disconnected, true);
 });
+
+test('OTP replacement fills all cells with one change and finish', () => {
+  const { f, adapter, events } = code();
+  adapter.props.formatter = (char) => /\d/.test(char);
+  f.input(0, '1x2345', { inputType: 'insertReplacementText' } as InputEvent);
+  assert.deepEqual(adapter.inner, ['1', '2', '3', '4']);
+  assert.deepEqual(
+    events.filter(([name]) => name === 'change' || name === 'finish'),
+    [
+      ['change', '1234'],
+      ['finish', '1234'],
+    ],
+  );
+});
+
+test('a full OTP replaces earlier cells but a partial replacement starts at the focused cell', () => {
+  for (const [text, expected] of [
+    ['1234', '1234'],
+    ['12', '9812'],
+  ]) {
+    const { adapter, events, f } = code();
+    adapter.inner = ['9', '8', '', ''];
+    f.input(2, text, { inputType: 'insertReplacementText' } as InputEvent);
+    assert.deepEqual(
+      events.filter(([type]) => type === 'change' || type === 'finish'),
+      [
+        ['change', expected],
+        ['finish', expected],
+      ],
+    );
+    assert.equal(adapter.inner.join(''), expected);
+  }
+});
+
+test('filtered OTP replacements do not finish with leftover digits', () => {
+  const { adapter, events, f } = code();
+  adapter.inner = ['9', '8', '7', '6'];
+  adapter.props.formatter = (char) => /\d/.test(char);
+  f.input(2, '123x', { inputType: 'insertReplacementText' } as InputEvent);
+  assert.deepEqual(adapter.inner, ['1', '2', '3', '']);
+  assert.equal(
+    events.some(([type]) => type === 'finish'),
+    false,
+  );
+});
+
+test('multi-character insertText uses inserted data without the previous digit', () => {
+  const { f, adapter, events } = code();
+  adapter.inner = ['9', '', '', ''];
+  f.input(0, '91234', { inputType: 'insertText', data: '1234' } as InputEvent);
+  assert.equal(adapter.inner.join(''), '1234');
+  assert.deepEqual(
+    events.filter(([type]) => type === 'finish'),
+    [['finish', '1234']],
+  );
+});
+
+test('rejected OTP autofill preserves previous digits without emitting a change', () => {
+  const { adapter, events, f } = code();
+  adapter.inner = ['9', '8', '', ''];
+  adapter.props.formatter = (char) => /\d/.test(char);
+  f.input(2, 'abcd', { inputType: 'insertReplacementText' } as InputEvent);
+  assert.deepEqual(adapter.inner, ['9', '8', '', '']);
+  assert.deepEqual(events, [['input', 'abcd', 2]]);
+});
+
+test('pasting a complete code from a later cell replaces the previous digits', () => {
+  for (const [text, expected] of [
+    [' 1234 ', '1234'],
+    [' 12 ', '9812'],
+    ['1234', '1234'],
+    ['12', '9812'],
+  ]) {
+    const { f, events, adapter } = code();
+    adapter.inner = ['9', '8', '', ''];
+    f.paste(
+      { preventDefault() {}, clipboardData: { getData: () => text } } as unknown as ClipboardEvent,
+      2,
+    );
+    assert.equal(adapter.inner.join(''), expected);
+    assert.deepEqual(
+      events.filter(([name]) => name === 'finish'),
+      [['finish', expected]],
+    );
+  }
+});

@@ -50,6 +50,26 @@ export function createVerificationCode(adapter: {
       if (element && element.value !== restored[index]) element.value = restored[index];
     });
   }
+  function distribute(text: string, index: number) {
+    const { length, formatter } = adapter.props;
+    const replace = text.length >= length;
+    const next = replace ? getVerificationCells('', length) : adapter.inner.slice();
+    let position = replace ? 0 : index;
+    const start = position;
+    for (const original of text.split('')) {
+      if (position >= length) break;
+      const result = formatter?.(original, position, next.join(''));
+      if (result === false || result === '') continue;
+      next[position++] = isString(result) ? result.charAt(0) : original;
+    }
+    if (position === start) {
+      const element = adapter.cells[index]?.inputRef;
+      if (element) element.value = adapter.inner[index];
+      return;
+    }
+    adapter.inner = next;
+    update();
+  }
   function update() {
     const value = adapter.inner.join('').trim();
     const previous = adapter.props.modelValue;
@@ -79,22 +99,9 @@ export function createVerificationCode(adapter: {
     paste(event: ClipboardEvent, index: number) {
       if (adapter.props.readonly || adapter.props.disabled) return;
       event.preventDefault();
-      const text = event.clipboardData?.getData('text');
+      const text = event.clipboardData?.getData('text').trim();
       if (!text) return;
-      text.split('').forEach((original, offset) => {
-        let character = original;
-        if (index + offset >= adapter.props.length) return;
-        if (isFunction(adapter.props.formatter)) {
-          const result = adapter.props.formatter(character, index + offset, adapter.inner.join(''));
-          if (result === false) {
-            index -= 1;
-            return;
-          }
-          if (isString(result)) character = result.charAt(0);
-        }
-        adapter.inner[index + offset] = character;
-      });
-      update();
+      distribute(text, index);
     },
     keydown(index: number, event: KeyboardEvent) {
       const key = event.code || event.key;
@@ -120,7 +127,15 @@ export function createVerificationCode(adapter: {
       }
     },
     input(index: number, value: string, event: Event) {
-      const trimmed = (value || '').trim();
+      const { inputType, data } = event as InputEvent;
+      const inserted = data && data.length > 1 ? data : undefined;
+      const trimmed = (inserted ?? value).trim();
+      if (trimmed.length > 1 && (inputType === 'insertReplacementText' || inserted)) {
+        if (adapter.props.readonly || adapter.props.disabled) return;
+        adapter.onInput(trimmed, index, event);
+        distribute(trimmed, index);
+        return;
+      }
       let character = trimmed.charAt(trimmed.length - 1);
       adapter.onInput(character, index, event);
       if (isFunction(adapter.props.formatter)) {

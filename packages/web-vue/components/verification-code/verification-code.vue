@@ -10,7 +10,11 @@
         :error="error"
         :disabled="disabled"
         :readonly="readonly"
-        :input-attrs="{ 'aria-label': t('a11y.characterOf', index + 1, length) }"
+        :input-attrs="{
+          'inputmode': inputMode,
+          'autocomplete': autoComplete,
+          'aria-label': t('a11y.characterOf', index + 1, length),
+        }"
         @focus="focusFirstEmptyInput(index)"
         @input="(value, event) => handleInput(index, value, event)"
         @keydown="handleKeydown(index, $event)"
@@ -26,6 +30,7 @@
   import {
     computed,
     nextTick,
+    onMounted,
     ref,
     watch,
     type ComponentPublicInstance,
@@ -86,6 +91,9 @@
      * @en Password mode
      */
     masked: Boolean,
+    inputMode: String as PropType<HTMLInputElement['inputMode']>,
+    autoComplete: String,
+    autoFocus: Boolean,
     /**
      * @zh 只读
      * @en Readonly
@@ -200,6 +208,9 @@
   const handleKeydown = foundation.keydown;
   const handleInput = foundation.input;
   const focus = () => foundation.focus();
+  onMounted(() => {
+    if (props.autoFocus) focus();
+  });
   const blur = () => foundation.blur();
 
   defineExpose({ focus, blur });

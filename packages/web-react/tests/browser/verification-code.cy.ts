@@ -1,6 +1,133 @@
 describe('React verification-code', () => {
   beforeEach(() => cy.visit('/verification-code.html'));
 
+  for (const [text, expected] of [
+    ['123456', '123456'],
+    [' 123456 ', '123456'],
+    [' 1234 ', '981234'],
+  ]) {
+    it(`pastes ${JSON.stringify(text)} from the third cell`, () => {
+      cy.contains('button', 'Resize code').click();
+      const cells = () => cy.get<HTMLInputElement>('[data-testid="verification"] input');
+      cells().first().type('9');
+      cells().eq(1).type('8');
+      cells()
+        .eq(2)
+        .should('be.focused')
+        .then(([cell]) => {
+          const data = new DataTransfer();
+          data.setData('text', text);
+          cell.dispatchEvent(
+            new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }),
+          );
+        });
+      cells().should((list) =>
+        expect(
+          list
+            .toArray()
+            .map((cell) => cell.value)
+            .join(''),
+        ).to.equal(expected),
+      );
+      cy.get('[data-testid="verification-events"]').should(
+        'contain.text',
+        `change:${expected}|finish:${expected}`,
+      );
+    });
+  }
+  it('keeps previous digits when every autofill character is rejected', () => {
+    cy.contains('button', 'Resize code').click();
+    const cells = () => cy.get<HTMLInputElement>('[data-testid="verification"] input');
+    cells().first().type('9');
+    cells().eq(1).type('8');
+    cells().then((list) => {
+      const cell = list[2];
+      cell.value = 'abcdef';
+      cell.dispatchEvent(
+        new InputEvent('input', {
+          bubbles: true,
+          inputType: 'insertReplacementText',
+          data: 'abcdef',
+        }),
+      );
+    });
+    cells().should((list) =>
+      expect(list.toArray().map((cell) => cell.value)).to.deep.equal(['9', '8', '', '', '', '']),
+    );
+    cy.get('[data-testid="verification-events"]').should(
+      'have.text',
+      'input:0:9|update:9|change:9|input:1:8|update:98|change:98|input:2:abcdef',
+    );
+  });
+
+  it('uses insertText data when a previous digit remains in the cell', () => {
+    cy.contains('button', 'Resize code').click();
+    const cells = () => cy.get<HTMLInputElement>('[data-testid="verification"] input');
+    cells().first().type('9');
+    cells()
+      .first()
+      .click()
+      .then(([cell]) => {
+        cell.value = '9123456';
+        cell.dispatchEvent(
+          new InputEvent('input', { bubbles: true, inputType: 'insertText', data: '123456' }),
+        );
+      });
+    cells().should((list) =>
+      expect(
+        list
+          .toArray()
+          .map((cell) => cell.value)
+          .join(''),
+      ).to.equal('123456'),
+    );
+    cy.get('[data-testid="verification-events"]').should(
+      'contain.text',
+      'change:123456|finish:123456',
+    );
+  });
+
+  for (const offset of [0, 2]) {
+    it(`replaces the entire OTP from cell ${offset + 1} with a single finish`, () => {
+      cy.contains('button', 'Resize code').click();
+      const cells = () => cy.get<HTMLInputElement>('[data-testid="verification"] input');
+      if (offset) {
+        cells().first().type('9');
+        cells().eq(1).type('8');
+        cells().eq(2).should('be.focused');
+      }
+      cells().then((list) => {
+        const cell = list[offset];
+        cell.value = '123456';
+        cell.dispatchEvent(
+          new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText' }),
+        );
+      });
+      cells().should((list) =>
+        expect(list.toArray().map((cell) => cell.value)).to.deep.equal([
+          '1',
+          '2',
+          '3',
+          '4',
+          '5',
+          '6',
+        ]),
+      );
+      cy.get('[data-testid="verification-events"]').should(
+        'contain.text',
+        'change:123456|finish:123456',
+      );
+    });
+  }
+
+  it('focuses the first empty cell and forwards native OTP hints', () => {
+    cy.get('[data-testid="verification"] input')
+      .eq(0)
+      .should('be.focused')
+      .and('have.attr', 'inputmode', 'numeric');
+    cy.focused().should('have.attr', 'autocomplete', 'one-time-code');
+  });
+
   it('labels each cell and redirects a click on a later empty cell to the first empty cell', () => {
     const cells = () => cy.get('[data-testid="verification"] input');
     cy.get('[data-testid="verification"]')

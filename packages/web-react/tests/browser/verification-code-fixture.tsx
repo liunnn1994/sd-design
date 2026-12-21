@@ -17,6 +17,9 @@ export function VerificationCodeFixture() {
     <section data-testid="verification-fixture">
       <VerificationCode
         data-testid="verification"
+        autoFocus
+        inputMode="numeric"
+        autoComplete="one-time-code"
         value={value}
         length={length}
         ref={ref}

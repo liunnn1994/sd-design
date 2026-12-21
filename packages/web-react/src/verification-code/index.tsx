@@ -26,6 +26,7 @@ export interface VerificationCodeProps extends Omit<
   length?: number;
   size?: InputProps['size'];
   disabled?: boolean;
+  autoComplete?: string;
   masked?: boolean;
   readonly?: boolean | string;
   error?: boolean;
@@ -45,6 +46,9 @@ export function VerificationCode(props: VerificationCodeProps) {
     length = 6,
     size,
     disabled = false,
+    autoFocus,
+    inputMode,
+    autoComplete,
     masked = false,
     readonly = false,
     error = false,
@@ -117,6 +121,10 @@ export function VerificationCode(props: VerificationCodeProps) {
       },
     }),
   );
+  const initiallyFocused = useRef(autoFocus);
+  useLayoutEffect(() => {
+    if (initiallyFocused.current) foundation.focus();
+  }, [foundation]);
   const mergedValue = value ?? defaultValue;
   const previous = useRef({ value: mergedValue, length });
   useLayoutEffect(() => {
@@ -151,7 +159,11 @@ export function VerificationCode(props: VerificationCodeProps) {
             className={[inputPrefix, size && `${inputPrefix}-size-${size}`]
               .filter(Boolean)
               .join(' ')}
-            inputAttrs={{ 'aria-label': t('a11y.characterOf', index + 1, length) }}
+            inputAttrs={{
+              inputMode,
+              autoComplete,
+              'aria-label': t('a11y.characterOf', index + 1, length),
+            }}
             onFocus={() => foundation.focusEmpty(index)}
             onInput={(next, event) => foundation.input(index, next, event)}
             onKeyDown={(event) => foundation.keydown(index, event)}
