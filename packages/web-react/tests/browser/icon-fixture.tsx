@@ -16,6 +16,9 @@ import Icons, { iconCatalog, IconPlus } from '../../src/icon/index.js';
 import { Link } from '../../src/link';
 import { Tag } from '../../src/tag';
 
+const Fixed = forwardRef<SVGSVGElement>((props, ref) => (
+  <Folder {...props} ref={ref} trigger="none" className="wrapped" />
+));
 const UserBadge = forwardRef<HTMLSpanElement, { trigger?: string }>(
   ({ trigger = 'original' }, ref) => (
     <span ref={ref} className="badge">
@@ -26,6 +29,8 @@ const UserBadge = forwardRef<HTMLSpanElement, { trigger?: string }>(
 UserBadge.displayName = 'UserBadge';
 
 export function IconFixture() {
+  const badgeRef = useRef<HTMLSpanElement>(null);
+  const glyphRef = useRef<SVGSVGElement>(null);
   const [clicks, setClicks] = useState(0);
   const recordClick = () => setClicks((value) => value + 1);
   const [hovered, setHovered] = useState(false);
@@ -175,7 +180,7 @@ export function IconFixture() {
               <Bookmark className="manual" hover={false} onActiveChange={recordClick} />
               <Folder className="parent" trigger="parent" hover={false} />
               <IconPlus className="generated-static" />
-              <UserBadge />
+              <UserBadge ref={badgeRef} />
               <UserBadge trigger="hover" />
             </>
           }
@@ -191,6 +196,28 @@ export function IconFixture() {
           <Folder className="auto" trigger="auto" />
           动态
         </Tag>
+      </div>
+      <div>
+        <Button
+          id="single"
+          icon={mounted && <Folder key={prefix} ref={glyphRef} className="animated" />}
+        >
+          <span className="label">Folder</span>
+        </Button>
+        <Button id="fixed" icon={<Fixed />}>
+          Fixed
+        </Button>
+        <Button id="plus" icon={<Plus />}>
+          Plus
+        </Button>
+        <button
+          id="refs"
+          onClick={() =>
+            setRefName([badgeRef.current?.tagName, glyphRef.current?.tagName].join('/'))
+          }
+        >
+          Refs
+        </button>
       </div>
       <BloomMenu
         items={[

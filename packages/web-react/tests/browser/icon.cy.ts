@@ -1,4 +1,4 @@
-import { checkIconHover } from '../../../browser-tests/icon-hover';
+import { checkIconHover, checkSingleIcon, moveMouse } from '../../../browser-tests/icon-hover';
 describe('React icon library', () => {
   const generated = '[data-testid="icon-generated"]';
   const generic = '[data-testid="icon-generic"]';
@@ -10,8 +10,48 @@ describe('React icon library', () => {
     cy.visit('/icon.html');
     cy.get('[data-testid="icon-fixture"]').scrollIntoView();
   });
+  it('keeps single icons open without replay', checkSingleIcon);
   it('animates only enabled slot icons over labels and padding', checkIconHover);
+  it('releases hover listeners on ref changes and removal', () => {
+    const listeners = new Set<EventListenerOrEventListenerObject>();
+    cy.visit('/icon.html', {
+      onBeforeLoad(win) {
+        const proto = win.EventTarget.prototype;
+        for (const method of ['addEventListener', 'removeEventListener'] as const) {
+          const original = proto[method];
+          cy.stub(proto, method).callsFake(function (
+            this: HTMLElement,
+            ...args: Parameters<EventTarget['addEventListener']>
+          ) {
+            const [type, listener, capture] = args;
+            if (this.id === 'single' && type === 'pointerenter' && capture && listener) {
+              if (method === 'addEventListener') listeners.add(listener);
+              else listeners.delete(listener);
+            }
+            return original.apply(this, args);
+          });
+        }
+      },
+    });
+    const checkListeners = (expected: number) =>
+      cy.get('#single').should(() => expect(listeners.size).to.equal(expected));
+    checkListeners(1);
+    for (let i = 0; i < 3; i++) {
+      moveMouse('#single', true);
+      moveMouse('#outside');
+    }
+    checkListeners(1);
+    action('prefix');
+    checkListeners(1);
+    action('unmount');
+    checkListeners(0);
+  });
   it('preserves ordinary forwarded refs and trigger props', () => {
+    cy.get('#refs').click();
+    cy.get('[data-testid="icon-ref"]').should('have.text', 'SPAN/svg');
+    action('unmount');
+    cy.get('#refs').click();
+    cy.get('[data-testid="icon-ref"]').should('have.text', 'SPAN/');
     cy.get('#bookmarks .badge').should('have.text', 'originalhover');
   });
   it('updates inherited paint colors', () => {

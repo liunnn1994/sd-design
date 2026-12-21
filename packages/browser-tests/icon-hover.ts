@@ -1,4 +1,4 @@
-function moveMouse(selector: string, padding = false) {
+export function moveMouse(selector: string, padding = false) {
   cy.get(selector)
     .should(([element]) => {
       const rect = element.getBoundingClientRect();
@@ -39,6 +39,18 @@ function checkFolder(selector: string, open: boolean) {
   });
 }
 
+function settle() {
+  cy.window().then(
+    (win) =>
+      new Cypress.Promise<void>((resolve) => {
+        const end = win.performance.now() + 750;
+        const frame = () =>
+          win.performance.now() < end ? win.requestAnimationFrame(frame) : resolve();
+        frame();
+      }),
+  );
+}
+
 function checkHost(host: string, label: string, outside = '#outside') {
   const glyph = host + ' .animated';
   moveMouse(outside);
@@ -53,7 +65,9 @@ function checkHost(host: string, label: string, outside = '#outside') {
     cy.get(host).should(([element]) => expect(element.matches(':hover')).to.equal(true));
     moveMouse(label);
     moveMouse(glyph);
+    settle();
     moveMouse(label);
+    settle();
     checkFolder(glyph, true);
     cy.then(() => {
       expect(file.isConnected, host).to.equal(true);
@@ -66,6 +80,41 @@ function checkHost(host: string, label: string, outside = '#outside') {
   checkFolder(glyph, false);
   moveMouse(host, true);
   checkFolder(glyph, true);
+}
+
+export function checkSingleIcon() {
+  cy.viewport(1100, 760);
+  checkHost('#single', '#single .label');
+  moveMouse('#outside');
+  moveMouse('#fixed', true);
+  settle();
+  checkFolder('#fixed .wrapped', false);
+  moveMouse('#outside');
+  moveMouse('#plus', true);
+  cy.get('#plus svg path').should(([path]) =>
+    expect(Math.abs((path as unknown as SVGPathElement).getCTM()!.b)).to.be.greaterThan(0.1),
+  );
+  cy.get('#plus svg path').should(([path]) =>
+    expect((path as unknown as SVGPathElement).getCTM()!.b).to.equal(0),
+  );
+  cy.get('#plus svg').then(([svg]) => {
+    const angles: number[] = [];
+    const observer = new MutationObserver(() =>
+      angles.push((svg.querySelector('path') as SVGPathElement).getCTM()!.b),
+    );
+    observer.observe(svg, { subtree: true, attributes: true, attributeFilter: ['transform'] });
+    moveMouse('#plus svg');
+    settle();
+    moveMouse('#plus', true);
+    settle();
+    cy.then(() => {
+      observer.disconnect();
+      expect(
+        angles.some((angle) => Math.abs(angle) > 0.1),
+        'no replay inside button',
+      ).to.equal(false);
+    });
+  });
 }
 
 export function checkIconHover() {
@@ -129,7 +178,9 @@ export function checkIconHover() {
   checkFolder('#dynamic .lazy', true);
   checkFolder('#dynamic .auto', false);
   moveMouse('#dynamic .lazy');
+  settle();
   moveMouse('#dynamic', true);
+  settle();
   checkFolder('#dynamic .lazy', true);
   moveMouse('#outside');
   checkFolder('#dynamic .lazy', false);

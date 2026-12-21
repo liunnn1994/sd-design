@@ -23,7 +23,15 @@ const HoverIcon = defineComponent(
     let unbind: (() => void) | undefined;
     onMounted(() => {
       unbind = bindIconHover(
-        () => instance.subTree.el,
+        instance.subTree.el as Node,
+        () => {
+          let node = instance.subTree;
+          while (node.component) {
+            if (node.component.props.trigger && node.component.props.trigger !== 'hover') return;
+            node = node.component.subTree;
+          }
+          return node.el;
+        },
         (value) => {
           hover.value = value;
         },

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref } from 'vue';
+  import { defineAsyncComponent, ref } from 'vue';
 
   import { DynamicIcon } from 'kubai-icons-vue/dynamic';
   import Bookmark from 'kubai-icons-vue/icons/bookmark';
@@ -11,7 +11,9 @@
   import Link from '../../link';
   import Tag from '../../tag';
   import IconPlus from '../icon-plus';
+  import Fixed from './fixed.vue';
 
+  const AsyncFolder = defineAsyncComponent(async () => Folder);
   const clicks = ref(0);
   const hovered = ref(false);
   const controls = [
@@ -56,6 +58,25 @@
         <template #icon><DynamicIcon name="folder" class="lazy" /></template>
         <Folder class="auto" trigger="auto" />动态
       </Tag>
+    </div>
+    <div>
+      <Button id="single"
+        ><template #icon><Folder class="animated" /></template
+        ><span class="label">Folder</span></Button
+      >
+      <Button id="fixed"
+        ><template #icon><Fixed /></template>Fixed</Button
+      >
+      <Button id="plus"
+        ><template #icon><Plus /></template>Plus</Button
+      >
+      <Button id="async"
+        ><template #icon><AsyncFolder class="animated" /></template>Async</Button
+      >
+      <Button id="swap"
+        ><template #icon><component :is="hovered ? Folder : 'span'" class="animated" /></template
+        >Swap</Button
+      >
     </div>
     <BloomMenu
       :items="[
