@@ -62,6 +62,14 @@ description: 用于评分或打星的组件。
 | default-value | 默认值 | `number` | `0` |  |
 | allow-half | 是否允许半选 | `boolean` | `false` |  |
 | allow-clear | 是否允许清除 | `boolean` | `false` |  |
+| highlight-selected-only | 仅高亮当前选中或悬停的分值，支持半星 | `boolean` | `false` |  |
+| get-label-text | 为每个分值生成读屏标签，默认使用分值本身 | `(value: number) => string` | `-` |  |
+| precision | 评分步长，优先于 allowHalf。支持 1 到 100 的整数的倒数，例如 0.25，无效值按整星 | `number` | `-` |  |
+| show-score | 显示当前分值，优先于文字说明 | `boolean` | `false` |  |
+| score-template | 分值模板 | `string` | `'{value}'` |  |
+| show-text | 显示当前分值的文字说明 | `boolean` | `false` |  |
+| texts | 每颗星对应的说明，非整数分值向上取整 | `string[]` | `-` |  |
+| tooltips | 每颗星的浏览器原生提示文字 | `string[]` | `-` |  |
 | grading | 是否开启笑脸分级 | `boolean` | `false` |  |
 | readonly | 是否为只读状态 | `boolean \| string` | `false` |  |
 | disabled | 是否禁用 | `boolean` | `false` |  |

@@ -22,6 +22,14 @@ export default function Example() {
         >
           <Avatar shape={'square'} />
         </Badge>
+        <Badge
+          count={0}
+          showZero
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+          overlap="rectangular"
+        >
+          <Avatar shape="square" />
+        </Badge>
       </Space>
     </>
   );

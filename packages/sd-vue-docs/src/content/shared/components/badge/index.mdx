@@ -59,4 +59,8 @@ description: 一般出现在图标或文字的右上角。提供及时、重要�
 | color | 内置的一些颜色 | `ColorType \| string` | `-` |
 | status | 徽标的状态类型 | `'normal' \| 'processing' \| 'success' \| 'warning' \| 'danger'` | `-` |
 | count | 徽标显示的数字 | `number` | `-` |
+| anchor-origin | 包裹内容时徽标所附的角，默认沿用原有方向和 2px 内缩 | `{ vertical?: 'top' \| 'bottom'; horizontal?: 'left' \| 'right' }` | `-` |
+| overlap | 按矩形边缘或圆形轮廓定位 | `'rectangular' \| 'circular'` | `-` |
+| show-zero | 传入数字 0 时也显示徽标，未传数量时不会补零 | `boolean` | `false` |
+| invisible | 隐藏徽标（含状态、文本和自定义内容），保留包裹的子元素 | `boolean` | `false` |
 | animation | 是否开启数字切换动画 | `boolean` | `true` |

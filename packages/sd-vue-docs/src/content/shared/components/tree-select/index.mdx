@@ -128,6 +128,7 @@ description: 可以对树形结构数据进行选择。
 | fit-width | 宽度是否适应文字内容 | `boolean` | `false` |  |
 | max-w-full | 最大宽度是否限制为父容器宽度 | `boolean` | `true` |  |
 | max-tag-count | 最多显示的标签数量，仅在多选模式有效，支持响应式折叠 | `number \| 'responsive'` | `-` |  |
+| max-count | 多选数量上限。勾选模式只在 child 策略或严格勾选的 all 策略下生效 | `number` | `-` |  |
 | multiple | 是否支持多选 | `boolean` | `false` |  |
 | default-value | 默认值 | `string \| number \| Array<string \| number> \| LabelValue \| LabelValue[]` | `-` |  |
 | model-value **(v-model)** | 绑定值 | `string \| number \| Array<string \| number> \| LabelValue \| LabelValue[]` | `-` |  |
@@ -146,6 +147,7 @@ description: 可以对树形结构数据进行选择。
 | trigger-props | 可以接受所有 [Trigger](/components/trigger/) 组件的Props | `Partial<TriggerProps>` | `-` |  |
 | virtual-list-props | 虚拟列表配置，传入此参数会显式启用虚拟滚动 | `VirtualListProps` | `-` |  |
 | virtual-scroll | 虚拟滚动开关；`true` 使用默认配置显式启用，`false` 强制关闭所有虚拟列表配置，未设置时不启用 | `boolean` | `-` |  |
+| disable-close-on-select | 单选后保留下拉面板 | `boolean` | `false` |  |
 | popup-visible **(v-model)** | 弹出框是否可见 | `boolean` | `-` |  |
 | default-popup-visible | 默认弹出框是否可见 | `boolean` | `false` |  |
 | dropdown-style | 下拉框样式 | `CSSProperties` | `-` |  |

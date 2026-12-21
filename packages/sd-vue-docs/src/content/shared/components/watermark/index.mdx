@@ -41,6 +41,7 @@ description: 用于给页面的指定区域加上水印。
 | offset | 距离容器左上角的偏移量，默认为水印间距的一半 | `[number, number]` | `[gap[0]/2, gap[1]/2]` |
 | rotate | 旋转角度 | `number` | `-22` |
 | font | 水印字体样式，具体参数配置看 [WatermarkFont](#WatermarkFont) | `WatermarkFont` | `-` |
+| fullscreen | 水印层使用固定定位覆盖视口。祖先有 transform 等样式时，请将组件放在该容器外 | `boolean` | `false` |
 | z-index | 水印层级 | `number` | `6` |
 | alpha | 透明度 | `number` | `1` |
 | anti-tamper | 水印防篡改 | `boolean` | `true` |

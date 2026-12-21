@@ -9,6 +9,8 @@ description: 用于展示一组标签项，并在数量过多时自动折叠为�
 
 <Demo id="tag-group/basic" />
 
+动态创建和移除标签时，使用 InputTag 的 `createTag` 自定义新项、`max` 限制创建总数。将结果传给 TagGroup 的 `options`，用 `maxCount` 控制展示数量。
+
 ### 限制展示数量
 
 通过 `max-count` 指定固定展示数量，剩余项会折叠到 `+N` 入口中。

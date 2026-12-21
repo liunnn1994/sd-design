@@ -1,6 +1,6 @@
 <template>
   <sd-space direction="vertical" size="large">
-    <sd-checkbox-group :max="2" v-model="value1" :options="plainOptions" />
+    <sd-checkbox-group :min="1" :max="2" v-model="value1" :options="plainOptions" />
     <sd-checkbox-group :max="2" :default-value="['1']">
       <sd-checkbox value="1" disabled>选项 1</sd-checkbox>
       <sd-checkbox value="2">选项 2</sd-checkbox>

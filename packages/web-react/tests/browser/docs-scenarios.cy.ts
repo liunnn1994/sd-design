@@ -1,6 +1,59 @@
 import manifest from '../../../sd-vue-docs/src/generated/docs-manifest.json';
 
 const interactions: Record<string, (() => void) | undefined> = {
+  'rate/half': () => {
+    cy.get('.sd-rate-text').should('have.text', '3.25/5');
+  },
+  'pagination/simple': () => {
+    cy.get('.sd-pagination-item-last').click().should('have.attr', 'aria-disabled', 'true');
+    cy.get('.sd-pagination-item-first').click().should('have.attr', 'aria-disabled', 'true');
+  },
+  'checkbox/limit': () => {
+    cy.get('input').first().should('be.enabled').click({ force: true }).should('be.checked');
+  },
+  'input-number/precision': () => {
+    cy.get('input').first().clear().type('4').blur().should('have.value', '3.60');
+  },
+  'slider/range': () => {
+    const handles = () => cy.get('[role="slider"]');
+    handles().first().should('have.attr', 'aria-valuenow', '5');
+    handles().last().should('have.attr', 'aria-valuenow', '10');
+    cy.get('.sd-slider-track')
+      .scrollIntoView()
+      .then(([track]) => {
+        const rect = track.getBoundingClientRect();
+        handles()
+          .first()
+          .then(([handle]) => {
+            for (const type of ['pointerdown', 'pointermove', 'pointerup']) {
+              handle.dispatchEvent(
+                new PointerEvent(type, {
+                  bubbles: true,
+                  isPrimary: true,
+                  buttons: type === 'pointerup' ? 0 : 1,
+                  clientX: rect.left + rect.width * (type === 'pointerdown' ? 0.05 : 0.6),
+                  clientY: rect.top + rect.height / 2,
+                }),
+              );
+            }
+          });
+      });
+    handles().first().should('have.attr', 'aria-valuenow', '10');
+    handles().last().should('have.attr', 'aria-valuenow', '10');
+  },
+  'slider/step': () => {
+    cy.get('[role="slider"]')
+      .trigger('keydown', { key: 'PageUp' })
+      .should('have.attr', 'aria-valuenow', '40');
+  },
+  'badge/basic': () => {
+    cy.get('.sd-badge-number [role="img"][aria-label="0"]').should('exist');
+  },
+  'rate/character': () => {
+    cy.get('.sd-rate-character-full')
+      .should('have.length', 1)
+      .and('have.attr', 'aria-label', '2 分');
+  },
   'markdown-render/basic': () => {
     cy.get('.d2-block, .d2-block-container').first().scrollIntoView();
     cy.get('.d2-svg svg', { timeout: 40000 }).should('contain.text', 'Renderer');

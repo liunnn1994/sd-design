@@ -45,6 +45,9 @@ description: 用来输入标签。
 | readonly | 是否为只读模式 | `boolean` | `false` |  |
 | allow-clear | 是否允许清空 | `boolean` | `false` |  |
 | size | 输入框的大小 | `'mini' \| 'small' \| 'medium' \| 'large'` | `'medium'` |  |
+| max | 最多允许创建的标签数，批量输入仅添加剩余名额内的标签 | `number` | `-` |  |
+| create-tag | 回车和分隔输入时转换文本，按返回的值去重。对象应包含字段映射对应的值和标签 | `(text: string) => string \| number \| TagData` | `-` |  |
+| delimiter | 输入或粘贴时按分隔符批量创建，去除首尾空格并忽略空项。保留输入内容时，已创建的部分不会随继续输入而重复创建 | `string \| RegExp` | `-` |  |
 | max-tag-count | 最多展示的标签个数，`0` 表示不限制 | `number` | `0` |  |
 | retain-input-value | 是否保留输入框的内容 | `boolean \| { create?: boolean; blur?: boolean }` | `false` |  |
 | format-tag | 格式化标签内容 | `(data: TagData) => string` | `-` |  |

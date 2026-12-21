@@ -10,6 +10,7 @@ export default function Example() {
   return (
     <>
       <Slider
+        disableSwap
         value={value}
         onValueChange={(next) => setValue(next as typeof value)}
         className={'sd:w-75'}

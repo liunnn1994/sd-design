@@ -7,6 +7,8 @@ export default function Example() {
     <>
       <Rate
         defaultValue={2}
+        highlightSelectedOnly
+        getLabelText={(value) => value + ' 分'}
         renderCharacter={(index) => <>{index < 3 ? <IconCheck /> : <IconClose />}</>}
       />
     </>

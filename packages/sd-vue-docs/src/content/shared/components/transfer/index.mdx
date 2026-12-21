@@ -65,6 +65,8 @@ description: 两栏布局的多选组件，将元素从一栏即时移到另一�
 | disabled | 是否禁用 | `boolean` | `false` |  |
 | simple | 是否开启简单模式（点击选项即移动） | `boolean` | `false` |  |
 | one-way | 是否开启单向模式（仅可移动到目标选择框） | `boolean` | `false` |  |
+| page-size | 每侧独立分页，搜索时返回该侧第一页。全选仍作用于整侧可选项，切页保留勾选 | `number` | `-` |  |
+| filter-option | 自定义搜索，空查询显示全部 | `(query: string, item: TransferItem, direction: 'source' \| 'target') => boolean` | `-` |  |
 | show-search | 是否显示搜索框 | `boolean` | `false` |  |
 | show-select-all | 是否展示全选勾选框 | `boolean` | `true` | 2.39.0 |
 | title | 源选择框和目标选择框的标题 | `string[]` | `['Source', 'Target']` |  |

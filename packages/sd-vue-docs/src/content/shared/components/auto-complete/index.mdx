@@ -50,6 +50,7 @@ description: 输入框的自动补全功能。
 | model-value **(v-model)** | 绑定值 | `string` | `-` |  |
 | default-value | 默认值（非受控模式） | `string` | `''` |  |
 | disabled | 是否禁用 | `boolean` | `false` |  |
+| loading | 等待远程结果时显示加载指示器，暂停旧选项的选择 | `boolean` | `false` |  |
 | data | 用于自动提示的数据 | `(string \| number \| SelectOptionData \| SelectOptionGroup)[]` | `[]` |  |
 | popup-container | 弹出框的挂载容器 | `string \| HTMLElement \| null \| undefined` | `-` |  |
 | strict | 是否为严格校验模式 | `boolean` | `false` |  |
@@ -80,9 +81,11 @@ description: 输入框的自动补全功能。
 
 ### `<auto-complete>` 插槽
 
-| 插槽名 |     描述     | 参数               | 版本   |
-| ------ | :----------: | ------------------ | :----- |
-| option |   选项内容   | data: `OptionInfo` | 2.13.0 |
-| footer | 弹出框的页脚 | -                  |        |
-| prefix |   前缀元素   | -                  |        |
-| suffix |   后缀元素   | -                  |        |
+| 插槽名 |                  描述                  | 参数               | 版本   |
+| ------ | :------------------------------------: | ------------------ | :----- |
+| option |                选项内容                | data: `OptionInfo` | 2.13.0 |
+| header |           选项列表上方的内容           | -                  |        |
+| empty  | 无匹配结果时显示的内容，省略时关闭列表 | -                  |        |
+| footer |              弹出框的页脚              | -                  |        |
+| prefix |                前缀元素                | -                  |        |
+| suffix |                后缀元素                | -                  |        |

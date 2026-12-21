@@ -9,6 +9,7 @@ export default function Example() {
           placeholder={'请输入'}
           defaultValue={3.6}
           step={1.2}
+          stepStrictly
           precision={2}
           className={'input-demo sd:w-80'}
         />

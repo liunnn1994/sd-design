@@ -12,6 +12,14 @@
       </template>
       <sd-avatar shape="square" />
     </sd-badge>
+    <sd-badge
+      :count="0"
+      show-zero
+      :anchor-origin="{ vertical: 'bottom', horizontal: 'left' }"
+      overlap="rectangular"
+    >
+      <sd-avatar shape="square" />
+    </sd-badge>
   </sd-space>
 </template>
 

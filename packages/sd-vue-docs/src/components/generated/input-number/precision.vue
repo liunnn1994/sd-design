@@ -4,6 +4,7 @@
       placeholder="请输入"
       :default-value="3.6"
       :step="1.2"
+      step-strictly
       :precision="2"
       class="input-demo sd:w-80"
     />

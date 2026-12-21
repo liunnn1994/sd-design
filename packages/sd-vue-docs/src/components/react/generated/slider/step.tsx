@@ -42,6 +42,7 @@ export default function Example() {
           defaultValue={20}
           className={'sd:w-75'}
           step={data.step}
+          shiftStep={data.step * 4}
           showTicks={data.showTicks}
         />
       </Space>

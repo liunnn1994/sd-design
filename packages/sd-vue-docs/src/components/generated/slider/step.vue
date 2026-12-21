@@ -8,7 +8,13 @@
         <sd-switch v-model="data.showTicks" />
       </sd-form-item>
     </sd-form>
-    <sd-slider :default-value="20" class="sd:w-75" :step="data.step" :show-ticks="data.showTicks" />
+    <sd-slider
+      :default-value="20"
+      class="sd:w-75"
+      :step="data.step"
+      :shift-step="data.step * 4"
+      :show-ticks="data.showTicks"
+    />
   </sd-space>
 </template>
 

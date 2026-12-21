@@ -200,6 +200,22 @@ Vue 与 React 统一使用 `Table`。从预览 API 升级时，将组件与类�
 
 通过 TanStack 实例访问 `setGlobalFilter`、`setColumnVisibility`、`setColumnOrder` 和 `setGrouping`。分组列可设置 `aggregationFn` 和 `aggregatedCell`。用 `options.initialState` 提供默认值，受控的状态项同时提供相应的 `on…Change` 回调。开启列筛选后，`meta.filterOptions` 可指定 `{ label, value }` 选项，`meta.filterMultiple: false` 使用单选。选项筛选值以数组传给 `filterFn`。
 
+### 导出 CSV
+
+表格实例提供 `downloadCsv(filename?)`，默认文件名为 `table.csv`。导出当前页经过排序和筛选的行，包括虚拟滚动未渲染的行。按可见列顺序使用访问器的值，跳过操作列和隐藏列。函数表头使用列 ID。以公式符开头的文本会添加单引号。
+
+<Framework only="vue">
+
+将模板引用 `ref="tableRef"` 绑定到 Table，在挂载后调用 `tableRef.value?.downloadCsv('orders.csv')`。
+
+</Framework>
+
+<Framework only="react">
+
+将 `ref={tableRef}` 传给 Table，在挂载后调用 `tableRef.current?.downloadCsv('orders.csv')`。
+
+</Framework>
+
 <Framework only="vue">
 
 ### 插槽和实例
@@ -216,7 +232,7 @@ Vue 与 React 统一使用 `Table`。从预览 API 升级时，将组件与类�
 | `dragHandleIcon` / `expandIcon` | — / `{ row, expanded }` | 自定义行拖拽和展开图标 |
 | `summaryCell` | `{ record, column, rowIndex }` | 自定义总结单元格内容 |
 
-组件模板 ref 暴露 `table` 和 `scrollIntoView({ key, index, align })`。`table` 是 `TableInstance<T>`，滚动方法按行键或当前行模型下标定位；`align` 支持 `start`、`center`、`end` 和 `nearest`。行与单元格事件在属性回调中使用 `onClick`、`onDblclick` 或 `onContextmenu`。
+组件模板 ref 暴露 `table`、`downloadCsv(filename?)` 和 `scrollIntoView({ key, index, align })`。`table` 是 `TableInstance<T>`，滚动方法按行键或当前行模型下标定位；`align` 支持 `start`、`center`、`end` 和 `nearest`。行与单元格事件在属性回调中使用 `onClick`、`onDblclick` 或 `onContextmenu`。
 
 `row-order-change` 事件返回 `TableRowOrderChange<T>`。顶层重排时将 `rows` 写回 `data`，子行重排时将它写回 `parent` 的子行。也可读取移动的 `row` 及其同层下标 `oldIndex`、`newIndex`。回调中的 `rows` 包含当前层的完整记录。
 

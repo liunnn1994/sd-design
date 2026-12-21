@@ -78,6 +78,7 @@ description: 页面上的命令过多时，可将备选命令收纳到向下展�
 | position | 弹出位置 | `'top' \| 'tl' \| 'tr' \| 'bottom' \| 'bl' \| 'br'` | `'bottom'` |  |
 | popup-container | 弹出框的挂载容器 | `string \| HTMLElement` | `-` |  |
 | popup-max-height | 弹出框最大高度 | `boolean\|number` | `true` | 2.29.0 |
+| virtual-reference | 虚拟定位锚点，优先于鼠标坐标和触发元素，交互仍由触发元素接收 | `{ getBoundingClientRect: () => DOMRect, contextElement?: Element }` | `-` |  |
 | hide-on-select | 是否在用户选择后隐藏弹出框 | `boolean` | `true` | 2.43.0 |
 
 ### `<dropdown>` 事件

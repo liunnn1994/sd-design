@@ -76,6 +76,7 @@ description: 用于对元素添加 hover, click, focus 等事件，并且弹出�
 | popup-offset | 弹出框的偏移量（弹出框距离触发器的偏移距离） | `number` | `0` |  |
 | popup-translate | 弹出框的移动距离 | `TriggerPopupTranslate` | `-` |  |
 | show-arrow | 弹出框是否显示箭头 | `boolean` | `false` |  |
+| virtual-reference | 虚拟定位锚点，优先于鼠标坐标和触发元素，交互仍由触发元素接收 | `{ getBoundingClientRect: () => DOMRect, contextElement?: Element }` | `-` |  |
 | align-point | 弹出框是否跟随鼠标 | `boolean` | `false` |  |
 | blur-to-close | 是否在触发器失去焦点时关闭弹出框 | `boolean` | `true` |  |
 | click-to-close | 是否在点击触发器时关闭弹出框 | `boolean` | `true` |  |

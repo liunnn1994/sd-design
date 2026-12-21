@@ -151,6 +151,8 @@ export default function Example() {
 | default-file-list | 初始文件 | `File[]` | `[]` |
 | server | POST 地址或自定义上传函数 | `UploadServer` | - |
 | name | POST 文件字段名 | `string` | `file` |
+| directory | 从目录选择文件，自动开启多选，仍受 limit 限制。自定义上传可读取 File.webkitRelativePath，默认请求仅上传文件 | `boolean` | `false` |
+| capture | 移动端采集设备提示，配合 accept 使用，实际行为由浏览器决定 | `'user' \| 'environment'` | `-` |
 | multiple | 多选 | `boolean` | `false` |
 | limit | 多选时可添加和显示的文件数上限 | `number` | 不限 |
 | accept | 以逗号分隔的扩展名或 MIME 类型 | `string` | - |

@@ -49,14 +49,15 @@ description: 用于页面和区块的加载中状态 - 页面局部处于等待�
 
 ### `<spin>` 属性
 
-| 参数名    | 描述                                        | 类型                | 默认值  |
-| --------- | ------------------------------------------- | ------------------- | :-----: |
-| size      | 尺寸                                        | `number`            |   `-`   |
-| loading   | 是否为加载中状态（仅在容器模式下生效）      | `boolean`           | `false` |
-| delay     | 显示延迟；`true` 表示 400ms，也可传入毫秒数 | `boolean \| number` | `false` |
-| dot       | 是否使用点类型的动画                        | `boolean`           | `false` |
-| tip       | 提示内容                                    | `string`            |   `-`   |
-| hide-icon | 是否隐藏图标                                | `boolean`           | `false` |
+| 参数名 | 描述 | 类型 | 默认值 |
+| --- | --- | --- | :-: |
+| size | 尺寸 | `number` | `-` |
+| fullscreen | 将加载遮罩挂载到页面并覆盖视口，使用 loading 控制显示 | `boolean` | `false` |
+| loading | 是否为加载中状态（在容器或全屏模式下生效） | `boolean` | `false` |
+| delay | 显示延迟；`true` 表示 400ms，也可传入毫秒数 | `boolean \| number` | `false` |
+| dot | 是否使用点类型的动画 | `boolean` | `false` |
+| tip | 提示内容 | `string` | `-` |
+| hide-icon | 是否隐藏图标 | `boolean` | `false` |
 
 ### `<spin>` 插槽
 

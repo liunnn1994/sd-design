@@ -47,6 +47,7 @@ description: 用于展示多张图片、视频或内嵌框架等内容的循环�
 | --- | --- | --- | :-: |
 | current **(v-model)** | 当前展示索引 | `number` | `-` |
 | default-current | 当前展示索引 | `number` | `1` |
+| loop | 是否循环切换，关闭后隐藏边界箭头，自动播放在末页停止 | `boolean` | `true` |
 | auto-play | 是否自动循环展示，或者传入 `{ interval: 自动切换的时间间隔(默认: 3000), hoverToPause: 鼠标悬浮时是否暂停自动切换(默认: true) }` 进行高级配置 | `boolean \| CarouselAutoPlayConfig` | `false` |
 | move-speed | 幻灯片移动速率(ms) | `number` | `500` |
 | animation-name | 切换动画 | `'slide' \| 'fade' \| 'card'` | `'slide'` |

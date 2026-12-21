@@ -33,7 +33,9 @@ description: 用自动更新的时间标签展示评论、活动时间和持续�
 
 | 参数 | 说明 | 默认值 |
 | --- | --- | --- |
-| `datetime`、`date` | ISO 日期时间字符串，或通过 date 传入 Date 对象 | 无 |
+| `datetime`、`date` | ISO 日期时间字符串，或通过 date 传入 Date 对象或毫秒数 | 无 |
+| `unix` | 数字时间戳以秒为单位，同时作用于 date 和 to | false |
+| `to` | 固定比较基准时间（Date 或数字），设置后停止自动计时 | 当前时间 |
 | `format` | auto、relative、datetime、duration、micro 或 elapsed | auto |
 | `threshold` | 转为绝对日期的 ISO 8601 时长，例如 P7D | P30D |
 | `tense` | auto、past 或 future；指定时态可强制显示相对时间 | auto |

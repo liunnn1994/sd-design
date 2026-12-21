@@ -3,6 +3,8 @@ title: JSON 表单 JsonForm
 description: 用声明式 schema 快速生成表单，同时支持 A2UI 配置翻译和通过 ConfigProvider 注入业务自定义字段组件。
 ---
 
+实例方法 `validateOnly(fields?)` 只返回校验结果，不展示错误或触发滚动。字段路径可传字符串或数组，省略时检查全部。
+
 ### 基本用法
 
 默认不传 `adapter` 时，`JsonForm` 直接消费组件库自己的 schema 结构，适合业务表单、后台配置页和低代码配置面板。下面示例演示了通过派生状态 同时处理 checkbox 控制显示/禁用、以及下拉分支字段切换。

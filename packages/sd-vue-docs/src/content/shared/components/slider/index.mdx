@@ -29,13 +29,13 @@ description: 滑动型输入器，展示当前值和可选范围。
 
 ### 范围选择
 
-通过设置 `range` 可开启范围选择，此时 `modelValue` 为数组。
+通过设置 `range` 可开启范围选择，此时绑定值为数组。示例中开启了 `disableSwap`，拖动时两端不会交叉。
 
 <Demo id="slider/range" />
 
 ### 设置步长
 
-通过 `step` 设置步长，默认步长为 1。建议设置能够被 `max-min` 整除的值，否则会出现可选最大值小于 `max` 的情况。当设置 `show-ticks` 时，显示步长刻度线。
+通过 `step` 设置步长，默认步长为 1。建议设置能够被 `max-min` 整除的值，否则会出现可选最大值小于 `max` 的情况。当设置 `show-ticks` 时，显示步长刻度线。示例中按住 Shift 并按方向键，每次移动四个步长。
 
 <Demo id="slider/step" />
 
@@ -59,6 +59,8 @@ description: 滑动型输入器，展示当前值和可选范围。
 | --- | --- | --- | :-: | :-- |
 | model-value **(v-model)** | 绑定值 | `number \| [number, number]` | `-` |  |
 | default-value | 默认值（非受控状态） | `number \| [number, number]` | `0` |  |
+| shift-step | Shift 加方向键或 PageUp、PageDown 调整的数值，建议设为步长的整数倍 | `number` | `10` |  |
+| disable-swap | 区间拖动或输入时禁止两个端点交换，越界时停在另一端 | `boolean` | `false` |  |
 | step | 滑动的步长 | `number` | `1` |  |
 | min | 滑动范围的最小值 | `number` | `0` |  |
 | marks | 设置显示的标签 | `Record<number, string>` | `-` |  |

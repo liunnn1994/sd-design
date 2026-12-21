@@ -35,7 +35,7 @@ description: 仅允许输入数字格式的输入框。
 
 ### 精度和步长
 
-通过 `precision` 来设置数字精度。当 `precision` 小于 `step` 的小数位时，精度取 `step` 的小数个数。
+通过 `precision` 来设置数字精度。当 `precision` 小于 `step` 的小数位时，精度取 `step` 的小数个数。第一个输入框开启了 `stepStrictly`，输入 4 后失焦会对齐为 3.60。
 
 <Demo id="input-number/precision" />
 
@@ -67,6 +67,7 @@ description: 仅允许输入数字格式的输入框。
 | default-value | 默认值（非受控模式），支持数字或数字字符串 | `string \| number \| null` | `-` |  |
 | mode | 模式（`embed`：按钮内嵌模式，`button`：左右按钮模式） | `'embed' \| 'button'` | `'embed'` |  |
 | precision | 数字精度 | `number` | `-` |  |
+| step-strictly | 提交时舍入到最接近的正步长倍数，再限制到允许范围。正好居中时向较大的值舍入 | `boolean` | `false` |  |
 | step | 数字变化步长 | `number` | `1` |  |
 | disabled | 是否禁用 | `boolean` | `false` |  |
 | error | 是否为错误状态 | `boolean` | `false` |  |

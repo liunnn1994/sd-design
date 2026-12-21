@@ -10,6 +10,7 @@ export default function Example() {
     <>
       <Space direction={'vertical'} size={'large'}>
         <CheckboxGroup
+          min={1}
           max={2}
           value={value1}
           onValueChange={(next) => setValue1(next as typeof value1)}

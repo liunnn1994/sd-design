@@ -149,6 +149,7 @@ Message.success({ content: '保存成功', deduplicate: true });
 | position | 消息的位置 | `'top'\|'bottom'` | `-` |  |
 | showIcon | 是否显示图标 | `boolean` | `false` |  |
 | closable | 是否显示关闭按钮 | `boolean` | `false` |  |
+| pauseOnHover | 悬停时暂停计时，移出后按剩余时间继续，开启后优先于 `resetOnHover` | `boolean` | `false` |  |
 | duration | 消息显示的持续时间 | `number` | `-` |  |
 | onClose | 关闭时的回调函数 | `(id: number \| string) => void` | `-` |  |
 | resetOnHover | 设置鼠标移入后不会自动关闭 | `boolean` | `true` | 2.39.0 |

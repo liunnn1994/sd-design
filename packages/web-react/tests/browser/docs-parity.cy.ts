@@ -3,6 +3,21 @@ const origin = Cypress.expose('docsOrigin') ?? 'http://127.0.0.1:5188';
 describe('shared documentation experience', () => {
   for (const framework of ['vue', 'react']) {
     const prefix = framework === 'react' ? '/react' : '';
+    it(`${framework}: documents CSV export, range values and controlled expansion`, () => {
+      cy.visit(`${origin}${prefix}/components/table/`);
+      cy.contains(
+        'code',
+        framework === 'react' ? 'tableRef.current?.downloadCsv' : 'tableRef.value?.downloadCsv',
+      ).should('exist');
+      cy.visit(`${origin}${prefix}/components/slider/`);
+      cy.contains('p', '绑定值为数组').should('not.contain.text', 'modelValue');
+      cy.visit(`${origin}${prefix}/components/typography/`);
+      cy.contains('p', '接收目标状态').should(
+        'contain.text',
+        framework === 'react' ? 'onExpand' : 'expand 事件',
+      );
+    });
+
     it(`${framework}: home components, links and mobile layout`, () => {
       cy.visit(`${origin}${prefix}/`, {
         onBeforeLoad(win) {

@@ -66,6 +66,7 @@ description: 可以折叠 / 展开的内容区域。
 | active-key **(v-model)** | 当前展开的面板的 `key` | `(string \| number)[]` | `-` |  |
 | default-active-key | 默认展开的面板的 `key` （非受控模式） | `(string \| number)[]` | `[]` |  |
 | accordion | 是否开启手风琴模式 | `boolean` | `false` |  |
+| expand-trigger | 点击整个标题或仅图标切换，子项优先。图标隐藏时仍可点击标题，键盘操作不变 | `'header' \| 'icon'` | `'header'` |  |
 | show-expand-icon | 是否显示展开图标 | `boolean` | `-` | 2.33.0 |
 | expand-icon-position | 展开图标显示的位置 | `'left' \| 'right'` | `'left'` |  |
 | bordered | 是否显示边框 | `boolean` | `true` |  |
@@ -79,12 +80,13 @@ description: 可以折叠 / 展开的内容区域。
 
 ### `<collapse-item>` 属性
 
-| 参数名           | 描述                 | 类型      | 默认值  | 版本   |
-| ---------------- | -------------------- | --------- | :-----: | :----- |
-| header           | 面板的标题           | `string`  |   `-`   |        |
-| disabled         | 是否禁用             | `boolean` | `false` |        |
-| show-expand-icon | 是否显示展开图标     | `boolean` | `true`  |        |
-| destroy-on-hide  | 是否在隐藏时销毁内容 | `boolean` | `false` | 2.27.0 |
+| 参数名 | 描述 | 类型 | 默认值 | 版本 |
+| --- | --- | --- | :-: | :-- |
+| header | 面板的标题 | `string` | `-` |  |
+| disabled | 是否禁用 | `boolean` | `false` |  |
+| expand-trigger | 点击整个标题或仅图标切换，子项优先。图标隐藏时仍可点击标题，键盘操作不变 | `'header' \| 'icon'` | `'header'` |  |
+| show-expand-icon | 是否显示展开图标 | `boolean` | `true` |  |
+| destroy-on-hide | 是否在隐藏时销毁内容 | `boolean` | `false` | 2.27.0 |
 
 ### `<collapse-item>` 插槽
 

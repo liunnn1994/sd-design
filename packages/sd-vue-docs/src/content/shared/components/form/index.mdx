@@ -118,6 +118,7 @@ description: 具有数据收集、校验和提交功能的表单，包含复选�
 | 方法名 | 描述 | 参数 | 返回值 | 版本 |
 | --- | --- | --- | --- | :-- |
 | validate | 校验全部表单数据 | callback: `(errors: undefined \| Record<string, ValidatedError>) => void` | Promise&lt;undefined \| Record&lt;string, ValidatedError&gt;&gt; |  |
+| validateOnly | 仅获取校验结果，保留当前错误提示且不滚动。省略字段时校验全部 | field?: `string \| string[]` | Promise&lt;undefined \| Record&lt;string, ValidatedError&gt;&gt; |  |
 | validateField | 校验部分表单数据 | field: `string \| string[]`<br />callback: `(errors: undefined \| Record<string, ValidatedError>) => void` | Promise&lt;undefined \| Record&lt;string, ValidatedError&gt;&gt; |  |
 | resetFields | 重置表单数据 | field: `string \| string[]` | - |  |
 | clearValidate | 清除校验状态 | field: `string \| string[]` | - |  |

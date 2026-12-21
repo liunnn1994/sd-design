@@ -35,7 +35,7 @@ description: 通过链接或按钮触发复制操作。
 
 | 参数名 | 描述 | 类型 | 默认值 | 版本 |
 | --- | --- | --- | :-: | :-- |
-| content | 要复制的内容 | `string` | `''` |  |
+| content | 要复制的内容，传入函数时点击后才获取 | `string \| (() => string \| Promise<string>)` | `''` |  |
 | tooltip | Tooltip 文案 | `string` | `'复制'` |  |
 | tooltip-props | Tooltip 组件属性 | [`Tooltip` Props](../tooltip) | `-` |  |
 | component | 触发复制的组件类型 | `'link' \| 'button'` | `'link'` |  |

@@ -93,6 +93,7 @@ description: 将内容组织同一视图中，一次可查看一个视图内容�
 | scrollbar | 内容区域滚动方式，为 `false` 时使用原生 `overflow` 滚动（仅 `full-height` 生效），可传对象自定义 | `boolean \| ScrollbarProps` | `true` |  |
 | animation | 是否开启指示条和内容切换动画，跟随系统减少动态效果设置 | `boolean` | `true` |  |
 | header-padding | 选项卡头部是否存在水平边距。仅对 `type` 等于 `line`、`text` 类型的选项卡生效 | `boolean` | `true` | 2.10.0 |
+| before-leave | 切换前接收目标键和当前键，返回 false 或 Promise 拒绝时取消切换 | `(next: string \| number, current: string \| number) => boolean \| Promise<boolean>` | `-` |  |
 | auto-switch | 创建标签后是否切换到新标签（最后一个） | `boolean` | `false` | 2.18.0 |
 | hide-content | 是否隐藏内容 | `boolean` | `false` | 2.25.0 |
 | trigger | 触发方式 | `'hover' \| 'click'` | `'click'` | 2.34.0 |

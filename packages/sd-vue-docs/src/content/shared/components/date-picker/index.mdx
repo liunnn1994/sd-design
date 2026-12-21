@@ -204,6 +204,7 @@ description: 选择日期。支持年、月、周、日类型，支持范围选�
 | model-value **(v-model)** | 绑定值 | `Date \| string \| number` | `-` |  |
 | default-value | 默认值 | `Date \| string \| number` | `-` |  |
 | format | 展示日期的格式，参考[字符串解析格式](#字符串解析格式) | `string \| ((current: Date) => string)` | `-` |  |
+| show-week | 日期面板额外显示周序号，仍按天选择。周选择面板始终显示周序号 | `boolean` | `false` |  |
 | day-start-of-week | 每周的第一天开始于周几，0 - 周日，1 - 周一，以此类推。 | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | `0` | 2-6 from 2.21.0 |
 | show-time | 是否增加时间选择 | `boolean` | `false` |  |
 | time-picker-props | 时间显示的参数，参考 [TimePickerProps](/components/time-picker/) | `Partial<TimePickerProps>` | `-` |  |
@@ -257,6 +258,7 @@ description: 选择日期。支持年、月、周、日类型，支持范围选�
 | picker-value | 默认面板显示的日期 | `(Date \| string \| number)[]` | `-` |  |
 | default-picker-value | 面板显示的日期 | `(Date \| string \| number)[]` | `-` |  |
 | disabled | 是否禁用 | `boolean \| boolean[]` | `false` |  |
+| show-week | 日期面板额外显示周序号，仍按天选择。周选择面板始终显示周序号 | `boolean` | `false` |  |
 | day-start-of-week | 每周的第一天开始于周几，0 - 周日，1 - 周一，以此类推。 | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | `0` | 2-6 from 2.21.0 |
 | format | 展示日期的格式，参考[字符串解析格式](#字符串解析格式) | `string` | `-` |  |
 | value-format | 值的格式，对 `value` `defaultValue` `pickerValue` `defaultPickerValue` 以及事件中的返回值生效，支持设置为时间戳，Date 和字符串（参考[字符串解析格式](#字符串解析格式)）。如果没有指定，将格式化为字符串，格式同 `format`。 | `'timestamp' \| 'Date' \| string` | `-` | 2.16.0 |

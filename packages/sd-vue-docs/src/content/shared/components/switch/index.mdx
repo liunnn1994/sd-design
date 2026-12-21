@@ -77,6 +77,8 @@ description: 互斥性的操作控件，用户可打开或关闭某个功能。
 | --- | --- | --- | :-: | :-- |
 | model-value **(v-model)** | 绑定值 | `string\|number\|boolean` | `-` |  |
 | default-checked | 默认选中状态（非受控状态） | `boolean` | `false` |  |
+| name | 原生表单字段名，仅启用且选中时提交，默认值为 `on`，自定义选中值转为字符串 | `string` | `-` |  |
+| form | 关联的原生表单 ID | `string` | `-` |  |
 | disabled | 是否禁用 | `boolean` | `false` |  |
 | loading | 是否为加载中状态 | `boolean` | `false` |  |
 | auto-loading | 是否在切换后自动进入加载中状态，并在外部 `v-model` 回写后结束 | `boolean` | `false` |  |

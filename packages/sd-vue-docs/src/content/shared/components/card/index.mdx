@@ -69,6 +69,7 @@ description: 将信息分类后分标题、详情等区域聚合展现，一般�
 
 | 参数名 | 描述 | 类型 | 默认值 |
 | --- | --- | --- | :-: |
+| closable | 显示关闭按钮，由调用方控制卡片是否移除 | `boolean` | `false` |
 | bordered | 是否有边框 | `boolean` | `true` |
 | loading | 是否为加载中 | `boolean` | `false` |
 | spin-props | 传递给加载中 Spin 的属性 | `SpinProps` | `-` |
@@ -80,6 +81,12 @@ description: 将信息分类后分标题、详情等区域聚合展现，一般�
 | extra | 卡片右上角的操作区域 | `string` | `-` |
 | full-height | 是否高度撑满父容器（内容区域自动滚动） | `boolean` | `false` |
 | scrollbar | 内容区域滚动方式，为 `false` 时使用原生 `overflow` 滚动（仅 `full-height` 生效），可传对象自定义 | `boolean \| ScrollbarProps` | `true` |
+
+### `<card>` 事件
+
+| 事件名 | 描述         | 参数 |
+| ------ | ------------ | ---- |
+| close  | 点击关闭按钮 | -    |
 
 ### `<card>` 插槽
 

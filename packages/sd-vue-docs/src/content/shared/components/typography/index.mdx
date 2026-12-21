@@ -97,9 +97,23 @@ description: 用于展示标题、段落、文本内容。
 
 ### EllipsisConfig
 
+<Framework only="vue">
+
+启用 `expandable` 并绑定 `expanded` 时，通过 `expand` 事件接收目标状态并更新绑定值。
+
+</Framework>
+
+<Framework only="react">
+
+启用 `expandable` 并传入 `expanded` 时，通过 `onExpand` 回调接收目标状态并更新绑定值。
+
+</Framework>
+
 | 参数名 | 描述 | 类型 | 默认值 | 版本 |
 | --- | --- | --- | :-: | :-- |
 | rows | 显示省略的行数 | `number` | `1` |  |
+| expanded | 受控展开状态 | `boolean` | `-` |  |
+| defaultExpanded | 默认展开 | `boolean` | `false` |  |
 | expandable | 是否支持展开/折叠 | `boolean` | `false` |  |
 | ellipsisStr | 省略号 | `string` | `'...'` |  |
 | suffix | 后缀 | `string` | `-` |  |

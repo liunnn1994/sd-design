@@ -65,6 +65,7 @@ description: 在一组相关且互斥数据中，用户仅能选择一个选项�
 | --- | --- | --- | :-: |
 | model-value **(v-model)** | 绑定值 | `string \| number \| boolean` | `-` |
 | default-checked | 默认是否选中（非受控状态） | `boolean` | `false` |
+| name | 独立使用时原生表单提交的字段名 | `string` | `-` |
 | value | 选项的 `value` | `string \| number \| boolean` | `true` |
 | type | 单选的类型 | `'radio' \| 'button'` | `'radio'` |
 | disabled | 是否禁用 | `boolean` | `false` |
@@ -86,6 +87,7 @@ description: 在一组相关且互斥数据中，用户仅能选择一个选项�
 | 参数名 | 描述 | 类型 | 默认值 | 版本 |
 | --- | --- | --- | :-: | :-- |
 | model-value **(v-model)** | 绑定值 | `string \| number \| boolean` | `-` |  |
+| name | 组内共用的原生表单字段名 | `string` | `-` |  |
 | default-value | 默认值（非受控状态） | `string \| number \| boolean` | `''` |  |
 | type | 单选框组的类型 | `'radio' \| 'button'` | `'radio'` |  |
 | size | 单选框组的尺寸 | `'mini' \| 'small' \| 'medium' \| 'large'` | `-` |  |

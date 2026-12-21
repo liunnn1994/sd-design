@@ -59,6 +59,7 @@ description: 向用户显示警告的信息时，通过警告提示，展现需�
 | --- | --- | --- | :-: |
 | type | 警告提示的类型。2.41.0 新增 `normal` 类型 | `info \| success \| warning \| error \| normal` | `'info'` |
 | show-icon | 是否展示图标 | `boolean` | `true` |
+| before-close | 关闭前检查。返回 false、异步解析为 false 或 Promise 被拒绝时保留提示，不触发关闭事件，可再次尝试 | `(event: Event) => boolean \| Promise<boolean>` | `-` |
 | closable | 是否展示关闭按钮 | `boolean` | `false` |
 | title | 警告提示的标题 | `string` | `-` |
 | banner | 是否作为顶部公告使用（去除边框和圆角） | `boolean` | `false` |
