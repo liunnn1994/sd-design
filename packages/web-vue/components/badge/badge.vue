@@ -2,58 +2,60 @@
   <span :class="wrapperClassName()">
     <slot />
 
-    <span v-if="$slots.content" :class="`${prefixCls}-custom-dot`" :style="computedDotStyle">
-      <slot name="content" />
-    </span>
+    <template v-if="!invisible">
+      <span v-if="$slots.content" :class="`${prefixCls}-custom-dot`" :style="computedDotStyle">
+        <slot name="content" />
+      </span>
 
-    <span
-      v-else-if="text && !color && !status"
-      :class="`${prefixCls}-text`"
-      :style="computedDotStyle"
-    >
-      {{ text }}
-    </span>
-
-    <span v-else-if="status || (color && !hasCount)" :class="`${prefixCls}-status-wrapper`">
       <span
+        v-else-if="text && !color && !status"
+        :class="`${prefixCls}-text`"
+        :style="computedDotStyle"
+      >
+        {{ text }}
+      </span>
+
+      <span v-else-if="status || (color && !hasCount)" :class="`${prefixCls}-status-wrapper`">
+        <span
+          :class="[
+            `${prefixCls}-status-dot`,
+            {
+              [`${prefixCls}-status-${status}`]: status,
+              [`${prefixCls}-color-${color}`]: color,
+            },
+          ]"
+          :style="statusStyle"
+          aria-hidden="true"
+        />
+        <span v-if="text" :class="`${prefixCls}-status-text`">{{ text }}</span>
+      </span>
+
+      <span
+        v-else-if="(dot || color) && countState.visible"
+        role="status"
+        :aria-label="String(countValue)"
         :class="[
-          `${prefixCls}-status-dot`,
+          `${prefixCls}-dot`,
           {
-            [`${prefixCls}-status-${status}`]: status,
             [`${prefixCls}-color-${color}`]: color,
           },
         ]"
         :style="mergedStyle"
-        aria-hidden="true"
       />
-      <span v-if="text" :class="`${prefixCls}-status-text`">{{ text }}</span>
-    </span>
 
-    <span
-      v-else-if="(dot || color) && countValue > 0"
-      role="status"
-      :aria-label="String(countValue)"
-      :class="[
-        `${prefixCls}-dot`,
-        {
-          [`${prefixCls}-color-${color}`]: color,
-        },
-      ]"
-      :style="mergedStyle"
-    />
+      <span v-else-if="countState.visible" :class="`${prefixCls}-number`" :style="mergedStyle">
+        <NumberFlow :value="displayCount" :suffix="displaySuffix" :animated="animation" />
+      </span>
 
-    <span v-else-if="countValue !== 0" :class="`${prefixCls}-number`" :style="mergedStyle">
-      <NumberFlow :value="displayCount" :suffix="displaySuffix" :animated="animation" />
-    </span>
-
-    <!-- status 与 count 同时传入时，额外渲染数字，避免 count 被静默丢弃 -->
-    <span
-      v-if="!$slots.content && status && countValue > 0"
-      :class="`${prefixCls}-number`"
-      :style="mergedStyle"
-    >
-      <NumberFlow :value="displayCount" :suffix="displaySuffix" :animated="animation" />
-    </span>
+      <!-- status 与 count 同时传入时，额外渲染数字，避免 count 被静默丢弃 -->
+      <span
+        v-if="!$slots.content && status && countState.visible"
+        :class="`${prefixCls}-number`"
+        :style="mergedStyle"
+      >
+        <NumberFlow :value="displayCount" :suffix="displaySuffix" :animated="animation" />
+      </span>
+    </template>
   </span>
 </template>
 
@@ -61,7 +63,12 @@
   import { computed, inject } from 'vue';
   import type { CSSProperties } from 'vue';
 
-  import { getBadgeCount, getBadgeDotStyle, getBadgeStyle } from '@sdata/web-core/badge/foundation';
+  import {
+    type BadgeAnchorOrigin,
+    getBadgeCount,
+    getBadgeDotStyle,
+    getBadgeStyle,
+  } from '@sdata/web-core/badge/foundation';
 
   import type { ColorType, BadgeStatus } from './constants';
 
@@ -82,6 +89,10 @@
     color,
     status,
     count,
+    showZero = false,
+    anchorOrigin,
+    overlap,
+    invisible = false,
     animation = true,
   } = defineProps<{
     /**
@@ -125,6 +136,12 @@
      * @en Number to show in badge
      */
     count?: number;
+    anchorOrigin?: BadgeAnchorOrigin;
+    overlap?: 'rectangular' | 'circular';
+    /** @zh 显示显式传入的零值 */
+    showZero?: boolean;
+    /** @zh 隐藏徽标并保留包裹内容 */
+    invisible?: boolean;
     /**
      * @zh 是否开启数字切换动画
      * @en Whether to enable the number transition animation
@@ -148,7 +165,7 @@
   const prefixCls = getPrefixCls('badge');
   const configCtx = inject(configProviderInjectionKey, undefined);
   const rtl = computed(() => configCtx?.rtl ?? false);
-  const countState = computed(() => getBadgeCount(count, maxCount));
+  const countState = computed(() => getBadgeCount(count, maxCount, showZero));
   const hasCount = computed(() => countState.value.hasCount);
   const countValue = computed(() => countState.value.value);
 
@@ -162,7 +179,16 @@
   ];
 
   const computedDotStyle = computed<CSSProperties>(() =>
-    getBadgeDotStyle(dotStyle, offset, rtl.value),
+    getBadgeDotStyle(
+      dotStyle,
+      offset,
+      rtl.value,
+      slots.default ? anchorOrigin : undefined,
+      slots.default ? overlap : undefined,
+    ),
+  );
+  const statusStyle = computed(() =>
+    getBadgeStyle(color, getBadgeDotStyle(dotStyle, offset, rtl.value)),
   );
   const mergedStyle = computed<CSSProperties>(() => getBadgeStyle(color, computedDotStyle.value));
   const displayCount = computed(() => countState.value.display);

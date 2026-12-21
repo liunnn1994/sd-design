@@ -1,4 +1,24 @@
 describe('React TreeSelect dropdown root', () => {
+  it('can choose another single value without reopening', () => {
+    cy.visit('/tree-select-root.html?keep');
+    cy.get('[role="combobox"]').click();
+    cy.get('.sd-tree-node-switcher-icon').first().click();
+    cy.contains('.sd-tree-node-title', 'One').click();
+    cy.contains('.sd-tree-node-title', 'Two').should('be.visible').click();
+    cy.get('.sd-select-view').should('contain.text', 'Two');
+  });
+  it('limits multiple selection without preventing deselection', () => {
+    cy.visit('/tree-select-root.html?multiple&limit');
+    cy.get('[role="combobox"]').click();
+    cy.get('[data-key="0"] .sd-tree-node-switcher-icon').click();
+    const choose = (key: string) => cy.get('[data-key="' + key + '"] .sd-tree-node-title').click();
+    choose('one');
+    choose('two');
+    cy.get('.sd-tag').should('have.length', 1).and('contain.text', 'One');
+    choose('one');
+    choose('two');
+    cy.get('.sd-tag').should('have.length', 1).and('contain.text', 'Two');
+  });
   it('opens the tree, selects a leaf and closes the popup', () => {
     cy.visit('/tree-select-root.html');
     cy.get('[role="combobox"]').click();

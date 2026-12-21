@@ -9,6 +9,8 @@
       :disabled="mergedDisabled"
       :selected="computedSelected"
       :show-search="showSearch"
+      :page-size="pageSize"
+      :filter-option="filterOption"
       :show-select-all="showSelectAll"
       :simple="simple"
       :input-search-props="sourceInputSearchProps"
@@ -56,6 +58,8 @@
       :selected="computedSelected"
       :allow-clear="oneWay"
       :show-search="showSearch"
+      :page-size="pageSize"
+      :filter-option="filterOption"
       :show-select-all="showSelectAll"
       :simple="simple"
       :input-search-props="targetInputSearchProps"
@@ -173,6 +177,10 @@
      * @zh 是否显示搜索框
      * @en Whether to show the search input
      */
+    pageSize: Number,
+    filterOption: Function as PropType<
+      (query: string, item: TransferItem, direction: 'source' | 'target') => boolean
+    >,
     showSearch: {
       type: Boolean,
       default: false,

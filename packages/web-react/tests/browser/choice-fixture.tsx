@@ -10,6 +10,7 @@ import { Form, FormItem } from '../../src/form/index.js';
 import { Radio, RadioGroup, type RadioValue } from '../../src/radio/index.js';
 
 export function ChoiceFixture() {
+  const [owner, setOwner] = useState('owner-a');
   const [checks, setChecks] = useState<CheckboxValue[]>([0]);
   const [single, setSingle] = useState<CheckboxModelValue | undefined>(false);
   const [submitted, setSubmitted] = useState<string[]>([]);
@@ -24,6 +25,44 @@ export function ChoiceFixture() {
   const record = (text: string) => setEvents((old) => [...old, text]);
   return (
     <section data-testid="choice-fixture">
+      <form id="owner-a">
+        <Radio name="moved" value="b">
+          B
+        </Radio>
+      </form>
+      <form id="owner-b" />
+      <Radio name="moved" value="a" defaultChecked inputAttrs={{ form: owner }}>
+        A
+      </Radio>
+      <button onClick={() => setOwner('owner-b')}>Move to B</button>
+      <form data-testid="peers">
+        {['a', 'b'].map((value) => (
+          <Radio
+            key={value}
+            value={value}
+            name="standalone"
+            defaultChecked={value === 'a'}
+            renderRadio={({ checked }) => <span>{String(checked)}</span>}
+          />
+        ))}
+      </form>
+      <form data-testid="other">
+        <Radio name="standalone" defaultChecked>
+          Other
+        </Radio>
+      </form>
+      <form data-testid="native-choices">
+        <RadioGroup name="radio" defaultValue="b" options={['a', 'b']} />
+        <CheckboxGroup name="checkbox" defaultValue={['a', 'b']} options={['a', 'b']} />
+      </form>
+      <form data-testid="new-checkbox">
+        <CheckboxGroup
+          name="choice"
+          min={2}
+          defaultValue={['a', 'a', 'c']}
+          options={['a', 'b', { value: 'c', label: 'C', disabled: true }]}
+        />
+      </form>
       <Checkbox
         modelValue={single}
         onValueChange={setSingle}

@@ -20,6 +20,53 @@ describe('Copy', () => {
       .as('success');
   });
 
+  it('uses the message and listener of the record that was clicked', () => {
+    let resolve!: (value: string) => void;
+    const pending = new Promise<string>((done) => {
+      resolve = done;
+    });
+    const first = cy.stub().as('first');
+    const second = cy.stub().as('second');
+    cy.window().then((win) => cy.stub(win.navigator.clipboard, 'writeText').as('write').resolves());
+    cy.mount(Copy, {
+      props: {
+        component: 'button',
+        content: () => pending,
+        successMessage: 'Copied A',
+        onCopy: first,
+      },
+    });
+    cy.get('button').click();
+    cy.get('@vue').then(({ wrapper }) =>
+      wrapper.setProps({ content: 'B', successMessage: 'Copied B', onCopy: second }),
+    );
+    cy.then(() => resolve('A'));
+    cy.get('@write').should('have.been.calledOnceWith', 'A');
+    cy.get('@success').should('have.been.calledOnceWith', 'Copied A');
+    cy.get('@first').should('have.been.calledOnceWith', 'A');
+    cy.get('@second').should('not.have.been.called');
+  });
+
+  it('ignores stale content when a second copy finishes first', () => {
+    let resolveFirst: (text: string) => void;
+    const first = new Promise<string>((resolve) => {
+      resolveFirst = resolve;
+    });
+    const content = cy.stub();
+    content.onFirstCall().returns(first);
+    content.onSecondCall().resolves('B');
+    cy.window().then((win) => cy.stub(win.navigator.clipboard, 'writeText').as('write').resolves());
+    cy.mount(Copy, { props: { content } });
+    cy.get('a').click();
+    cy.get('a').click();
+    cy.get('@write').should('have.been.calledWith', 'B');
+    cy.then(() => {
+      resolveFirst('A');
+    });
+    cy.get('@write').should('have.been.calledOnce');
+    cy.get('@success').should('have.been.calledOnce');
+  });
+
   it('copies content and shows a success message', () => {
     cy.window().then((win) => {
       Object.defineProperty(win, 'isSecureContext', { configurable: true, value: true });
@@ -285,4 +332,11 @@ describe('Copy', () => {
     });
     cy.get('a').should('not.have.attr', 'aria-label');
   });
+});
+
+it('gets content on demand', () => {
+  cy.mount(Copy, { props: { content: async () => 'fresh' } });
+  cy.window().then((win) => cy.stub(win.navigator.clipboard, 'writeText').as('write').resolves());
+  cy.get('.sd-copy').click();
+  cy.get('@write').should('have.been.calledWith', 'fresh');
 });

@@ -1,4 +1,18 @@
 describe('React spin', () => {
+  it('mounts and removes the viewport mask', () => {
+    cy.contains('button', 'Fullscreen').click();
+    cy.get('body > .sd-spin-fullscreen')
+      .should('have.css', 'position', 'fixed')
+      .and('contain', 'Wait');
+    const status = 'body > .sd-spin-fullscreen[role="status"][aria-live="polite"]';
+    cy.get('[data-testid="fullscreen-spin"]').should('not.have.attr', 'role');
+    cy.get('[data-testid="fullscreen-spin"]').should('have.attr', 'aria-busy', 'true');
+    cy.get(status).find('.sd-spin-tip').should('have.text', 'Wait');
+    cy.contains('button', '切换加载').click({ force: true });
+    cy.get(status).find('.sd-spin-tip').should('have.text', 'Loading');
+    cy.contains('button', 'Fullscreen').click({ force: true });
+    cy.get('.sd-spin-fullscreen').should('not.exist');
+  });
   beforeEach(() => {
     cy.clock(0, ['setTimeout', 'clearTimeout']);
     cy.visit('/spin.html');

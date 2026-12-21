@@ -2,6 +2,12 @@ import { moveMouseAway } from '../../../web-core/tests/browser/hover-intent';
 
 describe('React Select', () => {
   beforeEach(() => cy.visit('/select.html'));
+  it('can choose another single value without reopening', () => {
+    cy.get('[data-testid=keep-open] .sd-select-view').click();
+    cy.contains('.sd-select-option', 'Left').click();
+    cy.contains('.sd-select-option', 'Right').should('be.visible').click();
+    cy.get('[data-testid=keep-open] .sd-select-view').should('contain.text', 'Right');
+  });
 
   it('rebinds the real popup anchor when Select switches between single and multiple views', () => {
     cy.get('[data-testid="select-switch-mode"]').click();

@@ -7,8 +7,11 @@
   </DefineValue>
 
   <div :class="cls" v-bind="$attrs">
-    <div v-if="$slots.title || title" :class="`${prefixCls}-title`">
+    <div v-if="$slots.title || title || extra || $slots.extra" :class="`${prefixCls}-title`">
       <slot name="title">{{ title }}</slot>
+      <span v-if="extra || $slots.extra" :class="`${prefixCls}-extra`"
+        ><slot name="extra">{{ extra }}</slot></span
+      >
     </div>
     <div :class="`${prefixCls}-body`">
       <table :class="`${prefixCls}-table`">
@@ -141,6 +144,7 @@
      * @en Title of the descriptions
      */
     title: String,
+    extra: String,
     /**
      * @zh 排列方式
      * @en Layout of the label/value pairs

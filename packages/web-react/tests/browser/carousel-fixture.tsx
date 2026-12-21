@@ -37,6 +37,7 @@ function WrappedSlide({
 export function CarouselFixture() {
   const [hovered, setHovered] = useState(false);
   const [ready, setReady] = useState(false);
+  const [loop, setLoop] = useState(true);
   const [values, setValues] = useState([1, 2, 3]);
   const [current, setCurrent] = useState<number>();
   const [autoPlay, setAutoPlay] = useState<false | CarouselAutoPlayConfig>(false);
@@ -114,6 +115,7 @@ export function CarouselFixture() {
           data-hover-pause={autoPlay ? String(autoPlay.hoverToPause ?? true) : 'false'}
           ref={carousel}
           current={current}
+          loop={loop}
           autoPlay={autoPlay}
           moveSpeed={speed}
           direction={vertical ? 'vertical' : 'horizontal'}
@@ -135,6 +137,7 @@ export function CarouselFixture() {
         </Carousel>
       )}
       <output data-testid="carousel-events">{events.join('|')}</output>
+      <Button onClick={() => setLoop(false)}>Carousel stop looping</Button>
     </section>
   );
 }

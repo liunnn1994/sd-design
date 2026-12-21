@@ -15,6 +15,8 @@ import type { PaginationProps, PaginationConfig } from './types.js';
 
 import { useAfterRender } from '../_shared/use-after-render.js';
 import { useConfig, usePrefix } from '../config-provider/index.js';
+import IconDoubleLeft from '../icon/icon-double-left.js';
+import IconDoubleRight from '../icon/icon-double-right.js';
 import IconLeft from '../icon/icon-left.js';
 import IconMore from '../icon/icon-more.js';
 import IconRight from '../icon/icon-right.js';
@@ -124,7 +126,7 @@ function PageItem({
   children,
   onChange,
 }: {
-  type: 'page' | 'previous' | 'next' | 'more';
+  type: 'page' | 'previous' | 'next' | 'more' | 'first' | 'last';
   page?: number | undefined;
   step?: number | undefined;
   current: number;
@@ -144,7 +146,8 @@ function PageItem({
     pages,
     pageNumber: page,
     step,
-    isNext: type === 'next',
+    isNext: type === 'next' || type === 'last',
+    boundary: type === 'first' || type === 'last',
     get mergedDisabled(): boolean {
       return target.getMergedDisabled();
     },
@@ -180,9 +183,13 @@ function PageItem({
           : t(
               type === 'more'
                 ? 'a11y.morePages'
-                : type === 'next'
-                  ? 'a11y.nextPage'
-                  : 'a11y.prevPage',
+                : type === 'first'
+                  ? 'a11y.firstPage'
+                  : type === 'last'
+                    ? 'a11y.lastPage'
+                    : type === 'next'
+                      ? 'a11y.nextPage'
+                      : 'a11y.prevPage',
             )
       }
       onClick={(event) => foundation.handleClick(event.nativeEvent)}
@@ -194,6 +201,10 @@ function PageItem({
         page
       ) : type === 'more' ? (
         <IconMore />
+      ) : type === 'first' ? (
+        <IconDoubleLeft />
+      ) : type === 'last' ? (
+        <IconDoubleRight />
       ) : type === 'next' ? (
         <IconRight />
       ) : (
@@ -214,6 +225,8 @@ export function Pagination(props: PaginationProps) {
     hideOnSinglePage = false,
     simple = false,
     showTotal: _showTotal,
+    showFirstButton,
+    showLastButton,
     showMore: _showMore,
     showJumper: _showJumper,
     showPageSize: _showPageSize,
@@ -322,7 +335,7 @@ export function Pagination(props: PaginationProps) {
   const selectProps = merged('pageSizeProps', undefined);
   const mergedSize = size ?? config.size ?? 'medium';
   const item = (
-    type: 'page' | 'previous' | 'next' | 'more',
+    type: 'page' | 'previous' | 'next' | 'more' | 'first' | 'last',
     page?: number,
     step?: number,
     inline = false,
@@ -345,7 +358,9 @@ export function Pagination(props: PaginationProps) {
         ? renderPageItem?.({ page: page! })
         : type === 'more'
           ? pageItemEllipsis
-          : renderPageItemStep?.({ type })}
+          : type === 'first' || type === 'last'
+            ? undefined
+            : renderPageItemStep?.({ type })}
     </PageItem>
   );
   if (hideOnSinglePage && pages <= 1) return null;
@@ -371,6 +386,7 @@ export function Pagination(props: PaginationProps) {
       )}
       {simple ? (
         <span className={`${prefix}-simple`}>
+          {showFirstButton && item('first', undefined, undefined, true)}
           {item('previous', undefined, undefined, true)}
           <PageJumper
             current={value}
@@ -381,15 +397,18 @@ export function Pagination(props: PaginationProps) {
             onChange={foundation.change}
           />
           {item('next', undefined, undefined, true)}
+          {showLastButton && item('last', undefined, undefined, true)}
         </span>
       ) : (
         <ul className={`${prefix}-list`}>
+          {showFirstButton && item('first')}
           {item('previous')}
           {foundation
             .getPageList()
             .map((entry) => item(entry.type, entry.pageNumber, entry.step, false, entry.key))}
           {merged('showMore', false) && item('more', undefined, live.current.buffer * 2 + 1)}
           {item('next')}
+          {showLastButton && item('last')}
         </ul>
       )}
       {merged('showPageSize', false) && (

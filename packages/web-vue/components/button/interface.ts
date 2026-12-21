@@ -5,6 +5,7 @@ import { Size, Status, BorderShape } from '../_utils/constant';
 import { ButtonTypes } from './constants';
 
 export interface ButtonProps {
+  iconPlacement?: 'start' | 'end';
   type?: ButtonTypes;
   shape?: BorderShape;
   status?: Status;

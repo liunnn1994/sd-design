@@ -156,3 +156,18 @@ describe('Typography', () => {
 });
 
 export {};
+
+it('keeps controlled expansion until accepted', () => {
+  cy.visit('/typography.html?expanded');
+  const toggle = () =>
+    cy.get('[data-testid=ty-clamp] [data-part=content] .sd-typography-operation-expand').first();
+  toggle().click({ force: true });
+  cy.get('[data-testid=ty-events]').should('have.text', 'false');
+  toggle().should('have.attr', 'aria-expanded', 'true');
+});
+
+it('does not offer collapse when expansion is disabled', () => {
+  cy.visit('/typography.html?fixed');
+  cy.get('[data-testid=ty-clamp]').should('contain.text', 'More content here.');
+  cy.get('[data-testid=ty-clamp] .sd-typography-operation-expand').should('not.exist');
+});

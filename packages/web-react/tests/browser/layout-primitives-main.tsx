@@ -19,6 +19,7 @@ function SpaceFixture() {
     <ConfigProvider rtl={step > 0}>
       <Space
         data-testid="space"
+        justify="space-between"
         align={step === 2 ? 'baseline' : undefined}
         direction={step ? 'vertical' : 'horizontal'}
         size={step ? [step === 1 ? 0 : 6, 'large'] : 'mini'}
@@ -57,6 +58,8 @@ function DividerFixture() {
         type="dashed"
         margin={12}
         orientation="right"
+        plain
+        orientationMargin={18}
       >
         {label ? 'Section label' : null}
       </Divider>
@@ -101,6 +104,7 @@ function EmptyFixture() {
         >
           {local && image ? 'Custom content' : undefined}
         </Empty>
+        <Empty data-testid="sized-empty" imageSize={48} extra={<button>Retry</button>} />
         <Empty data-testid="default-empty" inConfigProvider />
       </ConfigProvider>
     </>

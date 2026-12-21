@@ -4,6 +4,13 @@ describe('React mention', () => {
   const mentionAction = (detail: string) =>
     cy.window().then((win) => win.dispatchEvent(new CustomEvent('mention-action', { detail })));
 
+  it('replaces stale candidates with loading or empty content', () => {
+    cy.get('[data-testid="mention-loading"] input').type('@');
+    cy.get('.sd-select-dropdown-loading').should('be.visible');
+    cy.get('.sd-mention-dropdown .sd-select-option').should('not.exist');
+    cy.get('[data-testid="mention-empty-content"] input').type('@abc');
+    cy.contains('Nobody found').should('be.visible');
+  });
   it('searches Mention groups, skips disabled candidates and publishes selection in Vue order', () => {
     cy.get('[data-testid="mention-main"] input').type('@');
     cy.get('.sd-mention-dropdown .sd-select-option').should('have.length', 4);

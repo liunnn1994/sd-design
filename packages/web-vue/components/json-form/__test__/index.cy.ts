@@ -220,6 +220,18 @@ describe('JsonForm', () => {
 
   const getJsonFormVm = (wrapper: { vm: unknown }) => wrapper.vm as JsonFormInstance;
 
+  it('supports silent checks', () => {
+    cy.mount(JsonForm, {
+      props: {
+        modelValue: { name: '' },
+        schemas: [{ field: 'name', type: 'input', label: 'Name', required: true }],
+      },
+    });
+    cy.get('@vue').then(async ({ wrapper }) => {
+      expect(await getJsonFormVm(wrapper).validateOnly()).to.have.property('name');
+    });
+    cy.get('.sd-form-item-message').should('not.exist');
+  });
   it('exposed validate()/validateField() 应用 schema.required 规则并返回字段错误', () => {
     cy.mount(JsonForm, {
       props: {

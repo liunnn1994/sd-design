@@ -40,6 +40,7 @@ export interface PickerProps
   showConfirmBtn?: boolean;
   showNowBtn?: boolean;
   abbreviation?: boolean;
+  showWeek?: boolean;
   dayStartOfWeek?: WeekStart;
   hideNotInViewDates?: boolean;
   position?: 'top' | 'tl' | 'tr' | 'bottom' | 'bl' | 'br';
@@ -80,6 +81,7 @@ export function Picker(props: PickerProps) {
     showConfirmBtn = config.datePicker?.showConfirmBtn,
     showNowBtn = config.datePicker?.showNowBtn ?? true,
     abbreviation = config.datePicker?.abbreviation ?? true,
+    showWeek = false,
     dayStartOfWeek = config.datePicker?.dayStartOfWeek ?? 0,
     hideNotInViewDates,
     position = 'bl',
@@ -159,6 +161,7 @@ export function Picker(props: PickerProps) {
     timezone,
     shortcuts,
     shortcutsPosition,
+    showWeek,
     dayStartOfWeek,
     abbreviation,
     showNowBtn: showNowBtn && mode === 'date',

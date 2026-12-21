@@ -1,5 +1,10 @@
 describe('React InputNumber', () => {
   beforeEach(() => cy.visit('/input-number.html'));
+  it('snaps typed values on commit', () => {
+    cy.get('[data-testid="new-input-number"]').within(() => {
+      cy.get('input').type('13').blur().should('have.value', '15');
+    });
+  });
 
   it('commits number drafts on blur, clamps bounds and restores stepping after clear', () => {
     cy.get('[aria-label="Model number"]').clear().type('8');

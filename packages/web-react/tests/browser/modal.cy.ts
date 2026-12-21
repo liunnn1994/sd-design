@@ -1,5 +1,14 @@
 describe('React Modal and Drawer portals', () => {
   beforeEach(() => cy.visit('/modal.html'));
+  it('replaces dialog content with a busy skeleton while loading', () => {
+    cy.contains('button', 'Load dialog body').click();
+    cy.get('.sd-modal-body .sd-skeleton').should('have.attr', 'aria-busy', 'true');
+    cy.get('.sd-modal-body').should('not.contain.text', 'Hidden content');
+    cy.get('.sd-modal-body .sd-skeleton')
+      .closest('.sd-modal')
+      .find('.sd-modal-footer')
+      .should('not.exist');
+  });
 
   it('keeps a dialog and its confirmation button inside a phone viewport', () => {
     cy.viewport(320, 640);

@@ -75,6 +75,7 @@
             <!-- date -->
             <template v-else>
               <DatePanel
+                :show-week="showWeek"
                 v-model:currentView="currentDateView"
                 v-bind="startPanelProps"
                 is-range
@@ -95,6 +96,7 @@
                 /></template>
               </DatePanel>
               <DatePanel
+                :show-week="showWeek"
                 v-model:currentView="currentDateView"
                 v-bind="endPanelProps"
                 is-range
@@ -201,6 +203,7 @@
       type: String,
       required: true,
     },
+    showWeek: Boolean,
     dayStartOfWeek: {
       type: Number as PropType<WeekStart | undefined>,
       default: 0,

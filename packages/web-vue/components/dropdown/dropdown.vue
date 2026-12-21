@@ -7,6 +7,7 @@
     :position="position"
     :popup-offset="4"
     :popup-container="popupContainer"
+    :virtual-reference="virtualReference"
     :floating-options="floatingOptions"
     :opened-class="`${prefixCls}-open`"
     esc-to-close
@@ -93,6 +94,7 @@
     popupContainer: {
       type: [String, Object] as PropType<string | HTMLElement | undefined>,
     },
+    virtualReference: Object as PropType<import('@floating-ui/vue').VirtualElement>,
     floatingOptions: {
       type: Object as PropType<FloatingOptions | undefined>,
     },

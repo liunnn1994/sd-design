@@ -40,6 +40,7 @@ function HookModal({ retain }: { retain: React.RefObject<ModalMethod | undefined
   );
 }
 export function ModalFixture() {
+  const [loadingBody, setLoadingBody] = useState(false);
   const [moving, setMoving] = useState(true);
   const [visible, setVisible] = useState(false);
   const [nested, setNested] = useState(false);
@@ -259,6 +260,12 @@ export function ModalFixture() {
         </Modal>
       </div>
       <output data-testid="modal-events">{events.join('|')}</output>
+      <button onClick={() => setLoadingBody(true)}>Load dialog body</button>
+      {loadingBody && (
+        <Modal defaultVisible loading title="Loading">
+          Hidden content
+        </Modal>
+      )}
     </section>
   );
 }

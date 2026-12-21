@@ -22,6 +22,34 @@ const activeIndicator = (index: number) =>
     .should('have.class', 'sd-carousel-indicator-item-active');
 
 describe('Carousel', () => {
+  it('does not connect boundary cards and clamps the active slide after removal', () => {
+    cy.mount({
+      components: { Carousel, Item },
+      data: () => ({ count: 4 }),
+      template: `<div>
+      <button @click="count--">Remove last</button>
+      <Carousel animation-name="card" :loop="false" :auto-play="false" style="width:600px;height:300px">
+        <Item v-for="n in count" :key="n">{{n}}</Item>
+      </Carousel>
+    </div>`,
+    });
+    cy.get('.sd-carousel-item-prev').should('not.exist');
+    cy.get('.sd-carousel-indicator-item').last().click();
+    activeIndicator(3);
+    cy.get('.sd-carousel-item-next').should('not.exist');
+    cy.contains('button', 'Remove last').click();
+    cy.get('.sd-carousel-indicator-item').should('have.length', 3);
+    activeIndicator(2);
+  });
+  it('stops keyboard and arrow navigation at the edges when loop is false', () => {
+    mountCarousel({ loop: false });
+    cy.get('.sd-carousel-arrow-left').should('not.exist');
+    cy.get('.sd-carousel').trigger('keydown', { key: 'ArrowLeft' });
+    activeIndicator(0);
+    cy.get('.sd-carousel-indicator-item').last().click();
+    activeIndicator(4);
+    cy.get('.sd-carousel-arrow-right').should('not.exist');
+  });
   it('current prop sets the active indicator', () => {
     mountCarousel({ current: 3, autoPlay: false });
     activeIndicator(2);

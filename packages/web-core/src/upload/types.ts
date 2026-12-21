@@ -31,6 +31,10 @@ export interface UploadOptions {
   name?: string | undefined;
   /** @zh 允许多选 @en Allow multiple files */
   multiple?: boolean | undefined;
+  /** @zh 使用目录选择器，自动启用多选 @en Select a directory with multiple files */
+  directory?: boolean | undefined;
+  /** @zh 移动设备采集提示 @en Media capture hint */
+  capture?: 'user' | 'environment' | undefined;
   /** @zh 最大文件数 @en Maximum file count */
   limit?: number | undefined;
   /** @zh 允许的扩展名或 MIME 类型 @en Accepted MIME types */

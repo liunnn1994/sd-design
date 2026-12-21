@@ -25,6 +25,7 @@
   });
 
   const props = defineProps({
+    fullscreen: Boolean,
     /**
      * @zh 水印文字内容
      * @en Watermark text content

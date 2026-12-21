@@ -119,7 +119,7 @@
     selector: `.${prefixCls}`,
     parentClassName: stepsCtx?.parentCls,
   });
-  const stepNumber = computed(() => computedIndex.value + 1);
+  const stepNumber = computed(() => computedIndex.value + (stepsCtx?.initial ?? 1));
 
   const foundation = createStep({
     props,

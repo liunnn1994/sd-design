@@ -16,6 +16,12 @@ $rate-prefix-cls: string.unquote('#{theme.$prefix}-rate');
     cursor: not-allowed;
   }
 
+  &-segment {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
+
   &-character {
     position: relative;
     color: $rate-color-bg_default;

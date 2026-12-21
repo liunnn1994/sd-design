@@ -28,6 +28,7 @@ export interface CheckboxOption {
   indeterminate?: boolean;
 }
 export interface CheckboxProps extends Omit<ComponentPropsWithRef<'label'>, 'onChange'> {
+  name?: string;
   modelValue?: CheckboxModelValue | undefined;
   value?: CheckboxValue;
   defaultChecked?: boolean;
@@ -44,8 +45,10 @@ export interface CheckboxGroupProps extends Omit<
   ComponentPropsWithRef<'span'>,
   'onChange' | 'defaultValue'
 > {
+  name?: string;
   value?: CheckboxValue[];
   defaultValue?: CheckboxValue[];
+  min?: number;
   max?: number;
   disabled?: boolean;
   direction?: 'horizontal' | 'vertical';
@@ -59,6 +62,8 @@ const GroupContext = createContext<
   | {
       value: CheckboxValue[];
       disabled: boolean;
+      name: string | undefined;
+      atMin: boolean;
       maxed: boolean;
       change(value: CheckboxValue[], event: Event): void;
       renderCheckbox?: CheckboxProps['renderCheckbox'];
@@ -78,6 +83,7 @@ function CheckboxRoot(props: CheckboxProps) {
     renderCheckbox,
     onValueChange: _onValueChange,
     onChange: _onChange,
+    name,
     inputAttrs,
     children,
     className,
@@ -94,7 +100,13 @@ function CheckboxRoot(props: CheckboxProps) {
   const getValue = () =>
     current.current.group?.value ?? current.current.props.modelValue ?? current.current.inner;
   const checked = !!getCheckboxChecked(getValue(), value ?? true);
-  const disabled = getCheckboxDisabled(group?.disabled, form.mergedDisabled, checked, group?.maxed);
+  const nativeDisabled = getCheckboxDisabled(
+    group?.disabled,
+    form.mergedDisabled,
+    checked,
+    group?.maxed,
+  );
+  const disabled = nativeDisabled || (checked && !!group?.atMin);
   const native = useChoiceInput(checked, indeterminate);
   current.current.restore = native.restore;
   const [foundation] = useState(() =>
@@ -136,16 +148,20 @@ function CheckboxRoot(props: CheckboxProps) {
         {...inputAttrs}
         ref={native.input}
         type="checkbox"
+        name={group?.name ?? name ?? inputAttrs?.name}
         tabIndex={tabIndex ?? inputAttrs?.tabIndex}
         checked={checked}
         value={value === undefined ? undefined : String(value)}
-        disabled={disabled}
+        disabled={nativeDisabled}
+        aria-disabled={disabled || inputAttrs?.['aria-disabled']}
         className={[`${prefix}-target`, inputAttrs?.className].filter(Boolean).join(' ')}
         onClick={(event) => {
+          if (disabled) event.preventDefault();
           inputAttrs?.onClick?.(event);
           event.stopPropagation();
         }}
         onChange={(event) => {
+          if (disabled) return;
           inputAttrs?.onChange?.(event);
           foundation.change(event.currentTarget.checked, event.nativeEvent);
         }}
@@ -182,8 +198,10 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
   const {
     value,
     defaultValue = [],
+    min: _min,
     max: _max,
     disabled: _disabled,
+    name: inputName,
     direction = 'horizontal',
     options,
     renderLabel,
@@ -203,6 +221,7 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
     createCheckboxGroupFoundation<Event>({
       getModel: () => current.current.props.value,
       getInternal: () => current.current.inner,
+      getMin: () => current.current.props.min,
       getMax: () => current.current.props.max,
       setInternal: setInner,
       onUpdate: (value) => current.current.props.onValueChange?.(value),
@@ -223,6 +242,8 @@ export function CheckboxGroup(props: CheckboxGroupProps) {
       value={{
         value: foundation.getValue(),
         disabled: form.mergedDisabled,
+        name: inputName,
+        atMin: foundation.atMin(),
         maxed: foundation.isMaxed(),
         change: foundation.change,
         renderCheckbox,

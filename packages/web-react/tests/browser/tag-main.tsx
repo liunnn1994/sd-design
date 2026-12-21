@@ -26,7 +26,7 @@ function App() {
       <Tag data-testid="custom-tag" tooltip="标签自定义提示">
         短标签
       </Tag>
-      <Tag data-testid="plain-tag" ellipsis={false} tooltip="无省略提示">
+      <Tag round data-testid="plain-tag" ellipsis={false} tooltip="无省略提示">
         普通标签
       </Tag>
       <Tag data-testid="disabled-tooltip-tag" ellipsisTooltip={false} tooltip="禁用的提示">

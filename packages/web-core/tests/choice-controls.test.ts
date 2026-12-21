@@ -92,6 +92,7 @@ test('Checkbox checked and maximum rules retain false/zero keys and allow select
   assert.equal(getCheckboxChecked(false, true), false);
   assert.equal(getCheckboxDisabled(false, false, true, true), false);
   assert.equal(getCheckboxDisabled(false, false, false, true), true);
+  assert.equal(getCheckboxDisabled(false, true, true, false), true);
   assert.equal(getCheckboxDisabled(true, false, true, false), true);
 });
 
@@ -102,6 +103,7 @@ test('Checkbox Group preserves controlled ownership, sync copies and callback se
   const foundation = createCheckboxGroupFoundation<string>({
     getModel: () => model,
     getInternal: () => internal,
+    getMin: () => 1,
     getMax: () => 0,
     setInternal: (value) => {
       internal = value;
@@ -113,6 +115,10 @@ test('Checkbox Group preserves controlled ownership, sync copies and callback se
   });
   assert.equal(foundation.getValue(), model);
   assert.equal(foundation.isMaxed(), true);
+  assert.equal(foundation.atMin(), true);
+  model = ['a', 'a'];
+  assert.equal(foundation.atMin(), true);
+  model = [];
   foundation.change(['a'], 'native');
   assert.deepEqual(events, ['local', 'update', 'change', 'form']);
   assert.deepEqual(foundation.getValue(), []);

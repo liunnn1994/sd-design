@@ -357,3 +357,8 @@ describe('BorderBeam', () => {
     cy.get('[data-beam]').invoke('attr', 'style').should('contain', '--pulse-glow-sx: 1');
   });
 });
+
+it('sets beam width', () => {
+  cy.mount(BorderBeam, { props: { lineWidth: 3 }, slots: slot });
+  cy.get('style[data-beam-style]').should('contain', 'padding: 3px');
+});

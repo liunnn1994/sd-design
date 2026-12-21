@@ -15,7 +15,7 @@ import { FormContext } from './context.js';
 type Foundation = ReturnType<typeof createFormFoundation>;
 export type FormInstance = Pick<
   Foundation,
-  'validate' | 'validateField' | 'resetFields' | 'clearValidate' | 'setFields'
+  'validate' | 'validateOnly' | 'validateField' | 'resetFields' | 'clearValidate' | 'setFields'
 > & {
   scrollToField(field: string, options?: ScrollIntoViewOptions): void;
 };

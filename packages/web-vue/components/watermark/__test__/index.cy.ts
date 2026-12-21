@@ -5,6 +5,18 @@ const flushMutations = () => new Promise<void>((resolve) => setTimeout(resolve, 
 const layerOf = ($container: JQuery<HTMLElement>) => $container[0].lastElementChild as HTMLElement;
 
 describe('Watermark', () => {
+  it('covers the viewport independently of the wrapper height', () => {
+    cy.mount(Watermark, {
+      props: { content: 'Page', fullscreen: true },
+      attrs: { style: 'height:20px' },
+    });
+    cy.get('.sd-watermark > div').should(([layer]) => {
+      expect(layer.style.position).to.equal('fixed');
+      expect(layer.getBoundingClientRect().height).to.equal(
+        layer.ownerDocument.documentElement.clientHeight,
+      );
+    });
+  });
   it('renders a relative container with the slotted content and forwarded attrs', () => {
     cy.mount(Watermark, {
       slots: { default: '<div class="wm-content">Body</div>' },

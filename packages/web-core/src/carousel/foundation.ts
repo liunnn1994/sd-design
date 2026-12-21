@@ -12,28 +12,28 @@ export function getCarouselAutoPlay(
   return value ? DEFAULT_AUTO_PLAY : {};
 }
 
-export function getValidCarouselIndex(index: number, length: number): number {
-  const value = +index;
-  return length > 0 && Number.isFinite(value)
-    ? ((Math.trunc(value) % length) + length) % length
-    : 0;
+export function getValidCarouselIndex(index: number, length: number, loop = true): number {
+  const value = Math.trunc(index);
+  if (length <= 0 || !Number.isFinite(value)) return 0;
+  return loop ? ((value % length) + length) % length : Math.max(0, Math.min(value, length - 1));
 }
 
 export function getCarouselIndexes(
   current: number | undefined,
   inner: number,
   count: number,
+  loop = true,
 ): CarouselIndexes {
-  const mergedIndex = isNumber(current) ? getValidCarouselIndex(current - 1, count) : inner;
+  const mergedIndex = getValidCarouselIndex(isNumber(current) ? current - 1 : inner, count, loop);
   return {
     mergedIndex,
-    mergedPrevIndex: getValidCarouselIndex(mergedIndex - 1, count),
-    mergedNextIndex: getValidCarouselIndex(mergedIndex + 1, count),
+    mergedPrevIndex: loop ? getValidCarouselIndex(mergedIndex - 1, count) : mergedIndex - 1,
+    mergedNextIndex: loop ? getValidCarouselIndex(mergedIndex + 1, count) : mergedIndex + 1,
   };
 }
 
 export function createCarousel(adapter: {
-  readonly props: { current?: number | undefined; moveSpeed: number };
+  readonly props: { current?: number | undefined; moveSpeed: number; loop?: boolean };
   readonly count: number;
   readonly indexes: CarouselIndexes;
   readonly autoPlay: CarouselAutoPlayConfig;
@@ -76,38 +76,52 @@ export function createCarousel(adapter: {
       adapter.onChange(adapter.innerIndex + 1, adapter.previousIndex + 1, isManual);
     }
   }
-  const prev = () =>
-    slideTo({ targetIndex: adapter.indexes.mergedPrevIndex, isNegative: true, isManual: true });
-  const next = () => slideTo({ targetIndex: adapter.indexes.mergedNextIndex, isManual: true });
+  const canPrev = () => adapter.props.loop !== false || adapter.indexes.mergedIndex > 0;
+  const canNext = () =>
+    adapter.props.loop !== false || adapter.indexes.mergedIndex < adapter.count - 1;
+  function prev() {
+    if (canPrev())
+      slideTo({ targetIndex: adapter.indexes.mergedPrevIndex, isNegative: true, isManual: true });
+  }
+  function next() {
+    if (canNext()) slideTo({ targetIndex: adapter.indexes.mergedNextIndex, isManual: true });
+  }
   function select(index: number) {
     const count = adapter.count;
     if (!count) return;
     const forwardDistance = (index - adapter.indexes.mergedIndex + count) % count;
-    slideTo({ targetIndex: index, isNegative: forwardDistance * 2 > count, isManual: true });
+    slideTo({
+      targetIndex: index,
+      isNegative:
+        adapter.props.loop === false
+          ? index < adapter.indexes.mergedIndex
+          : forwardDistance * 2 > count,
+      isManual: true,
+    });
   }
   return {
+    canPrev,
+    canNext,
     slideTo,
     prev,
     next,
     select,
     goTo(index: number) {
       const count = adapter.count;
-      if (count) select(getValidCarouselIndex(index - 1, count));
+      if (count) {
+        select(getValidCarouselIndex(index - 1, count, adapter.props.loop));
+      }
     },
     syncIndex() {
       if (adapter.count > 0) {
-        const current = adapter.props.current;
-        adapter.innerIndex = getValidCarouselIndex(
-          isNumber(current) ? current - 1 : adapter.innerIndex,
-          adapter.count,
-        );
+        adapter.innerIndex = adapter.indexes.mergedIndex;
       }
     },
     syncAutoPlay() {
       const { interval } = adapter.autoPlay || {};
       const { mergedNextIndex } = adapter.indexes;
       const paused = adapter.autoPlay.hoverToPause && adapter.paused;
-      const shouldInterval = adapter.count > 1 && !paused && Boolean(interval);
+      const shouldInterval = adapter.count > 1 && canNext() && !paused && Boolean(interval);
       clearIntervalTimer();
       if (shouldInterval) {
         intervalTimer = adapter.setInterval(

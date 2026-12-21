@@ -1,5 +1,18 @@
 describe('React switch', () => {
   beforeEach(() => cy.visit('/switch.html'));
+  it('includes only checked enabled switches in native form submissions', () => {
+    const check = (expected: string[][]) =>
+      cy
+        .get<HTMLFormElement>('#prefs')
+        .should(([form]) =>
+          expect(Array.from(new FormData(form).entries())).to.deep.equal(expected),
+        );
+    check([]);
+    cy.get('button[name="alerts"]').click();
+    check([['alerts', 'yes']]);
+    cy.get('button[name="alerts"]').click();
+    check([]);
+  });
 
   it('keeps defaultChecked after mount and changes on click', () => {
     cy.get('[aria-label="默认开启"] .sd-switch-handle').should(

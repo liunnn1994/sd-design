@@ -22,7 +22,15 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, onBeforeUpdate, shallowRef, useAttrs, useSlots } from 'vue';
+  import {
+    computed,
+    getCurrentInstance,
+    onBeforeUnmount,
+    onBeforeUpdate,
+    shallowRef,
+    useAttrs,
+    useSlots,
+  } from 'vue';
 
   import { definedProps } from '@sdata/web-core/_utils/defined-props';
   import copy from '@sdata/web-core/clipboard';
@@ -127,6 +135,7 @@
     content: props.tooltipProps?.content ?? mergedTooltip.value,
   }));
 
+  const instance = getCurrentInstance()!;
   const foundation = createCopyFoundation(
     {
       props,
@@ -142,8 +151,19 @@
     },
     {
       copy,
-      success: () => Message.success(mergedSuccessMessage.value),
-      copied: (content) => emit('copy', content),
+      get success() {
+        const message = mergedSuccessMessage.value;
+        return () => Message.success(message);
+      },
+      get copied() {
+        // Vue resolves emitted listeners on the latest vnode, which may represent another record.
+        const listener = instance.vnode.props?.onCopy;
+        return (content: string) => {
+          if (listener === instance.vnode.props?.onCopy) emit('copy', content);
+          else if (Array.isArray(listener)) listener.forEach((handler) => handler(content));
+          else listener?.(content);
+        };
+      },
     },
   );
   const { handleCopy } = foundation;

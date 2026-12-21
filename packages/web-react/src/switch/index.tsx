@@ -147,6 +147,14 @@ export function Switch(props: SwitchProps) {
         if (!event.defaultPrevented) void foundation.click(event);
       }}
     >
+      {attributes.name && checked && !disabled && (
+        <input
+          type="hidden"
+          name={attributes.name}
+          form={attributes.form}
+          value={checkedValue === true ? 'on' : String(checkedValue)}
+        />
+      )}
       <span className={`${prefix}-handle`}>
         <span className={`${prefix}-handle-icon`}>
           {busy ? <LoadingIcon /> : checked ? checkedIcon : uncheckedIcon}

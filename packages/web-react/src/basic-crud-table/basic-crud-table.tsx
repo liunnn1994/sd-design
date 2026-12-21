@@ -9,6 +9,7 @@ import {
   useImperativeHandle,
   useMemo,
   useRef,
+  type ComponentRef,
   type MouseEvent,
 } from 'react';
 
@@ -25,9 +26,7 @@ import {
   Table,
   type TableColumn,
   type TableColumnInstance,
-  type TableScrollTarget,
   type TableData,
-  type TableInstance,
 } from '../table/index.js';
 import { Toolbar, type ToolbarInstance } from '../toolbar/index.js';
 import { BasicCrudModal, type CrudModalInstance } from './modal.js';
@@ -40,9 +39,7 @@ export function BasicCrudTable<Row extends TableData = TableData>(props: BasicCr
   const { t } = useI18n();
   const toolbar = useRef<ToolbarInstance>(null);
   const modal = useRef<CrudModalInstance<Row>>(null);
-  const table = useRef<
-    TableInstance<Row> & { scrollIntoView: (target: TableScrollTarget) => void }
-  >(null);
+  const table = useRef<ComponentRef<typeof Table<Row>>>(null);
   const tableRef = tableProps.ref;
   const attachTable = useCallback(
     (instance: typeof table.current) => {
@@ -73,6 +70,7 @@ export function BasicCrudTable<Row extends TableData = TableData>(props: BasicCr
   useImperativeHandle(
     props.ref,
     () => ({
+      downloadCsv: (filename) => table.current?.downloadCsv(filename),
       fetchTableData: foundation.handleFetchData,
       search: foundation.handleSearch,
       reset: foundation.reset,

@@ -558,3 +558,32 @@ describe('Table', () => {
     }
   });
 });
+
+it('downloads data columns with safe CSV escaping', () => {
+  cy.mount(
+    defineComponent({
+      components: { Table },
+      data: () => ({
+        props: {
+          rowKey: 'id',
+          data: [
+            { id: 1, name: 'a,"b"', value: -4 },
+            { id: 2, name: '=2+2', value: 7 },
+          ],
+          columns: [
+            { accessorKey: 'id', header: 'ID' },
+            { accessorKey: 'name', header: 'Name' },
+            { accessorKey: 'value', header: 'Value' },
+          ],
+          options: { initialState: { columnVisibility: { id: false } } },
+          rowSelection: true as const,
+        },
+      }),
+      template: `<button @click="$refs.table.downloadCsv('vue-table.csv')">CSV</button><Table ref="table" v-bind="props"/>`,
+    }),
+  );
+  cy.contains('button', 'CSV').click();
+  cy.readFile(`${Cypress.config('downloadsFolder')}/vue-table.csv`)
+    .should('contain', `"Name","Value"\r\n"a,""b""",-4\r\n"'=2+2",7`)
+    .and('not.contain', '"ID"');
+});

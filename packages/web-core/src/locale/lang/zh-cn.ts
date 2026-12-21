@@ -308,6 +308,8 @@ const lang: SdLang = {
     filePreview: '文件预览',
     loading: '加载中',
     nextPage: '下一页',
+    firstPage: '首页',
+    lastPage: '末页',
     prevPage: '上一页',
     morePages: '更多页',
     prevSlide: '上一张',

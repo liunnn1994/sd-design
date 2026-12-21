@@ -165,6 +165,7 @@ export interface TreeProps {
    * @zh 是否默认展开所有节点
    * @en Whether every node is expanded by default
    */
+  accordion?: boolean;
   defaultExpandAll: boolean;
   multiple: boolean;
   checkable: CheckableType;

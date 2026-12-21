@@ -6,6 +6,14 @@ import Ellipsis, { PerformantEllipsis } from '../../ellipsis';
 import Tag from '../index';
 
 describe('Tag', () => {
+  it('rounds tag corners', () => {
+    cy.mount(Tag, { props: { round: true }, slots: { default: 'Selected' } });
+    cy.get('.sd-tag-round').should(($tag) =>
+      expect(parseFloat($tag.css('border-top-left-radius'))).to.be.at.least(
+        $tag[0].offsetHeight / 2,
+      ),
+    );
+  });
   it('emits check(false) when a checkable tag is clicked', () => {
     cy.mount(Tag, { props: { checkable: true } });
     cy.get('.sd-tag').click({ force: true });

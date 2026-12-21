@@ -32,6 +32,24 @@ const checkNode = (key: string) =>
   cy.get(`.sd-tree-node[data-key="${key}"] .sd-checkbox-target`).first().click({ force: true });
 
 describe('TreeSelect', () => {
+  it('can choose another single value without reopening', () => {
+    cy.mount(TreeSelect, { props: { disableCloseOnSelect: true, data: titleData[0].children } });
+    cy.get('.sd-select-view').click();
+    cy.contains('.sd-tree-node-title', 'Leaf 1').click();
+    cy.contains('.sd-tree-node-title', 'Leaf 2').should('be.visible').click();
+    cy.get('.sd-select-view').should('contain.text', 'Leaf 2');
+  });
+  it('limits multiple selection without preventing deselection', () => {
+    cy.mount(TreeSelect, { props: { data: titleData[0].children, multiple: true, maxCount: 1 } });
+    openPopup();
+    const choose = (key: string) => cy.get(`[data-key="${key}"] .sd-tree-node-title`).click();
+    choose('leaf-1');
+    choose('leaf-2');
+    cy.get('.sd-tag').should('have.length', 1).and('contain.text', 'Leaf 1');
+    choose('leaf-1');
+    choose('leaf-2');
+    cy.get('.sd-tag').should('have.length', 1).and('contain.text', 'Leaf 2');
+  });
   it('removes numeric key zero from checked tags without removing its sibling', () => {
     cy.mount(TreeSelect, {
       props: {

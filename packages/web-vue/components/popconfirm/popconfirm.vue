@@ -3,7 +3,7 @@
     :class="prefixCls"
     trigger="click"
     :position="position"
-    show-arrow
+    :show-arrow="showArrow"
     :popup-visible="computedPopupVisible"
     :popup-offset="10"
     :popup-container="popupContainer"
@@ -34,7 +34,7 @@
         </span>
       </div>
       <div :class="`${prefixCls}-footer`">
-        <sd-button size="mini" v-bind="cancelButtonProps" @click="handleCancel">
+        <sd-button v-if="showCancel" size="mini" v-bind="cancelButtonProps" @click="handleCancel">
           {{ cancelText || t('popconfirm.cancelText') }}
         </sd-button>
         <sd-button
@@ -73,6 +73,8 @@
   defineOptions({ name: 'Popconfirm' });
 
   const props = defineProps({
+    showArrow: { type: Boolean, default: true },
+    showCancel: { type: Boolean, default: true },
     /**
      * @zh 内容
      * @en Content

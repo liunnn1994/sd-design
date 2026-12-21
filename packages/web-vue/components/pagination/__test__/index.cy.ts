@@ -1,10 +1,30 @@
 import { h, ref } from 'vue';
 
 import { configProviderInjectionKey } from '../../config-provider/context';
+import enUS from '../../locale/lang/en-us';
 import Select from '../../select';
 import Pagination from '../pagination.vue';
 
 describe('Pagination', () => {
+  it('jumps to boundaries', () => {
+    const { firstPage: _first, lastPage: _last, ...a11y } = enUS.a11y;
+    cy.mount(Pagination, {
+      props: { total: 100, showFirstButton: true, showLastButton: true },
+      global: {
+        provide: {
+          [configProviderInjectionKey as symbol]: { slots: {}, locale: { ...enUS, a11y } },
+        },
+      },
+    });
+    cy.get('.sd-pagination-item-first').should('have.attr', 'aria-label', '首页');
+    cy.get('.sd-pagination-item-last').should('have.attr', 'aria-label', '末页');
+    cy.get('.sd-pagination-item-first').should('have.attr', 'aria-disabled', 'true');
+    cy.get('.sd-pagination-item-last').click();
+    cy.get('[aria-current="page"]').should('have.text', '10');
+    cy.get('.sd-pagination-item-last').should('have.attr', 'aria-disabled', 'true');
+    cy.get('.sd-pagination-item-first').trigger('keydown', { key: 'Enter' });
+    cy.get('[aria-current="page"]').should('have.text', '1');
+  });
   it('emits change on page and ellipsis clicks', () => {
     cy.mount(Pagination, { props: { total: 200, showJumper: true } });
     cy.get('.sd-pagination-item').eq(2).click({ force: true });

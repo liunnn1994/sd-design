@@ -7,6 +7,62 @@ import Rate from '../index';
 // or index+1; right → index+1. Without the icon-font CSS the characters have no
 // real layout, so clicks use force: true.
 describe('Rate', () => {
+  for (const allowClear of [true, false]) {
+    it(`commits the rounded star after disabling half steps with allowClear=${allowClear}`, () => {
+      cy.mount(Rate, { props: { modelValue: 3.5, allowHalf: true, allowClear } });
+      cy.get('@vue').then(({ wrapper }) => wrapper.setProps({ allowHalf: false }));
+      cy.get('.sd-rate-character-right').eq(3).click({ force: true });
+      cy.get('@vue').should(({ wrapper }) =>
+        expect(wrapper.emitted('change')).to.deep.equal([[4]]),
+      );
+    });
+  }
+  it('checks the displayed step independently from hover', () => {
+    cy.mount(Rate, { props: { modelValue: 1.2, precision: 0.25, showScore: true } });
+    cy.get('.sd-rate').within(() => {
+      cy.get('.sd-rate-text').should('have.text', '1.25');
+      cy.get('[aria-checked="true"]')
+        .should('have.length', 1)
+        .and('have.attr', 'aria-label', '1.25');
+      cy.get('[aria-label="2.25"]').trigger('mouseenter', { force: true });
+      cy.get('.sd-rate-text').should('have.text', '2.25');
+      cy.get('[aria-checked="true"]').should('have.attr', 'aria-label', '1.25');
+    });
+  });
+  it('selects and displays quarter stars', () => {
+    cy.mount(Rate, {
+      props: { precision: 0.25, showScore: true, scoreTemplate: '{value}/5', tooltips: ['Low'] },
+    });
+    cy.get('[role="radio"]').should('have.length', 20);
+    cy.get('[aria-label="2.25"]')
+      .click({ force: true })
+      .should('have.attr', 'aria-checked', 'true');
+    cy.get('.sd-rate-text').should('have.text', '2.25/5');
+    cy.get('.sd-rate-character-half .sd-rate-character-left').should(($el) =>
+      expect($el[0].style.width).to.equal('25%'),
+    );
+    cy.get('.sd-rate-character').first().should('have.attr', 'title', 'Low');
+  });
+  it('highlights only the preview or selection and labels half steps', () => {
+    cy.mount(Rate, {
+      props: {
+        defaultValue: 3,
+        highlightSelectedOnly: true,
+        allowHalf: true,
+        getLabelText: (value: number) => `${value} stars`,
+      },
+    });
+    cy.get('.sd-rate-character-full')
+      .should('have.length', 1)
+      .find('[aria-checked=true]')
+      .should('have.attr', 'aria-label', '3 stars');
+    cy.get('[aria-label="1.5 stars"]').trigger('mouseenter', { force: true });
+    cy.get('.sd-rate-character-full').should('not.exist');
+    cy.get('.sd-rate-character-half').should('have.length', 1);
+    cy.get('.sd-rate').trigger('mouseleave');
+    cy.get('.sd-rate-character-full').should('have.length', 1);
+  });
+
   it('selects a score on click', () => {
     cy.mount(Rate, { props: { allowClear: true } });
     cy.get('.sd-rate-character-left').eq(1).click({ force: true });

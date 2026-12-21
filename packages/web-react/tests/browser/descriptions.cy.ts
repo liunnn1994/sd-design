@@ -3,6 +3,7 @@ describe('React descriptions', () => {
 
   it('renders descriptions layouts with shared spans, alignment and provider size', () => {
     cy.viewport(1000, 800);
+    cy.contains('.sd-descriptions-extra button', 'Edit').should('be.visible');
     cy.get('[data-testid="descriptions"]')
       .should('have.class', 'sd-descriptions-size-small')
       .and('have.class', 'sd-descriptions-border');
@@ -50,6 +51,7 @@ describe('React descriptions', () => {
     cy.contains('button', '切换固定列数').click();
     cy.get('[data-testid="descriptions"] tr').should('have.length', 3);
     cy.viewport(1000, 800);
+    cy.contains('.sd-descriptions-extra button', 'Edit').should('be.visible');
     cy.get('[data-testid="descriptions"] tr').should('have.length', 3);
     cy.contains('button', '切换固定列数').click();
     cy.get('[data-testid="descriptions"] tr').should('have.length', 2);
@@ -57,6 +59,7 @@ describe('React descriptions', () => {
 
   it('uses fragment description items in preference to the data and renderer props', () => {
     cy.viewport(1000, 800);
+    cy.contains('.sd-descriptions-extra button', 'Edit').should('be.visible');
     cy.contains('button', '切换描述子项').click();
     cy.get('[data-testid="descriptions"] tr').should('have.length', 1);
     cy.get('[data-testid="descriptions"] .sd-descriptions-item-label em').should(
@@ -71,6 +74,7 @@ describe('React descriptions', () => {
 
   it('replaces and clears live description data without retaining stale cells', () => {
     cy.viewport(1000, 800);
+    cy.contains('.sd-descriptions-extra button', 'Edit').should('be.visible');
     const values = '[data-testid="descriptions"] .sd-descriptions-item-value';
     cy.get(values).should('have.length', 4);
     cy.contains('button', '更新描述数据').click();

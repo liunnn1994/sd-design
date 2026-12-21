@@ -66,3 +66,12 @@ describe('React timeline', () => {
       .should('have.class', 'sd-timeline-item-horizontal-top');
   });
 });
+
+it('scales the large dot', () => {
+  cy.visit('/timeline.html');
+  cy.get('[data-testid="timeline-A"] .sd-timeline-item-dot').should(
+    'have.css',
+    'transform',
+    'matrix(1.4, 0, 0, 1.4, 0, 0)',
+  );
+});

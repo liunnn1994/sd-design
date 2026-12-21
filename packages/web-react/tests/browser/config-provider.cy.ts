@@ -96,3 +96,10 @@ describe('React ConfigProvider', () => {
     cy.get('[data-testid="size-small"] .sd-btn').should('have.css', 'border-radius', '20px');
   });
 });
+
+it('scopes disabled controls', () => {
+  cy.visit('/?disabled');
+  cy.contains('button', 'Blocked').should('be.disabled');
+  cy.contains('button', 'Inherited').should('be.disabled');
+  cy.contains('button', 'Allowed').should('be.enabled');
+});

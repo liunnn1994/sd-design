@@ -15,6 +15,7 @@ interface ButtonContent extends ButtonOptions {
   long?: boolean;
   loading?: boolean | undefined;
   loadingFixedWidth?: boolean;
+  iconPlacement?: 'start' | 'end';
   icon?: ReactNode;
   srOnly?: ReactNode;
   tooltip?: string | Omit<TooltipProps, 'children'>;

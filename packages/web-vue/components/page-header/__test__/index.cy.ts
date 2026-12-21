@@ -3,6 +3,17 @@ import { defineComponent, h, ref } from 'vue';
 import PageHeader from '../index';
 
 describe('PageHeader', () => {
+  it('places the avatar before the title and footer after the content', () => {
+    cy.mount(PageHeader, {
+      props: { title: 'Team' },
+      slots: { avatar: 'SD', default: 'Overview', footer: 'Details' },
+    });
+    cy.get('.sd-page-header-avatar').should('have.text', 'SD').next().should('have.text', 'Team');
+    cy.get('.sd-page-header-footer')
+      .should('have.text', 'Details')
+      .prev()
+      .should('have.text', 'Overview');
+  });
   it('should emit back event', () => {
     cy.mount(PageHeader, { props: { title: 'SD Design' } });
     cy.get('.sd-page-header-back-btn').click({ force: true });

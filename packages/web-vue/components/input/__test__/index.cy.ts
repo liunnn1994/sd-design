@@ -4,6 +4,12 @@ import Input, { InputGroup, InputPassword, InputSearch } from '../index';
 const fitWidthCssVar = getFitWidthCssVar('sd');
 
 describe('Input', () => {
+  it('counts without imposing a maximum length', () => {
+    cy.mount(Input, { props: { showWordLimit: true } });
+    cy.get('.sd-input-word-limit').should('have.text', '0');
+    cy.get('input').type('abc');
+    cy.get('.sd-input-word-limit').should('have.text', '3');
+  });
   it('keeps clear visible while keyboard focus moves from input to the clear control', () => {
     cy.mount(Input, { props: { defaultValue: 'keyboard', allowClear: true } });
     cy.get('input').focus();

@@ -31,6 +31,8 @@ export function Transfer(props: TransferProps) {
     disabled: _disabled,
     simple = false,
     oneWay = false,
+    pageSize,
+    filterOption,
     showSearch = false,
     showSelectAll = true,
     title = ['Source', 'Target'],
@@ -86,6 +88,8 @@ export function Transfer(props: TransferProps) {
   const shared = {
     disabled,
     simple,
+    pageSize,
+    filterOption,
     showSearch,
     showSelectAll,
     selected,

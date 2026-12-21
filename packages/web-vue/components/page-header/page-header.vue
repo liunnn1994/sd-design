@@ -20,6 +20,7 @@
               <icon-left />
             </slot>
           </a-icon-hover>
+          <span v-if="$slots.avatar" :class="`${prefixCls}-avatar`"><slot name="avatar" /></span>
           <span :class="`${prefixCls}-title`">
             <slot name="title">{{ title }}</slot>
           </span>
@@ -40,6 +41,7 @@
     <div v-if="$slots.default" :class="`${prefixCls}-content`">
       <slot />
     </div>
+    <div v-if="$slots.footer" :class="`${prefixCls}-footer`"><slot name="footer" /></div>
   </div>
 </template>
 

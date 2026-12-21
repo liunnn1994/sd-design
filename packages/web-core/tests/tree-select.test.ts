@@ -118,6 +118,20 @@ test('search retains matching raw keys and their ancestor insertion order', () =
   assert.equal(matchTreeNodeKey({ id: undefined }, '', 'id'), false);
 });
 
+test('multi-select rejects additions beyond maxCount and allows reducing an oversized selection', () => {
+  const { actions, local, state, scheduled } = controllerFixture();
+  state.multiple = true;
+  local.max = 1;
+  actions.select(['leaf', 'root']);
+  assert.equal(scheduled.length, 0);
+  local.keys = ['root', 'leaf', 'other'];
+  actions.select(['root', 'leaf']);
+  assert.deepEqual(local.keys, ['root', 'leaf']);
+  state.checkable = true;
+  actions.select(['root', 'leaf', 'other']);
+  assert.equal(local.keys.length, 3);
+});
+
 function controllerFixture() {
   const data = fixture();
   const local = {
@@ -127,6 +141,7 @@ function controllerFixture() {
     readonly: false,
     labelInValue: false,
     strict: false,
+    max: undefined as number | undefined,
     input: 'query',
     retain: false,
   };
@@ -138,6 +153,7 @@ function controllerFixture() {
     getReadonly: () => local.readonly,
     getMultiple: () => data.state.multiple,
     getCheckable: () => data.state.checkable,
+    getMaxCount: () => local.max,
     getCheckStrictly: () => local.strict,
     getLabelInValue: () => local.labelInValue,
     getSelectedKeys: () => local.keys,

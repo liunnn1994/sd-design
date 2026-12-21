@@ -3,11 +3,13 @@
     <input
       ref="checkboxRef"
       type="checkbox"
+      :name="checkboxGroupCtx?.inputName ?? name"
       :tabindex="tabindex"
       :checked="computedChecked"
       :value="value"
       :class="`${prefixCls}-target`"
-      :disabled="mergedDisabled"
+      :disabled="nativeDisabled"
+      :aria-disabled="mergedDisabled || undefined"
       @click="handleClick"
       @change="handleChange"
       @focus="handleFocus"
@@ -58,6 +60,7 @@
 
   const props = withDefaults(
     defineProps<{
+      name?: string;
       /**
        * @zh 绑定值
        * @en Value
@@ -169,13 +172,16 @@
   const computedChecked = computed<boolean>(() =>
     getCheckboxChecked(computedValue.value, resolvedValue.value)!,
   );
-  const mergedDisabled = computed(() =>
+  const nativeDisabled = computed(() =>
     getCheckboxDisabled(
       checkboxGroupCtx?.disabled,
       formItemDisabled.value,
       computedChecked.value,
       checkboxGroupCtx?.isMaxed,
     ),
+  );
+  const mergedDisabled = computed(
+    () => nativeDisabled.value || (computedChecked.value && !!checkboxGroupCtx?.atMin),
   );
   const cls = computed(() => [
     prefixCls,
@@ -191,6 +197,7 @@
       disabled: mergedDisabled.value,
     });
   const handleClick = (event: Event) => {
+    if (mergedDisabled.value) event.preventDefault();
     event.stopPropagation();
   };
   const handleChange = (event: Event) =>

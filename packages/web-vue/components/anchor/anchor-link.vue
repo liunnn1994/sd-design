@@ -33,6 +33,7 @@
      * @en The address of the anchor link
      */
     href: String,
+    replace: Boolean,
   });
 
   const prefixCls = getPrefixCls('anchor');
@@ -56,5 +57,5 @@
     },
   ]);
 
-  const handleClick = (e: MouseEvent) => context?.handleClick(e, props.href);
+  const handleClick = (e: MouseEvent) => context?.handleClick(e, props.href, props.replace);
 </script>

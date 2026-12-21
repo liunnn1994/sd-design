@@ -28,6 +28,7 @@ export interface ShortcutType {
 }
 
 export interface DatePickerProps {
+  showWeek?: boolean;
   dayStartOfWeek: WeekStart;
   format?: string | FormatFunc;
   modelValue?: CalendarValue;
@@ -98,6 +99,7 @@ export type PickerProps = BasePickerProps &
   };
 
 export interface RangePickerProps extends Omit<BasePickerProps, 'inputProps'> {
+  showWeek?: boolean;
   mode: Mode;
   modelValue?: CalendarValue[];
   defaultValue?: CalendarValue[];

@@ -1,9 +1,26 @@
 export interface DividerOptions {
   direction?: 'horizontal' | 'vertical';
+  plain?: boolean;
+  orientationMargin?: string | number;
   orientation?: 'left' | 'center' | 'right';
   type?: 'solid' | 'dashed' | 'dotted' | 'double' | undefined;
   size?: number | undefined;
   margin?: number | string | undefined;
+}
+
+export function getDividerTextStyle(
+  orientation: DividerOptions['orientation'],
+  margin: DividerOptions['orientationMargin'],
+  plain: boolean,
+) {
+  return {
+    ...(plain && { fontWeight: 'normal', fontSize: 'inherit' }),
+    ...(orientation &&
+      orientation !== 'center' &&
+      margin !== undefined && {
+        [orientation]: typeof margin === 'number' ? `${margin}px` : margin,
+      }),
+  };
 }
 
 /** Vue 与 React 共用的分割线样式规则。 */

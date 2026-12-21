@@ -109,6 +109,7 @@ export function QrCodeFixture() {
               icon={
                 icon === 1 ? 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg"/%3E' : ''
               }
+              iconBackgroundColor="#123456"
               iconAlt="QR icon"
               iconSize={{ width: 24, height: 36 }}
               iconContent={icon === 2 ? <strong>Custom icon</strong> : undefined}

@@ -468,3 +468,18 @@ describe('DropdownButton', () => {
     cy.get('button').eq(1).should('have.attr', 'aria-expanded', 'false');
   });
 });
+
+it('positions content against a virtual reference', () => {
+  cy.mount(Dropdown, {
+    props: {
+      position: 'bottom',
+      popupVisible: true,
+      virtualReference: { getBoundingClientRect: () => new DOMRect(300, 200, 40, 30) },
+    },
+    slots: { default: '<button>Anchor</button>', content: '<span>Virtual item</span>' },
+  });
+  cy.contains('span,li', 'Virtual item').should(($el) => {
+    expect($el[0].getBoundingClientRect().top).to.be.greaterThan(225);
+    expect($el[0].getBoundingClientRect().left).to.be.greaterThan(180);
+  });
+});

@@ -59,7 +59,8 @@
               </slot>
             </div>
             <div :id="bodyId" :class="[`${prefixCls}-body`, bodyClass]" :style="bodyStyle">
-              <slot />
+              <Skeleton v-if="loading" animation><SkeletonLine :rows="4" /></Skeleton>
+              <slot v-else />
             </div>
             <div v-if="mergedFooter" :class="`${prefixCls}-footer`">
               <slot name="footer">
@@ -121,11 +122,13 @@
   import Ellipsis from '../ellipsis';
   import IconClose from '../icon/icon-close';
   import { useI18n } from '../locale';
+  import Skeleton, { SkeletonLine } from '../skeleton';
   import { DRAWER_PLACEMENTS, type DrawerPlacements } from './utils';
 
   defineOptions({ name: 'Drawer', inheritAttrs: false });
 
   const props = defineProps({
+    loading: Boolean,
     /**
      * @zh 抽屉是否可见
      * @en Whether the drawer is visible

@@ -338,7 +338,7 @@ test('operation activation prevents default before action and ignores other keys
     assert.deepEqual(calls, []);
   }
   assert.equal(getTypographyShowExpand(false, true, false), false);
-  assert.equal(getTypographyShowExpand(true, false, false), true);
+  assert.equal(getTypographyShowExpand(true, false, false), false);
 });
 test('edit focus reads the current value after focusing and change emits update before change', () => {
   const calls: unknown[][] = [];
@@ -548,4 +548,85 @@ test('Copy re-copy extends the 2500ms timer and disposal cancels its reset', asy
   f.foundation.dispose();
   t.mock.timers.tick(5000);
   assert.equal(f.state.copied, true);
+});
+
+test('only the latest async content reaches the clipboard and success feedback', async () => {
+  const { state, callbacks, events } = copyFixture();
+  const first = Promise.withResolvers<string>();
+  const second = Promise.withResolvers<string>();
+  const requests = [first, second];
+  const foundation = createCopyFoundation(
+    { ...state, props: { ...state.props, content: () => requests.shift()!.promise } },
+    callbacks,
+  );
+  const a = foundation.handleCopy();
+  const b = foundation.handleCopy();
+  second.resolve('B');
+  await b;
+  first.resolve('A');
+  await a;
+  foundation.dispose();
+  assert.deepEqual(
+    events.map(([event, text]) => [event, text]),
+    [
+      ['sdk', 'B'],
+      ['success', false],
+      ['copy', 'B'],
+    ],
+  );
+});
+
+test('a stale clipboard write cannot publish feedback or extend the latest timer', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { state, callbacks, events, foundation } = copyFixture();
+  const first = Promise.withResolvers<boolean>();
+  callbacks.copy = async (text) => (text === 'original' ? first.promise : true);
+  const pending = foundation.handleCopy();
+  state.props.content = 'new';
+  await foundation.handleCopy();
+  assert.equal(state.copied, true);
+  t.mock.timers.tick(2000);
+  first.resolve(true);
+  await pending;
+  assert.deepEqual(events, [
+    ['success', false],
+    ['copy', 'new', true],
+  ]);
+  t.mock.timers.tick(500);
+  assert.equal(state.copied, false);
+});
+
+test('Copy propagates content rejection without clipboard writes or feedback', async () => {
+  const { state, callbacks, events } = copyFixture();
+  const failure = new Error('content unavailable');
+  const foundation = createCopyFoundation(
+    { ...state, props: { ...state.props, content: () => Promise.reject(failure) } },
+    callbacks,
+  );
+  await assert.rejects(foundation.handleCopy(), failure);
+  assert.deepEqual(events, []);
+});
+
+test('Copy captures clipboard options and callbacks before resolving content', async () => {
+  const { state, callbacks, events } = copyFixture();
+  const first = deferred<string>();
+  const props = { ...state.props, content: () => first.promise };
+  const options = props.clipboardProps;
+  const foundation = createCopyFoundation(Object.assign(state, { props }), callbacks);
+  const pending = foundation.handleCopy();
+  props.clipboardProps = { format: 'text/html' };
+  callbacks.copied = () => {
+    events.push(['wrong record']);
+  };
+  callbacks.success = () => {
+    events.push(['wrong message']);
+  };
+  first.resolve('A');
+  await pending;
+  foundation.dispose();
+  assert.deepEqual(events, [
+    ['sdk', 'A', options],
+    ['success', false],
+    ['copy', 'A', true],
+  ]);
 });

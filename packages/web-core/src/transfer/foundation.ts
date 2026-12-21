@@ -65,6 +65,14 @@ export function createTransferFoundation(adapter: TransferAdapter) {
   return { select, moveTo, moveSelected, search };
 }
 
+export function getTransferPage(data: TransferItem[], current: number, pageSize?: number) {
+  if (!pageSize || !Number.isInteger(pageSize) || pageSize < 1)
+    return { items: data, page: 1, pages: 1 };
+  const pages = Math.max(1, Math.ceil(data.length / pageSize));
+  const page = Math.min(current, pages);
+  return { items: data.slice((page - 1) * pageSize, page * pageSize), page, pages };
+}
+
 export interface TransferViewAdapter {
   getDataInfo(): DataInfo;
   getSelected(): string[];
@@ -81,10 +89,12 @@ export function createTransferViewFoundation(adapter: TransferViewAdapter) {
   const isIndeterminate = () =>
     adapter.getDataInfo().validSelected.length > 0 &&
     adapter.getDataInfo().validSelected.length < adapter.getDataInfo().allValidValues.length;
-  function getFilteredData() {
+  function getFilteredData(match?: (query: string, item: TransferItem) => boolean) {
     const { data } = adapter.getDataInfo();
     const filter = adapter.getFilter();
-    return filter ? data.filter((item) => item.label.includes(filter)) : data.slice();
+    return filter
+      ? data.filter((item) => (match ? match(filter, item) : item.label.includes(filter)))
+      : data.slice();
   }
   function selectAll(value: boolean | (string | number | boolean)[]) {
     if (adapter.isDisabled()) return;

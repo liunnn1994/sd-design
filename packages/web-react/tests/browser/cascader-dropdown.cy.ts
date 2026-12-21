@@ -1,4 +1,12 @@
 describe('React Cascader dropdown integration', () => {
+  it('can choose another single value without reopening', () => {
+    cy.visit('/cascader-dropdown.html?keep');
+    cy.get('[role="combobox"]').click();
+    cy.contains('.sd-cascader-option', 'Root').click();
+    cy.contains('.sd-cascader-option', 'Zero').click();
+    cy.contains('.sd-cascader-option', 'One').should('be.visible').click();
+    cy.get('.sd-select-view').should('contain.text', 'One');
+  });
   it('opens the menu, selects zero and closes with the full path label', () => {
     cy.visit('/cascader-dropdown.html');
     cy.get('[role="combobox"]').click().should('have.attr', 'aria-expanded', 'true');

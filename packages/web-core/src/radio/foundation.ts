@@ -2,6 +2,32 @@ import type { RadioValue } from './types.js';
 
 import { isNull } from '../_utils/is.js';
 
+// Browsers only dispatch change on the newly checked radio. Mirror the native
+// form owner (or tree root for unowned inputs) and name for standalone radios.
+const selections = new WeakMap<
+  Node,
+  Map<string, { input: HTMLInputElement; deselect: () => void }>
+>();
+export function registerRadioSelection(input: HTMLInputElement, deselect: () => void) {
+  const owner = input.form ?? input.getRootNode();
+  const { name } = input;
+  let group = selections.get(owner);
+  if (!group) {
+    group = new Map();
+    selections.set(owner, group);
+  }
+  group.get(name)?.deselect();
+  group.set(name, { input, deselect });
+  return () => {
+    if (group.get(name)?.deselect === deselect) group.delete(name);
+  };
+}
+
+export function restoreRadioSelection(input: HTMLInputElement) {
+  const selected = selections.get(input.form ?? input.getRootNode())?.get(input.name);
+  if (selected) selected.input.checked = true;
+}
+
 export interface RadioAdapter<E> {
   isGroup(): boolean;
   getGroupValue(): RadioValue | undefined;

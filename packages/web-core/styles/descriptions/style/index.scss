@@ -55,7 +55,13 @@ $descriptions-prefix-cls: string.unquote('#{theme.$prefix}-descriptions');
     table-layout: fixed;
   }
 
+  &-extra {
+    margin-inline-start: auto;
+  }
+
   &-title {
+    display: flex;
+    align-items: center;
     margin-bottom: $descriptions-size-default-title-margin-bottom;
     color: $descriptions-color-title;
     font-weight: $descriptions-font-weight-title;

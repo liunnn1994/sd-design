@@ -1,4 +1,14 @@
 describe('React Tree root composition', () => {
+  it('collapses sibling branches in accordion mode', () => {
+    cy.visit('/tree-root.html?accordion&noanimation');
+    cy.get('[data-key="0"] .sd-tree-node-switcher-icon').click();
+    cy.get('[data-key="0"]').should('have.attr', 'aria-expanded', 'true');
+    cy.contains('button', 'Expand leaf').click();
+    cy.get('[data-key="0"]').should('have.attr', 'aria-expanded', 'true');
+    cy.get('[data-key="1"] .sd-tree-node-switcher-icon').click();
+    cy.get('[data-key="1"]').should('have.attr', 'aria-expanded', 'true');
+    cy.get('[data-key="0"]').should('have.attr', 'aria-expanded', 'false');
+  });
   it('checks siblings in order and clears their linked parent through the ref', () => {
     cy.visit('/tree-root.html?defaults');
     cy.contains('button', 'Check siblings').click();

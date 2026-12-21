@@ -12,8 +12,11 @@
           <span v-if="$slots.prefix" :class="`${prefixCls}-prefix`">
             <slot name="prefix" />
           </span>
+          <template v-if="formatter && isNumber(displayValue)">{{
+            formatter(displayValue)
+          }}</template>
           <NumberFlow
-            v-if="isNumber(displayValue)"
+            v-else-if="isNumber(displayValue)"
             :value="displayValue"
             :animated="animation"
             :format="numberFormat"
@@ -92,6 +95,7 @@
      * @zh 小数保留位数（数字模式使用）
      * @en Decimal reserved digits (used in digital mode)
      */
+    formatter: Function as PropType<(value: number) => string>,
     precision: {
       type: Number,
       default: 0,

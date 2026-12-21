@@ -3,6 +3,21 @@ import { h, ref } from 'vue';
 import Popconfirm from '../index';
 
 describe('Popconfirm', () => {
+  it('can hide the popup arrow and cancel button', () => {
+    cy.mount(Popconfirm, {
+      props: {
+        showArrow: false,
+        arrowClass: 'hidden-arrow',
+        showCancel: false,
+        popupVisible: true,
+        content: '无箭头内容',
+      },
+      slots: { default: '<button>无箭头</button>' },
+    });
+    cy.contains('无箭头内容').should('be.visible');
+    cy.get('.hidden-arrow').should('not.exist');
+    cy.get('.sd-popconfirm-footer button').should('have.length', 1).and('contain.text', '确定');
+  });
   it('emits ok/cancel events', () => {
     cy.mount(Popconfirm, {
       props: { content: 'Content', defaultPopupVisible: true, renderToBody: false },

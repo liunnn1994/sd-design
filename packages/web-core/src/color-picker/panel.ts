@@ -21,6 +21,7 @@ import {
   getDefaultGradientState,
   getFormatInputs,
   normalizeFormat,
+  parseColor,
   parseColorState,
   parseFormatInputValues,
   removeGradientColor,
@@ -286,6 +287,9 @@ export function createColorPanel(adapter: {
     handleDegreeChange,
     handlePaletteChange,
     handleHueChange,
+    selectNativeColor(value: string) {
+      handleHsvaChange({ ...parseColor(value), a: active().a }, 'input');
+    },
     handleAlphaChange,
     handleFormatChange,
     addRecentColor,

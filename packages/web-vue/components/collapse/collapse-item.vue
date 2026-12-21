@@ -7,13 +7,14 @@
       :aria-controls="contentId"
       :tabindex="disabled ? -1 : 0"
       :class="headerCls"
-      @click="handleClick"
+      @click="!iconOnly && handleClick($event)"
       @keydown="handleKeydown"
     >
       <IconHover
         v-if="mergedShowExpandIcon"
         :prefix="prefixCls"
         :class="iconCls"
+        @click="iconOnly && handleClick($event)"
         :disabled="disabled"
       >
         <slot
@@ -89,6 +90,7 @@
        * @en Whether to show the expand icon
        */
       showExpandIcon?: boolean;
+      expandTrigger?: 'header' | 'icon';
       /**
        * @zh 是否在隐藏时销毁内容
        * @en Whether to destroy content when hidden
@@ -131,6 +133,10 @@
   const key = normalizeCollapseKey(instance?.vnode.key);
   const isActive = computed(() => collapseCtx.activeKeys?.includes(key));
   const mergedDestroyOnHide = computed(() => collapseCtx.destroyOnHide || props.destroyOnHide);
+  const iconOnly = computed(
+    () =>
+      mergedShowExpandIcon.value && (props.expandTrigger ?? collapseCtx.expandTrigger) === 'icon',
+  );
   const mergedShowExpandIcon = computed(() => collapseCtx.showExpandIcon ?? props.showExpandIcon);
   const mounted = ref(mergedDestroyOnHide.value ? isActive.value : true);
   const expandIconPosition = computed<'left' | 'right'>(

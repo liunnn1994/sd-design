@@ -138,6 +138,7 @@
     popupOffset?: number;
     popupTranslate?: TriggerPopupTranslate;
     showArrow?: boolean;
+    virtualReference?: VirtualElement | undefined;
     alignPoint?: boolean;
     blurToClose?: boolean;
     clickToClose?: boolean;
@@ -257,8 +258,9 @@
       return firstElement.value;
     },
   };
-  const floatingReference = computed<ReferenceElement | null>(() =>
-    props.alignPoint ? pointReference : (firstElement.value ?? null),
+  const floatingReference = computed<ReferenceElement | null>(
+    () =>
+      props.virtualReference ?? (props.alignPoint ? pointReference : (firstElement.value ?? null)),
   );
   const isAnimation = ref(false);
   const floatingElement = computed(() =>

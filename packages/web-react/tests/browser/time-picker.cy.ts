@@ -1,4 +1,10 @@
 describe('React TimePicker panel adapters', () => {
+  it('can hide Now without losing confirmation', () => {
+    cy.visit('/time-picker-root.html?open&hide-now');
+    cy.get('.sd-timepicker-footer-btn-wrapper button')
+      .should('have.length', 1)
+      .and('contain.text', '确定');
+  });
   it('keeps selections pending until confirmation and synchronizes external values', () => {
     cy.visit('/time-picker-panel.html');
     cy.get('.sd-timepicker-column').first().contains('li', /^11$/).click();

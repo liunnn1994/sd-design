@@ -81,6 +81,23 @@ describe('Form', () => {
   const getFormVm = (wrapper: { findComponent: (o: { name: string }) => { vm: unknown } }) =>
     wrapper.findComponent({ name: 'Form' }).vm as FormInstance;
 
+  it('checks immediately after setFields without replacing the manual error', () => {
+    cy.mount(MethodsHarness);
+    cy.get('@vue').then(async ({ wrapper }) => {
+      const form = getFormVm(wrapper);
+      form.setFields({ post: { status: 'error', message: 'Server error' } });
+      expect((await form.validateOnly('post'))?.post.message).to.equal('post is required');
+    });
+    cy.get('.sd-form-item-message').should('have.text', 'Server error');
+  });
+
+  it('validates without showing errors', () => {
+    cy.mount(MethodsHarness);
+    cy.get('@vue').then(async ({ wrapper }) => {
+      expect((await getFormVm(wrapper).validateOnly())?.post.message).to.equal('post is required');
+    });
+    cy.contains('post is required').should('not.exist');
+  });
   it('exposed validate() resolves field errors for an invalid form', () => {
     cy.mount(MethodsHarness);
     cy.get('@vue').then(async ({ wrapper }) => {
@@ -94,6 +111,16 @@ describe('Form', () => {
     cy.get('.sd-form-item-message').should('have.text', 'post is required');
   });
 
+  it('preserves a displayed error after successful silent validation', () => {
+    cy.mount(MethodsHarness);
+    cy.get('@vue').then(({ wrapper }) => getFormVm(wrapper).validate());
+    cy.get('.sd-form-item-message').should('have.text', 'post is required');
+    cy.get('@vue').then(async ({ wrapper }) => {
+      wrapper.vm.form.post = 'engineer';
+      expect(await getFormVm(wrapper).validateOnly('post')).to.equal(undefined);
+    });
+    cy.get('.sd-form-item-message').should('have.text', 'post is required');
+  });
   it('exposed validate() resolves undefined for a valid form', () => {
     cy.mount(MethodsHarness);
     cy.get('#f-post input').type('engineer');

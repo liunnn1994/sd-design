@@ -3,11 +3,11 @@
     role="progressbar"
     aria-valuemin="0"
     aria-valuemax="100"
-    :aria-valuenow="percentValue"
+    :aria-valuenow="indeterminate ? undefined : percentValue"
     :class="`${prefixCls}-wrapper`"
   >
     <div :class="prefixCls" :style="style">
-      <div :class="`${prefixCls}-bar-buffer`" />
+      <div :class="`${prefixCls}-bar-buffer`" :style="bufferStyle" />
       <div
         :class="[`${prefixCls}-bar`, { [`${prefixCls}-bar-animate`]: animation }]"
         :style="barStyle"
@@ -38,6 +38,7 @@
   defineOptions({ name: 'ProgressLine' });
 
   const props = defineProps({
+    indeterminate: Boolean,
     percent: {
       type: Number,
       default: 0,
@@ -61,6 +62,8 @@
       type: [String, Object] as PropType<string | Record<string, unknown> | undefined>,
       default: undefined,
     },
+    bufferPercent: Number as PropType<number | undefined>,
+    bufferColor: [String, Object] as PropType<string | Record<string, unknown> | undefined>,
     trackColor: String as PropType<string | undefined>,
     formatText: {
       type: Function,
@@ -78,5 +81,6 @@
   const percentValue = computed(() => getProgressPercent(props.percent));
   const text = computed(() => getProgressText(props.percent));
   const style = computed(foundation.getStyle);
+  const bufferStyle = computed(foundation.getBufferStyle);
   const barStyle = computed(foundation.getBarStyle);
 </script>

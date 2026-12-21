@@ -30,6 +30,8 @@ export interface TransferProps extends Omit<
   disabled?: boolean;
   simple?: boolean;
   oneWay?: boolean;
+  pageSize?: number;
+  filterOption?: (query: string, item: TransferItem, direction: TransferDirection) => boolean;
   showSearch?: boolean;
   showSelectAll?: boolean;
   title?: string[];
@@ -58,6 +60,8 @@ export interface TransferViewProps {
   simple: boolean;
   allowClear?: boolean;
   title?: string;
+  pageSize: number | undefined;
+  filterOption: TransferProps['filterOption'];
   showSearch: boolean;
   showSelectAll: boolean;
   inputSearchProps?: InputSearchProps | undefined;

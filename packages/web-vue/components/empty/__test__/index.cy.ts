@@ -5,6 +5,11 @@ import { configProviderInjectionKey } from '../../config-provider/context';
 import Empty from '../index';
 
 describe('Empty', () => {
+  it('sizes the empty illustration and displays actions', () => {
+    cy.mount(Empty, { props: { imageSize: 48 }, slots: { extra: 'Retry' } });
+    cy.get('.sd-empty-image').should('have.css', 'font-size', '48px');
+    cy.get('.sd-empty-extra').should('have.text', 'Retry');
+  });
   it('renders the description and forwards attributes', () => {
     cy.mount(Empty, {
       props: {

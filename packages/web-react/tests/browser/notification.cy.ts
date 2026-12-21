@@ -1,6 +1,24 @@
 describe('React notification', () => {
   beforeEach(() => cy.visit('/notice.html'));
 
+  it('resumes the remaining timeout after a hover pause', () => {
+    cy.clock();
+    const closed = cy.spy().as('pausedClose');
+    cy.window()
+      .its('noticeFixture.notification')
+      .invoke('info', { content: 'Paused', duration: 1000, pauseOnHover: true, onClose: closed });
+    cy.get('.sd-notification').should('exist');
+    cy.tick(600);
+    cy.get('.sd-notification').trigger('mouseover');
+    cy.tick(1200);
+    cy.get('@pausedClose').should('not.have.been.called');
+    cy.get('.sd-notification').trigger('mouseout');
+    cy.tick(399);
+    cy.get('@pausedClose').should('not.have.been.called');
+    cy.tick(1);
+    cy.get('@pausedClose').should('have.been.calledOnce');
+  });
+
   it('renders Notification custom content, positions, remove and position-specific clear', () => {
     cy.contains('button', 'Hook context notification').click();
     cy.get('.custom-notice')

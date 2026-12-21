@@ -25,6 +25,9 @@ export function SkeletonFixture() {
           lineSpacing={changed ? 0 : 15}
         />
       </Skeleton>
+      <Skeleton data-testid="delayed" loading={changed} count={2} delay={200} content="ready">
+        <b>row</b>
+      </Skeleton>
     </section>
   );
 }

@@ -33,6 +33,7 @@ export interface DescriptionsProps extends Omit<ComponentPropsWithRef<'div'>, 't
   data?: DescData[];
   column?: number | ResponsiveValue;
   title?: ReactNode;
+  extra?: ReactNode;
   layout?: DescLayout;
   align?: TextAlign | { label?: TextAlign; value?: TextAlign };
   size?: 'mini' | 'small' | 'medium' | 'large';
@@ -48,6 +49,7 @@ function DescriptionsRoot({
   data = [],
   column = 3,
   title,
+  extra,
   layout = 'horizontal',
   align = 'left',
   size,
@@ -105,7 +107,12 @@ function DescriptionsRoot({
         .filter(Boolean)
         .join(' ')}
     >
-      {Boolean(title) && <div className={`${prefix}-title`}>{title}</div>}
+      {Boolean(title || extra) && (
+        <div className={`${prefix}-title`}>
+          {title}
+          {extra != null && <span className={`${prefix}-extra`}>{extra}</span>}
+        </div>
+      )}
       <div className={`${prefix}-body`}>
         <table className={`${prefix}-table`}>
           <tbody>

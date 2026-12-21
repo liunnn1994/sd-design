@@ -1,8 +1,8 @@
 <template>
   <div
     v-bind="$attrs"
-    role="status"
-    aria-live="polite"
+    :role="props.fullscreen ? undefined : 'status'"
+    :aria-live="props.fullscreen ? undefined : 'polite'"
     :aria-busy="activeLoading || undefined"
     :class="cls"
   >
@@ -24,14 +24,22 @@
         <template v-else>{{ mergedTip }}</template>
       </div>
     </DefineSpinIcon>
-    <template v-if="$slots.default">
-      <slot />
-      <div v-if="activeLoading" :class="`${prefixCls}-mask`">
+    <slot />
+    <Teleport
+      v-if="activeLoading && (props.fullscreen || slots.default)"
+      to="body"
+      :disabled="!props.fullscreen"
+    >
+      <div
+        :role="props.fullscreen ? 'status' : undefined"
+        :aria-live="props.fullscreen ? 'polite' : undefined"
+        :class="[`${prefixCls}-mask`, props.fullscreen && `${prefixCls}-fullscreen`]"
+      >
         <div :class="`${prefixCls}-mask-icon`">
           <ReuseSpinIcon />
         </div>
       </div>
-    </template>
+    </Teleport>
     <ReuseSpinIcon v-else-if="activeLoading" />
   </div>
 </template>
@@ -123,7 +131,7 @@
     iconSlot.value = slots.icon;
   });
   const requestedLoading = computed(() =>
-    isSpinRequested(hasDefaultSlot.value, mergedLoading.value),
+    isSpinRequested(hasDefaultSlot.value || props.fullscreen, mergedLoading.value),
   );
   const delayedLoading = shallowRef(false);
 

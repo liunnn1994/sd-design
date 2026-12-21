@@ -9,6 +9,9 @@ export function TextControlsFixture() {
   const [plain, setPlain] = useState(false);
   return (
     <section>
+      <Button data-testid="end-icon-button" iconPlacement="end" icon={<span>+</span>}>
+        Add
+      </Button>
       <Button data-testid="ellipsis-button" style={{ width: 120 }}>
         按钮长文本在键盘聚焦时显示省略提示
       </Button>
@@ -23,6 +26,9 @@ export function TextControlsFixture() {
       >
         按钮长内容用于验证外层提示优先级
       </Button>
+      <Link underline="always" href="#info">
+        Underlined link
+      </Link>
       <Link
         data-testid="disabled-link"
         href="#forbidden"

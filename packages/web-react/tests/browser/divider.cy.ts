@@ -1,6 +1,12 @@
 describe('React Divider', () => {
   beforeEach(() => cy.visit('/layout-primitives.html?fixture=divider'));
 
+  it('positions a plain label relative to the right edge', () => {
+    cy.contains('button', 'Toggle label').click();
+    cy.get('.sd-divider-text')
+      .should('have.css', 'right', '18px')
+      .and('have.css', 'font-weight', '400');
+  });
   it('exposes orientation, updates text and applies the correct border and margins', () => {
     cy.get('[role="separator"]')
       .should('have.attr', 'aria-orientation', 'horizontal')

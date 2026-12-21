@@ -6,6 +6,11 @@ import InputNumber from '../index';
 const fitWidthCssVar = getFitWidthCssVar('sd');
 
 describe('InputNumber', () => {
+  it('snaps typed values on commit', () => {
+    cy.mount(InputNumber, { props: { step: 5, stepStrictly: true } });
+    cy.get('input').type('13').blur().should('have.value', '15');
+  });
+
   it('increments on step button press', () => {
     cy.mount(InputNumber);
     cy.get('button').first().trigger('mousedown').trigger('mouseup');

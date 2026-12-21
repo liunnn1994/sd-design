@@ -2,6 +2,7 @@ import type { Status } from '../_utils/constant';
 import type { EllipsisTooltipProps } from '../ellipsis';
 
 export interface LinkProps {
+  underline?: 'always' | 'hover' | 'none';
   /**
    * @zh 链接地址
    * @en Link address

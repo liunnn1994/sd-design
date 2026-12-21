@@ -183,6 +183,7 @@
     resetFields,
     clearValidate,
     validate,
+    validateOnly,
     validateField,
     submit: handleSubmit,
   } = createFormFoundation<FormItemInfo>({
@@ -326,6 +327,7 @@
   }
 
   defineExpose({
+    validateOnly,
     validate: _validate,
     validateField: _validateField,
     resetFields: _resetFields,

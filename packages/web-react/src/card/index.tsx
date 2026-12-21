@@ -12,7 +12,10 @@ import type { ScrollbarProps } from '../scrollbar/index.js';
 import type { SpinProps } from '../spin/index.js';
 
 import { getRenderItems } from '../_shared/children.js';
+import { Button } from '../button/index.js';
 import { useConfig, usePrefix } from '../config-provider/index.js';
+import IconClose from '../icon/icon-close.js';
+import { useI18n } from '../locale/index.js';
 import { Scrollbar } from '../scrollbar/index.js';
 import { Spin } from '../spin/index.js';
 
@@ -21,6 +24,8 @@ const CardContext = createContext<
 >(undefined);
 
 export interface CardProps extends Omit<ComponentPropsWithRef<'div'>, 'title'> {
+  closable?: boolean;
+  onClose?: () => void;
   bordered?: boolean;
   loading?: boolean;
   spinProps?: SpinProps;
@@ -53,6 +58,8 @@ function CardActions({ actions }: { actions: ReactNode }) {
 
 function CardRoot({
   bordered = true,
+  closable,
+  onClose,
   loading = false,
   spinProps,
   hoverable = false,
@@ -69,6 +76,7 @@ function CardRoot({
   className,
   ...attrs
 }: CardProps) {
+  const { t } = useI18n();
   const prefix = usePrefix('card');
   const config = useConfig();
   const [, render] = useState(0);
@@ -111,7 +119,7 @@ function CardRoot({
           .filter(Boolean)
           .join(' ')}
       >
-        {Boolean(title || extra) && (
+        {Boolean(title || extra || closable) && (
           <div
             style={headerStyle}
             className={[`${prefix}-header`, !title && `${prefix}-header-no-title`]
@@ -120,6 +128,19 @@ function CardRoot({
           >
             {Boolean(title) && <div className={`${prefix}-header-title`}>{title}</div>}
             {Boolean(extra) && <div className={`${prefix}-header-extra`}>{extra}</div>}
+            {closable && (
+              <Button
+                type="text"
+                size="mini"
+                className={`${prefix}-close`}
+                aria-label={t('a11y.close')}
+                icon={<IconClose />}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onClose?.();
+                }}
+              />
+            )}
           </div>
         )}
         {cover != null && <div className={`${prefix}-cover`}>{cover}</div>}

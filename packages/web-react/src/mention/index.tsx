@@ -45,6 +45,8 @@ export interface MentionProps
   data?: SelectOption[];
   prefix?: string | string[];
   split?: string;
+  loading?: boolean;
+  empty?: ReactNode;
   filterOption?: FilterOption;
   type?: 'input' | 'textarea';
   floatingOptions?: TriggerProps['floatingOptions'];
@@ -66,6 +68,8 @@ export function Mention(props: MentionProps) {
     data = [],
     prefix: _prefix,
     split: _split,
+    loading = false,
+    empty,
     filterOption = true,
     type = 'input',
     readonly = false,
@@ -112,7 +116,7 @@ export function Mention(props: MentionProps) {
   const controlled = modelValue !== undefined ? modelValue : props.value;
   const current = controlled ?? local.current.value;
   const map = new Map<string, SelectOptionInfo>();
-  getOptionInfos(data, {
+  getOptionInfos(loading ? [] : data, {
     valueKey: 'value',
     fieldNames: DEFAULT_FIELD_NAMES,
     origin: 'options',
@@ -122,12 +126,13 @@ export function Mention(props: MentionProps) {
     isValidOption(option, { inputValue: local.current.measure.text, filterOption }),
   );
   const enabled = valid.filter((option) => !option.disabled).map((option) => option.key);
+  const hasDropdownContent = loading || empty != null || valid.length > 0;
   const visible =
     !form.mergedDisabled &&
     !readonly &&
     local.current.popup &&
     local.current.measure.measuring &&
-    valid.length > 0;
+    hasDropdownContent;
   const afterRender = useAfterRender();
   const live = useRef({ props, form, current, map, enabled, visible });
   live.current = { props, form, current, map, enabled, visible };
@@ -255,7 +260,13 @@ export function Mention(props: MentionProps) {
   );
   const optionId = (key: string) => `${optionCls}-${uid}-${key}`;
   const content = (
-    <SelectDropdown ref={dropdown} className={`${cls}-dropdown`}>
+    <SelectDropdown
+      loading={loading}
+      empty={!loading && !valid.length}
+      emptyContent={empty}
+      ref={dropdown}
+      className={`${cls}-dropdown`}
+    >
       {valid.map((option) => (
         <li
           key={option.key}
@@ -344,7 +355,7 @@ export function Mention(props: MentionProps) {
             }}
           />
         </div>
-        {local.current.measure.measuring && valid.length > 0 && (
+        {local.current.measure.measuring && hasDropdownContent && (
           <div ref={mirror} className={`${cls}-measure`} aria-hidden="true">
             {current.slice(0, local.current.measure.location)}
             <Trigger {...trigger}>

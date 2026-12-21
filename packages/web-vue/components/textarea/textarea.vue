@@ -24,8 +24,8 @@
         />
       </resize-observer>
       <slot name="suffix" />
-      <div v-if="computedMaxLength && showWordLimit" :class="`${prefixCls}-word-limit`">
-        {{ valueLength }}/{{ computedMaxLength }}
+      <div v-if="showWordLimit" :class="`${prefixCls}-word-limit`">
+        {{ foundation.getWordCount() }}
       </div>
       <div
         v-if="showClearBtn"

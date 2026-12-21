@@ -378,6 +378,7 @@
       type: Boolean as PropType<boolean | undefined>,
       default: true,
     },
+    showWeek: Boolean,
     dayStartOfWeek: {
       type: Number as PropType<WeekStart | undefined>,
       default: 0,
@@ -845,6 +846,7 @@
     ]),
     shortcuts: mergedShortcuts.value,
     shortcutsPosition: mergedShortcutsPosition.value,
+    showWeek: props.showWeek,
     dayStartOfWeek: mergedDayStartOfWeek.value,
     abbreviation: mergedAbbreviation.value,
     showNowBtn: mergedShowNowBtn.value && mode.value === 'date',

@@ -404,3 +404,26 @@ describe('Typography', () => {
     cy.get('article.sd-typography').should('contain.text', 'body');
   });
 });
+
+it('keeps controlled expansion until accepted', () => {
+  cy.mount(Paragraph, {
+    props: { ellipsis: { expandable: true, expanded: true }, onExpand: cy.stub().as('request') },
+    attrs: { style: 'width:80px' },
+    slots: { default: 'A long paragraph that should overflow the narrow container.' },
+  });
+  const toggle = () =>
+    cy.get('.sd-typography [data-part=content] .sd-typography-operation-expand').first();
+  toggle().click({ force: true });
+  cy.get('@request').should('have.been.calledWith', false);
+  toggle().should('have.attr', 'aria-expanded', 'true');
+});
+
+it('does not offer collapse when expansion is disabled', () => {
+  cy.mount(Paragraph, {
+    props: { ellipsis: { rows: 1, defaultExpanded: true, expandable: false } },
+    attrs: { style: 'width:80px' },
+    slots: { default: 'A long paragraph that should overflow the narrow container.' },
+  });
+  cy.get('.sd-typography').should('contain.text', 'narrow container.');
+  cy.get('.sd-typography-operation-expand').should('not.exist');
+});

@@ -1,5 +1,17 @@
 import Upload from '../index';
 describe('Vue Upload', () => {
+  it('enables multiple files for directory selection and switches back to a camera picker', () => {
+    cy.mount(Upload, { props: { directory: true } });
+    const picker = () => cy.get('file-pond').shadow().find('input[type=file]');
+    picker().should('have.attr', 'webkitdirectory');
+    picker().should('have.prop', 'multiple', true);
+    cy.get('@vue').then(({ wrapper }) =>
+      cy.wrap(wrapper.setProps({ directory: false, capture: 'user' })),
+    );
+    picker().should('not.have.attr', 'webkitdirectory');
+    picker().should('have.attr', 'capture', 'user');
+    picker().should('have.prop', 'multiple', false);
+  });
   it('allows exactly 1001 bytes for 1.001KB and rejects the next byte', () => {
     const server = cy.stub().resolves('ok');
     const files = [1001, 1002].map((size) => new File([new Uint8Array(size)], `${size}.txt`));

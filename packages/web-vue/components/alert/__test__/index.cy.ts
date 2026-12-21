@@ -1,6 +1,36 @@
 import Alert from '../index';
 
 describe('Alert', () => {
+  it('closes once for two clicks in the same async check', () => {
+    cy.mount(Alert, { props: { closable: true, beforeClose: async () => true } });
+    cy.get('.sd-alert-close-btn').then(([button]) => {
+      button.click();
+      button.click();
+    });
+    cy.get('@vue').should(({ wrapper }) => expect(wrapper.emitted('close')).to.have.length(1));
+  });
+  it('treats a rejected keyboard check as a veto and permits retry', () => {
+    let checks = 0;
+    cy.mount(Alert, {
+      props: {
+        closable: true,
+        beforeClose: async () => {
+          if (++checks === 1) throw new Error('cancel');
+          return true;
+        },
+      },
+    });
+    cy.get('.sd-alert-close-btn').trigger('keydown', { key: 'Enter' });
+    cy.get('.sd-alert').should('be.visible');
+    cy.get('.sd-alert-close-btn').click();
+    cy.get('@vue').should(({ wrapper }) => expect(wrapper.emitted('close')).to.have.length(1));
+  });
+  it('keeps an alert open when closing is vetoed', () => {
+    cy.mount(Alert, { props: { closable: true, beforeClose: async () => false } });
+    cy.get('.sd-alert-close-btn').click();
+    cy.get('@vue').should(({ wrapper }) => expect(wrapper.emitted('close')).to.be.undefined);
+    cy.get('.sd-alert').should('be.visible');
+  });
   it('should emit close event', () => {
     cy.mount(Alert, { props: { closable: true } });
     cy.get('.sd-alert-close-btn').click();

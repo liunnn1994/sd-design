@@ -19,6 +19,13 @@ export function ProgressFixture() {
     if (!showText || (mini && !steps)) throw new Error('Hidden progress text was rendered');
     return `Value ${percent}`;
   };
+  if (location.search === '?pending')
+    return (
+      <>
+        <Progress indeterminate percent={1} />
+        <Progress type="circle" indeterminate />
+      </>
+    );
   return (
     <section>
       <button onClick={() => setMounted(!mounted)}>
@@ -43,6 +50,8 @@ export function ProgressFixture() {
             <Progress
               ref={ref}
               data-testid="progress-line"
+              bufferPercent={0.75}
+              bufferColor="#ff0000"
               percent={percent}
               steps={steps}
               width={wide ? '75%' : 160}

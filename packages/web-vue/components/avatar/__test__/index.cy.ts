@@ -10,6 +10,21 @@ describe('Avatar', () => {
     cy.get('.sd-avatar').should('exist');
   });
 
+  it('forwards responsive image attributes', () => {
+    cy.mount(Avatar, {
+      props: {
+        imageUrl: 'avatar.png',
+        alt: 'Profile',
+        sizes: '32px',
+        srcSet: 'avatar.png 1x',
+        loading: 'lazy',
+      },
+    });
+    cy.get('img[alt="Profile"]')
+      .should('have.attr', 'loading', 'lazy')
+      .and('have.attr', 'sizes', '32px')
+      .and('have.attr', 'srcset', 'avatar.png 1x');
+  });
   it('image avatar has an alt', () => {
     cy.mount(Avatar, {
       props: {

@@ -1,4 +1,6 @@
 export interface SkeletonProps {
+  delay?: number;
+  count?: number;
   loading?: boolean;
   animation?: boolean;
 }

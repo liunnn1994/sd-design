@@ -3,6 +3,35 @@ import { defineComponent, h, ref } from 'vue';
 import Checkbox from '../index';
 
 describe('Checkbox', () => {
+  it('sets the native form field on every option', () => {
+    cy.mount(Checkbox.Group, { props: { options: ['a', 'b'], name: 'choice' } });
+    cy.get('input[name="choice"]').should('have.length', 2);
+    cy.get('@vue').then(({ wrapper }) => wrapper.setProps({ name: 'updated' }));
+    cy.get('input[name="updated"]').should('have.length', 2);
+  });
+  it('counts distinct minimum selections and keeps them in FormData', () => {
+    cy.mount({
+      components: { CheckboxGroup: Checkbox.Group },
+      template: `<form data-testid="new-checkbox"><CheckboxGroup name="choice" :min="2" :default-value="['a','a','c']" :options="['a','b',{value:'c',label:'C',disabled:true}]"/></form>`,
+    });
+    const form = '[data-testid="new-checkbox"]';
+    const inputs = `${form} input`;
+    const submitted = (value: string) =>
+      cy.get<HTMLFormElement>(form).should(($form) => {
+        expect(new FormData($form[0]).getAll('choice')).to.deep.equal([value]);
+      });
+    submitted('a');
+    cy.get(inputs).first().click({ force: true }).should('be.checked');
+    submitted('a');
+    cy.get(inputs).eq(1).click({ force: true });
+    cy.get(inputs).first().click({ force: true }).should('not.be.checked');
+    submitted('b');
+    cy.get(inputs).eq(1).focus();
+    cy.press(Cypress.Keyboard.Keys.SPACE);
+    cy.get(inputs).eq(1).should('be.checked');
+    cy.get(inputs).last().should('be.disabled');
+  });
+
   it('keeps its icon valid inside a text paragraph without changing its visible box', () => {
     cy.mount(defineComponent({ setup: () => () => h('p', [h(Checkbox, { modelValue: true })]) }));
     cy.get('p .sd-checkbox-icon').should('have.prop', 'tagName', 'SPAN');

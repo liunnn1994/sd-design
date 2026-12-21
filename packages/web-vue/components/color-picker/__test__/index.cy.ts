@@ -506,3 +506,14 @@ describe('ColorPicker', () => {
     cy.get('.sd-color-picker-trigger-input input').should('have.attr', 'placeholder', 'pick color');
   });
 });
+
+it('applies native color changes', () => {
+  cy.mount(ColorPicker, {
+    props: { native: true, hideTrigger: true, defaultValue: '#ff0000', format: 'HEX' },
+  });
+  cy.get('input[type=color]')
+    .should('have.value', '#ff0000')
+    .invoke('val', '#00ff00')
+    .trigger('input', { force: true });
+  cy.get('.sd-color-picker-format-input input').first().should('have.value', '00FF00');
+});

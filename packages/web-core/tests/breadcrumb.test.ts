@@ -113,6 +113,14 @@ test('Breadcrumb hide threshold retains max/total getter order and strict positi
   for (const total of [0, 2, 3, 4])
     assert.equal(getBreadcrumbNeedHide({ maxCount: 2, total }), total > 3);
 });
+test('Breadcrumb can retain two leading items and the final item', () => {
+  const ctx = { needHide: true, total: 6, maxCount: 3, itemsBeforeCollapse: 2 };
+  const visible = [0, 1, 2, 3, 4, 5].flatMap((index) => {
+    const item = createBreadcrumbItemFoundation({ index }, ctx);
+    return item.getShow() ? [item.getDisplayMore() ? -1 : index] : [];
+  });
+  assert.deepEqual(visible, [0, 1, -1, 5]);
+});
 for (const index of [0, 1, 2, 3, 4, 5]) {
   test(`Breadcrumb item overflow index ${index}`, () => {
     const api = createBreadcrumbItemFoundation(
@@ -156,4 +164,11 @@ test('Breadcrumb item absence/default visibility and repeated live index reads r
   assert.equal(live.getShow(), false);
   props.index = 1;
   assert.equal(live.getDisplayMore(), true);
+});
+
+test('a trailing ellipsis has no separator', () => {
+  const ctx = { needHide: true, total: 5, maxCount: 2, itemsBeforeCollapse: 2 };
+  const last = createBreadcrumbItemFoundation({ index: 2 }, ctx);
+  assert.equal(last.getDisplayMore(), true);
+  assert.equal(last.getShowSeparator(), false);
 });

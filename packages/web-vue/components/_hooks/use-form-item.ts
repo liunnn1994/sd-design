@@ -1,6 +1,7 @@
 import { computed, inject, Ref, toRef } from 'vue';
 
 import { Size } from '../_utils/constant';
+import { configProviderInjectionKey } from '../config-provider/context';
 import { FormItemContext, formItemInjectionKey } from '../form/context';
 
 export const useFormItem = ({
@@ -21,7 +22,10 @@ export const useFormItem = ({
 
   const mergedSize = computed(() => size?.value ?? formItemCtx.size);
 
-  const mergedDisabled = computed(() => disabled?.value || formItemCtx.disabled);
+  const config = inject(configProviderInjectionKey, undefined);
+  const mergedDisabled = computed(
+    () => disabled?.value || formItemCtx.disabled || !!config?.componentDisabled,
+  );
 
   const mergedError = computed(() => error?.value || formItemCtx.error);
 

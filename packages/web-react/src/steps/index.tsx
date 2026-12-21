@@ -28,6 +28,7 @@ export interface StepsProps extends Omit<ComponentPropsWithRef<'div'>, 'onChange
   direction?: Direction;
   labelPlacement?: Direction;
   current?: number;
+  initial?: number;
   defaultCurrent?: number;
   status?: StepStatus;
   lineLess?: boolean;
@@ -45,7 +46,9 @@ export interface StepProps extends Omit<ComponentPropsWithRef<'div'>, 'title'> {
   node?: StepRender;
   icon?: StepRender;
 }
-const StepsContext = createContext<(StepsState & { parentCls: string }) | undefined>(undefined);
+const StepsContext = createContext<
+  (StepsState & { parentCls: string; initial: number }) | undefined
+>(undefined);
 const RegistryContext = createContext<
   { collect(id: string, data: StepData): void; remove(id: string): void } | undefined
 >(undefined);
@@ -55,7 +58,8 @@ function StepsRoot({
   direction = 'horizontal',
   labelPlacement = 'horizontal',
   current,
-  defaultCurrent = 1,
+  initial = 1,
+  defaultCurrent = initial,
   status = 'process',
   lineLess = false,
   small = false,
@@ -120,6 +124,7 @@ function StepsRoot({
     changeable,
     getStatus: foundation.status,
     onClick: foundation.click,
+    initial,
     parentCls: prefix,
   };
   return (
@@ -168,7 +173,7 @@ export function Step({
   const context = useContext(StepsContext);
   const collector = useContext(RegistryContext);
   const id = useId();
-  const step = useItemIndex(root, `.${prefix}`, context?.parentCls) + 1;
+  const step = useItemIndex(root, `.${prefix}`, context?.parentCls) + (context?.initial ?? 1);
   useImperativeHandle(ref, () => root.current!, []);
   const foundation = createStep({ props: { status, disabled }, context, step });
   const resolvedStatus = foundation.status();

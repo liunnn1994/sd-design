@@ -1,6 +1,18 @@
 describe('React auto-complete', () => {
   beforeEach(() => cy.visit('/form-controls.html'));
 
+  it('shows loading, header and empty content without stale choices', () => {
+    cy.get('[data-testid="auto-loading"] input').focus();
+    cy.get('.sd-select-dropdown-loading').should('be.visible');
+    cy.get('[data-testid="auto-loading"] input')
+      .trigger('keydown', { key: 'Enter' })
+      .should('have.value', '')
+      .blur();
+    cy.get('[data-testid="auto-empty"] input').focus();
+    cy.contains('Suggestions').should('be.visible');
+    cy.get('[data-testid="auto-empty"] input').type('zzz');
+    cy.contains('No matches').should('be.visible');
+  });
   it('preserves AutoComplete focus across remote data updates and releases controlled values', () => {
     cy.get('[data-testid="auto-remote"] input').focus();
     cy.window().then((win) =>

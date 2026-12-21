@@ -8,6 +8,13 @@
   const forward = () => cy.get('.sd-transfer-operations button').first().click();
   describe('React Transfer', () => {
     beforeEach(() => cy.visit('/transfer.html'));
+    it('passes each side to the custom filter', () => {
+      cy.contains('button', 'Transfer custom item').click();
+      cy.get('.sd-transfer-view-source .sd-transfer-view-search input').first().type('sourcea');
+      sourceRows().should('have.length', 1).and('contain', 'Alpha');
+      cy.get('.sd-transfer-view-target .sd-transfer-view-search input').first().type('sourced');
+      targetRows().should('not.exist');
+    });
     it('moves selections in event order and retains data order on both sides', () => {
       sourceRows().should('have.length', 3);
       targetRows().should('have.length', 1).and('contain', 'Delta');
@@ -269,3 +276,13 @@
 }
 
 export {};
+
+it('paginates each side independently and resets on search', () => {
+  cy.visit('/transfer.html?paged');
+  cy.get('.sd-transfer-view-source .sd-transfer-list-item').should('have.length', 2);
+  cy.get('.sd-transfer-view-source .sd-pagination-item-next').click();
+  cy.contains('.sd-transfer-view-source .sd-transfer-list-item', 'Gamma');
+  cy.get('.sd-transfer-view-source input[type=text]').first().type('Alpha');
+  cy.contains('.sd-transfer-view-source .sd-transfer-list-item', 'Alpha');
+  cy.get('.sd-transfer-view-source .sd-pagination').should('not.exist');
+});

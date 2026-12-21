@@ -408,3 +408,10 @@ describe('React Trigger scroll lifecycle', () => {
     });
   });
 });
+it('positions content against a virtual reference', () => {
+  cy.visit('/trigger.html?virtual');
+  cy.contains('span,li', 'Virtual popup').should(($el) => {
+    expect($el[0].getBoundingClientRect().top).to.be.greaterThan(225);
+    expect($el[0].getBoundingClientRect().left).to.be.greaterThan(180);
+  });
+});

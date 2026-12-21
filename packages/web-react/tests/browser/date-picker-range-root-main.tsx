@@ -69,6 +69,7 @@ function Fixture() {
           defaultValue={initial}
           showTime={query.has('time') || epoch}
           showConfirmBtn={query.has('confirm')}
+          showWeek={query.has('weeks')}
           hideTrigger={query.has('inline')}
           disabled={locked ? [boundary !== 'end', boundary === 'end'] : false}
           readonly={readonly ? 'Locked range' : false}

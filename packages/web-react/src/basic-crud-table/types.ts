@@ -85,6 +85,7 @@ export interface BasicCrudTableProps<Row extends TableData = TableData> extends 
   slots?: Record<string, (data: Record<string, unknown>) => ReactNode>;
 }
 export interface BasicCrudTableInstance<Row extends TableData = TableData> {
+  downloadCsv(filename?: string): void;
   fetchTableData(params?: UnknownRecord): Promise<void>;
   search(): Promise<void>;
   reset(): Promise<void>;

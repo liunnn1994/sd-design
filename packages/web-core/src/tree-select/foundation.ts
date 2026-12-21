@@ -9,7 +9,10 @@ export interface TreeSelectAdapter<T, N extends TreeStateNode<T>> {
   getNodes: () => ReadonlyMap<TreeNodeKey, N>;
   getDisabled: () => boolean;
   getReadonly: () => boolean;
+  getDisableCloseOnSelect?: () => boolean;
   getMultiple: () => boolean;
+  getMaxCount?: () => number | undefined;
+  getCheckedStrategy?: () => string | undefined;
   getCheckable: () => boolean;
   getCheckStrictly: () => boolean;
   getLabelInValue: () => boolean;
@@ -52,9 +55,25 @@ export function createTreeSelectFoundation<T, N extends TreeStateNode<T>>(
   }
   function select(keys: TreeNodeKey[]) {
     if (adapter.getDisabled() || adapter.getReadonly()) return;
+    const max = adapter.getMaxCount?.();
+    if (
+      adapter.getMultiple() &&
+      max !== undefined &&
+      keys.length > max &&
+      keys.length >= adapter.getSelectedKeys().length
+    ) {
+      const strategy = adapter.getCheckedStrategy?.() ?? 'all';
+      if (
+        !adapter.getCheckable() ||
+        strategy === 'child' ||
+        (strategy === 'all' && adapter.getCheckStrictly())
+      )
+        return;
+    }
     setSelectedKeys(keys);
     blur();
-    if (!adapter.getMultiple()) adapter.setPanelVisible(false);
+    if (!adapter.getMultiple() && !adapter.getDisableCloseOnSelect?.())
+      adapter.setPanelVisible(false);
   }
   function clear() {
     if (adapter.getDisabled() || adapter.getReadonly()) return;

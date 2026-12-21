@@ -47,6 +47,9 @@ function Fixture() {
       >
         Check one
       </button>
+      {query.has('accordion') && (
+        <button onClick={() => ref.current?.expandNode('leaf')}>Expand leaf</button>
+      )}
       <button onClick={() => ref.current?.checkNode(['two', 'two', 'one'])}>Check siblings</button>
       <button onClick={() => ref.current?.checkNode(['two', 'one'], false)}>Clear siblings</button>
       <button onClick={() => ref.current?.scrollIntoView({ index: 199, align: 'bottom' })}>
@@ -60,6 +63,7 @@ function Fixture() {
         <button onClick={() => setPrepended(!prepended)}>Toggle first row</button>
       )}
       <Tree
+        accordion={query.has('accordion')}
         ref={ref}
         aria-label="Files"
         checkable={!virtual}
@@ -91,7 +95,13 @@ function Fixture() {
               : virtualNodes
             : query.has('keyless')
               ? keyless
-              : branch
+              : query.has('accordion')
+                ? [
+                    ...branch,
+                    { key: 'leaf', title: 'Leaf' },
+                    { key: 1, title: 'Other', children: [{ key: 'three', title: 'Three' }] },
+                  ]
+                : branch
         }
         virtualListProps={
           virtual

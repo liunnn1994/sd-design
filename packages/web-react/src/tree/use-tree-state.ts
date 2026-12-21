@@ -18,6 +18,7 @@ export interface TreeStateProps<T extends TreeData, E> extends Omit<
   expandedKeys?: TreeNodeKey[] | undefined;
   defaultExpandedKeys?: TreeNodeKey[] | undefined;
   autoExpandParent?: boolean | undefined;
+  accordion?: boolean | undefined;
   defaultExpandAll?: boolean;
   defaultExpandSelected?: boolean | undefined;
   defaultExpandChecked?: boolean | undefined;
@@ -80,6 +81,7 @@ export function useTreeState<T extends TreeData, E>(
       getSelectedKeys: () => current.current.props.selectedKeys ?? local.selected,
       getCheckedKeys: () => current.current.checked.checkedKeys,
       getIndeterminateKeys: () => current.current.checked.indeterminateKeys,
+      getAccordion: () => !!current.current.props.accordion,
       getExpandedKeys: () => current.current.props.expandedKeys ?? local.expanded,
       getExpandingKeys: () => local.expanding,
       getLoadingKeys: () => local.loading,

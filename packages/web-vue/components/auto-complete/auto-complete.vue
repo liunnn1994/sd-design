@@ -41,6 +41,8 @@
     <template #content>
       <SelectDropdown
         ref="dropdownRef"
+        :loading="loading"
+        :empty="!loading && !validOptionInfos.length"
         :class="`${prefixCls}-dropdown`"
         :virtual-list="Boolean(resolvedVirtualListProps)"
         @scroll="handleDropdownScroll"
@@ -67,6 +69,8 @@
             </template>
           </VirtualList>
         </template>
+        <template v-if="slots.header" #header><slot name="header" /></template>
+        <template v-if="slots.empty" #empty><slot name="empty" /></template>
         <template #footer>
           <slot name="footer" />
         </template>
@@ -140,6 +144,7 @@
   defineOptions({ name: 'AutoComplete', inheritAttrs: false });
 
   const props = defineProps({
+    loading: Boolean,
     /**
      * @zh 绑定值
      * @en Value of the input
@@ -301,7 +306,9 @@
   const optionRefs = ref<Record<string, HTMLElement>>({});
   const innerPopupVisible = ref(false);
   const computedPopupVisible = computed(
-    () => innerPopupVisible.value && validOptionInfos.value.length > 0,
+    () =>
+      innerPopupVisible.value &&
+      (props.loading || Boolean(slots.empty) || validOptionInfos.value.length > 0),
   );
   const virtualListRef = ref();
   const { mergedDropdownVirtualListProps } = useDropdownVirtualListProps(
@@ -354,7 +361,7 @@
 
   const { validOptions, optionInfoMap, validOptionInfos, activeKey, setActiveKey, handleKeyDown } =
     useSelect({
-      options: toRef(props, 'data'),
+      options: computed(() => (props.loading ? [] : props.data)),
       inputValue: computedValue,
       filterOption: mergedFilterOption,
       popupVisible: computedPopupVisible,

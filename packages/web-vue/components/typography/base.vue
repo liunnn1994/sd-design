@@ -137,7 +137,7 @@
   ]);
   const fullText = shallowRef('');
   const isEllipsis = shallowRef(false);
-  const expanded = shallowRef(false);
+  const innerExpanded = shallowRef(isObject(props.ellipsis) && !!props.ellipsis.defaultExpanded);
   const [editing, setEditing] = useMergeState(
     props.defaultEditing,
     reactive({ value: toRef(props, 'editing') }),
@@ -146,6 +146,7 @@
   const ellipsisConfig = computed(() =>
     normalizeEllipsisConfig((isObject(props.ellipsis) && props.ellipsis) || {}),
   );
+  const expanded = computed(() => ellipsisConfig.value.expanded ?? innerExpanded.value);
   const contentTags = computed(() => getTypographyContentTags(props));
   const markStyle = computed(() => getTypographyMarkStyle(props));
   const richHtml = computed(() =>
@@ -174,7 +175,7 @@
           return expanded.value;
         },
         set expanded(value) {
-          expanded.value = value;
+          if (ellipsisConfig.value.expanded === undefined) innerExpanded.value = value;
         },
         get isCopied() {
           return isCopied.value;

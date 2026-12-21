@@ -43,6 +43,13 @@ export function AutoCompleteFixture() {
   const log = (event: string) => setEvents((old) => [...old, event]);
   return (
     <section data-testid="auto-fixture">
+      <AutoComplete data-testid="auto-loading" data={['Old']} loading />
+      <AutoComplete
+        data-testid="auto-empty"
+        data={['Fresh']}
+        header="Suggestions"
+        empty="No matches"
+      />
       <style>{'.auto-width-class { width: 180px; }'}</style>
       {shown && (
         <AutoComplete

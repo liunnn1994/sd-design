@@ -23,6 +23,9 @@ export function InputNumberFixture() {
   const record = (text: string) => setEvents((old) => [...old, text]);
   return (
     <section data-testid="number-fixture">
+      <div data-testid="new-input-number">
+        <InputNumber step={5} stepStrictly />
+      </div>
       <Form model={{ count: value }} disabled={formDisabled}>
         <FormItem field="count" label="Count">
           <InputNumber

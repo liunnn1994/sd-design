@@ -29,6 +29,7 @@ function Fixture() {
       <button onClick={() => setVisible(!visible)}>External popup</button>
       <button onClick={() => ref.current?.focus(range ? 1 : undefined)}>Focus input</button>
       <TimePicker
+        showNowBtn={!query.has('hide-now')}
         ref={ref}
         type={range ? 'time-range' : 'time'}
         {...(query.has('controlled')

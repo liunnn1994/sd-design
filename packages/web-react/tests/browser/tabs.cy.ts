@@ -1,5 +1,27 @@
 describe('React tabs', () => {
   beforeEach(() => cy.visit('/tabs.html'));
+  it('stays on the current tab when the destination becomes disabled during a guard', () => {
+    cy.contains('.guard .sd-tabs-tab', 'Pending')
+      .click()
+      .should('have.attr', 'aria-disabled', 'true');
+    cy.contains('button', 'Approve change').click();
+    cy.contains('.guard .sd-tabs-tab-active', 'Original');
+  });
+  it('continues keyboard navigation from the focused tab after a veto', () => {
+    const tab = (title: string) => cy.contains('.guard .sd-tabs-tab', title);
+    tab('Original').focus();
+    cy.press(Cypress.Keyboard.Keys.RIGHT);
+    tab('Denied').should('be.focused');
+    tab('Original').should('have.attr', 'aria-selected', 'true');
+    cy.press(Cypress.Keyboard.Keys.RIGHT);
+    tab('Allowed').should('be.focused').and('have.attr', 'aria-selected', 'true');
+  });
+  it('checks before leaving', () => {
+    cy.contains('.guard .sd-tabs-tab', 'Denied').click();
+    cy.contains('.guard .sd-tabs-tab-active', 'Original');
+    cy.contains('.guard .sd-tabs-tab', 'Allowed').click();
+    cy.contains('.guard .sd-tabs-tab-active', 'Allowed');
+  });
 
   it('switches Tabs by keyboard, skips disabled panes and preserves update/change/click order', () => {
     cy.contains('button', 'Mount Tabs').click();
@@ -162,6 +184,17 @@ describe('React tabs', () => {
     });
   });
 
+  it('does not auto-switch to a newly added disabled tab', () => {
+    cy.visit('/tabs.html?scenario=disabled-add');
+    cy.contains('button', 'Mount Tabs').click();
+    cy.get('[data-testid="tabs-edit"] .sd-tabs-nav-add-btn').click();
+    cy.contains('[data-testid="tabs-edit"] .sd-tabs-tab', 'Editable e3').should(
+      'have.attr',
+      'aria-disabled',
+      'true',
+    );
+    cy.contains('[data-testid="tabs-edit"] .sd-tabs-tab-active', 'Editable e1');
+  });
   it('requests an addition without emitting an active key when the parent leaves the list empty', () => {
     cy.visit('/tabs.html?scenario=empty');
     cy.contains('button', 'Mount Tabs').click();

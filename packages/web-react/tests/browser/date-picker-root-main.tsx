@@ -59,6 +59,7 @@ function Fixture() {
           readonly={readonly ? 'Locked date' : false}
           disabled={disabled}
           showConfirmBtn={query.has('confirm')}
+          showWeek={query.has('weeks')}
           hideTrigger={query.has('inline')}
           disabledInput={query.has('noinput')}
           fitWidth={query.has('fit')}

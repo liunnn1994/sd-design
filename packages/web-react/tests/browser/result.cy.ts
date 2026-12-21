@@ -1,5 +1,8 @@
 describe('React result', () => {
   beforeEach(() => cy.visit('/result.html'));
+  it('scales the result icon in compact mode', () => {
+    cy.get('.sd-result-small .sd-result-icon-tip').should('have.css', 'width', '36px');
+  });
 
   it('renders result status variants and supports custom and invalid status handling', () => {
     for (const [status, icon] of [

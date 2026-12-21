@@ -1,5 +1,11 @@
 describe('React card', () => {
   beforeEach(() => cy.visit('/card.html'));
+  it('requests closing from the header without removing the card', () => {
+    cy.get('.sd-card-close').should('have.attr', 'aria-label', '关闭');
+    cy.get('button.sd-card-close').focus().should('be.focused');
+    cy.press(Cypress.Keyboard.Keys.SPACE);
+    cy.contains('.sd-card-body', 'Dismissed').should('be.visible');
+  });
 
   it('moves card actions with nested Meta lifecycle and updates dynamic action content', () => {
     cy.get('[data-testid="card-meta"] .sd-card-actions').should('have.length', 1);

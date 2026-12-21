@@ -13,6 +13,7 @@ import { Tooltip } from '../tooltip/index.js';
 
 export interface LinkProps extends ComponentPropsWithRef<'a'> {
   status?: 'normal' | 'warning' | 'success' | 'danger';
+  underline?: 'always' | 'hover' | 'none';
   hoverable?: boolean;
   icon?: boolean | ReactNode;
   iconTooltip?: string;
@@ -27,6 +28,7 @@ export interface LinkProps extends ComponentPropsWithRef<'a'> {
 
 export function Link({
   status = 'normal',
+  underline,
   hoverable,
   icon = false,
   iconTooltip,
@@ -58,6 +60,7 @@ export function Link({
       onClick={handleClick}
       className={[
         prefix,
+        underline && `${prefix}-underline-${underline}`,
         `${prefix}-status-${status}`,
         disabled && `${prefix}-disabled`,
         loading && `${prefix}-loading`,

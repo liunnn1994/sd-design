@@ -1,6 +1,13 @@
 describe('React steps', () => {
   beforeEach(() => cy.visit('/steps.html'));
 
+  it('numbers and activates steps from a custom initial value', () => {
+    cy.contains('[role="listitem"]', '第五步')
+      .should('contain.text', '5')
+      .and('have.attr', 'aria-current', 'step');
+    cy.contains('[role="listitem"]', '第六步').click().should('have.attr', 'aria-current', 'step');
+  });
+
   it('keeps controlled steps unchanged until writeback and ignores disabled activation', () => {
     cy.contains('[role="listitem"]', '受控第一步').should('have.attr', 'aria-current', 'step');
     cy.contains('[role="listitem"]', '受控第二步').focus().type('{enter}');

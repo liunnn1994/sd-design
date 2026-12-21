@@ -95,6 +95,7 @@
 
   const cls = computed(() => [
     prefixCls,
+    props.underline && `${prefixCls}-underline-${props.underline}`,
     `${prefixCls}-status-${props.status}`,
     {
       [`${prefixCls}-disabled`]: props.disabled,

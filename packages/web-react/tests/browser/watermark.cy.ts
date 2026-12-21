@@ -1,5 +1,13 @@
 describe('React watermark', () => {
   beforeEach(() => cy.visit('/watermark.html'));
+  it('covers the viewport independently of the wrapper height', () => {
+    cy.get('[data-testid=fullscreen] > div').should(([layer]) => {
+      expect(layer.style.position).to.equal('fixed');
+      expect(layer.getBoundingClientRect().height).to.equal(
+        layer.ownerDocument.documentElement.clientHeight,
+      );
+    });
+  });
 
   it('renders a single Watermark layer in StrictMode and updates props, body theme and child content', () => {
     cy.contains('button', 'Mount Watermark').click();

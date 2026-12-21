@@ -4,6 +4,8 @@ export interface CheckboxGroupContext {
   name: 'SDCheckboxGroup';
   computedValue: Array<string | number | boolean>;
   disabled: boolean;
+  inputName?: string | undefined;
+  atMin: boolean;
   isMaxed: boolean;
   slots: Slots;
   handleChange: (value: Array<string | number | boolean>, e: Event) => void;

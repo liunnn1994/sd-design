@@ -151,6 +151,50 @@ for (const key of ['Enter', ' ', 'Escape', 'Spacebar', 'Tab']) {
   });
 }
 
+test('alert waits for the close decision and skips vetoed closes', async () => {
+  let allowed = false;
+  let calls = 0;
+  const state = { visible: true, beforeClose: async () => allowed };
+  const api = createAlertFoundation(
+    state,
+    () => {
+      calls++;
+    },
+    () => {},
+  );
+  await api.handleClose(new Event('click'));
+  assert.equal(state.visible, true);
+  assert.equal(calls, 0);
+  allowed = true;
+  await api.handleClose(new Event('click'));
+  assert.equal(state.visible, false);
+  assert.equal(calls, 1);
+});
+
+test('alert ignores repeat activation while a close check is pending', async () => {
+  const pending = Promise.withResolvers<boolean>();
+  let checks = 0;
+  const events: Event[] = [];
+  const api = createAlertFoundation(
+    {
+      visible: true,
+      beforeClose: () => {
+        checks++;
+        return pending.promise;
+      },
+    },
+    (ev) => events.push(ev),
+    () => {},
+  );
+  const first = new Event('click');
+  const closing = api.handleClose(first);
+  api.handleClose(new Event('click'));
+  pending.resolve(true);
+  await closing;
+  assert.deepEqual(events, [first]);
+  assert.equal(checks, 1);
+});
+
 test('alert repeated closes still emit, and callback failure leaves hidden state', () => {
   const state = { visible: true };
   const events: Event[] = [];
@@ -292,4 +336,26 @@ test('card background clicks toggle without mutating controlled state', () => {
   api.handleCardClick(event);
   assert.deepEqual(events, [false, false]);
   assert.equal(state.selected, true);
+});
+
+test('rejected alert checks cancel closing and allow another attempt', async () => {
+  let attempts = 0;
+  const state = {
+    visible: true,
+    beforeClose: async () => {
+      if (++attempts === 1) throw new Error('cancel');
+      return true;
+    },
+  };
+  const events: Event[] = [];
+  const api = createAlertFoundation(
+    state,
+    (event) => events.push(event),
+    () => {},
+  );
+  await api.handleClose(new Event('click'));
+  assert.equal(state.visible, true);
+  assert.deepEqual(events, []);
+  await api.handleClose(new Event('click'));
+  assert.equal(events.length, 1);
 });

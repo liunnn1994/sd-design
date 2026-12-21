@@ -35,6 +35,7 @@ function Fixture() {
         options={options}
         allowClear
         allowSearch
+        disableCloseOnSelect={query.has('keep')}
         multiple={query.has('multiple')}
         searchDelay={20}
         disabled={disabled}

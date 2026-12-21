@@ -12,9 +12,12 @@
       ]"
     >
       <template v-for="(cell, colIndex) in row">
-        <!-- 一年中的第几周，只在 week 模式下显示 -->
-        <template v-if="isWeek && colIndex === 0">
-          <div :key="colIndex" :class="[`${prefixCls}-cell`, `${prefixCls}-cell-week`]">
+        <template v-if="(isWeek || showWeek) && colIndex === 0">
+          <div
+            :key="colIndex"
+            role="rowheader"
+            :class="[`${prefixCls}-cell`, `${prefixCls}-cell-week`]"
+          >
             <div :class="`${prefixCls}-date`">
               <div :class="`${prefixCls}-date-value`">{{ cell.label }}</div>
             </div>
@@ -93,6 +96,7 @@
       type: Function as PropType<IsSameTime>,
       required: true,
     },
+    showWeek: Boolean,
     mode: {
       type: String as PropType<Mode>,
     },

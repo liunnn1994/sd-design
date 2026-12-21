@@ -1,6 +1,53 @@
 describe('React rate', () => {
   beforeEach(() => cy.visit('/form-controls.html'));
 
+  it('commits the rounded star after disabling half steps', () => {
+    cy.get('[aria-label="Model rating"] .sd-rate-character-left').eq(3).click({ force: true });
+    cy.get('[data-testid="rate-value"]').should('have.text', '3.5');
+    cy.contains('button', 'Toggle rate half').click();
+    cy.get('[aria-label="Model rating"] .sd-rate-character-right').eq(3).click({ force: true });
+    cy.get('[data-testid="rate-value"]').should('have.text', '4');
+  });
+  it('checks the displayed step independently from hover', () => {
+    cy.get('[aria-label="Rounded rating"]').within(() => {
+      cy.get('.sd-rate-text').should('have.text', '1.25');
+      cy.get('[aria-checked="true"]')
+        .should('have.length', 1)
+        .and('have.attr', 'aria-label', '1.25');
+      cy.get('[aria-label="2.25"]').trigger('mouseover', { force: true });
+      cy.get('.sd-rate-text').should('have.text', '2.25');
+      cy.get('[aria-checked="true"]').should('have.attr', 'aria-label', '1.25');
+    });
+  });
+  it('selects and displays quarter stars', () => {
+    cy.get('[aria-label="Quarter rating"]').within(() => {
+      cy.get('[role="radio"]').should('have.length', 20);
+      cy.get('[aria-label="2.25"]')
+        .click({ force: true })
+        .should('have.attr', 'aria-checked', 'true');
+      cy.get('.sd-rate-text').should('have.text', '2.25/5');
+      cy.get('.sd-rate-character-half .sd-rate-character-left').should(($el) =>
+        expect($el[0].style.width).to.equal('25%'),
+      );
+      cy.get('.sd-rate-character').first().should('have.attr', 'title', 'Low');
+    });
+  });
+  it('labels half steps and highlights only the selected character', () => {
+    cy.get('[aria-label="Single rating"]').within(() => {
+      cy.get('.sd-rate-character-full').should('not.exist');
+      cy.get('.sd-rate-character-half [aria-checked=true]').should(
+        'have.attr',
+        'aria-label',
+        '2.5 stars',
+      );
+      cy.get('[aria-label="4 stars"]').click({ force: true });
+      cy.get('.sd-rate-character-full')
+        .should('have.length', 1)
+        .find('[aria-checked=true]')
+        .should('have.attr', 'aria-label', '4 stars');
+    });
+  });
+
   it('selects Rate half values, clears through provider defaults and validates the form', () => {
     cy.get('[aria-label="Model rating"] .sd-rate-character-left').eq(2).click({ force: true });
     cy.get('[data-testid="rate-value"]').should('have.text', '2.5');

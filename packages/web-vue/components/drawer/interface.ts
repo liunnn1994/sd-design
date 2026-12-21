@@ -55,6 +55,7 @@ export interface DrawerConfig {
    * @defaultValue false
    */
   okLoading?: boolean;
+  loading?: boolean;
   /**
    * @zh 确认按钮的Props
    * @en Props of confirm button

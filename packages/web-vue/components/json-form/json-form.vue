@@ -127,6 +127,8 @@
   type ScrollToFieldArgs = Parameters<FormInstance['scrollToField']>;
 
   defineExpose({
+    validateOnly: (...args: Parameters<FormInstance['validateOnly']>) =>
+      formRef.value?.validateOnly(...args),
     validate: (...args: ValidateArgs) => formRef.value?.validate(...args),
     validateField: (...args: ValidateFieldArgs) => formRef.value?.validateField(...args),
     resetFields: (...args: ResetFieldsArgs) => formRef.value?.resetFields(...args),

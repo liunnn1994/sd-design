@@ -66,7 +66,10 @@ export interface TreeSelectProps<T extends TreeNodeData = TreeNodeData>
       | 'defaultValue'
       | 'children'
     >,
-    Omit<TreeSelectSelectionProps<T>, keyof TreeSelectInteractionProps | 'readonly'>,
+    Omit<
+      TreeSelectSelectionProps<T>,
+      keyof TreeSelectInteractionProps | 'readonly' | 'checkedStrategy'
+    >,
     TreeSelectInteractionProps {
   ref?: Ref<TreeSelectInstance>;
   data?: T[];
@@ -122,6 +125,8 @@ export function TreeSelect<T extends TreeNodeData = TreeNodeData>(props: TreeSel
     clearable: _clearable,
     border,
     ellipsis,
+    disableCloseOnSelect,
+    maxCount,
     treeCheckedStrategy = props.checkStrategy,
     checkStrategy: _checkStrategy,
     selectable = true,
@@ -233,6 +238,9 @@ export function TreeSelect<T extends TreeNodeData = TreeNodeData>(props: TreeSel
       value,
       defaultValue,
       multiple,
+      disableCloseOnSelect,
+      maxCount,
+      checkedStrategy: treeCheckedStrategy,
       treeCheckable,
       treeCheckStrictly,
       labelInValue,

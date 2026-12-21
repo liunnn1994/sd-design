@@ -10,6 +10,9 @@ export function createTabsFoundation<T extends TabItem, Id = number>(adapter: {
   readonly value: TabKey | undefined;
   readonly inner: TabKey | undefined;
   readonly active: TabKey | undefined;
+  readonly beforeLeave?:
+    | ((next: TabKey, current: TabKey) => boolean | Promise<boolean>)
+    | undefined;
   readonly autoSwitch: boolean;
   setInner(key: TabKey): void;
   onChange(key: TabKey): void;
@@ -34,11 +37,26 @@ export function createTabsFoundation<T extends TabItem, Id = number>(adapter: {
     const index = adapter.keys.indexOf(adapter.active!);
     return index === -1 ? 0 : index;
   }
+  let request = 0;
   function change(key: TabKey) {
-    if (key !== adapter.active) {
+    const current = adapter.active;
+    const id = ++request;
+    if (key === current) return;
+    function activate() {
+      if (!getSorted().some((tab) => tab.key === key && !tab.disabled)) return;
       adapter.setInner(key);
       adapter.onChange(key);
     }
+    const result = current === undefined ? true : adapter.beforeLeave?.(key, current);
+    if (result !== undefined && typeof result !== 'boolean') {
+      // A rejected guard cancels navigation, as does a newer selection.
+      void result.then(
+        (allowed) => {
+          if (allowed && id === request && current === adapter.active) activate();
+        },
+        () => undefined,
+      );
+    } else if (result !== false) activate();
   }
   function click(key: TabKey, event: Event) {
     change(key);

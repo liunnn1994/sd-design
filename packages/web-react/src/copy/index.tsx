@@ -17,7 +17,7 @@ import { useMessage } from '../message/index.js';
 import { Tooltip, type TooltipProps } from '../tooltip/index.js';
 
 export interface CopyBaseProps {
-  content?: string;
+  content?: string | (() => string | Promise<string>);
   tooltip?: string;
   tooltipProps?: Omit<TooltipProps, 'children'>;
   clipboardProps?: ClipboardOptions;
@@ -45,6 +45,7 @@ export function Copy(props: CopyProps) {
     textInherit = true,
     successMessage,
     onCopy,
+    onClick,
     icon,
     children,
     className,
@@ -91,9 +92,20 @@ export function Copy(props: CopyProps) {
       },
       {
         copy,
-        success: () =>
-          message.success(current.current.successMessage ?? current.current.t('copy.copied')),
-        copied: (value) => current.current.onCopy?.(value),
+        get success() {
+          const { successMessage, t } = current.current;
+          return () => message.success(successMessage ?? t('copy.copied'));
+        },
+        get copied() {
+          const { onCopy } = current.current;
+          return async (value: string) => {
+            try {
+              await onCopy?.(value);
+            } catch (error) {
+              console.error('[sdCopy] onCopy callback failed', error);
+            }
+          };
+        },
       },
     );
     foundation.current = instance;
@@ -117,32 +129,22 @@ export function Copy(props: CopyProps) {
       (children == null || typeof children === 'boolean' ? label : undefined),
     'icon': icon ?? (copied ? <IconCheck className={`${prefix}-feedback`} /> : <IconCopy />),
   };
+  function handleClick(event: MouseEvent<HTMLElement>) {
+    onClick?.(event);
+    foundation.current?.handleCopy().catch((error) => console.error('[sdCopy] Copy failed', error));
+  }
   let trigger;
   if (triggerProps.component === 'button') {
-    const { component: _, onClick, ...attrs } = triggerProps;
+    const { component: _, ...attrs } = triggerProps;
     trigger = (
-      <Button
-        {...attrs}
-        {...shared}
-        onClick={(event: MouseEvent<HTMLElement>) => {
-          onClick?.(event);
-          void foundation.current?.handleCopy();
-        }}
-      >
+      <Button {...attrs} {...shared} onClick={handleClick}>
         {children}
       </Button>
     );
   } else {
-    const { component: _, onClick, ...attrs } = triggerProps;
+    const { component: _, ...attrs } = triggerProps;
     trigger = (
-      <Link
-        {...attrs}
-        {...shared}
-        onClick={(event: MouseEvent<HTMLElement>) => {
-          onClick?.(event);
-          void foundation.current?.handleCopy();
-        }}
-      >
+      <Link {...attrs} {...shared} onClick={handleClick}>
         {children}
       </Link>
     );

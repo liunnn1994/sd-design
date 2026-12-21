@@ -222,6 +222,13 @@ for (const mode of ['throw', 'reject'] as const) {
   });
 }
 
+test('silent checks immediately after setField preserve manual errors', async () => {
+  const { foundation, statuses } = fieldHarness('', [{ required: true, message: 'Required' }]);
+  foundation.setField({ status: 'error', message: 'Server error' });
+  assert.equal((await foundation.validate(true))?.message, 'Required');
+  assert.deepEqual(statuses.get('first'), { status: 'error', message: 'Server error' });
+});
+
 test('manual field state invalidates older validation and suppresses validation until the adapter flushes', async () => {
   const pending = pendingRule();
   const { foundation, statuses, flush } = fieldHarness('Original', [pending.rule]);

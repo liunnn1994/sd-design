@@ -14,6 +14,7 @@
       />
       <PanelWeekList :prefix-cls="pickerPrefixCls" :week-list="mergedWeekList" />
       <PanelBody
+        :show-week="displayWeeks"
         :mode="mode"
         :prefix-cls="pickerPrefixCls"
         :rows="rows"
@@ -133,6 +134,7 @@
       type: Object as PropType<HeaderIcons>,
       default: () => ({}),
     },
+    showWeek: Boolean,
     dayStartOfWeek: {
       type: Number as PropType<WeekStart>,
       default: 0,
@@ -251,13 +253,16 @@
 
   const weekList = computed(() => getDateWeekList(dayStartOfWeek.value));
 
-  const mergedWeekList = computed(() => (isWeek.value ? [-1, ...weekList.value] : weekList.value));
+  const displayWeeks = computed(() => isWeek.value || props.showWeek);
+  const mergedWeekList = computed(() =>
+    displayWeeks.value ? [-1, ...weekList.value] : weekList.value,
+  );
 
   const rows = computed(() =>
     getDateRows({
       headerValue: headerValue.value,
       weekList: weekList.value,
-      isWeek: isWeek.value,
+      isWeek: displayWeeks.value,
       hideNotInViewDates: hideNotInViewDates.value,
       prefixCls: pickerPrefixCls,
     }),

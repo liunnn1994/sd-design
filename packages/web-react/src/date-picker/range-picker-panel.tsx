@@ -37,6 +37,7 @@ export interface DateRangePickerPanelProps {
   shortcuts?: DatePickerShortcut[] | undefined;
   shortcutsPosition?: 'left' | 'bottom' | 'right';
   format: string;
+  showWeek?: boolean;
   dayStartOfWeek?: WeekStart;
   disabledDate?: RangeDisabledDate | undefined;
   disabledTime?: RangeDisabledTime | undefined;
@@ -127,6 +128,7 @@ export function DateRangePickerPanel(props: DateRangePickerPanelProps) {
         value={panelMode === 'date' ? value[index] : undefined}
         footerValue={props.footerValue?.[index]}
         timePickerValue={props.timePickerValue?.[index]}
+        showWeek={props.showWeek}
         dayStartOfWeek={props.dayStartOfWeek}
         hideNotInViewDates={panelMode === 'date' && props.hideNotInViewDates}
         showTime={panelMode === 'date' && props.showTime}

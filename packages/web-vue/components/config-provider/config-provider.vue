@@ -7,6 +7,8 @@
 <script setup lang="ts">
   import type { PropType } from 'vue';
   import {
+    computed,
+    inject,
     provide,
     reactive,
     toRefs,
@@ -59,6 +61,7 @@
      * @en Size
      * @version 2.14.0
      */
+    componentDisabled: { type: Boolean, default: undefined },
     size: {
       type: String as PropType<Size>,
     },
@@ -341,7 +344,9 @@
     jsonForm,
   } = toRefs(props);
 
+  const parentConfig = inject(configProviderInjectionKey, undefined);
   const config = reactive({
+    componentDisabled: computed(() => props.componentDisabled ?? parentConfig?.componentDisabled),
     slots: { ...slots },
     prefixCls,
     locale,

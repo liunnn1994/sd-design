@@ -1,6 +1,12 @@
 describe('React avatar', () => {
   beforeEach(() => cy.visit('/avatar.html'));
 
+  it('forwards responsive image attributes', () => {
+    cy.get('img[alt="Profile"]')
+      .should('have.attr', 'loading', 'lazy')
+      .and('have.attr', 'sizes', '32px')
+      .and('have.attr', 'srcset');
+  });
   it('inherits avatar group shape and size and updates stacking and RTL overlap', () => {
     cy.get('[data-testid="avatar-group"] > .sd-avatar')
       .should('have.length', 3)

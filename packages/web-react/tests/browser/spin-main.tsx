@@ -9,10 +9,15 @@ import { Spin } from '../../src/spin/index.js';
 import '../../styles/spin.scss';
 
 function SpinFixture() {
+  const [fullscreen, setFullscreen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState('provider');
   return (
     <section>
+      <button onClick={() => setFullscreen(!fullscreen)}>Fullscreen</button>
+      {fullscreen && (
+        <Spin data-testid="fullscreen-spin" loading fullscreen tip={loading ? 'Loading' : 'Wait'} />
+      )}
       <button onClick={() => setLoading(!loading)}>切换加载</button>
       <Spin data-testid="delayed-spin" loading={loading} delay={400} tip="加载中">
         <span>保留内容</span>

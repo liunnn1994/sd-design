@@ -150,6 +150,16 @@ function setup(patch: Partial<InputNumberOptions> = {}) {
   };
 }
 
+test('InputNumber snaps to multiples before clamping and preserves string precision', () => {
+  const { data } = setup({ step: 0.1, stepStrictly: true, max: 1.07 });
+  assert.equal(data.getLegalValue(0.15), 0.2);
+  assert.equal(data.getLegalValue(-0.15), -0.1);
+  assert.equal(data.getLegalValue(1.06), 1.07);
+  const exact = setup({ stringMode: true, step: 0.1, stepStrictly: true });
+  assert.equal(exact.data.getLegalString('9007199254740993.15'), '9007199254740993.20');
+  assert.equal(exact.data.getLegalString('-0.15'), '-0.10');
+});
+
 test('InputNumber data preserves partial/invalid values and legacy numeric/string output modes', () => {
   const numeric = setup();
   for (const value of [null, undefined, '', '-', '.', Infinity, NaN])

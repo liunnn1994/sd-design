@@ -9,6 +9,7 @@
       :disabled="props.disabled || !!props.readonly"
       :enable-alpha="mergedEnableAlpha"
       :format="normalizedFormat"
+      :native="native"
       :show-primary-color-preview="props.showPrimaryColorPreview"
       @change="handleColorChange"
       @recent-colors-change="syncRecentColors"
@@ -156,6 +157,7 @@
      * @zh 是否展示当前颜色预览
      * @en Whether to show the current colour preview
      */
+    native: Boolean,
     showPrimaryColorPreview: {
       type: Boolean,
       default: true,

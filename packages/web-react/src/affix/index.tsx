@@ -11,6 +11,9 @@ export interface AffixExposed {
 }
 export type AffixInstance = AffixExposed;
 export interface AffixProps extends Omit<ComponentPropsWithoutRef<'div'>, 'onChange'> {
+  triggerTop?: number | undefined;
+  triggerBottom?: number | undefined;
+  zIndex?: number | undefined;
   offsetTop?: number;
   offsetBottom?: number | undefined;
   target?: string | HTMLElement | Window | undefined;
@@ -20,6 +23,9 @@ export interface AffixProps extends Omit<ComponentPropsWithoutRef<'div'>, 'onCha
 }
 
 export function Affix({
+  triggerTop,
+  triggerBottom,
+  zIndex,
   offsetTop = 0,
   offsetBottom,
   target,
@@ -32,8 +38,26 @@ export function Affix({
   const prefix = usePrefix('affix');
   const wrapper = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
-  const live = useRef({ offsetTop, offsetBottom, target, targetContainer, onChange });
-  live.current = { offsetTop, offsetBottom, target, targetContainer, onChange };
+  const live = useRef({
+    offsetTop,
+    offsetBottom,
+    triggerTop,
+    triggerBottom,
+    zIndex,
+    target,
+    targetContainer,
+    onChange,
+  });
+  live.current = {
+    offsetTop,
+    offsetBottom,
+    triggerTop,
+    triggerBottom,
+    zIndex,
+    target,
+    targetContainer,
+    onChange,
+  };
   const state = useRef<{ fixed: boolean; target?: HTMLElement | Window | undefined }>({
     fixed: false,
   });
@@ -83,7 +107,7 @@ export function Affix({
   }, [foundation, target, targetContainer]);
   useLayoutEffect(() => {
     foundation.update();
-  }, [foundation, offsetTop, offsetBottom]);
+  }, [foundation, offsetTop, offsetBottom, triggerTop, triggerBottom, zIndex]);
   useLayoutEffect(() => {
     const observers = [wrapper.current, content.current].map((element) => {
       const observer = createResizeObserverController(() => foundation.update());

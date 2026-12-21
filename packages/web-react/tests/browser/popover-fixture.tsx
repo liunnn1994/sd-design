@@ -72,6 +72,9 @@ export function PopoverFixture() {
           <button>打开父 Popover</button>
         </Popover>
       </div>
+      <Popover showArrow={false} arrowClass="hidden-arrow" trigger="click" content="无箭头内容">
+        <button>无箭头</button>
+      </Popover>
     </section>
   );
 }

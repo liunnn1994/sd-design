@@ -233,6 +233,18 @@ $token-vars: map.merge(meta.module-variables('inputToken'), meta.module-variable
         border: 1px solid $color-panel-border-color;
         corner-shape: theme.$corner-shape;
         border-radius: global.$border-radius-medium;
+
+        > input[type='color'] {
+          width: 100%;
+          height: 100%;
+          cursor: pointer;
+          opacity: 0;
+        }
+
+        &:focus-within {
+          outline: 2px solid currentcolor;
+          outline-offset: -3px;
+        }
       }
 
       .#{$color-picker-prefix-cls}-control-bar-alpha {

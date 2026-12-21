@@ -9,6 +9,19 @@ const data = [0, 1, 2, 3].map((index) => ({
 }));
 
 describe('Transfer', () => {
+  it('filters by value and direction and resets on clear', () => {
+    cy.mount(Transfer, {
+      props: {
+        data,
+        showSearch: true,
+        filterOption: (query, item, direction) => direction + item.value === query,
+      },
+    });
+    cy.get('.sd-transfer-view-source .sd-transfer-view-search input').first().type('sourceoption2');
+    cy.get('.sd-transfer-list-item').should('have.length', 1).and('contain', 'Option 2');
+    cy.get('.sd-transfer-view-source .sd-transfer-view-search input').first().clear();
+    cy.get('.sd-transfer-list-item').should('have.length', 4);
+  });
   it('emits change on select + move', () => {
     cy.mount(Transfer, { props: { data } });
     cy.get('.sd-transfer-list-item .sd-checkbox-target').first().click({ force: true });
@@ -310,4 +323,14 @@ describe('Transfer', () => {
     cy.get('.sd-transfer-operations button').eq(1).should('be.disabled');
     cy.get('.sd-transfer-list-item .sd-checkbox-target').first().should('be.disabled');
   });
+});
+
+it('paginates each side independently and resets on search', () => {
+  cy.mount(Transfer, { props: { data, pageSize: 2, showSearch: true } });
+  cy.get('.sd-transfer-view-source .sd-transfer-list-item').should('have.length', 2);
+  cy.get('.sd-transfer-view-source .sd-pagination-item-next').click();
+  cy.contains('.sd-transfer-view-source .sd-transfer-list-item', 'Option 3');
+  cy.get('.sd-transfer-view-source input[type=text]').first().type('Option 1');
+  cy.contains('.sd-transfer-view-source .sd-transfer-list-item', 'Option 1');
+  cy.get('.sd-transfer-view-source .sd-pagination').should('not.exist');
 });

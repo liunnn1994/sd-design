@@ -2,7 +2,12 @@ import type { BadgeStatus } from '@sdata/web-core/badge/constants';
 import type { ComponentRef as ReactComponentRef } from 'react';
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react';
 
-import { getBadgeCount, getBadgeDotStyle, getBadgeStyle } from '@sdata/web-core/badge/foundation';
+import {
+  type BadgeAnchorOrigin,
+  getBadgeCount,
+  getBadgeDotStyle,
+  getBadgeStyle,
+} from '@sdata/web-core/badge/foundation';
 
 import { useConfig, usePrefix } from '../config-provider/index.js';
 import { NumberFlow } from '../number-flow/index.js';
@@ -16,6 +21,10 @@ export interface BadgeProps extends Omit<ComponentPropsWithRef<'span'>, 'content
   color?: string;
   status?: BadgeStatus;
   count?: number;
+  anchorOrigin?: BadgeAnchorOrigin;
+  overlap?: 'rectangular' | 'circular';
+  showZero?: boolean;
+  invisible?: boolean;
   animation?: boolean;
   content?: ReactNode;
 }
@@ -29,6 +38,10 @@ export function Badge({
   color,
   status,
   count,
+  showZero,
+  anchorOrigin,
+  overlap,
+  invisible,
   animation = true,
   content,
   children,
@@ -37,8 +50,14 @@ export function Badge({
 }: BadgeProps) {
   const prefix = usePrefix('badge');
   const { rtl } = useConfig();
-  const number = getBadgeCount(count, maxCount);
-  const computedDotStyle = getBadgeDotStyle({ ...dotStyle }, offset, !!rtl);
+  const number = getBadgeCount(count, maxCount, showZero);
+  const computedDotStyle = getBadgeDotStyle(
+    { ...dotStyle },
+    offset,
+    !!rtl,
+    children == null ? undefined : anchorOrigin,
+    children == null ? undefined : overlap,
+  );
   const mergedStyle = getBadgeStyle(color, computedDotStyle);
   const numberContent = (
     <span className={`${prefix}-number`} style={mergedStyle}>
@@ -59,42 +78,46 @@ export function Badge({
         .join(' ')}
     >
       {children}
-      {content != null ? (
-        <span className={`${prefix}-custom-dot`} style={computedDotStyle}>
-          {content}
-        </span>
-      ) : text && !color && !status ? (
-        <span className={`${prefix}-text`} style={computedDotStyle}>
-          {text}
-        </span>
-      ) : status || (color && !number.hasCount) ? (
-        <span className={`${prefix}-status-wrapper`}>
-          <span
-            className={[
-              `${prefix}-status-dot`,
-              status && `${prefix}-status-${status}`,
-              color && `${prefix}-color-${color}`,
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            style={mergedStyle}
-            aria-hidden="true"
-          />
-          {text && <span className={`${prefix}-status-text`}>{text}</span>}
-        </span>
-      ) : (dot || color) && number.value > 0 ? (
-        <span
-          role="status"
-          aria-label={String(number.value)}
-          className={[`${prefix}-dot`, color && `${prefix}-color-${color}`]
-            .filter(Boolean)
-            .join(' ')}
-          style={mergedStyle}
-        />
-      ) : number.value !== 0 ? (
-        numberContent
-      ) : null}
-      {content == null && status && number.value > 0 && numberContent}
+      {!invisible && (
+        <>
+          {content != null ? (
+            <span className={`${prefix}-custom-dot`} style={computedDotStyle}>
+              {content}
+            </span>
+          ) : text && !color && !status ? (
+            <span className={`${prefix}-text`} style={computedDotStyle}>
+              {text}
+            </span>
+          ) : status || (color && !number.hasCount) ? (
+            <span className={`${prefix}-status-wrapper`}>
+              <span
+                className={[
+                  `${prefix}-status-dot`,
+                  status && `${prefix}-status-${status}`,
+                  color && `${prefix}-color-${color}`,
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                style={getBadgeStyle(color, getBadgeDotStyle({ ...dotStyle }, offset, !!rtl))}
+                aria-hidden="true"
+              />
+              {text && <span className={`${prefix}-status-text`}>{text}</span>}
+            </span>
+          ) : (dot || color) && number.visible ? (
+            <span
+              role="status"
+              aria-label={String(number.value)}
+              className={[`${prefix}-dot`, color && `${prefix}-color-${color}`]
+                .filter(Boolean)
+                .join(' ')}
+              style={mergedStyle}
+            />
+          ) : number.visible ? (
+            numberContent
+          ) : null}
+          {content == null && status && number.visible && numberContent}
+        </>
+      )}
     </span>
   );
 }

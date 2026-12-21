@@ -222,6 +222,8 @@ function Fixture() {
           }
           showFileList={multiple && !query.has('hidden')}
           multiple={multiple}
+          directory={query.has('directory')}
+          capture={query.has('camera') ? 'environment' : undefined}
           limit={limit}
           disabled={disabled}
           accept={accept}

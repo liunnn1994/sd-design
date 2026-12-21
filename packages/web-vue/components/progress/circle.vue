@@ -3,7 +3,7 @@
     role="progressbar"
     aria-valuemin="0"
     aria-valuemax="100"
-    :aria-valuenow="percentValue"
+    :aria-valuenow="indeterminate ? undefined : percentValue"
     :class="`${prefixCls}-wrapper`"
     :style="{ width: `${mergedWidth}px`, height: `${mergedWidth}px` }"
   >
@@ -70,6 +70,7 @@
   defineOptions({ name: 'ProgressCircle' });
 
   const props = defineProps({
+    indeterminate: Boolean,
     percent: {
       type: Number,
       default: 0,

@@ -192,6 +192,9 @@
      * @zh 鼠标悬停时是否自动切换
      * @en Whether hovering an item switches to it
      */
+    beforeLeave: Function as PropType<
+      (next: string | number, current: string | number) => boolean | Promise<boolean>
+    >,
     autoSwitch: {
       type: Boolean,
       default: false,
@@ -304,6 +307,9 @@
     },
     get active() {
       return computedActiveKey.value;
+    },
+    get beforeLeave() {
+      return props.beforeLeave;
     },
     get autoSwitch() {
       return props.autoSwitch;

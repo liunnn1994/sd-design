@@ -91,6 +91,30 @@ test('keyless repeated objects retain separate occurrence keys across data rebui
   assert.equal(lazy[1].isLeaf, true);
 });
 
+test('accordion collapses siblings only, including roots with numeric key zero', () => {
+  const { state, adapter, actions } = fixture();
+  adapter.getAccordion = () => true;
+  const tree = [
+    {
+      key: 0,
+      children: [
+        { key: 'a', children: [{ key: 'x' }] },
+        { key: 'b', children: [{ key: 'y' }] },
+      ],
+    },
+    { key: 1, children: [{ key: 'z' }] },
+    { key: 'leaf' },
+  ];
+  state.nodes = getKey2TreeNode(getFlattenTreeData(generateTreeData(tree, options)));
+  state.expanded = [0, 'a'];
+  actions.expandNode('leaf');
+  assert.deepEqual(state.expanded, [0, 'a']);
+  actions.expand(true, 'b');
+  assert.deepEqual(state.expanded, [0, 'b']);
+  actions.expandNode(1);
+  assert.deepEqual(state.expanded, ['b', 1]);
+});
+
 function fixture() {
   const raw: TreeData[] = [{ key: 'root', children: [{ key: 0 }, { key: '0' }] }];
   const state = {

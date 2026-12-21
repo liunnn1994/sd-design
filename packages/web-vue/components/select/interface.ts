@@ -16,6 +16,7 @@ import type { TriggerProps } from '../trigger';
 export type * from '@sdata/web-core/select/types';
 
 export interface SelectProps extends FitWidthProps {
+  disableCloseOnSelect?: boolean;
   /**
    * @zh 可选项数据
    * @en Option data

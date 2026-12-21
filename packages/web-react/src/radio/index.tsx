@@ -5,6 +5,7 @@ import { normalizeChoiceOptions } from '@sdata/web-core/_utils/choice-options';
 import {
   createRadioFoundation,
   createRadioGroupFoundation,
+  registerRadioSelection,
 } from '@sdata/web-core/radio/foundation';
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState } from 'react';
 
@@ -23,6 +24,7 @@ export interface RadioOption {
   disabled?: boolean;
 }
 export interface RadioProps extends Omit<ComponentPropsWithRef<'label'>, 'onChange'> {
+  name?: string;
   modelValue?: RadioValue | undefined;
   value?: RadioValue;
   defaultChecked?: boolean;
@@ -38,6 +40,7 @@ export interface RadioGroupProps extends Omit<
   ComponentPropsWithRef<'span'>,
   'onChange' | 'defaultValue'
 > {
+  name?: string;
   value?: RadioValue;
   defaultValue?: RadioValue;
   disabled?: boolean;
@@ -73,6 +76,7 @@ function RadioRoot(props: RadioProps) {
     renderRadio,
     onValueChange: _onValueChange,
     onChange: _onChange,
+    name,
     inputAttrs,
     children,
     className,
@@ -106,6 +110,12 @@ function RadioRoot(props: RadioProps) {
   const mergedType = group?.type ?? type;
   const native = useChoiceInput(checked);
   current.current.restore = native.restore;
+  const inputName = group?.name ?? name ?? inputAttrs?.name;
+  useLayoutEffect(() => {
+    if (!group && inputName && modelValue === undefined && checked) {
+      return registerRadioSelection(native.input.current!, () => setInner(false));
+    }
+  }, [group, inputName, inputAttrs?.form, modelValue, checked, native.input]);
   const previous = useRef(modelValue);
   useLayoutEffect(() => {
     if (!Object.is(previous.current, modelValue)) {
@@ -131,7 +141,7 @@ function RadioRoot(props: RadioProps) {
         ref={native.input}
         type="radio"
         value={String(value)}
-        name={group?.name ?? inputAttrs?.name}
+        name={inputName}
         checked={checked}
         disabled={disabled}
         className={[`${prefix}-target`, inputAttrs?.className].filter(Boolean).join(' ')}
@@ -180,6 +190,7 @@ export function RadioGroup(props: RadioGroupProps) {
     disabled: _disabled,
     type = 'radio',
     size: _size,
+    name: inputName,
     direction = 'horizontal',
     options,
     renderLabel,
@@ -223,7 +234,7 @@ export function RadioGroup(props: RadioGroupProps) {
         value: foundation.getValue(),
         disabled: form.mergedDisabled,
         type,
-        name,
+        name: inputName ?? name,
         change: foundation.change,
         renderRadio,
       }}

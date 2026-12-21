@@ -2,7 +2,8 @@ describe('React Space', () => {
   it('updates gaps, alignment, RTL and splits without replacing a focused child', () => {
     cy.visit('/layout-primitives.html?fixture=space');
     cy.get('[data-testid="space"]')
-      .should('have.css', 'column-gap', '4px')
+      .should('have.css', 'justify-content', 'space-between')
+      .and('have.css', 'column-gap', '4px')
       .and('have.class', 'sd-space-align-center')
       .and('have.class', 'sd-space-wrap')
       .and('have.class', 'sd-space-fill');

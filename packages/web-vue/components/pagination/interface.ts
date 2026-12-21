@@ -18,6 +18,8 @@ export interface PaginationProps {
   hideOnSinglePage?: boolean;
   simple?: boolean;
   showTotal?: boolean;
+  showFirstButton?: boolean;
+  showLastButton?: boolean;
   showMore?: boolean;
   showJumper?: boolean;
   showPageSize?: boolean;

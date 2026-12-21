@@ -54,12 +54,18 @@ export interface StepPagerState extends PagerTargetState {
   readonly pages: number;
   readonly current: number;
   readonly isNext: boolean;
+  readonly boundary?: boolean;
 }
 
 export function createStepPagerFoundation(state: StepPagerState, onClick: (page: number) => void) {
   const getMergedDisabled = () =>
     getStepPagerDisabled(state.disabled, state.pages, state.current, state.isNext);
-  const getNextPage = () => getPaginationTarget(state.current, state.isNext ? 1 : -1, state.pages);
+  const getNextPage = () =>
+    state.boundary
+      ? state.isNext
+        ? state.pages
+        : 1
+      : getPaginationTarget(state.current, state.isNext ? 1 : -1, state.pages);
   return { getMergedDisabled, getNextPage, ...createTargetPagerHandlers(state, onClick) };
 }
 

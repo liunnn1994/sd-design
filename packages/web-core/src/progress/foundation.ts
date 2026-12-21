@@ -17,17 +17,20 @@ export interface ProgressOptions {
   type: ProgressType;
   steps: number;
   percent: number;
+  indeterminate?: boolean;
   status?: Status | undefined;
   width?: number | string | undefined;
   strokeWidth?: number | undefined;
 }
 export function createProgressFoundation(options: ProgressOptions) {
   const getType = () => (options.steps > 0 ? 'steps' : options.type);
-  const getStatus = () => options.status || (options.percent >= 1 ? 'success' : 'normal');
+  const isIndeterminate = () => !!options.indeterminate && options.steps === 0;
+  const getStatus = () =>
+    options.status || (!isIndeterminate() && options.percent >= 1 ? 'success' : 'normal');
   const getCircleWidth = () => (typeof options.width === 'number' ? options.width : undefined);
   const getCircleStrokeWidth = () =>
     getType() === 'line' ? options.strokeWidth || 4 : options.strokeWidth;
-  return { getType, getStatus, getCircleWidth, getCircleStrokeWidth };
+  return { isIndeterminate, getType, getStatus, getCircleWidth, getCircleStrokeWidth };
 }
 
 export function getProgressBackground(color?: ProgressColor) {
@@ -43,6 +46,8 @@ export function getProgressBackground(color?: ProgressColor) {
 
 const LINE_STROKE_WIDTH = { small: 3, medium: 4, large: 8 };
 export interface ProgressLineOptions {
+  bufferPercent?: number | undefined;
+  bufferColor?: ProgressColor | undefined;
   size: keyof typeof LINE_STROKE_WIDTH;
   strokeWidth?: number | undefined;
   percent: number;
@@ -61,7 +66,14 @@ export function createProgressLineFoundation(options: ProgressLineOptions) {
     width: `${options.percent * 100}%`,
     ...getProgressBackground(options.color),
   });
-  return { getStyle, getBarStyle };
+  const getBufferStyle = () => {
+    if (options.bufferPercent === undefined) return;
+    return {
+      width: getProgressText(Math.min(1, Math.max(0, options.percent, options.bufferPercent))),
+      ...getProgressBackground(options.bufferColor),
+    };
+  };
+  return { getStyle, getBarStyle, getBufferStyle };
 }
 
 const CIRCLE_WIDTH = { mini: 16, small: 48, medium: 64, large: 80 };

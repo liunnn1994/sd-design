@@ -266,6 +266,15 @@ $token-var-aliases: (
     corner-shape: theme.$corner-shape;
     border-radius: token-var('btn-#{$size-type}-radius');
 
+    &.#{$btn-prefix-cls}-icon-end:not(.#{$btn-prefix-cls}-only-icon) .#{$btn-prefix-cls}-icon {
+      order: 1;
+      margin-right: 0;
+
+      &:not([data-empty-button-content]) {
+        margin-inline-start: token-var('btn-#{$size-type}-icon-spacing');
+      }
+    }
+
     &:not(.#{$btn-prefix-cls}-only-icon) .#{$btn-prefix-cls}-icon {
       margin-right: token-var('btn-#{$size-type}-icon-spacing');
 

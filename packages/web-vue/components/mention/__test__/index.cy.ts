@@ -5,6 +5,14 @@ import Mention from '../index';
 const data = ['SData', 'SDesign', 'SNumber'];
 
 describe('Mention', () => {
+  it('replaces stale candidates with loading or empty content', () => {
+    cy.mount(Mention, { props: { loading: true, data }, slots: { empty: 'Nobody found' } });
+    cy.get('input').type('@');
+    cy.get('.sd-select-dropdown-loading').should('be.visible');
+    cy.get('.sd-select-option').should('not.exist');
+    cy.get('@vue').then(({ wrapper }) => cy.wrap(wrapper.setProps({ loading: false, data: [] })));
+    cy.contains('Nobody found').should('be.visible');
+  });
   it('renders the dropdown on @', () => {
     cy.mount(Mention, { props: { data } });
     cy.get('input').focus();

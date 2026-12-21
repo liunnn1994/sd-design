@@ -1,12 +1,13 @@
 export interface SpinProps {
+  fullscreen?: boolean;
   /**
    * @zh 尺寸
    * @en Size
    */
   size?: number;
   /**
-   * @zh 是否为加载中状态（仅在容器模式下生效）
-   * @en Whether it is loading state (Only effective in container mode)
+   * @zh 是否为加载中状态（在容器或全屏模式下生效）
+   * @en Whether it is loading state (Effective in container and fullscreen modes)
    */
   loading?: boolean;
   /**

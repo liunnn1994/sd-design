@@ -1,5 +1,5 @@
 <template>
-  <div :class="prefixCls">
+  <div :class="[prefixCls, size && `${prefixCls}-${size}`]">
     <div
       aria-hidden="true"
       :class="[
@@ -59,6 +59,7 @@
   defineOptions({ name: 'Result' });
 
   const props = defineProps({
+    size: String as PropType<'small' | 'medium' | 'large' | 'huge'>,
     /**
      * @zh 结果页显示的状态
      * @en The status displayed on the result page

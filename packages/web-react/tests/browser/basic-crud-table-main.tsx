@@ -71,6 +71,7 @@ function Fixture() {
       >
         Reset table only
       </button>
+      <button onClick={() => api.current!.downloadCsv('crud.csv')}>CSV</button>
       <button
         onClick={() =>
           void api.current?.resetTable({ pageSize: 2, preserveSort: query.has('keep-page') })

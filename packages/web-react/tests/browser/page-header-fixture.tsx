@@ -31,6 +31,9 @@ export function PageHeaderFixture() {
         onBack={() => setEvents('custom')}
       />
       <output data-testid="page-header-events">{events}</output>
+      <PageHeader title="Team" avatar={<b>SD</b>} footer="Details">
+        Overview
+      </PageHeader>
     </section>
   );
 }

@@ -17,6 +17,7 @@ export function WatermarkFixture() {
   const ref = useRef<HTMLDivElement>(null);
   return (
     <section>
+      <Watermark data-testid="fullscreen" content="Page" fullscreen style={{ height: 20 }} />
       <button onClick={() => setMounted(!mounted)}>
         {mounted ? 'Unmount Watermark' : 'Mount Watermark'}
       </button>

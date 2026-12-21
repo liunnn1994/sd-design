@@ -59,3 +59,8 @@ describe('Descriptions presentation', () => {
     cy.then(() => expect(onClick.callCount).to.equal(1));
   });
 });
+
+it('allows header actions without a title', () => {
+  cy.mount(Descriptions, { slots: { extra: '<button>Edit</button>' } });
+  cy.contains('.sd-descriptions-extra button', 'Edit').should('be.visible');
+});

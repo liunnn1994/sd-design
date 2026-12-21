@@ -33,6 +33,11 @@ $link-prefix-cls: string.unquote('#{theme.$prefix}-link');
     transition: none;
   }
 
+  &-underline-always,
+  &-underline-hover:hover {
+    text-decoration: underline;
+  }
+
   &#{&}-hoverless {
     display: inline;
     padding: 0;

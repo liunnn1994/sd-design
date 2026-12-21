@@ -1,6 +1,30 @@
 import Breadcrumb, { BreadcrumbItem } from '../index';
 
 describe('Breadcrumb', () => {
+  it('omits the separator after a trailing ellipsis', () => {
+    cy.mount(Breadcrumb, {
+      props: {
+        maxCount: 2,
+        itemsBeforeCollapse: 2,
+        routes: ['A', 'B', 'C', 'D', 'E'].map((label) => ({ label, path: label })),
+      },
+    });
+    const root = '.sd-breadcrumb';
+    cy.get(`${root} [role="listitem"]`).should('have.length', 3);
+    cy.get(`${root} .sd-breadcrumb-item-separator`).should('have.length', 2);
+  });
+  it('allocates collapsed path slots between leading and trailing items', () => {
+    cy.mount(Breadcrumb, {
+      props: {
+        maxCount: 3,
+        itemsBeforeCollapse: 2,
+        routes: ['A', 'B', 'C', 'D', 'E', 'F'].map((label) => ({ label, path: label })),
+      },
+    });
+    cy.get('[role="listitem"]').should((items) =>
+      expect([...items].map((item) => item.textContent?.trim())).to.deep.equal(['A', 'B', '', 'F']),
+    );
+  });
   it('exposes a labeled list (role=list + aria-label) and listitem roles', () => {
     cy.mount(Breadcrumb, {
       global: { components: { BreadcrumbItem } },

@@ -12,6 +12,8 @@ export interface EllipsisConfig {
    * @en Whether expandable
    */
   expandable?: boolean;
+  expanded?: boolean;
+  defaultExpanded?: boolean;
   /**
    * @zh 省略号
    * @en Ellipsis string

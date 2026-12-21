@@ -1,6 +1,11 @@
 <template>
   <DefineDropdown>
-    <SelectDropdown ref="dropdownRef">
+    <SelectDropdown
+      ref="dropdownRef"
+      :loading="loading"
+      :empty="!loading && !validOptionInfos.length"
+    >
+      <template v-if="slots.empty" #empty><slot name="empty" /></template>
       <li
         v-for="item in validOptionInfos"
         :key="item.key"
@@ -54,7 +59,7 @@
       />
     </ResizeObserver>
     <div
-      v-if="measureInfo.measuring && validOptionInfos.length > 0"
+      v-if="measureInfo.measuring && hasDropdownContent"
       ref="mirrorRef"
       :style="mirrorStyle"
       :class="`${prefixCls}-measure`"
@@ -150,6 +155,7 @@
   defineOptions({ name: 'Mention', inheritAttrs: false });
 
   const props = defineProps({
+    loading: Boolean,
     /**
      * @zh 绑定值
      * @en Value of the text
@@ -305,13 +311,16 @@
   const measureText = computed(() => measureInfo.value.text);
   const filterOption = toRef(props, 'filterOption');
   const innerPopupVisible = ref(false);
+  const hasDropdownContent = computed(
+    () => props.loading || !!slots.empty || validOptionInfos.value.length > 0,
+  );
   const computedPopupVisible = computed(
     () =>
       !mergedDisabled.value &&
       !props.readonly &&
       innerPopupVisible.value &&
       measureInfo.value.measuring &&
-      validOptionInfos.value.length > 0,
+      hasDropdownContent.value,
   );
 
   const foundation = createMention({
@@ -348,7 +357,7 @@
   const handleSelect = foundation.select;
 
   const { optionInfoMap, validOptionInfos, activeKey, setActiveKey, handleKeyDown } = useSelect({
-    options: toRef(props, 'data'),
+    options: computed(() => (props.loading ? [] : props.data)),
     inputValue: measureText,
     filterOption,
     popupVisible: computedPopupVisible,

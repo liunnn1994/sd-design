@@ -20,6 +20,7 @@ import { useI18n } from '../locale/index.js';
 export type { BreadcrumbRoute };
 export interface BreadcrumbProps extends ComponentPropsWithRef<'div'> {
   maxCount?: number;
+  itemsBeforeCollapse?: number;
   routes?: BreadcrumbRoute[];
   separator?: ReactNode;
   customUrl?: (paths: string[]) => string;
@@ -41,6 +42,7 @@ const BreadcrumbContext = createContext<
   | {
       total: number;
       maxCount: number;
+      itemsBeforeCollapse: number;
       needHide: boolean;
       index: number;
       separator?: ReactNode;
@@ -55,6 +57,7 @@ function BreadcrumbIcon({ name }: { name: 'more' | 'down' | 'oblique-line' }) {
 }
 function BreadcrumbRoot({
   maxCount = 0,
+  itemsBeforeCollapse = 1,
   routes = [],
   separator,
   customUrl,
@@ -86,6 +89,7 @@ function BreadcrumbRoot({
   const context = {
     total: items.length,
     maxCount,
+    itemsBeforeCollapse,
     needHide: getBreadcrumbNeedHide({ total: items.length, maxCount }),
     separator,
     moreIcon,

@@ -86,6 +86,10 @@ export function StepsFixture() {
         </Step>
         <Step title="自定义图标" icon={({ step }) => <i>图标 {step}</i>} />
       </Steps>
+      <Steps initial={5} changeable>
+        <Step title="第五步" />
+        <Step title="第六步" />
+      </Steps>
     </section>
   );
 }

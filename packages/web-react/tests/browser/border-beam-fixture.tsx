@@ -60,6 +60,7 @@ export function BorderBeamFixture() {
           ))}
         </select>
       </label>
+      <button onClick={() => patch({ lineWidth: 3 })}>Wide beam</button>
       <button onClick={() => patch({ active: !options.active })}>Beam active</button>
       <button onClick={() => api.current?.flowFrom()}>Beam default flow</button>
       <button onClick={() => api.current?.flowFrom('center')}>Beam center flow</button>

@@ -1,4 +1,4 @@
-import { getDividerStyle } from '@sdata/web-core/divider/foundation';
+import { getDividerStyle, getDividerTextStyle } from '@sdata/web-core/divider/foundation';
 
 import type { DividerProps } from './types.js';
 
@@ -8,6 +8,8 @@ export type { DividerProps } from './types.js';
 
 export function Divider({
   direction = 'horizontal',
+  plain = false,
+  orientationMargin,
   orientation = 'center',
   type,
   size,
@@ -35,7 +37,12 @@ export function Divider({
       style={{ ...getDividerStyle({ direction, type, size, margin }), ...style }}
     >
       {hasText && direction === 'horizontal' && (
-        <span className={`${prefix}-text ${prefix}-text-${orientation}`}>{children}</span>
+        <span
+          style={getDividerTextStyle(orientation, orientationMargin, plain)}
+          className={`${prefix}-text ${prefix}-text-${orientation}`}
+        >
+          {children}
+        </span>
       )}
     </div>
   );

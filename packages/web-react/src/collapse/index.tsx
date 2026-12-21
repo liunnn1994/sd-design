@@ -37,6 +37,7 @@ export interface CollapseProps extends Omit<ComponentPropsWithRef<'div'>, 'onCha
   defaultActiveKey?: CollapseKey[];
   accordion?: boolean;
   showExpandIcon?: boolean;
+  expandTrigger?: 'header' | 'icon';
   expandIconPosition?: 'left' | 'right';
   bordered?: boolean;
   destroyOnHide?: boolean;
@@ -50,6 +51,7 @@ export interface CollapseItemProps extends ComponentPropsWithRef<'div'> {
   extra?: ReactNode;
   disabled?: boolean;
   showExpandIcon?: boolean;
+  expandTrigger?: 'header' | 'icon';
   destroyOnHide?: boolean;
   expandIcon?: ExpandIcon;
 }
@@ -57,6 +59,7 @@ const CollapseContext = createContext<
   | {
       keys: CollapseKey[];
       showExpandIcon?: boolean | undefined;
+      expandTrigger: 'header' | 'icon';
       expandIconPosition: 'left' | 'right';
       destroyOnHide: boolean;
       expandIcon?: ExpandIcon | undefined;
@@ -78,6 +81,7 @@ function CollapseRoot({
   defaultActiveKey = [],
   accordion = false,
   showExpandIcon,
+  expandTrigger = 'header',
   expandIconPosition = 'left',
   bordered = true,
   destroyOnHide = false,
@@ -121,6 +125,7 @@ function CollapseRoot({
       value={{
         keys: foundation.getKeys(),
         showExpandIcon,
+        expandTrigger,
         expandIconPosition,
         destroyOnHide,
         expandIcon,
@@ -143,6 +148,7 @@ export function CollapseItem({
   header,
   extra,
   disabled = false,
+  expandTrigger,
   showExpandIcon = true,
   destroyOnHide = false,
   expandIcon,
@@ -158,6 +164,7 @@ export function CollapseItem({
   const active = context?.keys.includes(key) ?? false;
   const destroy = Boolean(context?.destroyOnHide || destroyOnHide);
   const showIcon = context?.showExpandIcon ?? showExpandIcon;
+  const iconOnly = showIcon && (expandTrigger ?? context?.expandTrigger) === 'icon';
   const position = context?.expandIconPosition ?? 'left';
   const [mounted, setMounted] = useState(destroy ? active : true);
   const [present, setPresent] = useState(active);
@@ -241,11 +248,12 @@ export function CollapseItem({
         ]
           .filter(Boolean)
           .join(' ')}
-        onClick={(event) => foundation.click(event.nativeEvent)}
+        onClick={iconOnly ? undefined : (event) => foundation.click(event.nativeEvent)}
         onKeyDown={(event) => foundation.keydown(event.nativeEvent)}
       >
         {showIcon && (
           <span
+            onClick={iconOnly ? (event) => foundation.click(event.nativeEvent) : undefined}
             className={[
               hoverPrefix,
               `${prefix}-icon-hover`,

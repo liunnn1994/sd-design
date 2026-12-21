@@ -3,6 +3,9 @@ import { moveMouseAway, moveMouseTo } from '../../../web-core/tests/browser/hove
 describe('React link', () => {
   beforeEach(() => cy.visit('/text-controls.html'));
 
+  it('underlines link text', () => {
+    cy.contains('a', 'Underlined link').should('have.css', 'text-decoration-line', 'underline');
+  });
   it('blocks disabled and loading link actions and retains icon and overflow hints', () => {
     cy.get('[data-testid="disabled-link"]').should('not.have.attr', 'href');
     cy.get('[data-testid="disabled-link"]').click();

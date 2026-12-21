@@ -43,6 +43,7 @@
     getTableHeaderCells,
     getTableHeaderPosition,
     getTableHeaderSortAttrs,
+    downloadTableCsv,
     getTableHeaderText,
     createTableOptionsResolver,
     createTableLazyRows,
@@ -227,7 +228,11 @@
     },
     { flush: 'post', immediate: true },
   );
-  defineExpose({ table, scrollIntoView });
+  defineExpose({
+    table,
+    scrollIntoView,
+    downloadCsv: (filename?: string) => downloadTableCsv(table, filename),
+  });
 
   const viewportSize = shallowRef(initialTableViewport);
   const viewportWidth = computed(() => viewportSize.value.width);

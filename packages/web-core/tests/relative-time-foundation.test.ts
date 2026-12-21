@@ -611,3 +611,13 @@ test('distant relative and micro text do not need near-target ticks', () => {
   assert.equal(formatRelativeTime({ ...micro, date: new Date(now + 1250) }, now)?.delay, 251);
   assert.equal(formatRelativeTime({ ...micro, date: new Date(now + 999) }, now)?.delay, 16);
 });
+
+test('epoch timestamps use explicit units and fixed references do not schedule updates', () => {
+  assert.equal(relativeTimeDatetime(0, undefined, true), '1970-01-01T00:00:00.000Z');
+  assert.equal(relativeTimeDatetime(10, undefined), '1970-01-01T00:00:00.010Z');
+  assert.equal(
+    formatRelativeTime({ date: 10, to: 30, unix: true, format: 'relative' })?.delay,
+    Infinity,
+  );
+  assert.equal(formatRelativeTime({ date: 10, to: NaN }), undefined);
+});

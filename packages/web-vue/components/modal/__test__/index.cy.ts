@@ -8,6 +8,17 @@ import Modal from '../index';
 import ModalComponent from '../modal.vue';
 
 describe('Modal', () => {
+  it('replaces dialog content with a busy skeleton while loading', () => {
+    cy.mount(Modal, {
+      props: { visible: true, loading: true, title: 'Loading' },
+      slots: { default: 'Hidden content' },
+    });
+    cy.get('.sd-modal-body .sd-skeleton').should('have.attr', 'aria-busy', 'true');
+    cy.get('.sd-modal-body').should('not.contain.text', 'Hidden content');
+    cy.get('.sd-modal-footer').should('not.exist');
+    cy.get('@vue').then(({ wrapper }) => cy.wrap(wrapper.setProps({ loading: false })));
+    cy.contains('.sd-modal-body', 'Hidden content').should('be.visible');
+  });
   afterEach(() => {
     Modal.destroyAll();
   });

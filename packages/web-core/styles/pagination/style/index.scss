@@ -42,6 +42,8 @@
   font-size: token-var('pagination-size-#{$size}-font-size');
   line-height: token-var('pagination-size-#{$size}');
 
+  &-first,
+  &-last,
   &-previous,
   &-next {
     font-size: token-var('pagination-size-icon-arrow_#{$size}');
@@ -125,6 +127,8 @@
     }
   }
 
+  &-item-first,
+  &-item-last,
   &-item-previous,
   &-item-next {
     color: $pagination-color-icon-arrow;
@@ -145,6 +149,8 @@
     }
   }
 
+  & &-item-first#{&}-item-disabled,
+  & &-item-last#{&}-item-disabled,
   & &-item-previous#{&}-item-disabled,
   & &-item-next#{&}-item-disabled {
     color: $pagination-color-icon-arrow-text_disabled;
@@ -255,6 +261,8 @@
     margin-left: 0;
   }
 
+  &-simple &-item-first,
+  &-simple &-item-last,
   &-simple &-item-previous,
   &-simple &-item-next {
     color: $pagination-simple-color-icon-arrow;
@@ -266,6 +274,8 @@
     }
   }
 
+  &-simple &-item-first#{&}-item-disabled,
+  &-simple &-item-last#{&}-item-disabled,
   &-simple &-item-previous#{&}-item-disabled,
   &-simple &-item-next#{&}-item-disabled {
     color: $pagination-simple-color-icon-arrow-text_disabled;

@@ -192,6 +192,7 @@
      * @type 0 | 1 | 2 | 3 | 4 | 5 | 6
      * @version 2-6 from 2.21.0
      */
+    showWeek: Boolean,
     dayStartOfWeek: {
       type: Number as PropType<WeekStart>,
       default: 0,
@@ -1016,6 +1017,7 @@
     ]),
     shortcuts: mergedShortcuts.value,
     shortcutsPosition: mergedShortcutsPosition.value,
+    showWeek: props.showWeek,
     dayStartOfWeek: mergedDayStartOfWeek.value,
     abbreviation: mergedAbbreviation.value,
     prefixCls,

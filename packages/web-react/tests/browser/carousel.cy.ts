@@ -1,6 +1,24 @@
 describe('React carousel', () => {
   beforeEach(() => cy.visit('/carousel.html'));
 
+  it('does not connect boundary cards and clamps the active slide after removal', () => {
+    cy.contains('button', 'Carousel stop looping').click();
+    cy.contains('button', 'Carousel animation').click().click();
+    cy.get('.sd-carousel-card').should('exist');
+    cy.get('.sd-carousel-item-prev').should('not.exist');
+    cy.contains('button', 'Carousel controlled third').click();
+    cy.get('.sd-carousel-item-next').should('not.exist');
+    cy.contains('button', 'Carousel remove').click();
+    cy.get('.sd-carousel-item-current').should('have.attr', 'data-slide', '2');
+  });
+  it('hides end arrows and blocks wrapping from methods', () => {
+    cy.contains('button', 'Carousel stop looping').click();
+    cy.get('.sd-carousel-arrow-left').should('not.exist');
+    cy.contains('button', 'Carousel ref previous').click();
+    cy.get('.sd-carousel-item-current').should('have.attr', 'data-slide', '1');
+    cy.contains('button', 'Carousel controlled third').click();
+    cy.get('.sd-carousel-arrow-right').should('not.exist');
+  });
   it('navigates Carousel with arrows and keyboard while publishing 1-based ordered events', () => {
     cy.get('[data-testid="carousel-main"]').should('have.attr', 'data-ready', 'true');
     cy.clock();

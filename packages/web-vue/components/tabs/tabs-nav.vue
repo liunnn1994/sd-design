@@ -293,7 +293,8 @@
   const handleListKeydown = (event: KeyboardEvent) => {
     const target = getTabNavigationTarget(
       props.tabs,
-      props.activeKey,
+      props.tabs.find((tab) => tabsRef.value.get(tab.key)?.matches(':focus'))?.key ??
+        props.activeKey,
       props.direction,
       isRtlHorizontal.value,
       event.key,

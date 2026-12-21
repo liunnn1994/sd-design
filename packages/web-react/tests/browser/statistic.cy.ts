@@ -1,5 +1,8 @@
 describe('React statistic', () => {
   beforeEach(() => cy.visit('/statistic.html'));
+  it('preserves suffix with custom format', () => {
+    cy.contains('.sd-statistic-value', '1.5k USD');
+  });
 
   it('formats statistics and updates placeholders, date values and animation start', () => {
     cy.contains('button', 'Mount statistics').click();

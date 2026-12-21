@@ -76,6 +76,7 @@
           :disabled-minutes="disabledMinutes"
           :disabled-seconds="disabledSeconds"
           :hide-disabled-options="hideDisabledOptions"
+          :show-now-btn="showNowBtn"
           :hide-footer="disableConfirm"
           :disabled="mergedDisabled || !!readonly"
           @select="onPanelSelect"
@@ -121,6 +122,7 @@
   defineOptions({ name: 'TimePicker', inheritAttrs: false });
 
   const props = defineProps({
+    showNowBtn: { type: Boolean, default: true },
     /**
      * @zh 选择器类型
      * @en Selector type

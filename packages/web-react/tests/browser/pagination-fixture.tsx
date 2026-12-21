@@ -1,7 +1,10 @@
 import { useState } from 'react';
 
 import { ConfigProvider } from '../../src/config-provider/index.js';
+import enUS from '../../src/locale/lang/en-us.js';
 import { Pagination } from '../../src/pagination/index.js';
+const { firstPage: _first, lastPage: _last, ...legacyA11y } = enUS.a11y;
+const legacyLocale = { ...enUS, a11y: legacyA11y };
 export function PaginationFixture() {
   const [current, setCurrent] = useState(3);
   const [total, setTotal] = useState(100);
@@ -12,6 +15,9 @@ export function PaginationFixture() {
   const log = (text: string) => setEvents((old) => [...old, text]);
   return (
     <section data-testid="pagination-fixture">
+      <ConfigProvider locale={legacyLocale}>
+        <Pagination data-testid="boundary-pager" total={100} showFirstButton showLastButton />
+      </ConfigProvider>
       <Pagination
         data-testid="pager"
         total={total}

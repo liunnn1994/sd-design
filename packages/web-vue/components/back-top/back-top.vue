@@ -1,6 +1,6 @@
 <template>
   <transition name="fade-in">
-    <div v-if="visible" :class="prefixCls" @click="scrollToTop">
+    <div v-if="props.show ?? visible" :class="prefixCls" @click="scrollToTop">
       <slot>
         <button type="button" :class="`${prefixCls}-btn`" :aria-label="t('a11y.backToTop')">
           <icon-to-top />
@@ -23,6 +23,7 @@
   defineOptions({ name: 'BackTop' });
 
   const props = defineProps({
+    show: { type: Boolean, default: undefined },
     /**
      * @zh 显示回到顶部按钮的触发滚动高度
      * @en Display the trigger scroll height of the back to top button

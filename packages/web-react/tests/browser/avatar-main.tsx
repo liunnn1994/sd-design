@@ -50,6 +50,13 @@ function App() {
       </div>
       <button onClick={() => setTextContent('image')}>Show slotted avatar image</button>
       <button onClick={() => setTextContent('short')}>Shorten avatar text</button>
+      <Avatar
+        imageUrl={loadedAvatar}
+        alt="Profile"
+        loading="lazy"
+        sizes="32px"
+        srcSet={loadedAvatar + ' 1x'}
+      />
       <button onClick={() => setImageUrl(loadedAvatar)}>重试头像</button>
       <output data-testid="avatar-events">{imageEvents.join('|')}</output>
       <ConfigProvider rtl={rtl}>

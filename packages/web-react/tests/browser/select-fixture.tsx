@@ -357,6 +357,9 @@ export function SelectFixture() {
         onChange={(value) => record(`overflow:${JSON.stringify(value)}`)}
         style={{ width: 240 }}
       />
+      <div data-testid="keep-open">
+        <Select disableCloseOnSelect options={['Left', 'Right']} />
+      </div>
     </section>
   );
 }

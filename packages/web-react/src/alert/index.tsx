@@ -20,6 +20,7 @@ export interface AlertProps extends Omit<ComponentPropsWithRef<'div'>, 'title' |
   icon?: ReactNode;
   action?: ReactNode;
   closeElement?: ReactNode;
+  beforeClose?: (event: Event) => boolean | Promise<boolean>;
   onClose?: (event: Event) => void;
   onAfterClose?: () => void;
 }
@@ -34,6 +35,7 @@ export function Alert({
   icon,
   action,
   closeElement,
+  beforeClose,
   onClose,
   onAfterClose,
   children,
@@ -48,11 +50,14 @@ export function Alert({
   const [visible, setVisible] = useState(true);
   const visibleRef = useRef(true);
   const [present, setPresent] = useState(true);
-  const callbacks = useRef({ onClose, onAfterClose });
-  callbacks.current = { onClose, onAfterClose };
+  const callbacks = useRef({ beforeClose, onClose, onAfterClose });
+  callbacks.current = { beforeClose, onClose, onAfterClose };
   const [foundation] = useState(() =>
     createAlertFoundation(
       {
+        get beforeClose() {
+          return callbacks.current.beforeClose;
+        },
         get visible() {
           return visibleRef.current;
         },

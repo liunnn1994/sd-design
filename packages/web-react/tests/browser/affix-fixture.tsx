@@ -35,6 +35,8 @@ export function AffixFixture() {
                 target={second ? '#affix-second' : '#affix-first'}
                 targetContainer="#affix-outer"
                 offsetTop={offset}
+                triggerTop={40}
+                zIndex={200}
                 offsetBottom={bottom ? 15 : undefined}
                 onChange={(value) => setEvents((values) => [...values, String(value)])}
               >

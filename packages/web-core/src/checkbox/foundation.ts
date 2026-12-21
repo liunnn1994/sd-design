@@ -58,6 +58,7 @@ export function createCheckboxFoundation<E>(adapter: CheckboxAdapter<E>) {
 export interface CheckboxGroupAdapter<E> {
   getModel(): CheckboxValue[] | undefined;
   getInternal(): CheckboxValue[];
+  getMin?(): number | undefined;
   getMax(): number | undefined;
   setInternal(value: CheckboxValue[]): void;
   onUpdate(value: CheckboxValue[]): void;
@@ -68,8 +69,10 @@ export interface CheckboxGroupAdapter<E> {
 export function createCheckboxGroupFoundation<E>(adapter: CheckboxGroupAdapter<E>) {
   const getValue = () =>
     isArray(adapter.getModel()) ? adapter.getModel()! : adapter.getInternal();
+  const selectedCount = () => new Set(getValue()).size;
+  const atMin = () => selectedCount() <= (adapter.getMin?.() ?? 0);
   const isMaxed = () =>
-    adapter.getMax() === undefined ? false : getValue().length >= adapter.getMax()!;
+    adapter.getMax() === undefined ? false : selectedCount() >= adapter.getMax()!;
   function change(value: CheckboxValue[], event: E) {
     adapter.setInternal(value);
     adapter.onUpdate(value);
@@ -80,5 +83,5 @@ export function createCheckboxGroupFoundation<E>(adapter: CheckboxGroupAdapter<E
     adapter.setInternal(isArray(value) ? [...value] : []);
   }
   const isChecked = (value: CheckboxValue) => getValue().includes(value);
-  return { getValue, isMaxed, isChecked, change, syncModel };
+  return { getValue, atMin, isMaxed, isChecked, change, syncModel };
 }

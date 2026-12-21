@@ -59,6 +59,9 @@ export interface AutoCompleteProps extends Omit<
     'items' | 'children'
   >;
   renderOption?: (data: SelectOptionInfo) => ReactNode;
+  loading?: boolean;
+  header?: ReactNode;
+  empty?: ReactNode;
   footer?: ReactNode;
   onChange?: (value: string) => void;
   onSelect?: (value: string) => void;
@@ -81,6 +84,9 @@ export function AutoComplete(props: AutoCompleteProps) {
     floatingOptions,
     virtualListProps,
     renderOption,
+    loading = false,
+    header,
+    empty,
     footer,
     onValueChange: _onValueChange,
     onChange: _onChange,
@@ -127,7 +133,7 @@ export function AutoComplete(props: AutoCompleteProps) {
   const current = controlled ?? local.current.value;
   const afterRender = useAfterRender();
   const map = new Map<string, SelectOptionInfo>();
-  const base = getOptionInfos(data, {
+  const base = getOptionInfos(loading ? [] : data, {
     valueKey: 'value',
     fieldNames: DEFAULT_FIELD_NAMES,
     origin: 'options',
@@ -137,7 +143,7 @@ export function AutoComplete(props: AutoCompleteProps) {
   const valid = getValidOptions(base, filter);
   const validInfos = [...map.values()].filter((option) => isValidOption(option, filter));
   const enabled = validInfos.filter((option) => !option.disabled).map((option) => option.key);
-  const visible = local.current.popup && validInfos.length > 0;
+  const visible = local.current.popup && (loading || empty != null || validInfos.length > 0);
   const virtualProps = resolveDropdownVirtualListProps(
     resolveDropdownVirtualList({
       hasLocalProp: Object.hasOwn(props, 'virtualListProps'),
@@ -316,6 +322,10 @@ export function AutoComplete(props: AutoCompleteProps) {
         <SelectDropdown
           ref={dropdown}
           className={`${prefix}-dropdown`}
+          loading={loading}
+          empty={!loading && !validInfos.length}
+          header={header}
+          emptyContent={empty}
           footer={footer}
           onScroll={onDropdownScroll}
           onReachBottom={onDropdownReachBottom}

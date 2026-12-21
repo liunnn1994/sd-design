@@ -253,6 +253,8 @@ const lang: SdLang = {
     filePreview: 'File preview',
     loading: 'Loading',
     nextPage: 'Next page',
+    firstPage: 'First page',
+    lastPage: 'Last page',
     prevPage: 'Previous page',
     morePages: 'More pages',
     prevSlide: 'Previous slide',

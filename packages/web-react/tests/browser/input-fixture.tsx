@@ -134,6 +134,9 @@ export function InputFixture() {
       <output data-testid="input-events">{events.join('|')}</output>
       <output data-testid="input-model">{value}</output>
       <output data-testid="input-searches">{searches}</output>
+      <div data-testid="count-input">
+        <Input showWordLimit />
+      </div>
     </section>
   );
 }

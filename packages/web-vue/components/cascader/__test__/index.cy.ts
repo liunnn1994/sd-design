@@ -22,6 +22,21 @@ const options = [
 const mountCascader = (opts: Record<string, unknown>) => cy.mount(Cascader, opts);
 
 describe('Cascader', () => {
+  it('can choose another single value without reopening', () => {
+    cy.mount(Cascader, {
+      props: {
+        disableCloseOnSelect: true,
+        options: [
+          { label: 'Left', value: 'l' },
+          { label: 'Right', value: 'r' },
+        ],
+      },
+    });
+    cy.get('.sd-select-view').click();
+    cy.contains('.sd-cascader-option', 'Left').click();
+    cy.contains('.sd-cascader-option', 'Right').should('be.visible').click();
+    cy.get('.sd-select-view').should('contain.text', 'Right');
+  });
   it('opens without a transition root warning', () => {
     cy.window().then((win) => {
       cy.spy(win.console, 'warn').as('consoleWarn');

@@ -27,7 +27,10 @@
             :style="{
               objectFit: objectFit,
             }"
-            alt="avatar"
+            :alt="alt"
+            :srcset="srcSet"
+            :sizes="sizes"
+            :loading="loading"
             @load="handleImgLoad"
             @error="handleImgError"
           />
@@ -128,6 +131,10 @@
      * @version 2.40.0
      */
     imageUrl: String,
+    alt: { type: String, default: 'avatar' },
+    srcSet: String,
+    sizes: String,
+    loading: String as PropType<'eager' | 'lazy'>,
     /**
      * @zh 头像的尺寸大小，单位是 `px`。未填写时使用样式中的大小 `40px`
      * @en The size of the avatar, the unit is `px`. Use size `40px` in styles when not filled
@@ -242,7 +249,7 @@
   const hasError = ref(false);
   const isLoaded = ref(false);
 
-  watch(() => props.imageUrl, foundation.resetImageState);
+  watch([() => props.imageUrl, () => props.srcSet, () => props.sizes], foundation.resetImageState);
 
   const index = groupCtx
     ? useIndex({

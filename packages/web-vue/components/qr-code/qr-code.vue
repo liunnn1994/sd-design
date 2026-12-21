@@ -27,7 +27,11 @@
       v-html="svgMarkup"
     />
 
-    <div v-if="icon || $slots.icon" :class="`${prefixCls}-icon`">
+    <div
+      v-if="icon || $slots.icon"
+      :class="`${prefixCls}-icon`"
+      :style="{ backgroundColor: iconBackgroundColor }"
+    >
       <slot name="icon">
         <img v-if="icon" :src="icon" :alt="iconAlt" :style="iconStyle" />
       </slot>
@@ -118,6 +122,7 @@
      * @zh 图片描述
      * @en Image alt text
      */
+    iconBackgroundColor: String,
     iconAlt: {
       type: String,
       default: 'qr-code-icon',

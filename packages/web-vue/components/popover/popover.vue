@@ -9,7 +9,7 @@
     :content-style="contentStyle"
     :arrow-class="arrowCls"
     :arrow-style="arrowStyle"
-    show-arrow
+    :show-arrow="showArrow"
     :popup-container="popupContainer"
     :floating-options="floatingOptions"
     animation-name="zoom-in-fade-out"
@@ -51,6 +51,7 @@
   defineOptions({ name: 'Popover' });
 
   const props = defineProps({
+    showArrow: { type: Boolean, default: true },
     /**
      * @zh 文字气泡是否可见
      * @en Whether the popover is visible

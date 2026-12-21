@@ -1,6 +1,15 @@
 import Divider from '../index';
 
 describe('Divider', () => {
+  it('positions a plain label relative to the left edge', () => {
+    cy.mount(Divider, {
+      props: { plain: true, orientation: 'left', orientationMargin: 18 },
+      slots: { default: 'Section' },
+    });
+    cy.get('.sd-divider-text')
+      .should('have.css', 'left', '18px')
+      .and('have.css', 'font-weight', '400');
+  });
   it('applies the direction class reactively', () => {
     cy.mount(Divider, { props: { direction: 'horizontal' } });
     cy.get('.sd-divider-horizontal').should('exist');

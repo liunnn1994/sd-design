@@ -14,6 +14,7 @@ export function AlertFixture() {
       <Button onClick={() => setCompact(!compact)}>切换通知布局</Button>
       <Alert
         data-testid="alert-basic"
+        beforeClose={() => true}
         type={compact ? 'normal' : 'info'}
         title={compact ? undefined : '通知标题'}
         closable={!compact}
@@ -21,6 +22,17 @@ export function AlertFixture() {
         onAfterClose={() => setEvents((value) => value + 'after,')}
       >
         通知内容
+      </Alert>
+      <Alert
+        data-testid="guarded-alert"
+        closable
+        beforeClose={async () => {
+          if (!compact) throw new Error('cancel');
+          return true;
+        }}
+        onClose={() => setEvents((value) => value + 'closed,')}
+      >
+        Guarded
       </Alert>
       <output data-testid="alert-events">{events}</output>
       <Alert

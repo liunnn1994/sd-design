@@ -380,6 +380,38 @@ $progress-prefix-cls: string.unquote('#{$prefix}-progress');
   }
 }
 
+.#{$progress-prefix-cls}-indeterminate {
+  .#{$progress-prefix-cls}-line-bar-buffer {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .#{$progress-prefix-cls}-line-bar {
+      animation: #{$prefix}-progress-slide 1.5s ease-in-out infinite;
+    }
+
+    .#{$progress-prefix-cls}-circle-svg {
+      animation: #{$prefix}-progress-spin 1.5s linear infinite;
+    }
+  }
+}
+
+@keyframes #{$prefix}-progress-slide {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@keyframes #{$prefix}-progress-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @keyframes #{$prefix}-progress-loading {
   0% {
     background-position: 100% 50%;

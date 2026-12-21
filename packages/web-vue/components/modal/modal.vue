@@ -86,9 +86,10 @@
                 </div>
               </div>
               <div :id="bodyId" :class="[`${prefixCls}-body`, bodyClass]" :style="bodyStyle">
-                <slot />
+                <Skeleton v-if="loading" animation><SkeletonLine :rows="4" /></Skeleton>
+                <slot v-else />
               </div>
-              <div v-if="mergedFooter" :class="`${prefixCls}-footer`">
+              <div v-if="mergedFooter && !loading" :class="`${prefixCls}-footer`">
                 <slot name="footer">
                   <sd-button
                     v-if="!mergedHideCancel"
@@ -154,11 +155,13 @@
   import IconExclamationCircleFill from '../icon/icon-exclamation-circle-fill';
   import IconInfoCircleFill from '../icon/icon-info-circle-fill';
   import { useI18n } from '../locale';
+  import Skeleton, { SkeletonLine } from '../skeleton';
   import { useDraggable } from './hooks/use-draggable';
 
   defineOptions({ name: 'Modal', inheritAttrs: false });
 
   const props = defineProps({
+    loading: Boolean,
     /**
      * @zh 对话框是否可见
      * @en Whether the modal is visible

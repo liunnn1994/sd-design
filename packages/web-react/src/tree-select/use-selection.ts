@@ -13,6 +13,9 @@ export interface TreeSelectSelectionProps<T extends TreeNodeData> {
   value?: TreeSelectValue | undefined;
   defaultValue?: TreeSelectValue | undefined;
   multiple?: boolean | undefined;
+  disableCloseOnSelect?: boolean | undefined;
+  maxCount?: number | undefined;
+  checkedStrategy?: 'all' | 'parent' | 'child' | undefined;
   treeCheckable?: boolean;
   treeCheckStrictly?: boolean | undefined;
   labelInValue?: boolean | undefined;
@@ -76,6 +79,9 @@ export function useTreeSelectSelection<T extends TreeNodeData>(
       getCheckable: () => !!current.current.props.treeCheckable,
       getCheckStrictly: () => !!current.current.props.treeCheckStrictly,
       getLabelInValue: () => !!current.current.props.labelInValue,
+      getDisableCloseOnSelect: () => !!current.current.props.disableCloseOnSelect,
+      getMaxCount: () => current.current.props.maxCount,
+      getCheckedStrategy: () => current.current.props.checkedStrategy,
       getSelectedKeys,
       getLocalKeys: () => local.current,
       getLocalValues,

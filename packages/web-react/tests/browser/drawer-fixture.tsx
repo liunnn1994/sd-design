@@ -37,6 +37,7 @@ export function DrawerScrollOwnershipFixture() {
 }
 
 export function DrawerFixture() {
+  const [loadingBody, setLoadingBody] = useState(false);
   const imperative = useRef<DrawerReturn>(null);
   const finish = useRef<(closed: boolean) => void>(undefined);
   const [visible, setVisible] = useState(false);
@@ -183,6 +184,12 @@ export function DrawerFixture() {
           容器内抽屉
         </Drawer>
       </div>
+      <button onClick={() => setLoadingBody(true)}>Load dialog body</button>
+      {loadingBody && (
+        <Drawer defaultVisible loading title="Loading">
+          Hidden content
+        </Drawer>
+      )}
     </section>
   );
 }

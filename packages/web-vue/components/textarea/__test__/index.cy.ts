@@ -1,6 +1,12 @@
 import Textarea from '../index';
 
 describe('Textarea', () => {
+  it('counts without imposing a maximum length', () => {
+    cy.mount(Textarea, { props: { showWordLimit: true } });
+    cy.get('.sd-textarea-word-limit').should('have.text', '0');
+    cy.get('textarea').type('abc');
+    cy.get('.sd-textarea-word-limit').should('have.text', '3');
+  });
   it('enforces max length, word limit and clear', () => {
     cy.mount(Textarea, { props: { maxLength: 10, allowClear: true, showWordLimit: true } });
     cy.get('textarea').focus();

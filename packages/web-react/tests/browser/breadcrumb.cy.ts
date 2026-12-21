@@ -1,5 +1,15 @@
 describe('React breadcrumb', () => {
   beforeEach(() => cy.visit('/breadcrumb.html'));
+  it('omits the separator after a trailing ellipsis', () => {
+    const root = '[data-testid="trailing"]';
+    cy.get(`${root} [role="listitem"]`).should('have.length', 3);
+    cy.get(`${root} .sd-breadcrumb-item-separator`).should('have.length', 2);
+  });
+  it('allocates collapsed path slots between leading and trailing items', () => {
+    cy.get('[data-testid=leading] [role="listitem"]').should((items) =>
+      expect([...items].map((item) => item.textContent?.trim())).to.deep.equal(['A', 'B', '', 'F']),
+    );
+  });
 
   it('recalculates breadcrumb collapse across fragments, max-count changes and route mode', () => {
     cy.get('[data-testid="dynamic-breadcrumb"]').should('have.attr', 'role', 'list');

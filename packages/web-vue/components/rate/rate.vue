@@ -26,18 +26,22 @@
         :class="[
           `${prefixCls}-character`,
           {
-            [`${prefixCls}-character-half`]: props.allowHalf && index + 0.5 === displayIndex,
-            [`${prefixCls}-character-full`]: index + 1 <= displayIndex,
+            [`${prefixCls}-character-half`]: foundation.isPartial(index),
+            [`${prefixCls}-character-full`]: foundation.isFull(index),
             [`${prefixCls}-character-scale`]: animation && index + 1 < computedValue,
           },
         ]"
         :style="animation ? { animationDelay: `${50 * index}ms` } : undefined"
-        v-bind="!props.allowHalf ? getAriaProps(index) : undefined"
+        v-bind="foundation.getParts() === 1 ? getAriaProps(index) : undefined"
+        :title="props.tooltips?.[index]"
         @animationend="handleAnimationEnd(index)"
       >
         <div
           :class="`${prefixCls}-character-left`"
-          :style="getCharacterColor(index, true)"
+          :style="[
+            getCharacterColor(index, true),
+            foundation.isPartial(index) ? { width: `${(displayIndex - index) * 100}%` } : undefined,
+          ]"
           v-bind="getInteractionProps(index, true)"
           v-on="getInteractionListeners(index, true)"
         >
@@ -51,7 +55,18 @@
         >
           <ReuseCharacterElement :index="index" />
         </div>
+        <span
+          v-for="part in foundation.getSegments(index)"
+          :key="part.position"
+          :class="`${prefixCls}-segment`"
+          :style="part.style"
+          v-bind="part.aria"
+          v-on="getInteractionListeners(index, part.position)"
+        />
       </div>
+      <span v-if="props.showScore || props.showText" :class="`${prefixCls}-text`">{{
+        foundation.getText()
+      }}</span>
     </div>
   </Tooltip>
 </template>
@@ -110,6 +125,16 @@
       type: Boolean,
       default: false,
     },
+    /** @zh 仅高亮当前分值 */
+    highlightSelectedOnly: Boolean,
+    precision: Number,
+    showScore: Boolean,
+    scoreTemplate: String,
+    showText: Boolean,
+    texts: Array as PropType<string[]>,
+    tooltips: Array as PropType<string[]>,
+    /** @zh 为每个可选分值生成无障碍标签 */
+    getLabelText: Function as PropType<(value: number) => string>,
     /**
      * @zh 是否允许清除评分
      * @en Whether the rating can be cleared
@@ -252,7 +277,7 @@
   const getAriaProps = foundation.getAriaProps;
   const getInteractionProps = foundation.getInteractionProps;
   const getCharacterColor = foundation.getCharacterColor;
-  const getInteractionListeners = (index: number, isHalf: boolean) => {
+  const getInteractionListeners = (index: number, isHalf: boolean | number) => {
     const mode = foundation.getInteractionMode();
     if (mode === 'edit')
       return {

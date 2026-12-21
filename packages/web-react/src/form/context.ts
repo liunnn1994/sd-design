@@ -4,8 +4,9 @@ import type { CSSProperties } from 'react';
 
 import { createContext, useContext } from 'react';
 
-import type { ConfigProviderProps } from '../config-provider/index.js';
 import type { ColProps } from '../grid/index.js';
+
+import { useConfig, type ConfigProviderProps } from '../config-provider/index.js';
 
 export interface FormContextValue {
   model: Record<string, unknown>;
@@ -48,12 +49,13 @@ export function useFormItem(
     uninject?: boolean;
   } = {},
 ) {
+  const config = useConfig();
   const context = useContext(FormItemContext);
   const formItemCtx = props.uninject ? undefined : context;
   return {
     formItemCtx,
     mergedSize: props.size ?? formItemCtx?.size,
-    mergedDisabled: !!(props.disabled || formItemCtx?.disabled),
+    mergedDisabled: !!(props.disabled || formItemCtx?.disabled || config.componentDisabled),
     mergedError: !!(props.error || formItemCtx?.error),
     feedback: formItemCtx?.feedback,
     eventHandlers: formItemCtx?.eventHandlers,

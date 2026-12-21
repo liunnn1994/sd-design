@@ -110,6 +110,8 @@ export function MentionFixture() {
         </FormItem>
       </Form>
       <output data-testid="mention-events">{events.join('|')}</output>
+      <Mention data-testid="mention-loading" loading data={['Stale']} />
+      <Mention data-testid="mention-empty-content" empty="Nobody found" />
     </section>
   );
 }

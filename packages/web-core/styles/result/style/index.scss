@@ -47,21 +47,29 @@ $result-prefix-cls: string.unquote('#{theme.$prefix}-result');
 }
 
 .#{$result-prefix-cls} {
+  --#{$result-prefix-cls}-scale: 1;
+
+  @each $size, $scale in (small: 0.8, large: 1.2, huge: 1.5) {
+    &-#{$size} {
+      --#{$result-prefix-cls}-scale: #{$scale};
+    }
+  }
+
   box-sizing: border-box;
   width: 100%;
   padding: $result-padding-top_icon $result-padding-horizontal $result-padding-bottom;
 
   &-icon {
     margin-bottom: $result-margin-icon-bottom;
-    font-size: $result-size-icon;
+    font-size: calc(#{$result-size-icon} * var(--#{$result-prefix-cls}-scale));
     text-align: center;
 
     &-tip {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: $result-size-icon-wrapper;
-      height: $result-size-icon-wrapper;
+      width: calc(#{$result-size-icon-wrapper} * var(--#{$result-prefix-cls}-scale));
+      height: calc(#{$result-size-icon-wrapper} * var(--#{$result-prefix-cls}-scale));
       margin: 0 auto;
       corner-shape: round;
       border-radius: 50%;
@@ -72,7 +80,7 @@ $result-prefix-cls: string.unquote('#{theme.$prefix}-result');
       width: unset;
       height: unset;
       color: $result-color-icon_default;
-      font-size: $result-size-icon_custom;
+      font-size: calc(#{$result-size-icon_custom} * var(--#{$result-prefix-cls}-scale));
     }
 
     &-success &-tip {
@@ -97,9 +105,9 @@ $result-prefix-cls: string.unquote('#{theme.$prefix}-result');
       padding-top: $result-padding-top;
 
       .#{$result-prefix-cls}-icon-tip {
-        width: $result-size-image-width;
-        height: $result-size-image-width;
-        line-height: $result-size-image-width;
+        width: calc(#{$result-size-image-width} * var(--#{$result-prefix-cls}-scale));
+        height: calc(#{$result-size-image-width} * var(--#{$result-prefix-cls}-scale));
+        line-height: calc(#{$result-size-image-width} * var(--#{$result-prefix-cls}-scale));
       }
     }
   }
@@ -107,7 +115,7 @@ $result-prefix-cls: string.unquote('#{theme.$prefix}-result');
   &-title {
     color: $result-color-title-text;
     font-weight: $result-font-title-weight;
-    font-size: $result-font-title-size;
+    font-size: calc(#{$result-font-title-size} * var(--#{$result-prefix-cls}-scale));
     line-height: 1.5715;
     text-align: center;
   }

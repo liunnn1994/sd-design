@@ -19,6 +19,7 @@
   defineOptions({ name: 'Collapse' });
 
   const props = defineProps({
+    expandTrigger: { type: String as PropType<'header' | 'icon'>, default: 'header' },
     /**
      * @zh 当前展开的面板的 `key`
      * @en The `key` of the currently expanded panel
@@ -136,6 +137,7 @@
       activeKeys: computedActiveKeys,
       slots,
       showExpandIcon,
+      expandTrigger: computed(() => props.expandTrigger),
       expandIconPosition,
       destroyOnHide,
       handleClick,

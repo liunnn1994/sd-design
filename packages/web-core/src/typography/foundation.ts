@@ -92,8 +92,9 @@ export function createTypographyFoundation<Slot>(
     copyTimer = setTimeout(() => (state.isCopied = false), state.props.copyDelay);
   };
   const onExpandClick = () => {
-    state.expanded = !state.expanded;
-    callbacks.expand(state.expanded);
+    const next = !state.expanded;
+    state.expanded = next;
+    callbacks.expand(next);
   };
   const getOperationsProps = () => ({
     editable: state.props.editable,

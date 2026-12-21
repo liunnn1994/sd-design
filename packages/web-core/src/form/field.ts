@@ -38,15 +38,15 @@ export function createFieldFoundation(adapter: {
   let initialValue = cloneDeep(adapter.getValue(adapter.getField()));
   let validateDisabled = false;
   let validationId = 0;
-  const validateField = (): Promise<ValidatedError | undefined> => {
-    if (validateDisabled) {
+  const validateField = (silent = false): Promise<ValidatedError | undefined> => {
+    if (validateDisabled && !silent) {
       return Promise.resolve(undefined);
     }
-    const currentValidationId = ++validationId;
+    const currentValidationId = silent ? undefined : ++validationId;
 
     const rules = adapter.getRules();
     if (!adapter.getField() || rules.length === 0) {
-      if (adapter.getStatus()) {
+      if (!silent && adapter.getStatus()) {
         clearValidate();
       }
       return Promise.resolve(undefined);
@@ -55,10 +55,11 @@ export function createFieldFoundation(adapter: {
     const _field = adapter.getField();
     const _label = adapter.getLabel();
     const _value = adapter.getValue();
-    adapter.updateState(_field, {
-      status: '',
-      message: '',
-    });
+    if (!silent)
+      adapter.updateState(_field, {
+        status: '',
+        message: '',
+      });
 
     const schema = new Schema(
       {

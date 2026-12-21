@@ -11,6 +11,7 @@ import { isEmptyObject, isObject, isUndefined } from '../_utils/is.js';
 import { getKeyFromValue, hasEmptyStringKey } from './options.js';
 export interface SelectAdapter<E> {
   getOptions: () => Map<string, SelectOptionInfo>;
+  getDisableCloseOnSelect?: () => boolean;
   getMultiple: () => boolean;
   getReadonly: () => boolean;
   getLimit: () => number;
@@ -149,7 +150,7 @@ export function createSelectFoundation<E>(adapter: SelectAdapter<E>) {
       }
     }
 
-    adapter.setPopupVisible(false);
+    if (!adapter.getDisableCloseOnSelect?.()) adapter.setPopupVisible(false);
   };
 
   const handleSelect = (key: string, ev: E) => {

@@ -12,6 +12,7 @@ export type { SpaceProps } from './types.js';
 
 export function Space({
   align,
+  justify,
   direction = 'horizontal',
   size = 'small',
   wrap = false,
@@ -39,7 +40,7 @@ export function Space({
       ]
         .filter(Boolean)
         .join(' ')}
-      style={{ ...getSpaceStyle({ size }), ...style }}
+      style={{ ...getSpaceStyle({ size, justify }), ...style }}
     >
       {getRenderItems(children).map((item, index) => (
         <Fragment key={item.key}>

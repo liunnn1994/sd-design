@@ -1,6 +1,13 @@
 describe('React back-top', () => {
   beforeEach(() => cy.visit('/back-top.html'));
 
+  it('overrides automatic visibility', () => {
+    cy.contains('button', 'Mount BackTop').click();
+    cy.contains('button', 'Override visibility').click();
+    cy.get('[data-testid="back-top"]').should('be.visible');
+    cy.contains('button', 'Override visibility').click();
+    cy.get('[data-testid="back-top"]').should('not.exist');
+  });
   it('tracks BackTop thresholds, supports keyboard activation and removes its leaving content', () => {
     cy.contains('button', 'Instant BackTop').click();
     cy.contains('button', 'Mount BackTop').click();

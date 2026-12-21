@@ -23,11 +23,13 @@ export interface ProgressProps extends Omit<ComponentPropsWithRef<'div'>, 'child
   size?: Size;
   percent?: number | undefined;
   steps?: number;
+  indeterminate?: boolean;
   animation?: boolean;
   strokeWidth?: number;
   width?: number | string;
   color?: string | Record<string, unknown>;
   trackColor?: string;
+  bufferPercent?: number;
   bufferColor?: string | Record<string, unknown>;
   showText?: boolean;
   status?: Status;
@@ -53,15 +55,17 @@ function StatusIcon({
 export function Progress({
   type = 'line',
   size: providedSize,
-  percent = 0,
+  percent: providedPercent = 0,
   steps = 0,
+  indeterminate = false,
   animation = false,
   strokeWidth,
   width,
   color,
   trackColor,
-  bufferColor: _bufferColor,
-  showText = true,
+  bufferColor,
+  bufferPercent,
+  showText: providedText = true,
   status,
   text,
   className,
@@ -71,14 +75,25 @@ export function Progress({
   const config = useConfig();
   const size = providedSize ?? config.size ?? 'medium';
   const id = `${cls}-linear-gradient-${useId()}`;
-  const foundation = createProgressFoundation({ type, steps, percent, status, width, strokeWidth });
+  const foundation = createProgressFoundation({
+    type,
+    steps,
+    percent: providedPercent,
+    indeterminate,
+    status,
+    width,
+    strokeWidth,
+  });
+  const busy = foundation.isIndeterminate();
+  const percent = busy ? 0.4 : providedPercent;
+  const showText = !busy && providedText;
   const mode = foundation.getType();
   const resolvedStatus = foundation.getStatus();
   const aria = {
     'role': 'progressbar',
     'aria-valuemin': 0,
     'aria-valuemax': 100,
-    'aria-valuenow': getProgressPercent(percent),
+    'aria-valuenow': busy ? undefined : getProgressPercent(percent),
   };
   const customText = () => (typeof text === 'function' ? text({ percent }) : text);
   const regularText = (
@@ -119,6 +134,8 @@ export function Progress({
     );
   } else if (mode === 'line' && size !== 'mini') {
     const api = createProgressLineFoundation({
+      bufferPercent,
+      bufferColor,
       size,
       strokeWidth,
       percent,
@@ -129,9 +146,9 @@ export function Progress({
     content = (
       <div {...aria} className={`${cls}-line-wrapper`}>
         <div className={`${cls}-line`} style={api.getStyle()}>
-          <div className={`${cls}-line-bar-buffer`} />
+          <div className={`${cls}-line-bar-buffer`} style={api.getBufferStyle()} />
           <div
-            className={[`${cls}-line-bar`, animation && `${cls}-line-bar-animate`]
+            className={[`${cls}-line-bar`, animation && !busy && `${cls}-line-bar-animate`]
               .filter(Boolean)
               .join(' ')}
             style={api.getBarStyle()}
@@ -219,6 +236,7 @@ export function Progress({
       {...attrs}
       className={[
         cls,
+        busy && `${cls}-indeterminate`,
         `${cls}-type-${mode}`,
         `${cls}-size-${size}`,
         `${cls}-status-${resolvedStatus}`,

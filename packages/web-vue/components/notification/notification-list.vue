@@ -13,6 +13,7 @@
       :style="item.style"
       :class="item.class"
       :duration="item.duration"
+      :pause-on-hover="item.pauseOnHover"
       :closable="item.closable"
       :show-icon="item.showIcon"
       :reset-on-update="item.resetOnUpdate"

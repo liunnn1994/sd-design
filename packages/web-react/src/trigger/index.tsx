@@ -81,6 +81,7 @@ export function Trigger({
   autoFitPopupSize = false,
   autoFixPosition = true,
   popupContainer,
+  virtualReference,
   referenceElement,
   updateAtScroll,
   autoFitTransformOrigin = false,
@@ -350,7 +351,7 @@ export function Trigger({
     [point, reference],
   );
   const floating = useFloatingPosition(
-    alignPoint ? virtual : reference,
+    virtualReference ?? (alignPoint ? virtual : reference),
     popup,
     arrowElement,
     visible && !parent?.hidden,

@@ -45,6 +45,21 @@ export function RateFixture() {
       <button onClick={() => setReadonly(!readonly)}>Toggle rate readonly</button>
       <button onClick={() => setHalf(!half)}>Toggle rate half</button>
       <button onClick={() => setValue(4)}>Set rate externally</button>
+      <Rate
+        defaultValue={2.5}
+        allowHalf
+        highlightSelectedOnly
+        getLabelText={(value) => `${value} stars`}
+        aria-label="Single rating"
+      />
+      <Rate
+        aria-label="Quarter rating"
+        precision={0.25}
+        showScore
+        scoreTemplate="{value}/5"
+        tooltips={['Low']}
+      />
+      <Rate value={1.2} precision={0.25} showScore aria-label="Rounded rating" />
       <Rate value={2} aria-label="Locked rating" />
       <Rate
         count={3}

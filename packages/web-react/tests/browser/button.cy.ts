@@ -1,6 +1,13 @@
 describe('React button text controls', () => {
   beforeEach(() => cy.visit('/text-controls.html'));
 
+  it('places icons after the label', () => {
+    cy.get('[data-testid="end-icon-button"]').within(() => {
+      cy.get('.sd-btn-icon')
+        .should('have.css', 'order', '1')
+        .and('have.css', 'margin-right', '0px');
+    });
+  });
   it('forwards button focus to ellipsis and preserves explicit tooltip precedence', () => {
     cy.get('[data-testid="ellipsis-button"]').focus();
     cy.get('[role="tooltip"]')

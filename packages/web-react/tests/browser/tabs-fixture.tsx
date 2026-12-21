@@ -32,6 +32,8 @@ function WrappedPane({ id }: { id: string }) {
   );
 }
 export function TabsFixture() {
+  const [disabledTarget, setDisabledTarget] = useState(false);
+  const approve = useRef<() => void>(undefined);
   const scenario = new URLSearchParams(location.search).get('scenario');
   const [mounted, setMounted] = useState(false);
   const [events, setEvents] = useState<string[]>([]);
@@ -182,7 +184,12 @@ export function TabsFixture() {
             }}
           >
             {editable.map((id) => (
-              <TabPane key={id} title={`Editable ${id}`} closable={id !== 'e2'}>
+              <TabPane
+                key={id}
+                disabled={scenario === 'disabled-add' && id === 'e3'}
+                title={`Editable ${id}`}
+                closable={id !== 'e2'}
+              >
                 {id}
               </TabPane>
             ))}
@@ -250,6 +257,22 @@ export function TabsFixture() {
           </Tabs>
         </ConfigProvider>
       )}
+      <Tabs
+        className="guard"
+        beforeLeave={async (next) => {
+          if (next !== 'd') return next !== 'b';
+          setDisabledTarget(true);
+          return new Promise<boolean>((resolve) => {
+            approve.current = () => resolve(true);
+          });
+        }}
+      >
+        <TabPane paneKey="a" title="Original" />
+        <TabPane paneKey="b" title="Denied" />
+        <TabPane paneKey="c" title="Allowed" />
+        <TabPane paneKey="d" title="Pending" disabled={disabledTarget} />
+      </Tabs>
+      {disabledTarget && <button onClick={approve.current}>Approve change</button>}
     </section>
   );
 }

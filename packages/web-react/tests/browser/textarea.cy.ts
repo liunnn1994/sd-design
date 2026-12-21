@@ -1,6 +1,12 @@
 describe('React textarea', () => {
   beforeEach(() => cy.visit('/form-controls.html'));
 
+  it('counts without imposing a maximum length', () => {
+    cy.get('[data-testid="count-textarea"] .sd-textarea-word-limit').should('have.text', '0');
+    cy.get('[data-testid="count-textarea"] textarea').type('abc');
+    cy.get('[data-testid="count-textarea"] .sd-textarea-word-limit').should('have.text', '3');
+  });
+
   it('publishes Textarea input and blur/change in Vue order and supports keyboard clearing', () => {
     cy.get('[data-testid="textarea-fixture"]').within(() => {
       cy.get('[aria-label="Model textarea"]').type('a');

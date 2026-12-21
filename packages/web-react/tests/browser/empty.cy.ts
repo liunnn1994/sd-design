@@ -1,4 +1,11 @@
 describe('React Empty', () => {
+  it('sizes the empty illustration and displays actions', () => {
+    cy.visit('/layout-primitives.html?fixture=empty');
+    cy.get('[data-testid="sized-empty"]').within(() => {
+      cy.get('.sd-empty-image').should('have.css', 'font-size', '48px');
+      cy.get('.sd-empty-extra').should('have.text', 'Retry');
+    });
+  });
   it('updates local content and images and restores the configured provider fallback', () => {
     cy.visit('/layout-primitives.html?fixture=empty');
     cy.get('.empty-example').should('have.text', 'Provider empty empty');

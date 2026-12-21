@@ -3,14 +3,14 @@
     <progress-steps
       v-if="steps > 0"
       :stroke-width="strokeWidth"
-      :percent="percent"
+      :percent="busy ? 0.4 : percent"
       :color="color"
       :track-color="trackColor"
       :width="width"
       :steps="steps"
       :status="computedStatus"
       :size="mergedSize"
-      :show-text="showText"
+      :show-text="showText && !busy"
     >
       <template v-if="$slots.text" #text="scope">
         <slot name="text" v-bind="scope"></slot>
@@ -19,14 +19,16 @@
     <progress-line
       v-else-if="mergedType === 'line' && mergedSize !== 'mini'"
       :stroke-width="strokeWidth"
-      :animation="animation"
-      :percent="percent"
+      :animation="animation && !busy"
+      :indeterminate="busy"
+      :percent="busy ? 0.4 : percent"
       :color="color"
       :track-color="trackColor"
       :size="mergedSize"
+      :buffer-percent="bufferPercent"
       :buffer-color="bufferColor"
       :width="width"
-      :show-text="showText"
+      :show-text="showText && !busy"
       :status="computedStatus"
     >
       <template v-if="$slots.text" #text="scope">
@@ -37,13 +39,14 @@
       v-else
       :type="mergedType"
       :stroke-width="circleStrokeWidth"
+      :indeterminate="busy"
       :path-stroke-width="circleStrokeWidth"
       :width="circleWidth"
-      :percent="percent"
+      :percent="busy ? 0.4 : percent"
       :color="color"
       :track-color="trackColor"
       :size="mergedSize"
-      :show-text="showText"
+      :show-text="showText && !busy"
       :status="computedStatus"
     >
       <template v-if="$slots.text" #text="scope">
@@ -106,6 +109,7 @@
      * @zh 是否开启过渡动画
      * @en Whether to turn on the transition animation
      */
+    indeterminate: Boolean,
     animation: {
       type: Boolean,
       default: false,
@@ -136,6 +140,7 @@
      * @en The color of the progress track
      */
     trackColor: String,
+    bufferPercent: Number,
     bufferColor: {
       type: [String, Object],
     },
@@ -169,11 +174,13 @@
   const circleWidth = computed(foundation.getCircleWidth);
   const circleStrokeWidth = computed(foundation.getCircleStrokeWidth);
   const mergedType = computed(foundation.getType);
+  const busy = computed(foundation.isIndeterminate);
   const computedStatus = computed(foundation.getStatus);
   const { mergedSize } = useSize(size);
 
   const cls = computed(() => [
     prefixCls,
+    busy.value && `${prefixCls}-indeterminate`,
     `${prefixCls}-type-${mergedType.value}`,
     `${prefixCls}-size-${mergedSize.value}`,
     `${prefixCls}-status-${computedStatus.value}`,

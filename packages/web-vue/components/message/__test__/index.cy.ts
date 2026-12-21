@@ -7,6 +7,24 @@ import MessageList from '../message-list.vue';
 import MessageComponent from '../message.vue';
 
 describe('Message', () => {
+  it('resumes the remaining timeout after a hover pause', () => {
+    cy.clock();
+    const closed = cy.spy().as('pausedClose');
+    cy.mount(MessageComponent, {
+      props: { duration: 1000, pauseOnHover: true, onClose: closed },
+      slots: { default: 'Paused' },
+    });
+    cy.get('.sd-message').should('exist');
+    cy.tick(600);
+    cy.get('.sd-message').trigger('mouseenter');
+    cy.tick(1200);
+    cy.get('@pausedClose').should('not.have.been.called');
+    cy.get('.sd-message').trigger('mouseleave');
+    cy.tick(399);
+    cy.get('@pausedClose').should('not.have.been.called');
+    cy.tick(1);
+    cy.get('@pausedClose').should('have.been.calledOnce');
+  });
   // Imperative messages mount into document.body outside the test component, so
   // clear them between tests to keep counts deterministic.
   afterEach(() => {

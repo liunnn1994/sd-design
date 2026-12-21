@@ -1,6 +1,11 @@
 describe('React affix', () => {
   beforeEach(() => cy.visit('/affix.html'));
 
+  it('uses an independent threshold and stacking level', () => {
+    cy.contains('button', '加载固钉夹具').click();
+    cy.get('#affix-first').scrollTo(0, 70);
+    cy.get('[data-testid="affix-wrapper"] .sd-affix').should('have.css', 'z-index', '200');
+  });
   it('affixes to a real scroll target, preserves resized content space and follows outer scrolling', () => {
     cy.contains('button', '加载固钉夹具').click();
     cy.get('[data-testid="affix-wrapper"] .sd-affix').should('not.exist');

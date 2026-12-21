@@ -129,6 +129,14 @@ export function PopconfirmFixture() {
       <output data-testid="confirm-cancel">{cancel}</output>
       <output data-testid="confirm-calls">{calls}</output>
       <output data-testid="confirm-requests">{requests}</output>
+      <Popconfirm
+        showArrow={false}
+        arrowClass="hidden-arrow"
+        showCancel={false}
+        content="无箭头内容"
+      >
+        <button>无箭头</button>
+      </Popconfirm>
     </section>
   );
 }

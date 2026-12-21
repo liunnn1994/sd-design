@@ -35,6 +35,7 @@ export function TimelineFixture() {
                 key={item}
                 data-testid={`timeline-${item}`}
                 label={<span>时间 {item}</span>}
+                size={item === 'A' ? 'large' : 'normal'}
                 dotType="hollow"
                 dotColor="rgb(10, 180, 42)"
                 lineType="dotted"

@@ -45,6 +45,7 @@ export function ResultFixture() {
         {showContent ? '结果详情' : undefined}
       </Result>
       <Result data-testid="result-duplicate" status={status} />
+      <Result size="small" title="Compact" />
     </section>
   );
 }

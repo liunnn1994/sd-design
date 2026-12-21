@@ -63,6 +63,12 @@ describe('TimePicker custom trigger', () => {
 });
 
 describe('TimePicker locale', () => {
+  it('can hide Now without losing confirmation', () => {
+    cy.mount(TimePicker, { props: { defaultPopupVisible: true, showNowBtn: false } });
+    cy.get('.sd-timepicker-footer-btn-wrapper button')
+      .should('have.length', 1)
+      .and('contain.text', '确定');
+  });
   it('renders the localized now label', () => {
     cy.mount(TimePicker, { props: { defaultPopupVisible: true } });
     cy.get('.sd-timepicker-footer-btn-wrapper').should('contain.text', '此刻');

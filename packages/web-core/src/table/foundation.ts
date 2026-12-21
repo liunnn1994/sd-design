@@ -736,6 +736,31 @@ export type TableResizeLayout = Pick<
   'positions' | 'availableWidth'
 >;
 
+function csvCell(value: unknown) {
+  if (typeof value === 'number') return String(value);
+  const text = String(value ?? '');
+  // Spreadsheet applications may interpret untrusted text as formulas even in quoted cells.
+  const safe = /^(?:[\t\r\n]|\s*[=+@-])/.test(text) ? "'" + text : text;
+  return '"' + safe.replaceAll('"', '""') + '"';
+}
+
+export function downloadTableCsv<T extends RowData>(
+  table: Table<TableFeatures, T>,
+  filename = 'table.csv',
+) {
+  const columns = getTableVisibleColumns(table).filter((column) => column.accessorFn);
+  const lines = [columns.map((column) => csvCell(getTableHeaderText(column))).join(',')];
+  for (const row of table.getRowModel().rows)
+    lines.push(columns.map((column) => csvCell(row.getValue(column.id))).join(','));
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = URL.createObjectURL(
+    new Blob(['\uFEFF', lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }),
+  );
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 0);
+}
+
 export function getTableHeaderText<T extends RowData>(column: Column<TableFeatures, T>) {
   return typeof column.columnDef.header === 'string' ? column.columnDef.header : column.id;
 }

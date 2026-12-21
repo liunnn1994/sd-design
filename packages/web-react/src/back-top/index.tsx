@@ -10,6 +10,7 @@ import IconToTop from '../icon/icon-to-top.js';
 import { useI18n } from '../locale/index.js';
 
 export interface BackTopProps extends ComponentPropsWithRef<'div'> {
+  show?: boolean;
   visibleHeight?: number;
   targetContainer?: string | HTMLElement;
   easing?: string;
@@ -17,6 +18,7 @@ export interface BackTopProps extends ComponentPropsWithRef<'div'> {
 }
 
 export function BackTop({
+  show,
   visibleHeight = 200,
   targetContainer,
   easing = 'quartOut',
@@ -67,7 +69,7 @@ export function BackTop({
     foundation.scroll();
   }, [foundation, visibleHeight]);
   const presence = useTransitionPresence(
-    visible,
+    show ?? visible,
     element,
     'fade-in',
     undefined,

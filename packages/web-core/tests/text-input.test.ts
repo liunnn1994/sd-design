@@ -89,6 +89,13 @@ function setup(kind: 'input' | 'textarea', patch: Partial<TextInputOptions> = {}
 }
 
 for (const kind of ['input', 'textarea'] as const) {
+  test(`${kind}: word count without a limit uses the configured length`, () => {
+    assert.equal(setup(kind, {}, 'a👩‍💻').foundation.getWordCount(), '2');
+    assert.equal(
+      setup(kind, { wordLength: (value) => value.length * 2 }, 'ab').foundation.getWordCount(),
+      '4',
+    );
+  });
   test(`${kind}: grapheme truncation and custom slicing`, () => {
     const s = setup(kind, { maxLength: 2 });
     s.foundation.input('👨‍👩‍👧‍👦áz', 'insertFromPaste', new Event('input'));

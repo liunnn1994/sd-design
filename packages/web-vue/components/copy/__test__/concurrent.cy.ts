@@ -3,7 +3,7 @@ import Copy from '../index';
 
 describe('Copy overlapping operations', () => {
   for (const reverse of [false, true]) {
-    it(`reports each copied value with ${reverse ? 'reverse' : 'original'} completion order`, () => {
+    it(`reports only the latest request with ${reverse ? 'reverse' : 'original'} completion order`, () => {
       const pending: Array<() => void> = [];
       cy.stub(Message, 'success')
         .returns({ close() {} })
@@ -26,15 +26,13 @@ describe('Copy overlapping operations', () => {
       cy.get('@writeText').should('have.been.calledTwice');
       cy.then(() => pending[reverse ? 1 : 0]());
       cy.get('@vue').should(({ wrapper }) => {
-        expect(wrapper.emitted('copy')).to.deep.equal([[reverse ? 'Second' : 'First']]);
+        expect(wrapper.emitted('copy')).to.deep.equal(reverse ? [['Second']] : undefined);
       });
       cy.then(() => pending[reverse ? 0 : 1]());
       cy.get('@vue').should(({ wrapper }) => {
-        expect(wrapper.emitted('copy')).to.deep.equal(
-          reverse ? [['Second'], ['First']] : [['First'], ['Second']],
-        );
+        expect(wrapper.emitted('copy')).to.deep.equal([['Second']]);
       });
-      cy.get('@success').should('have.been.calledTwice');
+      cy.get('@success').should('have.been.calledOnce');
     });
   }
 });

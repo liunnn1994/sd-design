@@ -17,6 +17,7 @@ export interface BorderBeamState {
     theme: BorderBeamTheme;
     staticColors: boolean;
     duration?: number | undefined;
+    lineWidth?: number | undefined;
     borderRadius?: number | undefined;
     brightness?: number | undefined;
     saturation?: number | undefined;
@@ -395,7 +396,7 @@ export function createBorderBeamFoundation(
     return generateBeamCSS({
       id,
       borderRadius: getFinalBorderRadius(),
-      borderWidth: getSizeConfig().borderWidth,
+      borderWidth: Math.max(0, props.lineWidth ?? getSizeConfig().borderWidth),
       duration: getFinalDuration(),
       strokeOpacity: getThemeConfig().strokeOpacity,
       innerOpacity: getThemeConfig().innerOpacity,

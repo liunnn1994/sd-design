@@ -17,6 +17,7 @@ export interface PopconfirmProps extends Omit<TriggerProps, 'trigger' | 'onCance
   type?: 'info' | 'success' | 'warning' | 'error';
   icon?: ReactNode;
   okText?: ReactNode;
+  showCancel?: boolean;
   cancelText?: ReactNode;
   okLoading?: boolean;
   okButtonProps?: ButtonProps;
@@ -41,6 +42,7 @@ export function Popconfirm({
   type = 'info',
   icon,
   okText,
+  showCancel = true,
   cancelText,
   okLoading = false,
   okButtonProps,
@@ -129,16 +131,18 @@ export function Popconfirm({
             <span className={`${prefix}-content`}>{content}</span>
           </div>
           <div className={`${prefix}-footer`}>
-            <Button
-              size="mini"
-              {...cancelButtonProps}
-              onClick={(event: MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
-                invokeButtonClick(cancelButtonProps, event);
-                foundation.cancel();
-              }}
-            >
-              {cancelText || t('popconfirm.cancelText')}
-            </Button>
+            {showCancel && (
+              <Button
+                size="mini"
+                {...cancelButtonProps}
+                onClick={(event: MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
+                  invokeButtonClick(cancelButtonProps, event);
+                  foundation.cancel();
+                }}
+              >
+                {cancelText || t('popconfirm.cancelText')}
+              </Button>
+            )}
             <Button
               type="primary"
               size="mini"

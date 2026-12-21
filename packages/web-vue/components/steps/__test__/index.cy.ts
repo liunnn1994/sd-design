@@ -1,6 +1,18 @@
 import Steps from '../index';
 
 describe('Steps', () => {
+  it('numbers and activates steps from a custom initial value', () => {
+    cy.mount(Steps, {
+      props: { initial: 5, changeable: true },
+      slots: { default: '<sd-step>第五步</sd-step><sd-step>第六步</sd-step>' },
+    });
+    cy.contains('[role="listitem"]', '第五步')
+      .should('contain.text', '5')
+      .and('have.attr', 'aria-current', 'step');
+    cy.contains('[role="listitem"]', '第六步').click().should('have.attr', 'aria-current', 'step');
+    cy.get('@vue').then(({ wrapper }) => expect(wrapper.emitted('change')[0][0]).to.equal(6));
+  });
+
   it('emits change on step click', () => {
     cy.mount(Steps, {
       props: { changeable: true },

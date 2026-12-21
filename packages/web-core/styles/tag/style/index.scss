@@ -90,6 +90,11 @@ $colors:
     }
   }
 
+  &-round {
+    corner-shape: round;
+    border-radius: $tag-size-large;
+  }
+
   &-bordered,
   &.#{$tag-prefix-cls}-checkable.#{$tag-prefix-cls}-checked.#{$tag-prefix-cls}-bordered:hover {
     border-color: $tag-default-bordered-color-border;

@@ -545,7 +545,7 @@ export function mountUpload(
   function update(options: UploadOptions, language: string, callbacks = events) {
     events = callbacks;
     const old = props;
-    props = options;
+    props = options.directory ? { ...options, multiple: true } : options;
     const capacityChanged = props.multiple !== old.multiple || props.limit !== old.limit;
     limit = props.multiple ? (props.limit ?? Infinity) : 1;
     syncing = true;
@@ -599,6 +599,9 @@ export function mountUpload(
     if (pond.locale !== labels) pond.locale = labels;
     const name = props.name ?? 'file';
     if (pond.name !== name) pond.name = name;
+    input.toggleAttribute('webkitdirectory', !!props.directory);
+    if (props.capture) input.setAttribute('capture', props.capture);
+    else input.removeAttribute('capture');
     if (input.accept !== (props.accept ?? '')) input.accept = props.accept ?? '';
 
     syncing = false;

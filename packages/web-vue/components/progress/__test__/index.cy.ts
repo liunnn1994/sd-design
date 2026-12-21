@@ -3,6 +3,16 @@ import { h, ref } from 'vue';
 import Progress from '../index';
 
 describe('Progress', () => {
+  it('shows buffered progress without changing the completed percentage', () => {
+    cy.mount(Progress, {
+      props: { percent: 0.25, width: 160, bufferPercent: 0.75, bufferColor: '#ff0000' },
+    });
+    cy.get('.sd-progress-line-bar-buffer')
+      .first()
+      .should('have.css', 'width', '120px')
+      .and('have.css', 'background-color', 'rgb(255, 0, 0)');
+    cy.get('.sd-progress-line-wrapper').first().should('have.attr', 'aria-valuenow', '25');
+  });
   it('renders line progress semantics, fill, text and animation', () => {
     cy.mount(Progress, { props: { percent: 0.25, animation: true } });
 
@@ -64,4 +74,19 @@ describe('Progress', () => {
     });
     cy.get('.custom-progress-text').should('have.text', '0.35');
   });
+});
+
+it('omits misleading percentages for unknown progress', () => {
+  cy.mount({
+    components: { Progress },
+    template: '<Progress indeterminate :percent="1"/><Progress type="circle" indeterminate/>',
+  });
+  cy.get('.sd-progress-indeterminate [role=progressbar]')
+    .should('have.length', 2)
+    .each((el) => {
+      expect(el).not.to.have.attr('aria-valuenow');
+    });
+  cy.get('.sd-progress-status-success,.sd-progress-line-text,.sd-progress-circle-text').should(
+    'not.exist',
+  );
 });

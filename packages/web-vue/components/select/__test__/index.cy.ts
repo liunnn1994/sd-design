@@ -7,6 +7,13 @@ import Select from '../index';
 const open = () => cy.get('.sd-select-view').click();
 
 describe('Select', () => {
+  it('can choose another single value without reopening', () => {
+    cy.mount(Select, { props: { disableCloseOnSelect: true, options: ['Left', 'Right'] } });
+    cy.get('.sd-select-view').click();
+    cy.contains('.sd-select-option', 'Left').click();
+    cy.contains('.sd-select-option', 'Right').should('be.visible').click();
+    cy.get('.sd-select-view').should('contain.text', 'Right');
+  });
   it('opens the dropdown from a custom trigger slot', () => {
     cy.mount(Select, {
       props: { options: ['Beijing', 'Shanghai'], defaultValue: 'Shanghai' },

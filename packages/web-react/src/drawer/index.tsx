@@ -14,6 +14,7 @@ import { useConfig, usePrefix } from '../config-provider/index.js';
 import { Ellipsis, type EllipsisProps } from '../ellipsis/index.js';
 import IconClose from '../icon/icon-close.js';
 import { useI18n } from '../locale/index.js';
+import { Skeleton, SkeletonLine } from '../skeleton/index.js';
 import { openDrawer } from './imperative.js';
 export type { DrawerConfig, DrawerMethod, DrawerReturn, DrawerUpdateConfig } from './imperative.js';
 
@@ -32,6 +33,7 @@ export interface DrawerProps extends Omit<
   okText?: ReactNode;
   cancelText?: ReactNode;
   okLoading?: boolean;
+  loading?: boolean;
   okButtonProps?: ButtonProps;
   cancelButtonProps?: ButtonProps;
   unmountOnClose?: boolean;
@@ -73,6 +75,7 @@ export function DrawerView(props: DrawerProps) {
     closable = true,
     okText,
     cancelText,
+    loading: bodyLoading,
     okLoading = false,
     okButtonProps,
     cancelButtonProps,
@@ -203,7 +206,13 @@ export function DrawerView(props: DrawerProps) {
             .join(' ')}
           style={bodyStyle}
         >
-          {children}
+          {bodyLoading ? (
+            <Skeleton animation>
+              <SkeletonLine rows={4} />
+            </Skeleton>
+          ) : (
+            children
+          )}
         </div>
         {footer !== false && footer != null && (
           <div className={`${prefix}-footer`}>

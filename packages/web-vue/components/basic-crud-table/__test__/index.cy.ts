@@ -918,3 +918,10 @@ describe('BasicCrudTable', () => {
     });
   });
 });
+
+it('exports current CRUD data', () => {
+  cy.mount(BasicCrudTable, {
+    props: { columns, tableData: [{ key: 1, name: '监控项' }], fetchTableOnMounted: false },
+  }).then(({ wrapper }) => wrapper.vm.downloadCsv('crud.csv'));
+  cy.readFile(`${Cypress.config('downloadsFolder')}/crud.csv`).should('contain', '监控项');
+});

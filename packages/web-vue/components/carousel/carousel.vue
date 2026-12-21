@@ -27,6 +27,8 @@
       :class="props.arrowClass"
       :direction="props.direction"
       :show-arrow="props.showArrow"
+      :hide-prev="!foundation.canPrev()"
+      :hide-next="!foundation.canNext()"
       @previous-click="onPreviousClick"
       @next-click="onNextClick"
     />
@@ -75,6 +77,7 @@
   defineOptions({ name: 'Carousel' });
 
   const props = defineProps({
+    loop: { type: Boolean, default: true },
     /**
      * @zh 当前幻灯片下标（受控）
      * @en Index of the current slide (controlled)
@@ -197,7 +200,7 @@
   const { children, components } = useChildrenComponents('CarouselItem');
   const innerIndex = ref(props.defaultCurrent - 1);
   const mergedIndexes = computed(() =>
-    getCarouselIndexes(props.current, innerIndex.value, components.value.length),
+    getCarouselIndexes(props.current, innerIndex.value, components.value.length, props.loop),
   );
   const foundation = createCarousel({
     props,
@@ -241,7 +244,10 @@
     onUpdate: (index) => emit('update:current', index),
     onChange: (index, previous, manual) => emit('change', index, previous, manual),
   });
-  watch([() => props.current, () => components.value.length], foundation.syncIndex);
+  watch(
+    [() => props.current, () => components.value.length, () => props.loop],
+    foundation.syncIndex,
+  );
   const slideTo = foundation.slideTo;
 
   const carouselContext = reactive({

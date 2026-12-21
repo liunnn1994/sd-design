@@ -1,6 +1,13 @@
 describe('React tag', () => {
   beforeEach(() => cy.visit('/tag.html'));
 
+  it('rounds tag corners', () => {
+    cy.get('[data-testid="plain-tag"]').should(($tag) =>
+      expect(parseFloat($tag.css('border-top-left-radius'))).to.be.at.least(
+        $tag[0].offsetHeight / 2,
+      ),
+    );
+  });
   it('supports tag custom tooltips with and without ellipsis and expands multiline text', () => {
     cy.get('[data-testid="custom-tag"] .sd-tag-text').trigger('mouseover');
     cy.get('[role="tooltip"]').should('be.visible').and('contain.text', '标签自定义提示');

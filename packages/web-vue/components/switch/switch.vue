@@ -1,6 +1,8 @@
 <template>
   <button
     :id="formItemCtx.fieldId"
+    :name="name"
+    :form="form"
     type="button"
     role="switch"
     :aria-checked="computedCheck"
@@ -13,6 +15,13 @@
     @focus="handleFocus"
     @blur="handleBlur"
   >
+    <input
+      v-if="name && computedCheck && !mergedDisabled"
+      type="hidden"
+      :name="name"
+      :form="form"
+      :value="checkedValue === true ? 'on' : checkedValue"
+    />
     <span :class="`${prefixCls}-handle`">
       <span :class="`${prefixCls}-handle-icon`">
         <icon-loading v-if="computedLoading" />
@@ -65,6 +74,8 @@
   defineOptions({ name: 'Switch' });
 
   const props = defineProps({
+    name: String,
+    form: String,
     /**
      * @zh 绑定值
      * @en Value

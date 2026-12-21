@@ -5,6 +5,24 @@ import NotificationList from '../notification-list.vue';
 import NotificationComponent from '../notification.vue';
 
 describe('Notification', () => {
+  it('resumes the remaining timeout after a hover pause', () => {
+    cy.clock();
+    const closed = cy.spy().as('pausedClose');
+    cy.mount(NotificationComponent, {
+      props: { duration: 1000, pauseOnHover: true, onClose: closed },
+      slots: { default: 'Paused' },
+    });
+    cy.get('.sd-notification').should('exist');
+    cy.tick(600);
+    cy.get('.sd-notification').trigger('mouseenter');
+    cy.tick(1200);
+    cy.get('@pausedClose').should('not.have.been.called');
+    cy.get('.sd-notification').trigger('mouseleave');
+    cy.tick(399);
+    cy.get('@pausedClose').should('not.have.been.called');
+    cy.tick(1);
+    cy.get('@pausedClose').should('have.been.calledOnce');
+  });
   afterEach(() => {
     Notification.clear();
   });

@@ -23,6 +23,7 @@ import { ColorGradientThumb } from './gradient-thumb.js';
 import { useColorPanel, type ColorPanelOptions } from './use-panel.js';
 
 export interface ColorPanelProps extends ColorPanelOptions {
+  native?: boolean;
   showPrimaryColorPreview?: boolean;
   rootProps?: ComponentPropsWithRef<'div'> | undefined;
 }
@@ -167,7 +168,17 @@ export function ColorPanel(props: ColorPanelProps) {
                   ? { backgroundImage: getColorBackground(state) }
                   : { backgroundColor: getColorBackground(state) }
               }
-            />
+            >
+              {props.native && (
+                <input
+                  type="color"
+                  aria-label={t('colorPicker.monochrome')}
+                  disabled={props.disabled}
+                  value={formatColor(active, 'HEX')}
+                  onInput={(e) => f.selectNativeColor(e.currentTarget.value)}
+                />
+              )}
+            </div>
           )}
         </div>
         <div className={`${prefix}-input-wrapper`}>

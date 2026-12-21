@@ -193,13 +193,19 @@ test('statistic disabled or unstarted mount does not schedule and date mode pres
 test('badge normalizes invalid/negative values and zero maxCount disables overflow', () => {
   assert.deepEqual(getBadgeCount(undefined, 99), {
     hasCount: false,
+    visible: false,
     value: 0,
     display: 0,
     suffix: undefined,
   });
+  assert.equal(getBadgeCount(0, 99).visible, false);
+  assert.equal(getBadgeCount(0, 99, true).visible, true);
+  for (const value of [undefined, NaN, -1])
+    assert.equal(getBadgeCount(value, 99, true).visible, false);
   for (const value of [NaN, -3, 0]) assert.equal(getBadgeCount(value, 99).display, 0);
   assert.deepEqual(getBadgeCount(123, 99), {
     hasCount: true,
+    visible: true,
     value: 123,
     display: 99,
     suffix: '+',

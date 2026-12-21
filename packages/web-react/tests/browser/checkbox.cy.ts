@@ -1,5 +1,29 @@
 describe('React checkbox', () => {
   beforeEach(() => cy.visit('/form-controls.html'));
+  it('submits selected values with the group field name', () => {
+    cy.get('[data-testid="native-choices"]').then(($form) => {
+      const form = new FormData($form[0] as HTMLFormElement);
+      expect(form.getAll('checkbox')).to.deep.equal(['a', 'b']);
+    });
+  });
+  it('counts distinct minimum selections and keeps them in FormData', () => {
+    const form = '[data-testid="new-checkbox"]';
+    const inputs = `${form} input`;
+    const submitted = (value: string) =>
+      cy.get<HTMLFormElement>(form).should(($form) => {
+        expect(new FormData($form[0]).getAll('choice')).to.deep.equal([value]);
+      });
+    submitted('a');
+    cy.get(inputs).first().click({ force: true }).should('be.checked');
+    submitted('a');
+    cy.get(inputs).eq(1).click({ force: true });
+    cy.get(inputs).first().click({ force: true }).should('not.be.checked');
+    submitted('b');
+    cy.get(inputs).eq(1).focus();
+    cy.press(Cypress.Keyboard.Keys.SPACE);
+    cy.get(inputs).eq(1).should('be.checked');
+    cy.get(inputs).last().should('be.disabled');
+  });
 
   it('restores Checkbox indeterminate state and rejects controlled native toggles', () => {
     cy.get('[aria-label="Mixed check"]').should('have.prop', 'indeterminate', true);

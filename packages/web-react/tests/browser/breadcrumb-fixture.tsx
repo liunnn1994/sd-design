@@ -68,6 +68,18 @@ export function BreadcrumbFixture() {
           <span data-paths={paths.join('|')}>{route.label}渲染</span>
         )}
       />
+      <Breadcrumb
+        data-testid="leading"
+        maxCount={3}
+        itemsBeforeCollapse={2}
+        routes={['A', 'B', 'C', 'D', 'E', 'F'].map((label) => ({ label, path: label }))}
+      />
+      <Breadcrumb
+        data-testid="trailing"
+        maxCount={2}
+        itemsBeforeCollapse={2}
+        routes={['A', 'B', 'C', 'D', 'E'].map((label) => ({ label, path: label }))}
+      />
     </section>
   );
 }

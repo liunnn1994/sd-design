@@ -10,6 +10,7 @@ export interface BreadcrumbRoute {
 export interface BreadcrumbContext {
   readonly total: number;
   readonly maxCount: number;
+  readonly itemsBeforeCollapse?: number;
   readonly needHide: boolean;
 }
 export function getBreadcrumbNeedHide(state: Pick<BreadcrumbContext, 'total' | 'maxCount'>) {
@@ -40,9 +41,15 @@ export function createBreadcrumbItemFoundation(
   props: { readonly index: number },
   breadcrumbCtx: BreadcrumbContext | undefined,
 ) {
+  const before = (ctx: BreadcrumbContext) =>
+    Math.max(0, Math.min(ctx.maxCount, Math.trunc(ctx.itemsBeforeCollapse ?? 1)));
   const getShow = () => {
     if (breadcrumbCtx && breadcrumbCtx.needHide) {
-      if (props.index > 1 && props.index <= breadcrumbCtx.total - breadcrumbCtx.maxCount) {
+      const start = before(breadcrumbCtx);
+      if (
+        props.index > start &&
+        props.index < breadcrumbCtx.total - breadcrumbCtx.maxCount + start
+      ) {
         return false;
       }
     }
@@ -50,10 +57,14 @@ export function createBreadcrumbItemFoundation(
   };
   const getDisplayMore = () => {
     if (breadcrumbCtx && breadcrumbCtx.needHide) {
-      return props.index === 1;
+      return props.index === before(breadcrumbCtx);
     }
     return false;
   };
-  const getShowSeparator = () => (breadcrumbCtx ? props.index < breadcrumbCtx.total - 1 : false);
+  const getShowSeparator = () => {
+    if (!breadcrumbCtx) return false;
+    if (getDisplayMore()) return props.index < breadcrumbCtx.maxCount;
+    return props.index < breadcrumbCtx.total - 1;
+  };
   return { getShow, getDisplayMore, getShowSeparator };
 }

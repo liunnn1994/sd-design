@@ -17,6 +17,7 @@ export interface InputNumberOptions {
   defaultValue?: InputNumberValue;
   stringMode: boolean;
   step: number;
+  stepStrictly?: boolean;
   min: number;
   max: number;
   precision?: number;

@@ -69,6 +69,11 @@ export function CollapseFixture() {
           <input aria-label="独立面板输入" />
         </CollapseItem>
       </Collapse>
+      <Collapse expandTrigger="icon">
+        <CollapseItem itemKey="icon" header="图标切换">
+          内容
+        </CollapseItem>
+      </Collapse>
     </section>
   );
 }

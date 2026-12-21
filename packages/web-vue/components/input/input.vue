@@ -37,14 +37,11 @@
         <IconClose />
       </IconHover>
       <span
-        v-if="slots.suffix || (Boolean(props.maxLength) && props.showWordLimit) || feedback"
+        v-if="slots.suffix || props.showWordLimit || feedback"
         :class="[`${prefixCls}-suffix`, { [`${prefixCls}-suffix-has-feedback`]: feedback }]"
       >
-        <span
-          v-if="Boolean(props.maxLength) && props.showWordLimit"
-          :class="`${prefixCls}-word-limit`"
-        >
-          {{ valueLength }}/{{ inputMaxLength }}
+        <span v-if="props.showWordLimit" :class="`${prefixCls}-word-limit`">
+          {{ foundation.getWordCount() }}
         </span>
         <slot name="suffix" />
         <FeedbackIcon v-if="feedback" :type="feedback" />

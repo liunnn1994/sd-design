@@ -1,6 +1,18 @@
 describe('React pagination', () => {
   beforeEach(() => cy.visit('/pagination.html'));
 
+  it('jumps to boundaries', () => {
+    cy.get('[data-testid="boundary-pager"]').within(() => {
+      cy.get('.sd-pagination-item-first').should('have.attr', 'aria-label', '首页');
+      cy.get('.sd-pagination-item-last').should('have.attr', 'aria-label', '末页');
+      cy.get('.sd-pagination-item-first').should('have.attr', 'aria-disabled', 'true');
+      cy.get('.sd-pagination-item-last').click();
+      cy.get('[aria-current="page"]').should('have.text', '10');
+      cy.get('.sd-pagination-item-last').should('have.attr', 'aria-disabled', 'true');
+      cy.get('.sd-pagination-item-first').trigger('keydown', { key: 'Enter' });
+      cy.get('[aria-current="page"]').should('have.text', '1');
+    });
+  });
   it('adjusts accepted controlled Pagination once and honors autoAdjust opt-out', () => {
     cy.get('[data-testid="pager-accepted"] .sd-select-view').click();
     cy.contains('.sd-select-dropdown:visible [role="option"]', /^5 /).click();

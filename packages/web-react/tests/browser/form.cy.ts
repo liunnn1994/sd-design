@@ -1,5 +1,17 @@
 describe('React form', () => {
   beforeEach(() => cy.visit('/form.html'));
+  it('checks immediately after setFields without replacing the manual error', () => {
+    cy.contains('button', 'Set error and check').click();
+    cy.get('[data-testid="form-result"]').should('contain', 'Name required');
+    cy.get('[role="alert"]').should('contain', 'Server error');
+  });
+  it('checks a field without showing errors', () => {
+    cy.contains('button', 'Check silently').click();
+    cy.get('[data-testid="form-result"]')
+      .should('contain', 'Name required')
+      .and('not.contain', 'Agreement required');
+    cy.get('[role="alert"]').should('not.exist');
+  });
 
   it('validates only the requested field and clears its error without resetting the model', () => {
     cy.contains('button', 'Validate name').click();

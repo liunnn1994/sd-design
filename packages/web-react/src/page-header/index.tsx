@@ -11,6 +11,8 @@ export interface PageHeaderProps extends Omit<ComponentPropsWithRef<'div'>, 'tit
   title?: ReactNode;
   subtitle?: ReactNode;
   showBack?: boolean;
+  avatar?: ReactNode;
+  footer?: ReactNode;
   backIcon?: ReactNode;
   breadcrumb?: ReactNode;
   extra?: ReactNode;
@@ -21,6 +23,8 @@ export function PageHeader({
   title,
   subtitle,
   showBack = true,
+  avatar,
+  footer,
   backIcon,
   breadcrumb,
   extra,
@@ -62,6 +66,7 @@ export function PageHeader({
                 {backIcon === undefined ? <IconLeft /> : backIcon}
               </span>
             )}
+            {avatar != null && <span className={`${prefix}-avatar`}>{avatar}</span>}
             <span className={`${prefix}-title`}>{title}</span>
             {Boolean(subtitle) && (
               <>
@@ -74,6 +79,7 @@ export function PageHeader({
         </div>
       </div>
       {children != null && <div className={`${prefix}-content`}>{children}</div>}
+      {footer != null && <div className={`${prefix}-footer`}>{footer}</div>}
     </div>
   );
 }

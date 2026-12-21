@@ -1,5 +1,44 @@
 describe('React radio', () => {
   beforeEach(() => cy.visit('/form-controls.html'));
+  it('moves a selected standalone radio to its new form owner', () => {
+    const submitted = (form: string, values: string[]) =>
+      cy.get<HTMLFormElement>(form).should(([element]) => {
+        expect(new FormData(element).getAll('moved')).to.deep.equal(values);
+      });
+    submitted('#owner-a', ['a']);
+    cy.contains('button', 'Move to B').click();
+    submitted('#owner-a', []);
+    submitted('#owner-b', ['a']);
+    cy.get('#owner-a input').click({ force: true });
+    submitted('#owner-a', ['b']);
+    submitted('#owner-b', ['a']);
+    cy.get('input[form="owner-b"]')
+      .should('be.checked')
+      .closest('label')
+      .should('have.class', 'sd-radio-checked');
+  });
+  it('synchronizes independent named radio state within the same form', () => {
+    const inputs = () => cy.get('[data-testid="peers"] input');
+    inputs().first().should('be.checked');
+    for (const value of ['b', 'a']) {
+      cy.get(`[data-testid="peers"] input[value="${value}"]`).click({ force: true });
+      inputs().filter(':checked').should('have.value', value);
+      cy.get('[data-testid="peers"] .sd-radio-checked')
+        .should('have.length', 1)
+        .and('have.text', 'true');
+      cy.get('[data-testid="peers"] label:not(.sd-radio-checked)').should('have.text', 'false');
+      cy.get<HTMLFormElement>('[data-testid="peers"]').then(([form]) =>
+        expect(new FormData(form).get('standalone')).to.equal(value),
+      );
+      cy.get('[data-testid="other"] input').should('be.checked');
+    }
+  });
+  it('submits selected values with the group field name', () => {
+    cy.get('[data-testid="native-choices"]').then(($form) => {
+      const form = new FormData($form[0] as HTMLFormElement);
+      expect(form.getAll('radio')).to.deep.equal(['b']);
+    });
+  });
 
   it('restores both controlled Radio peers on repeated rejected updates', () => {
     cy.get('[data-testid="locked-radios"] input').eq(0).should('be.checked');

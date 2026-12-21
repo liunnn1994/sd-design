@@ -1,6 +1,10 @@
 import Result from '../index';
 
 describe('Result', () => {
+  it('scales the result icon in compact mode', () => {
+    cy.mount(Result, { props: { size: 'small', title: 'Compact' } });
+    cy.get('.sd-result-small .sd-result-icon-tip').should('have.css', 'width', '36px');
+  });
   it('isolates shared illustration references between repeated instances', () => {
     cy.mount({
       components: { Result },

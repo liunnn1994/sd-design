@@ -276,7 +276,8 @@ export function TabsNav(props: Props) {
           onKeyDown={(event) => {
             const target = getTabNavigationTarget(
               props.tabs,
-              props.active,
+              props.tabs.find((tab) => tabs.current.get(tab.key)?.matches(':focus'))?.key ??
+                props.active,
               props.direction,
               rtl,
               event.key,

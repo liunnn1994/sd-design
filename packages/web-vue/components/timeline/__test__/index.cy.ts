@@ -222,3 +222,11 @@ describe('Timeline', () => {
     cy.get('.sd-timeline-item-dot').should('not.exist');
   });
 });
+
+it('scales the large dot', () => {
+  cy.mount(Timeline, {
+    global: { components: { TimelineItem: Item } },
+    slots: { default: '<timeline-item size="large">first</timeline-item>' },
+  });
+  cy.get('.sd-timeline-item-dot').should('have.css', 'transform', 'matrix(1.4, 0, 0, 1.4, 0, 0)');
+});

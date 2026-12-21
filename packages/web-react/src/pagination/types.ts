@@ -13,6 +13,8 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLDivElement>, 'o
   hideOnSinglePage?: boolean;
   simple?: boolean;
   showTotal?: boolean;
+  showFirstButton?: boolean;
+  showLastButton?: boolean;
   showMore?: boolean;
   showJumper?: boolean;
   showPageSize?: boolean;

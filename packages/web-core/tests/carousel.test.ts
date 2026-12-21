@@ -12,13 +12,32 @@ import {
 import { createCarouselIndicator, getCarouselSliderStyle } from '../dist/carousel/indicator.js';
 import { getCarouselAnimationStyle, getCarouselItemState } from '../dist/carousel/item.js';
 
+test('non-looping navigation stops at both ends and resumes autoplay after going back', () => {
+  const { adapter, f, unlock, events, intervals } = carousel();
+  adapter.props.loop = false;
+  adapter.autoPlay = getCarouselAutoPlay(true);
+  f.prev();
+  assert.deepEqual(events, []);
+  f.goTo(9);
+  assert.equal(adapter.innerIndex, 2);
+  assert.equal(adapter.slideDirection, 'positive');
+  unlock();
+  f.next();
+  f.syncAutoPlay();
+  assert.equal(intervals.size, 0);
+  assert.equal(adapter.innerIndex, 2);
+  f.prev();
+  f.syncAutoPlay();
+  assert.equal(intervals.size, 1);
+});
+
 function carousel() {
   let id = 0;
   const intervals = new Map<number, { callback: () => void; delay: number | undefined }>();
   const timeouts = new Map<number, { callback: () => void; delay: number }>();
   const events: unknown[][] = [];
   const adapter = {
-    props: { current: undefined as number | undefined, moveSpeed: 500 },
+    props: { loop: true, current: undefined as number | undefined, moveSpeed: 500 },
     count: 3,
     innerIndex: 0,
     previousIndex: undefined as number | undefined,
@@ -26,7 +45,7 @@ function carousel() {
     paused: false,
     autoPlay: getCarouselAutoPlay(false),
     get indexes() {
-      return getCarouselIndexes(this.props.current, this.innerIndex, this.count);
+      return getCarouselIndexes(this.props.current, this.innerIndex, this.count, this.props.loop);
     },
     setInterval(callback: () => void, delay: number | undefined) {
       intervals.set(++id, { callback, delay });
@@ -287,4 +306,20 @@ test('item transition flags and timing preserve current/adjacent and outgoing sl
     animationTimingFunction: 'ease-in',
     animationDuration: '800ms',
   });
+});
+
+test('non-looping cards have no wraparound neighbors and clamp on shrink', () => {
+  const { adapter, f } = carousel();
+  adapter.props.loop = false;
+  assert.equal(getCarouselItemState(2, { mergedIndexes: adapter.indexes }).prev, false);
+  adapter.count = 4;
+  adapter.innerIndex = 3;
+  adapter.count = 3;
+  f.syncIndex();
+  assert.equal(adapter.innerIndex, 2);
+  assert.equal(getCarouselItemState(0, { mergedIndexes: adapter.indexes }).next, false);
+  adapter.props.current = 4;
+  assert.equal(adapter.indexes.mergedIndex, 2);
+  adapter.props.current = 0;
+  assert.equal(adapter.indexes.mergedIndex, 0);
 });

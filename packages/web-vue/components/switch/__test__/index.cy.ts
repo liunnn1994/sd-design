@@ -4,6 +4,26 @@ import Form, { FormItem } from '../../form';
 import Switch from '../index';
 
 describe('Switch', () => {
+  it('includes only checked enabled switches in native form submissions', () => {
+    cy.mount(
+      defineComponent({
+        components: { SdSwitch: Switch },
+        template:
+          '<div><form id="prefs"></form><sd-switch form="prefs" name="alerts" checked-value="yes"/><sd-switch form="prefs" name="ignored" disabled default-checked/></div>',
+      }),
+    );
+    const check = (expected: string[][]) =>
+      cy
+        .get<HTMLFormElement>('#prefs')
+        .should(([form]) =>
+          expect(Array.from(new FormData(form).entries())).to.deep.equal(expected),
+        );
+    check([]);
+    cy.get('button[name="alerts"]').click();
+    check([['alerts', 'yes']]);
+    cy.get('button[name="alerts"]').click();
+    check([]);
+  });
   it('emits change on click', () => {
     cy.mount(Switch);
     cy.get('.sd-switch-handle').should('have.css', 'transition-property', 'left, transform, color');

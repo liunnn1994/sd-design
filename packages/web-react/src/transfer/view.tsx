@@ -1,4 +1,4 @@
-import { createTransferViewFoundation } from '@sdata/web-core/transfer/foundation';
+import { getTransferPage, createTransferViewFoundation } from '@sdata/web-core/transfer/foundation';
 import { useState } from 'react';
 
 import type { TransferViewProps } from './types.js';
@@ -9,6 +9,7 @@ import { Empty } from '../empty/index.js';
 import { IconDelete } from '../icon/icon-delete.js';
 import { InputSearch } from '../input/index.js';
 import { List } from '../list/index.js';
+import { Pagination } from '../pagination/index.js';
 import { Scrollbar } from '../scrollbar/index.js';
 import { TransferListItem } from './item.js';
 
@@ -21,6 +22,7 @@ export function TransferView(props: TransferViewProps) {
     simple,
     allowClear,
     title,
+    filterOption,
     showSearch,
     showSelectAll,
     inputSearchProps,
@@ -33,6 +35,7 @@ export function TransferView(props: TransferViewProps) {
   const prefix = usePrefix('transfer-view');
   const transfer = usePrefix('transfer');
   const hover = usePrefix('icon-hover');
+  const [current, setCurrent] = useState(1);
   const [filter, setFilter] = useState('');
   const foundation = createTransferViewFoundation({
     getDataInfo: () => dataInfo,
@@ -44,7 +47,11 @@ export function TransferView(props: TransferViewProps) {
   });
   const checked = foundation.isChecked();
   const indeterminate = foundation.isIndeterminate();
-  const filtered = foundation.getFilteredData();
+  const matches = foundation.getFilteredData(
+    filterOption && ((query, item) => filterOption(query, item, type)),
+  );
+  const { items: filtered, page, pages } = getTransferPage(matches, current, props.pageSize);
+  if (page !== current) setCurrent(page);
   return (
     <div className={`${prefix} ${transfer}-view-${type}`}>
       <div className={`${prefix}-header`}>
@@ -101,6 +108,7 @@ export function TransferView(props: TransferViewProps) {
             disabled={disabled}
             {...inputSearchProps}
             onValueChange={(value) => {
+              setCurrent(1);
               setFilter(value);
               inputSearchProps?.onValueChange?.(value);
             }}
@@ -133,6 +141,17 @@ export function TransferView(props: TransferViewProps) {
           <Empty className={`${prefix}-empty`} />
         )}
       </div>
+      {pages > 1 && (
+        <Pagination
+          simple
+          size="mini"
+          total={matches.length}
+          pageSize={props.pageSize!}
+          current={page}
+          disabled={disabled}
+          onChange={setCurrent}
+        />
+      )}
     </div>
   );
 }

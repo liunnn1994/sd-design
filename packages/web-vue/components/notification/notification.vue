@@ -1,6 +1,8 @@
 <template>
   <li
     role="alert"
+    @mouseenter="timer.enter"
+    @mouseleave="timer.leave"
     :class="[prefixCls, `${prefixCls}-${type}`, { [`${prefixCls}-closable`]: closable }]"
   >
     <div v-if="showIcon" :class="`${prefixCls}-left`">
@@ -76,6 +78,7 @@
       type: Boolean as PropType<boolean | undefined>,
       default: false,
     },
+    pauseOnHover: { type: Boolean as PropType<boolean | undefined>, default: true },
     duration: {
       type: Number as PropType<number | undefined>,
       default: 3000,
@@ -95,6 +98,9 @@
   const prefixCls = getPrefixCls('notification');
   const { t } = useI18n();
   const timer = createNoticeTimer({
+    get pauseOnHover() {
+      return props.pauseOnHover;
+    },
     get duration() {
       return props.duration;
     },

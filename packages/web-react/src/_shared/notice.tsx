@@ -34,6 +34,7 @@ export interface ReactNoticeConfig {
   duration?: number;
   deduplicate?: boolean;
   deduplicateByType?: boolean;
+  pauseOnHover?: boolean;
   resetOnHover?: boolean;
   resetOnUpdate?: boolean;
   footer?: NoticeContent;
@@ -91,6 +92,9 @@ const NoticeView = memo(
         },
         get resetOnUpdate() {
           return current.current.item.resetOnUpdate ?? false;
+        },
+        get pauseOnHover() {
+          return current.current.item.pauseOnHover ?? kind === 'notification';
         },
         get resetOnHover() {
           return kind === 'message' && (current.current.item.resetOnHover ?? true);
@@ -151,8 +155,8 @@ const NoticeView = memo(
         ]
           .filter(Boolean)
           .join(' ')}
-        onMouseEnter={kind === 'message' ? timer.enter : undefined}
-        onMouseLeave={kind === 'message' ? timer.leave : undefined}
+        onMouseEnter={timer.enter}
+        onMouseLeave={timer.leave}
       >
         {kind === 'message' ? (
           <>

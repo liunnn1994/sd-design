@@ -17,6 +17,7 @@ import { ThemeContext } from '../config-provider/theme-provider.js';
 import { Ellipsis } from '../ellipsis/index.js';
 import IconClose from '../icon/icon-close.js';
 import { useI18n } from '../locale/index.js';
+import { Skeleton, SkeletonLine } from '../skeleton/index.js';
 
 export function ModalView(props: ModalProps) {
   const config = useConfig();
@@ -41,6 +42,7 @@ export function ModalView(props: ModalProps) {
     closable = true,
     okText,
     cancelText,
+    loading: bodyLoading,
     okLoading = false,
     okButtonProps,
     cancelButtonProps,
@@ -270,9 +272,15 @@ export function ModalView(props: ModalProps) {
               .join(' ')}
             style={bodyStyle}
           >
-            {children}
+            {bodyLoading ? (
+              <Skeleton animation>
+                <SkeletonLine rows={4} />
+              </Skeleton>
+            ) : (
+              children
+            )}
           </div>
-          {footer !== false && footer != null && (
+          {!bodyLoading && footer !== false && footer != null && (
             <div className={`${prefix}-footer`}>
               {footer === true ? (
                 <>

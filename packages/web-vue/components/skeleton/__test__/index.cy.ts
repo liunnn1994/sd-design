@@ -1,6 +1,16 @@
 import Skeleton, { SkeletonLine, SkeletonShape } from '../index';
 
 describe('Skeleton', () => {
+  it('delays repeated placeholders while exposing the pending state', () => {
+    cy.clock();
+    cy.mount(Skeleton, {
+      props: { count: 2, delay: 200 },
+      slots: { default: '<b>row</b>', content: 'ready' },
+    });
+    cy.get('.sd-skeleton').should('have.text', 'ready').and('have.attr', 'aria-busy', 'true');
+    cy.tick(200);
+    cy.get('.sd-skeleton b').should('have.length', 2);
+  });
   it('sets aria-busy while loading', () => {
     cy.mount(Skeleton, {
       props: { loading: true },

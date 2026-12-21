@@ -52,6 +52,7 @@ export interface TabsProps extends Omit<ComponentPropsWithRef<'div'>, 'onChange'
   justify?: boolean;
   animation?: boolean;
   headerPadding?: boolean;
+  beforeLeave?: (next: TabKey, current: TabKey) => boolean | Promise<boolean>;
   autoSwitch?: boolean;
   hideContent?: boolean;
   trigger?: TabTriggerEvent;
@@ -120,6 +121,7 @@ function TabsRoot({
   justify = false,
   animation = true,
   headerPadding = true,
+  beforeLeave,
   autoSwitch = false,
   hideContent = false,
   trigger = 'click',
@@ -163,6 +165,7 @@ function TabsRoot({
   const live = useRef({
     activeKey,
     inner,
+    beforeLeave,
     autoSwitch,
     initial,
     onActiveKeyChange,
@@ -174,6 +177,7 @@ function TabsRoot({
   live.current = {
     activeKey,
     inner,
+    beforeLeave,
     autoSwitch,
     initial,
     onActiveKeyChange,
@@ -201,6 +205,9 @@ function TabsRoot({
       },
       get active(): TabKey | undefined {
         return foundation.getActive();
+      },
+      get beforeLeave() {
+        return live.current.beforeLeave;
       },
       get autoSwitch() {
         return live.current.autoSwitch;

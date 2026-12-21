@@ -34,6 +34,7 @@ export interface TreeAdapter<T, N extends TreeStateNode<T>, E> {
   getSelectedKeys: () => TreeNodeKey[];
   getCheckedKeys: () => TreeNodeKey[];
   getIndeterminateKeys: () => TreeNodeKey[];
+  getAccordion?: () => boolean;
   getExpandedKeys: () => TreeNodeKey[];
   getExpandingKeys: () => TreeNodeKey[];
   getLoadingKeys: () => TreeNodeKey[];
@@ -194,8 +195,22 @@ export function createTreeFoundation<T, N extends TreeStateNode<T>, E = unknown>
       adapter.setExpandingKeys(nextKeys);
     }
   }
+  function expansionSet(expanded: boolean, key?: TreeNodeKey) {
+    const next = new Set(adapter.getExpandedKeys());
+    if (expanded && key !== undefined && adapter.getAccordion?.()) {
+      const nodes = adapter.getNodes();
+      const target = nodes.get(key);
+      if (target) {
+        for (const other of next) {
+          const node = nodes.get(other);
+          if (node && other !== key && node.parentKey === target.parentKey) next.delete(other);
+        }
+      }
+    }
+    return next;
+  }
   function expandNodes(keys: TreeNodeKey[], expanded: boolean, targetKey?: TreeNodeKey) {
-    const nextSet = new Set(adapter.getExpandedKeys());
+    const nextSet = expansionSet(expanded, keys.length ? targetKey : undefined);
     keys.forEach((key) => {
       if (expanded) nextSet.add(key);
       else nextSet.delete(key);
@@ -247,7 +262,7 @@ export function createTreeFoundation<T, N extends TreeStateNode<T>, E = unknown>
   }
   function expand(expanded: boolean, key: TreeNodeKey, event?: E) {
     if (adapter.getExpandingKeys().includes(key) || !adapter.getNodes().get(key)) return;
-    const nextSet = new Set(adapter.getExpandedKeys());
+    const nextSet = expansionSet(expanded, key);
     if (expanded) nextSet.add(key);
     else nextSet.delete(key);
     const nextKeys = [...nextSet];

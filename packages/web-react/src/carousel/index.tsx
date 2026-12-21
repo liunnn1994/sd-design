@@ -53,6 +53,7 @@ export interface CarouselRef {
 export interface CarouselProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
   current?: number;
   defaultCurrent?: number;
+  loop?: boolean;
   autoPlay?: boolean | CarouselAutoPlayConfig;
   moveSpeed?: number;
   animationName?: 'slide' | 'fade' | 'card';
@@ -88,6 +89,7 @@ const CollectorContext = createContext<
 function CarouselRoot({
   current,
   defaultCurrent = 1,
+  loop = true,
   autoPlay = false,
   moveSpeed = 500,
   animationName = 'slide',
@@ -135,6 +137,7 @@ function CarouselRoot({
   const computedAutoPlay = getCarouselAutoPlay(autoPlay);
   const live = useRef({
     current,
+    loop,
     moveSpeed,
     count,
     innerIndex,
@@ -148,6 +151,7 @@ function CarouselRoot({
   });
   live.current = {
     current,
+    loop,
     moveSpeed,
     count,
     innerIndex,
@@ -172,6 +176,7 @@ function CarouselRoot({
           live.current.current,
           live.current.innerIndex,
           live.current.count,
+          live.current.loop,
         );
       },
       get autoPlay() {
@@ -213,7 +218,7 @@ function CarouselRoot({
       onChange: (value, previous, manual) => live.current.onChange?.(value, previous, manual),
     }),
   );
-  useLayoutEffect(() => foundation.syncIndex(), [foundation, count, current]);
+  useLayoutEffect(() => foundation.syncIndex(), [foundation, count, current, loop]);
   useLayoutEffect(
     () => foundation.syncAutoPlay(),
     [
@@ -221,6 +226,7 @@ function CarouselRoot({
       count,
       current,
       innerIndex,
+      loop,
       computedAutoPlay.interval,
       computedAutoPlay.hoverToPause,
       paused,
@@ -232,7 +238,7 @@ function CarouselRoot({
     () => ({ prev: foundation.prev, next: foundation.next, goTo: foundation.goTo }),
     [foundation],
   );
-  const indexes = getCarouselIndexes(current, innerIndex, count);
+  const indexes = getCarouselIndexes(current, innerIndex, count, loop);
   const [indicator] = useState(() =>
     createCarouselIndicator({
       get props() {
@@ -243,6 +249,7 @@ function CarouselRoot({
             live.current.current,
             live.current.innerIndex,
             live.current.count,
+            live.current.loop,
           ).mergedIndex,
         };
       },
@@ -358,6 +365,8 @@ function CarouselRoot({
                 .join(' ')}
             >
               {(['previous', 'next'] as const).map((which) => {
+                if (which === 'previous' ? !foundation.canPrev() : !foundation.canNext())
+                  return null;
                 const side =
                   direction === 'vertical'
                     ? which === 'previous'

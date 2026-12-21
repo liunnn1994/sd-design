@@ -51,6 +51,7 @@ export interface ModalConfig {
    * @en Whether the confirm button is in the loading state
    */
   okLoading?: boolean;
+  loading?: boolean;
   /**
    * @zh 是否隐藏取消按钮
    * @en Whether to hide the cancel button

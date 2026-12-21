@@ -55,6 +55,7 @@ export function TransferFixture() {
         <FormItem field="value" label="Pick items">
           <CheckboxGroup value={['b']} disabled>
             <Transfer
+              {...(location.search === '?paged' && { pageSize: 2 })}
               ref={root}
               data={data}
               value={controlled ? value : undefined}
@@ -64,6 +65,9 @@ export function TransferFixture() {
               simple={simple}
               oneWay={oneWay}
               showSearch
+              filterOption={
+                custom ? (query, item, direction) => direction + item.value === query : undefined
+              }
               showSelectAll={selectAll}
               title={['Available', 'Chosen']}
               sourceInputSearchProps={{

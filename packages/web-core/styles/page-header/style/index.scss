@@ -46,6 +46,15 @@ $page-header-prefix-cls: string.unquote('#{theme.$prefix}-page-header');
     }
   }
 
+  &-avatar {
+    display: inline-flex;
+    margin-inline-end: $page-header-margin-back-icon-right;
+  }
+
+  &-footer {
+    padding: 0 $page-header-padding-content-horizontal;
+  }
+
   &-extra {
     overflow: hidden;
     white-space: nowrap;

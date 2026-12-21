@@ -66,6 +66,7 @@
       type: Boolean as PropType<boolean | undefined>,
       default: true,
     },
+    pauseOnHover: { type: Boolean as PropType<boolean | undefined>, default: false },
     duration: {
       type: Number as PropType<number | undefined>,
       default: 3000,
@@ -89,6 +90,9 @@
   const prefixCls = getPrefixCls('message');
   const { t } = useI18n();
   const timer = createNoticeTimer({
+    get pauseOnHover() {
+      return props.pauseOnHover;
+    },
     get duration() {
       return props.duration;
     },

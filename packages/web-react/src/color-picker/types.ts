@@ -26,6 +26,7 @@ export interface ColorPickerProps extends Omit<
   format?: ColorFormat | LegacyFormat;
   size?: 'mini' | 'small' | 'medium' | 'large';
   enableAlpha?: boolean;
+  native?: boolean;
   showPrimaryColorPreview?: boolean;
   inputProps?: InputProps;
   recentColors?: RecentColorsValue;

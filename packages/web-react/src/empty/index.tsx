@@ -9,12 +9,16 @@ export interface EmptyProps extends ComponentPropsWithRef<'div'> {
   description?: string;
   imgSrc?: string;
   image?: ReactNode;
+  extra?: ReactNode;
+  imageSize?: number;
   inConfigProvider?: boolean;
 }
 
 export function Empty({
   description,
   imgSrc,
+  extra,
+  imageSize,
   image,
   inConfigProvider = false,
   children,
@@ -28,6 +32,8 @@ export function Empty({
     !inConfigProvider &&
     config.renderEmpty &&
     children == null &&
+    extra == null &&
+    imageSize == null &&
     image == null &&
     !imgSrc &&
     !description
@@ -42,12 +48,22 @@ export function Empty({
   }
   return (
     <div {...attributes} className={[prefix, className].filter(Boolean).join(' ')}>
-      <div className={`${prefix}-image`}>
-        {image ?? (imgSrc ? <img src={imgSrc} alt={description || 'empty'} /> : <IconEmpty />)}
+      <div className={`${prefix}-image`} style={{ fontSize: imageSize }}>
+        {image ??
+          (imgSrc ? (
+            <img
+              style={imageSize == null ? undefined : { width: imageSize, height: 'auto' }}
+              src={imgSrc}
+              alt={description || 'empty'}
+            />
+          ) : (
+            <IconEmpty />
+          ))}
       </div>
       <div className={`${prefix}-description`}>
         {children ?? (description || t('empty.description'))}
       </div>
+      {extra != null && <div className={`${prefix}-extra`}>{extra}</div>}
     </div>
   );
 }

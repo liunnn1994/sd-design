@@ -14,6 +14,10 @@ describe('BorderBeam React', () => {
     cy.visit('/border-beam.html');
     cy.get(root).scrollIntoView();
   });
+  it('changes beam width', () => {
+    cy.contains('button', 'Wide beam').click();
+    style().should('contain', 'padding: 3px');
+  });
   afterEach(() =>
     cy.then(() =>
       Cypress.automation('remote:debugger:protocol', {

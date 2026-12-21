@@ -20,6 +20,7 @@ export function Tag(props: TagProps) {
   const {
     color,
     size,
+    round,
     bordered,
     visible: _visible,
     defaultVisible = true,
@@ -145,6 +146,7 @@ export function Tag(props: TagProps) {
         foundation.getHasLineClampEllipsis() && `${prefix}-ellipsis-line-clamp`,
         loading && `${prefix}-loading`,
         state.isBuiltInColor && `${prefix}-${color}`,
+        round && `${prefix}-round`,
         bordered && `${prefix}-bordered`,
         checkable && `${prefix}-checkable`,
         state.computedChecked && `${prefix}-checked`,

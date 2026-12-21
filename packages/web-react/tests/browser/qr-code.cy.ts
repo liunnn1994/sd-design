@@ -136,3 +136,13 @@ describe('React qr-code', () => {
     cy.get('[data-testid="qr-main"] svg').should('have.attr', 'data-value', 'new');
   });
 });
+
+it('colors the center icon background', () => {
+  cy.visit('/qr-code.html');
+  cy.contains('button', 'QR icon').click();
+  cy.get('[data-testid="qr-main"] .sd-qr-code-icon').should(
+    'have.css',
+    'background-color',
+    'rgb(18, 52, 86)',
+  );
+});

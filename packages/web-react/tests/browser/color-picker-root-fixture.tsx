@@ -31,6 +31,7 @@ export function ColorPickerRootFixture() {
         </>
       )}
       <ColorPicker
+        native={params.has('native')}
         id="picker"
         defaultValue="#ff0000"
         value={params.has('controlled') ? value : undefined}

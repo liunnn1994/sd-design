@@ -22,8 +22,8 @@ import {
   getTabsInkStyle,
 } from '../dist/tabs/navigation.js';
 
-function tabs() {
-  const registry = new Map<number, { key: TabKey }>();
+function tabs(beforeLeave?: (next: TabKey, current: TabKey) => boolean | Promise<boolean>) {
+  const registry = new Map<number, { key: TabKey; disabled?: boolean }>();
   const state = {
     order: [2, 1],
     value: undefined as TabKey | undefined,
@@ -34,6 +34,7 @@ function tabs() {
   const deferred: (() => void)[] = [];
   let onAdd: (() => void) | undefined;
   const f = createTabsFoundation({
+    beforeLeave,
     registry,
     get order() {
       return state.order;
@@ -84,6 +85,36 @@ function tabs() {
     },
   };
 }
+test('an async guard cannot select a pane disabled during the check', async () => {
+  const pending = Promise.withResolvers<boolean>();
+  const s = tabs(() => pending.promise);
+  s.f.register(2, { key: 'first' });
+  s.f.register(1, { key: 'second' });
+  s.f.change('second');
+  s.f.register(1, { key: 'second', disabled: true });
+  pending.resolve(true);
+  await pending.promise;
+  assert.equal(s.f.getActive(), 'first');
+  assert.deepEqual(s.events, []);
+});
+
+test('a newer request supersedes a pending guard and rejection keeps the active tab', async () => {
+  const pending = Promise.withResolvers<boolean>();
+  const s = tabs(() => pending.promise);
+  s.f.register(2, { key: 'first' });
+  s.f.register(1, { key: 'second' });
+  s.f.change('second');
+  s.f.change('first');
+  pending.resolve(true);
+  await pending.promise;
+  assert.equal(s.f.getActive(), 'first');
+  const veto = tabs(() => Promise.reject(new Error('cancel')));
+  veto.f.register(2, { key: 'first' });
+  veto.f.register(1, { key: 'second' });
+  veto.f.change('second');
+  await Promise.resolve();
+  assert.equal(veto.f.getActive(), 'first');
+});
 test('tabs registry uses component order, preserves numeric/string keys and falls back to first key', () => {
   const s = tabs();
   s.f.register(1, { key: '0' });
@@ -101,6 +132,8 @@ test('tabs registry uses component order, preserves numeric/string keys and fall
 });
 test('tab clicks preserve change-before-click and controlled rejection', () => {
   const s = tabs();
+  s.f.register(1, { key: '0' });
+  s.f.register(2, { key: 0 });
   s.state.value = 0;
   const event = new Event('click');
   s.f.click('0', event);
@@ -114,6 +147,21 @@ test('tab clicks preserve change-before-click and controlled rejection', () => {
   s.events.length = 0;
   s.f.click(0, event);
   assert.deepEqual(s.events, [['click', 0, event]]);
+});
+test('auto-switch skips a disabled last pane with either kind of guard', async () => {
+  for (const guard of [() => true, async () => true]) {
+    const s = tabs(guard);
+    s.f.register(2, { key: 'current' });
+    s.onAdd(() => s.f.register(1, { key: 'added', disabled: true }));
+    s.f.add(new Event('add'));
+    s.deferred.shift()!();
+    await Promise.resolve();
+    assert.equal(s.f.getActive(), 'current');
+    assert.deepEqual(
+      s.events.map(([type]) => type),
+      ['add'],
+    );
+  }
 });
 test('auto-switch reads registry after add callback and deferred render, including empty tabs', () => {
   const s = tabs();
@@ -132,8 +180,8 @@ test('auto-switch reads registry after add callback and deferred render, includi
   s.onAdd(() => {});
   s.f.add(new Event('add'));
   s.deferred.shift()!();
-  assert.equal(s.state.inner, undefined);
-  assert.deepEqual(s.events.at(-1), ['change', undefined]);
+  assert.equal(s.state.inner, 'rendered');
+  assert.equal(s.events.at(-1)?.[0], 'add');
 });
 test('keyboard navigation skips disabled tabs, wraps and reverses only the horizontal RTL axis', () => {
   const data = [{ key: 0 }, { key: 'disabled', disabled: true }, { key: '0' }];

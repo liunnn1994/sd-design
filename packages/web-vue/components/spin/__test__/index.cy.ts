@@ -5,6 +5,20 @@ import Spin from '../index';
 import ScopedRoot from './scoped-root.vue';
 
 describe('Spin', () => {
+  it('mounts and removes the viewport mask', () => {
+    cy.mount(Spin, { props: { loading: true, fullscreen: true, tip: 'Wait' } });
+    cy.get('body > .sd-spin-fullscreen')
+      .should('have.css', 'position', 'fixed')
+      .and('contain', 'Wait');
+    const status = 'body > .sd-spin-fullscreen[role="status"][aria-live="polite"]';
+    cy.get('.sd-spin').should('not.have.attr', 'role');
+    cy.get('.sd-spin').should('have.attr', 'aria-busy', 'true');
+    cy.get(status).find('.sd-spin-tip').should('have.text', 'Wait');
+    cy.get('@vue').then(({ wrapper }) => wrapper.setProps({ tip: 'Loading' }));
+    cy.get(status).find('.sd-spin-tip').should('have.text', 'Loading');
+    cy.get('@vue').then(({ wrapper }) => wrapper.setProps({ loading: false }));
+    cy.get('.sd-spin-fullscreen').should('not.exist');
+  });
   it('forwards attributes to the status root', () => {
     cy.mount(Spin, { attrs: { class: 'custom-spin' } });
     cy.get('.sd-spin').should('have.class', 'custom-spin');

@@ -14,6 +14,17 @@ function App() {
   const [globalTheme, setGlobalTheme] = useState(false);
   return (
     <>
+      {location.search === '?disabled' && (
+        <ConfigProvider componentDisabled>
+          <Button>Blocked</Button>
+          <ConfigProvider componentDisabled={undefined}>
+            <Button>Inherited</Button>
+          </ConfigProvider>
+          <ConfigProvider componentDisabled={false}>
+            <Button>Allowed</Button>
+          </ConfigProvider>
+        </ConfigProvider>
+      )}
       <output data-testid="clicks">{clicks}</output>
       <Button onClick={() => setDark(!dark)}>切换局部主题</Button>
       <Button onClick={() => setThemeVisible(!themeVisible)}>卸载局部主题</Button>

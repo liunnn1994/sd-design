@@ -60,6 +60,7 @@ export function StatisticFixture() {
         {mounted ? 'Unmount statistics' : 'Mount statistics'}
       </button>
       {mounted && <Examples />}
+      <Statistic value={1500} formatter={(n) => n / 1000 + 'k'} suffix=" USD" />
     </section>
   );
 }

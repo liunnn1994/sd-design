@@ -72,7 +72,7 @@ function InputRoot(props: InputProps) {
     placeholder,
     fitWidth = false,
     maxWFull = true,
-    maxLength = 0,
+    maxLength: _maxLength,
     showWordLimit = false,
     wordLength: _wordLength,
     wordSlice: _wordSlice,
@@ -260,16 +260,14 @@ function InputRoot(props: InputProps) {
           <IconClose />
         </span>
       )}
-      {(hasContent(suffix) || (!!maxLength && showWordLimit) || form.feedback) && (
+      {(hasContent(suffix) || showWordLimit || form.feedback) && (
         <span
           className={[`${prefix}-suffix`, form.feedback && `${prefix}-suffix-has-feedback`]
             .filter(Boolean)
             .join(' ')}
         >
-          {!!maxLength && showWordLimit && (
-            <span className={`${prefix}-word-limit`}>
-              {foundation.getLength(input.value)}/{foundation.getMaxLength()}
-            </span>
+          {showWordLimit && (
+            <span className={`${prefix}-word-limit`}>{foundation.getWordCount()}</span>
           )}
           {suffix}
           {form.feedback &&

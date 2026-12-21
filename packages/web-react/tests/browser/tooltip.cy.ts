@@ -1,6 +1,12 @@
 describe('React Tooltip', () => {
   beforeEach(() => cy.visit('/tooltip.html'));
 
+  it('can hide the popup arrow', () => {
+    cy.contains('button', '无箭头').focus();
+    cy.contains('无箭头内容').should('be.visible');
+    cy.get('.hidden-arrow').should('not.exist');
+  });
+
   it('connects tooltip descriptions and allows interaction when content overflows', () => {
     cy.contains('button', '普通提示').focus();
     cy.get('[role="tooltip"]')

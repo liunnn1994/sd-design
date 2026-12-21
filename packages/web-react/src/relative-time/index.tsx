@@ -48,6 +48,8 @@ const formatKeys = [
   'formatStyle',
   'absoluteFormat',
   'noTitle',
+  'unix',
+  'to',
   'datetime',
   'date',
   'tense',
@@ -99,7 +101,7 @@ export function RelativeTime(props: RelativeTimeProps) {
         tabIndex={tooltip ? 0 : undefined}
         {...attributes}
         ref={root}
-        dateTime={relativeTimeDatetime(date, datetime)}
+        dateTime={relativeTimeDatetime(date, datetime, props.unix)}
         lang={lang}
         time-zone={timeZone}
         hour-cycle={hourCycle}

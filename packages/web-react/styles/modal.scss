@@ -1,4 +1,5 @@
 @use '@sdata/web-core/styles/style/index.scss' as base;
 @use './button.scss';
 @use './ellipsis.scss';
+@use './skeleton.scss';
 @forward '@sdata/web-core/styles/modal/style/index.scss';

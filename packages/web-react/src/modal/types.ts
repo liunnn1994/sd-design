@@ -32,6 +32,7 @@ export interface ModalProps
   okText?: ReactNode;
   cancelText?: ReactNode;
   okLoading?: boolean;
+  loading?: boolean;
   okButtonProps?: ButtonProps;
   cancelButtonProps?: ButtonProps;
   footer?: ReactNode;

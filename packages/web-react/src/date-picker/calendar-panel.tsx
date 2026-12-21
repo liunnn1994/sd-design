@@ -32,6 +32,7 @@ export interface DateCalendarPanelProps {
   timePickerValue?: Dayjs | undefined;
   headerOperations?: HeaderOperations | undefined;
   headerIcons?: DatePanelHeaderProps['icons'];
+  showWeek?: boolean | undefined;
   dayStartOfWeek?: WeekStart | undefined;
   disabledDate?: DisabledDate | undefined;
   disabledTime?: DisabledTime | undefined;
@@ -91,12 +92,13 @@ export function DateCalendarPanel(props: DateCalendarPanelProps) {
   const showClock = !!(showTime && (!showTabs || view === 'time'));
   const panelNow = now ?? getNow();
   const weekList = getDateWeekList(dayStartOfWeek);
-  const headings = isWeek ? [-1, ...weekList] : weekList;
+  const displayWeeks = isWeek || !!props.showWeek;
+  const headings = displayWeeks ? [-1, ...weekList] : weekList;
   const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
   const rows = getDateRows({
     headerValue,
     weekList,
-    isWeek,
+    isWeek: displayWeeks,
     hideNotInViewDates,
     prefixCls: pickerPrefix,
   });
@@ -132,6 +134,7 @@ export function DateCalendarPanel(props: DateCalendarPanelProps) {
             ))}
           </div>
           <DatePanelBody
+            showWeek={displayWeeks}
             mode={mode}
             prefixCls={pickerPrefix}
             rows={rows}

@@ -176,3 +176,11 @@ describe('React Table', () => {
     cy.get('@viewport').contains('th', '编号').should('be.visible');
   });
 });
+
+it('downloads data columns with safe CSV escaping', () => {
+  cy.visit('/table.html?csv');
+  cy.contains('button', 'CSV').click();
+  cy.readFile(Cypress.config('downloadsFolder') + '/react-table.csv')
+    .should('contain', `"Name","Value"\r\n"a,""b""",-4\r\n"'=2+2",7`)
+    .and('not.contain', '"ID"');
+});

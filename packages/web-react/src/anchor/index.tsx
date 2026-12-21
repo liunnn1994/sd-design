@@ -37,6 +37,7 @@ export interface AnchorProps extends Omit<ComponentPropsWithRef<'div'>, 'onChang
 export interface AnchorLinkProps extends Omit<ComponentPropsWithRef<'li'>, 'title'> {
   title?: string;
   href?: string;
+  replace?: boolean;
   sublist?: ReactNode;
 }
 type AnchorFoundation = ReturnType<typeof createAnchor>;
@@ -190,6 +191,7 @@ function AnchorRoot({
 export function AnchorLink({
   title,
   href,
+  replace,
   sublist,
   children,
   className,
@@ -230,7 +232,7 @@ export function AnchorLink({
         className={`${prefix}-link`}
         href={href}
         aria-current={active ? 'location' : undefined}
-        onClick={(event) => foundation?.click(event.nativeEvent, href)}
+        onClick={(event) => foundation?.click(event.nativeEvent, href, replace)}
       >
         {children ?? title}
       </a>

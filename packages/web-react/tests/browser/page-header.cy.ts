@@ -1,5 +1,12 @@
 describe('React page-header', () => {
   beforeEach(() => cy.visit('/page-header.html'));
+  it('places the avatar before the title and footer after the content', () => {
+    cy.get('.sd-page-header-avatar').should('have.text', 'SD').next().should('have.text', 'Team');
+    cy.get('.sd-page-header-footer')
+      .should('have.text', 'Details')
+      .prev()
+      .should('have.text', 'Overview');
+  });
 
   it('activates page header back with mouse and keyboard and uses provider labels', () => {
     cy.get('[data-testid="page-header"] [role="button"]')

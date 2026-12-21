@@ -13,7 +13,7 @@
       <slot name="page-item-ellipsis" />
     </EllipsisPager>
     <StepPager
-      v-else-if="type === 'previous' || type === 'next'"
+      v-else-if="type !== 'page'"
       :type="type"
       :current="computedCurrent"
       :pages="pages"
@@ -55,6 +55,7 @@
     </span>
 
     <span v-if="props.simple" :class="`${prefixCls}-simple`">
+      <ReusePageItem v-if="props.showFirstButton" type="first" simple />
       <ReusePageItem type="previous" simple />
       <PageJumper
         :disabled="props.disabled"
@@ -65,8 +66,10 @@
         @change="handleClick"
       />
       <ReusePageItem type="next" simple />
+      <ReusePageItem v-if="props.showLastButton" type="last" simple />
     </span>
     <ul v-else :class="`${prefixCls}-list`">
+      <ReusePageItem v-if="props.showFirstButton" type="first" simple />
       <ReusePageItem type="previous" simple />
       <ReusePageItem
         v-for="item in pageList"
@@ -82,6 +85,7 @@
         :step="resolvedBufferSize * 2 + 1"
       />
       <ReusePageItem type="next" simple />
+      <ReusePageItem v-if="props.showLastButton" type="last" simple />
     </ul>
 
     <PageOptions
@@ -203,6 +207,8 @@
       type: Boolean,
       default: false,
     },
+    showFirstButton: Boolean,
+    showLastButton: Boolean,
     /**
      * @zh 是否显示跳页器
      * @en Whether to show the page jumper
@@ -290,7 +296,7 @@
 
   const attrs = useAttrs();
   const [DefinePageItem, ReusePageItem] = createReusableTemplate<{
-    type: PageItemType;
+    type: PageItemType | 'first' | 'last';
     pageNumber?: number | undefined;
     step?: number | undefined;
     simple?: boolean;

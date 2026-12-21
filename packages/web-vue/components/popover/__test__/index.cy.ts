@@ -3,6 +3,19 @@ import { h, ref } from 'vue';
 import Popover from '../index';
 
 describe('Popover', () => {
+  it('can hide the popup arrow', () => {
+    cy.mount(Popover, {
+      props: {
+        showArrow: false,
+        arrowClass: 'hidden-arrow',
+        popupVisible: true,
+        content: '无箭头内容',
+      },
+      slots: { default: '<button>无箭头</button>' },
+    });
+    cy.contains('无箭头内容').should('be.visible');
+    cy.get('.hidden-arrow').should('not.exist');
+  });
   it('keeps the bordered arrow behind the popup content', () => {
     cy.mount(Popover, {
       props: {

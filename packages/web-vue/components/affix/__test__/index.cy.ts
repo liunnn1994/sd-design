@@ -25,6 +25,16 @@ describe('Affix Render', () => {
     });
   };
 
+  it('separates the trigger distance from fixed positioning', () => {
+    rect.top = 35;
+    cy.mount(Affix, {
+      props: { offsetTop: 10, triggerTop: 40, zIndex: 200 },
+      slots: { default: 'fixed' },
+    });
+    cy.get('.sd-affix').should('have.css', 'top', '10px').and('have.css', 'z-index', '200');
+    cy.get('@vue').then(({ wrapper }) => wrapper.setProps({ triggerTop: 20 }));
+    cy.get('.sd-affix').should('not.exist');
+  });
   it('should fix to top when scrolled past offsetTop', () => {
     cy.mount(Affix, { slots: { default: '<div>abc</div>' } });
     cy.get('.sd-affix').should('not.exist');
@@ -190,6 +200,16 @@ describe('Affix Behavior', () => {
     });
   });
 
+  it('separates the trigger distance from fixed positioning', () => {
+    rect.top = 35;
+    cy.mount(Affix, {
+      props: { offsetTop: 10, triggerTop: 40, zIndex: 200 },
+      slots: { default: 'fixed' },
+    });
+    cy.get('.sd-affix').should('have.css', 'top', '10px').and('have.css', 'z-index', '200');
+    cy.get('@vue').then(({ wrapper }) => wrapper.setProps({ triggerTop: 20 }));
+    cy.get('.sd-affix').should('not.exist');
+  });
   it('should fix relative to a custom target and listen to its scroll events', () => {
     cy.document().then((doc) => {
       const targetEl = doc.createElement('div');

@@ -35,6 +35,7 @@ export interface TriggerProps
   autoFitPopupSize?: boolean;
   autoFixPosition?: boolean;
   popupContainer?: string | HTMLElement | undefined;
+  virtualReference?: import('@sdata/web-core/trigger/floating').VirtualElement;
   referenceElement?: HTMLElement | null;
   updateAtScroll?: boolean;
   autoFitTransformOrigin?: boolean;

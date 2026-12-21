@@ -32,6 +32,7 @@ export function ColorPicker(props: ColorPickerProps) {
     format = 'RGB',
     size = 'medium',
     enableAlpha = false,
+    native = false,
     showPrimaryColorPreview = true,
     inputProps,
     recentColors,
@@ -162,6 +163,7 @@ export function ColorPicker(props: ColorPickerProps) {
       disabled={disabled || Boolean(readonly)}
       enableAlpha={enableAlpha}
       format={normalizedFormat}
+      native={native}
       showPrimaryColorPreview={showPrimaryColorPreview}
       onChange={foundation.change}
       onRecentColorsChange={foundation.recent}

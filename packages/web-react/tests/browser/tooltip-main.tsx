@@ -129,6 +129,9 @@ function Fixture() {
         </Tooltip>
       )}
       <output data-testid="tooltip-events">{events.join('|')}</output>
+      <Tooltip showArrow={false} arrowClass="hidden-arrow" content="无箭头内容">
+        <button>无箭头</button>
+      </Tooltip>
     </section>
   );
 }

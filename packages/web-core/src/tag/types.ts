@@ -35,6 +35,7 @@ export interface TagProps<Tooltip extends TagTooltipOptions = TagTooltipOptions>
    * @zh 是否显示边框
    * @en Whether the tag is bordered
    */
+  round?: boolean;
   bordered?: boolean;
   /**
    * @zh 标签是否可见

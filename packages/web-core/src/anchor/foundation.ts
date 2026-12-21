@@ -126,8 +126,20 @@ export function createAnchor(adapter: {
     removeLink(hash: string) {
       delete adapter.links[hash];
     },
-    click(event: MouseEvent, hash?: string) {
+    click(event: MouseEvent, hash?: string, replace = false) {
       if (!adapter.props.changeHash) event.preventDefault();
+      else if (
+        replace &&
+        hash?.startsWith('#') &&
+        !event.defaultPrevented &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.shiftKey &&
+        !event.altKey
+      ) {
+        event.preventDefault();
+        window.history.replaceState(window.history.state, '', hash);
+      }
       const previous = adapter.current;
       if (hash) {
         scrollIntoView(hash);

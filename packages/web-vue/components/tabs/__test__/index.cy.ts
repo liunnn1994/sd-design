@@ -15,6 +15,47 @@ const panes3 =
   '<tab-pane key="3" title="Tab 3">Panel 3</tab-pane>';
 
 describe('Tabs', () => {
+  it('stays on the current tab when the destination becomes disabled during a guard', () => {
+    cy.mount({
+      components: { Tabs, TabPane },
+      data: () => ({ disabled: false }),
+      methods: {
+        async guard() {
+          this.disabled = true;
+          await this.$nextTick();
+          return true;
+        },
+      },
+      template: `<Tabs :before-leave="guard"><TabPane key="1" title="Original"/><TabPane key="2" title="Pending" :disabled="disabled"/></Tabs>`,
+    });
+    cy.contains('.sd-tabs-tab', 'Pending').click().should('have.attr', 'aria-disabled', 'true');
+    cy.contains('.sd-tabs-tab-active', 'Original');
+  });
+  it('continues keyboard navigation from the focused tab after a veto', () => {
+    cy.mount(Tabs, {
+      props: { beforeLeave: async (next: string | number) => next !== '2' },
+      global: { components: { TabPane } },
+      slots: { default: panes3 },
+    });
+    const tab = (title: string) => cy.contains('.sd-tabs-tab', title);
+    tab('Tab 1').focus();
+    cy.press(Cypress.Keyboard.Keys.RIGHT);
+    tab('Tab 2').should('be.focused');
+    tab('Tab 1').should('have.attr', 'aria-selected', 'true');
+    cy.press(Cypress.Keyboard.Keys.RIGHT);
+    tab('Tab 3').should('be.focused').and('have.attr', 'aria-selected', 'true');
+  });
+  it('checks before leaving', () => {
+    cy.mount(Tabs, {
+      props: { beforeLeave: async (next: string | number) => next !== '2' },
+      global: { components: { TabPane } },
+      slots: { default: panes3 },
+    });
+    cy.contains('.sd-tabs-tab', 'Tab 2').click();
+    cy.contains('.sd-tabs-tab-active', 'Tab 1');
+    cy.contains('.sd-tabs-tab', 'Tab 3').click();
+    cy.contains('.sd-tabs-tab-active', 'Tab 3');
+  });
   it('shows a visible inset keyboard focus indicator in capsule mode', () => {
     cy.mount(Tabs, {
       props: { type: 'capsule' },
@@ -414,6 +455,15 @@ describe('Tabs', () => {
     cy.get('.sd-tabs-content-item').eq(0).should('not.contain.text', 'Panel 1');
   });
 
+  it('does not auto-switch to a disabled last tab after a synchronous guard', () => {
+    cy.mount(Tabs, {
+      global: { components: { TabPane } },
+      props: { editable: true, showAddButton: true, autoSwitch: true, beforeLeave: () => true },
+      slots: { default: `${panes}<tab-pane key="3" title="Disabled" disabled />` },
+    });
+    cy.get('.sd-tabs-nav-add-btn').click({ force: true });
+    cy.contains('.sd-tabs-tab-active', 'Tab 1');
+  });
   it('switches to the last tab after add with autoSwitch', () => {
     cy.mount(Tabs, {
       global: { components: { TabPane } },

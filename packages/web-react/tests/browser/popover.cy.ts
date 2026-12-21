@@ -1,6 +1,12 @@
 describe('React popover', () => {
   beforeEach(() => cy.visit('/popover.html'));
 
+  it('can hide the popup arrow', () => {
+    cy.contains('button', '无箭头').click();
+    cy.contains('无箭头内容').should('be.visible');
+    cy.get('.hidden-arrow').should('not.exist');
+  });
+
   it('renders interactive popover content and switches between custom and native scrolling', () => {
     cy.get('[data-testid="popover-trigger"]').click();
     cy.get('[data-testid="popover-trigger"]')

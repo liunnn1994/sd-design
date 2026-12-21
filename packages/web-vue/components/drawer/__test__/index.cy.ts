@@ -7,6 +7,17 @@ import Drawer from '../drawer.vue';
 const baseSlots = { default: '<div>Drawer Body</div>' };
 
 describe('Drawer', () => {
+  it('replaces dialog content with a busy skeleton while loading', () => {
+    cy.mount(Drawer, {
+      props: { visible: true, loading: true, title: 'Loading' },
+      slots: { default: 'Hidden content' },
+    });
+    cy.get('.sd-drawer-body .sd-skeleton').should('have.attr', 'aria-busy', 'true');
+    cy.get('.sd-drawer-body').should('not.contain.text', 'Hidden content');
+    cy.get('.sd-drawer-footer').should('be.visible');
+    cy.get('@vue').then(({ wrapper }) => cy.wrap(wrapper.setProps({ loading: false })));
+    cy.contains('.sd-drawer-body', 'Hidden content').should('be.visible');
+  });
   it('renders with title, body and an ellipsis tooltip on the title', () => {
     cy.mount(Drawer, {
       props: { title: 'Title', defaultVisible: true, renderToBody: false },

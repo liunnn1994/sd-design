@@ -20,6 +20,14 @@ export interface RateProps extends Omit<
   defaultValue?: number;
   count?: number;
   allowHalf?: boolean;
+  precision?: number;
+  showScore?: boolean;
+  scoreTemplate?: string;
+  showText?: boolean;
+  texts?: string[];
+  tooltips?: string[];
+  highlightSelectedOnly?: boolean;
+  getLabelText?: (value: number) => string;
   allowClear?: boolean;
   grading?: boolean;
   readonly?: boolean | string;
@@ -37,6 +45,14 @@ export function Rate(props: RateProps) {
     defaultValue = 0,
     count = 5,
     allowHalf = false,
+    precision,
+    showScore,
+    scoreTemplate,
+    showText,
+    texts,
+    tooltips,
+    highlightSelectedOnly,
+    getLabelText,
     allowClear,
     grading = false,
     readonly = false,
@@ -63,20 +79,29 @@ export function Rate(props: RateProps) {
     localValue: allowClear,
     globalValue: config.allowClear,
   });
-  const current = useRef({
+  const live = {
     props,
     form,
     disabled,
     clear,
-    options: { modelValue: value, count, allowHalf, grading, readonly, color },
-  });
-  current.current = {
-    props,
-    form,
-    disabled,
-    clear,
-    options: { modelValue: value, count, allowHalf, grading, readonly, color },
+    options: {
+      modelValue: value,
+      count,
+      allowHalf,
+      precision,
+      showScore,
+      scoreTemplate,
+      showText,
+      texts,
+      highlightSelectedOnly,
+      getLabelText,
+      grading,
+      readonly,
+      color,
+    },
   };
+  const current = useRef(live);
+  current.current = live;
   const state = useRef({ inner: defaultValue, hover: 0, animation: false });
   const [, render] = useState(0);
   const refresh = () => render((version) => version + 1);
@@ -177,10 +202,11 @@ export function Rate(props: RateProps) {
         {foundation.getIndices().map((_, index) => (
           <div
             key={index}
+            title={tooltips?.[index]}
             className={[
               `${prefix}-character`,
-              allowHalf && index + 0.5 === display && `${prefix}-character-half`,
-              index + 1 <= display && `${prefix}-character-full`,
+              foundation.isPartial(index) && `${prefix}-character-half`,
+              foundation.isFull(index) && `${prefix}-character-full`,
               state.current.animation &&
                 index + 1 < foundation.getValue() &&
                 `${prefix}-character-scale`,
@@ -188,14 +214,21 @@ export function Rate(props: RateProps) {
               .filter(Boolean)
               .join(' ')}
             style={state.current.animation ? { animationDelay: `${50 * index}ms` } : undefined}
-            {...(!allowHalf ? foundation.getAriaProps(index) : {})}
+            {...(foundation.getParts() === 1 ? foundation.getAriaProps(index) : {})}
             onAnimationEnd={() => foundation.animationEnd(index)}
           >
             {[true, false].map((half) => (
               <div
                 key={String(half)}
                 className={`${prefix}-character-${half ? 'left' : 'right'}`}
-                style={foundation.getCharacterColor(index, half)}
+                style={
+                  half && foundation.isPartial(index)
+                    ? {
+                        ...foundation.getCharacterColor(index, half),
+                        width: `${(display - index) * 100}%`,
+                      }
+                    : foundation.getCharacterColor(index, half)
+                }
                 {...foundation.getInteractionProps(index, half)}
                 onMouseEnter={
                   interaction === 'edit' ? () => foundation.mouseEnter(index, half) : undefined
@@ -211,8 +244,29 @@ export function Rate(props: RateProps) {
                 {character(index)}
               </div>
             ))}
+            {foundation.getSegments(index).map(({ position, style, aria }) => (
+              <span
+                key={position}
+                className={`${prefix}-segment`}
+                style={style}
+                {...aria}
+                onMouseEnter={
+                  interaction === 'edit' ? () => foundation.mouseEnter(index, position) : undefined
+                }
+                onClick={
+                  interaction === 'edit'
+                    ? () => foundation.click(index, position)
+                    : interaction === 'readonly-tip'
+                      ? tip.show
+                      : undefined
+                }
+              />
+            ))}
           </div>
         ))}
+        {(showScore || showText) && (
+          <span className={`${prefix}-text`}>{foundation.getText()}</span>
+        )}
       </div>
     </Tooltip>
   );

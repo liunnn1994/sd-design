@@ -115,6 +115,7 @@ export interface ConfigProvider {
   slots: Slots;
   prefixCls?: string;
   locale?: SdLang | undefined;
+  componentDisabled?: boolean | undefined;
   size?: Size | undefined;
   allowClear?: boolean;
   allowSearch?: boolean;

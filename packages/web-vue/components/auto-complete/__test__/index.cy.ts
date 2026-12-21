@@ -3,6 +3,20 @@ import { h } from 'vue';
 import AutoComplete from '../index';
 
 describe('AutoComplete', () => {
+  it('switches from loading to empty to fresh results', () => {
+    cy.mount(AutoComplete, {
+      props: { loading: true, data: ['Old'] },
+      slots: { empty: 'No matches', header: 'Suggestions' },
+    });
+    cy.get('input').focus();
+    cy.get('.sd-select-dropdown-loading').should('be.visible');
+    cy.get('input').trigger('keydown', { key: 'Enter' }).should('have.value', '');
+    cy.get('@vue').then(({ wrapper }) => wrapper.setProps({ loading: false, data: [] }));
+    cy.contains('No matches').should('be.visible');
+    cy.get('@vue').then(({ wrapper }) => wrapper.setProps({ data: ['Fresh'] }));
+    cy.contains('Suggestions').should('be.visible');
+    cy.contains('Fresh').should('be.visible');
+  });
   it('selects an option via keyboard', () => {
     cy.mount(AutoComplete, {
       props: { data: ['Beijing', 'Shanghai', 'Chengdu', 'WuHan'] },

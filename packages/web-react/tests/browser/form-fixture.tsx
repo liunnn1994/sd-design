@@ -125,6 +125,27 @@ export function FormFixture() {
               <span>{model.second}</span>
             </FormItem>
           )}
+          <button
+            type="button"
+            onClick={() =>
+              void form.current
+                ?.validateOnly(name)
+                .then((errors) => setResult(JSON.stringify(errors ?? null)))
+            }
+          >
+            Check silently
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              form.current?.setFields({ first: { status: 'error', message: 'Server error' } });
+              void form.current
+                ?.validateOnly(name)
+                .then((errors) => setResult(JSON.stringify(errors ?? null)));
+            }}
+          >
+            Set error and check
+          </button>
           <button type="submit">Submit form</button>
         </Form>
       )}

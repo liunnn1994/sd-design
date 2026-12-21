@@ -1,5 +1,14 @@
 describe('React collapse', () => {
   beforeEach(() => cy.visit('/collapse.html'));
+  it('limits pointer activation to the expand icon but preserves keyboard access', () => {
+    const header = () => cy.contains('[role="button"]', '图标切换');
+    header().find('.sd-collapse-item-header-title').click();
+    header().should('have.attr', 'aria-expanded', 'false');
+    header().find('.sd-collapse-item-icon-hover').click();
+    header().should('have.attr', 'aria-expanded', 'true');
+    header().focus().type('{enter}');
+    header().should('have.attr', 'aria-expanded', 'false');
+  });
 
   it('switches accordion panels by keyboard and destroys content after leaving', () => {
     cy.contains('[role="button"]', '面板一').should('have.attr', 'aria-expanded', 'true');

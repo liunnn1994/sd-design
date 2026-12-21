@@ -3,7 +3,7 @@
     <time
       ref="root"
       :class="getPrefixCls('relative-time')"
-      :datetime="relativeTimeDatetime(props.date, props.datetime)"
+      :datetime="relativeTimeDatetime(props.date, props.datetime, props.unix)"
       :aria-label="props.animated ? display?.text : undefined"
       :lang="props.lang"
       :time-zone="props.timeZone"

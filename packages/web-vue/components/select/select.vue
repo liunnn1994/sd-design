@@ -198,6 +198,7 @@
   }>();
 
   const props = defineProps({
+    disableCloseOnSelect: Boolean,
     multiple: {
       type: Boolean,
       default: false,
@@ -566,6 +567,7 @@
     getOptions: () => optionInfoMap,
     getMultiple: () => props.multiple,
     getReadonly: () => !!props.readonly || mergedDisabled.value,
+    getDisableCloseOnSelect: () => props.disableCloseOnSelect,
     getLimit: () => props.limit,
     getValueKey: () => props.valueKey,
     getFieldNames: () => mergedFieldNames.value,

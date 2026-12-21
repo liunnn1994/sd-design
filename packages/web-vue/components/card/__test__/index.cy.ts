@@ -5,6 +5,16 @@ import Card from '../index';
 const { Meta, Grid } = Card;
 
 describe('Card', () => {
+  it('requests closing from the header without removing the card', () => {
+    cy.mount(Card, {
+      props: { closable: true, onClose: cy.spy().as('closeCard') },
+      slots: { default: 'Pending' },
+    });
+    cy.get('.sd-card-close').should('have.attr', 'aria-label', '关闭');
+    cy.get('.sd-card-close').focus().type('{enter}');
+    cy.get('@closeCard').should('have.been.calledOnce');
+    cy.contains('.sd-card-body', 'Pending').should('be.visible');
+  });
   it('should have the sd-card class', () => {
     cy.mount(Card);
     cy.get('.sd-card').should('exist');

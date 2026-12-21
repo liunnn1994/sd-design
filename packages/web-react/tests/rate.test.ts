@@ -43,3 +43,15 @@ test('Rate SSR preserves grading faces, custom zero characters and inherited dis
   assert.doesNotMatch(html, /tabindex=/);
   assert.match(html, /sd-rate-character-left">0/);
 });
+
+test('Rate SSR selects the displayed step for off-grid controlled ratings', () => {
+  for (const [value, precision, expected] of [
+    [1.2, 0.25, 1.25],
+    [1.005, 0.01, 1.01],
+  ] as const) {
+    const html = renderToStaticMarkup(h(Rate, { value, precision, showScore: true, count: 2 }));
+    assert.equal(html.match(/aria-checked="true"/g)?.length, 1);
+    assert.ok(html.includes(`aria-label="${expected}" aria-checked="true"`));
+    assert.ok(html.includes(`>${expected}<`));
+  }
+});

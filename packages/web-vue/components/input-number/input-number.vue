@@ -157,6 +157,7 @@
       default: 'embed',
     },
     precision: Number,
+    stepStrictly: Boolean,
     step: {
       type: Number as PropType<number | undefined>,
       default: 1,

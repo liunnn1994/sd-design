@@ -73,6 +73,7 @@
   defineOptions({ name: 'Tree' });
 
   const props = defineProps({
+    accordion: Boolean,
     /**
      * @zh 尺寸
      * @en Size
@@ -812,6 +813,7 @@
     getSelectedKeys: () => mergedSelectedKeys.value,
     getCheckedKeys: () => mergedCheckedKeys.value,
     getIndeterminateKeys: () => indeterminateKeys.value,
+    getAccordion: () => props.accordion,
     getExpandedKeys: () => mergedExpandedKeys.value,
     getExpandingKeys: () => currentExpandKeys.value,
     getLoadingKeys: () => loadingKeys.value,

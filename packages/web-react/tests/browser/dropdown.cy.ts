@@ -169,3 +169,10 @@ describe('React dropdown', () => {
     cy.get('[aria-label="菜单外输入"]').should('be.focused');
   });
 });
+it('positions content against a virtual reference', () => {
+  cy.visit('/dropdown.html?virtual');
+  cy.contains('span,li', 'Virtual item').should(($el) => {
+    expect($el[0].getBoundingClientRect().top).to.be.greaterThan(225);
+    expect($el[0].getBoundingClientRect().left).to.be.greaterThan(180);
+  });
+});

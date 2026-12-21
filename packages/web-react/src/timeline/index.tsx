@@ -43,6 +43,7 @@ export interface TimelineProps extends ComponentPropsWithRef<'div'> {
 }
 export interface TimelineItemProps extends ComponentPropsWithRef<'div'> {
   dotColor?: string;
+  size?: 'normal' | 'large';
   dotType?: DotType;
   lineType?: LineType;
   lineColor?: string;
@@ -140,6 +141,7 @@ function TimelineRoot({
 }
 export function TimelineItem({
   dotColor,
+  size,
   dotType = 'solid',
   lineType = 'solid',
   lineColor,
@@ -191,7 +193,7 @@ export function TimelineItem({
             <div className={`${prefix}-dot-custom`}>{dot}</div>
           ) : (
             <div
-              className={`${prefix}-dot ${prefix}-dot-${dotType}`}
+              className={`${prefix}-dot ${prefix}-dot-${dotType}${size === 'large' ? ' ' + prefix + '-dot-large' : ''}`}
               style={getTimelineDotStyle(dotType, dotColor)}
             />
           )}

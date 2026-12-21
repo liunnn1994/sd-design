@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { ConfigProvider } from '../../src/config-provider';
 import { Copy } from '../../src/copy';
@@ -6,7 +6,12 @@ import enUS from '../../src/locale/lang/en-us';
 import zhCN from '../../src/locale/lang/zh-cn';
 import { Secret } from '../../src/secret';
 
+async function rejectContent(): Promise<string> {
+  throw new Error('content unavailable');
+}
+
 export function CopySecretFixture() {
+  const resolveFirst = useRef<((text: string) => void) | null>(null);
   const [mounted, setMounted] = useState(true);
   const [events, setEvents] = useState<string[]>([]);
   const [english, setEnglish] = useState(true);
@@ -39,6 +44,38 @@ export function CopySecretFixture() {
           Copy button
         </Copy>
         <Copy data-testid="copy-disabled" content="disabled" disabled />
+        <Copy
+          data-testid="copy-race"
+          content={() =>
+            resolveFirst.current
+              ? 'B'
+              : new Promise<string>((resolve) => {
+                  resolveFirst.current = resolve;
+                })
+          }
+          onCopy={(text) => setEvents((values) => [...values, text])}
+        />
+        <button onClick={() => resolveFirst.current?.('A')}>Resolve first copy</button>
+        <Copy
+          data-testid="copy-record"
+          content={() =>
+            new Promise<string>((resolve) => {
+              resolveFirst.current = resolve;
+            })
+          }
+          successMessage={content}
+          onCopy={(value) => setEvents((values) => [...values, `${content}:${value}`])}
+        />
+        <Copy
+          data-testid="copy-throws"
+          content="written"
+          onCopy={() => {
+            throw new Error('consumer failed');
+          }}
+        />
+        <Copy data-testid="copy-async" content={async () => 'fresh'} />
+        <Copy data-testid="copy-rejected-link" content={rejectContent} />
+        <Copy component="button" data-testid="copy-rejected-button" content={rejectContent} />
         <Copy data-testid="copy-empty" />
         <Copy data-testid="copy-label" content="sample" tooltip="Copy label">
           {text ? 'Visible copy label' : undefined}

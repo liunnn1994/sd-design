@@ -14,6 +14,7 @@ import IconInfo from '../icon/icon-info.js';
 
 export type { ResultStatus } from '@sdata/web-core/result/utils';
 export interface ResultProps extends Omit<ComponentPropsWithRef<'div'>, 'title'> {
+  size?: 'small' | 'medium' | 'large' | 'huge';
   status?: ResultStatus;
   title?: ReactNode;
   subtitle?: ReactNode;
@@ -47,6 +48,7 @@ function ResultIcon({ status }: { status: ResultStatus }) {
 }
 
 export function Result({
+  size,
   status = 'info',
   title,
   subtitle,
@@ -59,7 +61,10 @@ export function Result({
   const prefix = usePrefix('result');
   const resolved = resolveResultStatus(status);
   return (
-    <div {...attrs} className={[prefix, className].filter(Boolean).join(' ')}>
+    <div
+      {...attrs}
+      className={[prefix, size && `${prefix}-${size}`, className].filter(Boolean).join(' ')}
+    >
       <div
         aria-hidden="true"
         className={`${prefix}-icon ${prefix}-icon-${resolved === null ? 'custom' : resolved}`}

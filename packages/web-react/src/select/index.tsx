@@ -103,6 +103,7 @@ export interface SelectProps extends Omit<
   valueKey?: string;
   fieldNames?: SelectFieldNames;
   searchDelay?: number;
+  disableCloseOnSelect?: boolean | undefined;
   limit?: number;
   header?: ReactNode;
   footer?: ReactNode;
@@ -139,6 +140,7 @@ export function Select(props: SelectProps) {
     multiple = false,
     allowSearch = true,
     allowClear = true,
+    disableCloseOnSelect: _disableCloseOnSelect,
     allowCreate = false,
     readonly,
     popupVisible,
@@ -328,6 +330,7 @@ export function Select(props: SelectProps) {
   const [foundation] = useState(() =>
     createSelectFoundation<Event>({
       getOptions: () => live.current.map,
+      getDisableCloseOnSelect: () => !!live.current.props.disableCloseOnSelect,
       getMultiple: () => !!live.current.props.multiple,
       getReadonly: () => !!live.current.props.readonly || live.current.form.mergedDisabled,
       getLimit: () => live.current.props.limit ?? 0,

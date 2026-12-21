@@ -109,7 +109,7 @@ export function TimePanel(props: TimePanelProps) {
       {extra != null && <div className={`${prefix}-footer-extra-wrapper`}>{extra}</div>}
       {!hideFooter && (
         <div className={`${prefix}-footer-btn-wrapper`}>
-          {!isRange && (
+          {!isRange && props.showNowBtn !== false && (
             <Button size="mini" disabled={disabled} onClick={() => select(dayjs())}>
               {t('datePicker.now')}
             </Button>

@@ -52,6 +52,7 @@
        * @en Maximum number of breadcrumbs displayed (0 means no limit)
        */
       maxCount?: number;
+      itemsBeforeCollapse?: number;
       /**
        * @zh 设置路径
        * @en Set routes
@@ -73,6 +74,7 @@
     }>(),
     {
       maxCount: 0,
+      itemsBeforeCollapse: 1,
     },
   );
 
@@ -122,6 +124,7 @@
     reactive({
       total,
       maxCount,
+      itemsBeforeCollapse: toRef(props, 'itemsBeforeCollapse'),
       separator,
       needHide,
       slots,

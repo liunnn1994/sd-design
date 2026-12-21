@@ -73,6 +73,8 @@ function Fixture() {
         clearable={query.has('aliases')}
         allowClear={query.has('aliases') ? undefined : true}
         multiple={query.has('multiple') || lazy}
+        disableCloseOnSelect={query.has('keep')}
+        maxCount={query.has('limit') ? 1 : undefined}
         treeCheckable={query.has('aliases') ? undefined : query.has('check')}
         checkable={query.has('aliases')}
         selectable={query.has('leaf') || lazy ? 'leaf' : true}

@@ -1,18 +1,24 @@
 <template>
   <div :class="cls" :aria-busy="loading || undefined">
-    <slot v-if="loading" />
+    <template v-if="visible">
+      <slot v-for="i in count" :key="i" />
+    </template>
     <slot v-else name="content" />
   </div>
 </template>
 
 <script setup lang="ts">
-  import { computed } from 'vue';
+  import { computed, shallowRef, watchEffect } from 'vue';
+
+  import { getSpinDelay, scheduleSpinLoading } from '@sdata/web-core/spin/foundation';
 
   import { getPrefixCls } from '../_utils/global-config';
 
   defineOptions({ name: 'Skeleton' });
 
   const props = defineProps({
+    count: { type: Number, default: 1 },
+    delay: Number,
     /**
      * @zh 是否展示骨架屏（加载中状态）
      * @en Whether to display the skeleton screen (loading state)
@@ -32,6 +38,15 @@
   });
 
   const prefixCls = getPrefixCls('skeleton');
+
+  const visible = shallowRef(false);
+  watchEffect((onCleanup) => {
+    onCleanup(
+      scheduleSpinLoading(props.loading, getSpinDelay(props.delay), (value) => {
+        visible.value = value;
+      }),
+    );
+  });
 
   const cls = computed(() => [
     prefixCls,

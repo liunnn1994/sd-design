@@ -18,6 +18,7 @@ function WrappedMeta({ compact }: { compact: boolean }) {
 }
 
 export function CardFixture() {
+  const [closed, setClosed] = useState(false);
   const [meta, setMeta] = useState(true);
   const [count, setCount] = useState(2);
   const [actions, setActions] = useState(true);
@@ -28,6 +29,9 @@ export function CardFixture() {
   const [clicks, setClicks] = useState(0);
   return (
     <section>
+      <Card closable onClose={() => setClosed(true)}>
+        {closed ? 'Dismissed' : 'Pending'}
+      </Card>
       <Button onClick={() => setMeta(!meta)}>切换卡片详情</Button>
       <Button onClick={() => setCount(Math.max(0, count - 1))}>移除卡片网格</Button>
       <Button onClick={() => setActions(!actions)}>切换卡片操作</Button>

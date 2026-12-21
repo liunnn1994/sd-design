@@ -53,7 +53,7 @@
     <slot name="extra-footer"></slot>
   </div>
   <div v-if="!hideFooter" :class="`${prefixCls}-footer-btn-wrapper`">
-    <Button v-if="!isRange" size="mini" :disabled="disabled" @click="onSelectNow">
+    <Button v-if="!isRange && showNowBtn" size="mini" :disabled="disabled" @click="onSelectNow">
       {{ t('datePicker.now') }}
     </Button>
     <Button
@@ -120,6 +120,7 @@
     hideDisabledOptions: {
       type: Boolean,
     },
+    showNowBtn: { type: Boolean as PropType<boolean | undefined>, default: true },
     hideFooter: {
       type: Boolean,
     },

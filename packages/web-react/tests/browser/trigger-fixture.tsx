@@ -106,6 +106,16 @@ export function TriggerFixture() {
   const [blurToClose, setBlurToClose] = useState(true);
   return (
     <section>
+      {location.search === '?virtual' && (
+        <Trigger
+          position="bottom"
+          popupVisible
+          virtualReference={{ getBoundingClientRect: () => new DOMRect(300, 200, 40, 30) }}
+          content={<span>Virtual popup</span>}
+        >
+          <button>Anchor</button>
+        </Trigger>
+      )}
       <Trigger
         trigger="click"
         duration={80}

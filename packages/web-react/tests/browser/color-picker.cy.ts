@@ -489,3 +489,12 @@ describe('React ColorPicker formats and controlled boundaries', () => {
 });
 
 export {};
+
+it('applies native color changes', () => {
+  cy.visit('/color-picker-controls.html?root&hidden&native');
+  cy.get('input[type=color]')
+    .should('have.value', '#ff0000')
+    .invoke('val', '#00ff00')
+    .trigger('input', { force: true });
+  cy.get('.sd-color-picker-format-input input').first().should('have.value', '00FF00');
+});

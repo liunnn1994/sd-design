@@ -71,6 +71,10 @@ $timeline-item-prefix-cls: string.unquote('#{theme.$prefix}-timeline-item');
     corner-shape: round;
     border-radius: $timeline-dot-border-radius;
 
+    &-large {
+      transform: scale(1.4);
+    }
+
     &-solid {
       background-color: $timeline-color-dot-bg;
     }

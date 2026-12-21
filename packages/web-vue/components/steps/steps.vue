@@ -58,10 +58,8 @@
      * @zh 默认的步骤数（非受控状态）
      * @en The default number of step (uncontrolled state)
      */
-    defaultCurrent: {
-      type: Number,
-      default: 1,
-    },
+    defaultCurrent: Number,
+    initial: { type: Number, default: 1 },
     /**
      * @zh 当前步骤的状态
      * @en The status of the current step
@@ -112,7 +110,7 @@
   const { t } = useI18n();
 
   const prefixCls = getPrefixCls('steps');
-  const _current = ref(props.defaultCurrent);
+  const _current = ref(props.defaultCurrent ?? props.initial);
   const computedCurrent = computed(() => props.current ?? _current.value);
 
   const stepMap = reactive(new Map<number, StepData>());
@@ -155,6 +153,7 @@
       direction: computedDirection,
       labelPlacement: computedLabelPlacement,
       lineLess,
+      initial: computed(() => props.initial),
       current: computedCurrent,
       errorSteps,
       changeable: computed(() => props.changeable),

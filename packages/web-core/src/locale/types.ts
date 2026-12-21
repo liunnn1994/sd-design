@@ -146,6 +146,8 @@ export interface SdA11yLang {
   filePreview: string;
   loading: string;
   nextPage: string;
+  firstPage?: string;
+  lastPage?: string;
   prevPage: string;
   morePages: string;
   prevSlide: string;

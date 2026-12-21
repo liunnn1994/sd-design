@@ -3,6 +3,12 @@ import { defineComponent, h } from 'vue';
 import BackTop from '../index';
 
 describe('BackTop', () => {
+  it('allows controlled visibility independent of the threshold', () => {
+    cy.mount(BackTop, { props: { show: true } });
+    cy.get('.sd-back-top').should('be.visible');
+    cy.get('@vue').then(({ wrapper }) => wrapper.setProps({ show: false }));
+    cy.get('.sd-back-top').should('not.exist');
+  });
   it('renders an icon button with an accessible name once visible', () => {
     cy.mount(BackTop);
     // simulate scrolling past visibleHeight so the back-top control mounts

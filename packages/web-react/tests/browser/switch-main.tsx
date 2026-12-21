@@ -76,6 +76,9 @@ function Fixture() {
           onChange={() => setChanges((count) => count + 1)}
         />
       )}
+      <form id="prefs" />
+      <Switch form="prefs" name="alerts" checkedValue="yes" />
+      <Switch form="prefs" name="ignored" defaultChecked disabled />
       <button onClick={() => setDisabled(!disabled)}>Toggle deferred disabled</button>
       <button onClick={() => setMounted(!mounted)}>Toggle deferred mount</button>
       <button onClick={() => finish.current?.(true)}>Resolve deferred switch</button>

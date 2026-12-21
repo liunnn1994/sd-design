@@ -1,4 +1,11 @@
 describe('React drawer', () => {
+  it('replaces dialog content with a busy skeleton while loading', () => {
+    cy.visit('/drawer.html');
+    cy.contains('button', 'Load dialog body').click();
+    cy.get('.sd-drawer-body .sd-skeleton').should('have.attr', 'aria-busy', 'true');
+    cy.get('.sd-drawer-body').should('not.contain.text', 'Hidden content');
+    cy.get('.sd-drawer-footer').should('be.visible');
+  });
   it('opens, updates and closes imperative drawers with provider settings and cleanup', () => {
     cy.visit('/drawer.html');
     cy.contains('button', '打开命令抽屉').click();

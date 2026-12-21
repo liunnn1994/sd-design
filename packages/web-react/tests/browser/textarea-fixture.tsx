@@ -93,6 +93,9 @@ export function TextareaFixture() {
       <button onClick={() => setEvents([])}>Clear textarea events</button>
       <output data-testid="textarea-events">{events.join('|')}</output>
       <output data-testid="textarea-value">{value}</output>
+      <div data-testid="count-textarea">
+        <Textarea showWordLimit />
+      </div>
     </section>
   );
 }

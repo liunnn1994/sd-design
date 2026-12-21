@@ -113,6 +113,7 @@ export function DatePickerPanel(props: DatePickerPanelProps) {
               <DateCalendarPanel
                 {...common}
                 mode={mode}
+                showWeek={props.showWeek}
                 dayStartOfWeek={props.dayStartOfWeek}
                 showTime={mode === 'date' && props.showTime}
                 hideNotInViewDates={mode === 'date' && props.hideNotInViewDates}

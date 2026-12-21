@@ -1,6 +1,21 @@
 describe('React skeleton', () => {
   beforeEach(() => cy.visit('/skeleton.html'));
 
+  it('delays and cancels repeated placeholders', () => {
+    cy.clock();
+    cy.contains('更新骨架样式').click();
+    cy.get('[data-testid="delayed"]')
+      .should('have.text', 'ready')
+      .and('have.attr', 'aria-busy', 'true');
+    cy.tick(200);
+    cy.get('[data-testid="delayed"] b').should('have.length', 2);
+    cy.contains('更新骨架样式').click();
+    cy.contains('更新骨架样式').click();
+    cy.contains('更新骨架样式').click();
+    cy.tick(200);
+    cy.get('[data-testid="delayed"]').should('have.text', 'ready');
+  });
+
   it('updates skeleton rows, dimensions, spacing, shape and animation', () => {
     cy.get('[data-testid="skeleton"]').should('have.attr', 'aria-busy', 'true');
     cy.get('[data-testid="skeleton"] .sd-skeleton-line-row')

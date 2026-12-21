@@ -40,6 +40,23 @@ export function addDecimal(value: string, step: number, subtract: boolean): stri
   return scale ? `${sign}${digits.slice(0, -scale)}.${digits.slice(-scale)}` : `${sign}${digits}`;
 }
 
+// Align decimal strings before rounding so large values never pass through Number.
+export function snapDecimal(value: string, step: number) {
+  const unit = addDecimal('0', step, false);
+  const scale = Math.max(value.split('.')[1]?.length ?? 0, unit.split('.')[1]?.length ?? 0);
+  const scaled = (text: string) => {
+    const [integer, fraction = ''] = text.split('.');
+    return BigInt(integer + fraction.padEnd(scale, '0'));
+  };
+  const amount = scaled(value);
+  const size = scaled(unit);
+  const remainder = ((amount % size) + size) % size;
+  const snapped = amount - remainder + (remainder * BigInt(2) >= size ? size : BigInt(0));
+  const digits = String(snapped < BigInt(0) ? -snapped : snapped).padStart(scale + 1, '0');
+  const sign = snapped < BigInt(0) ? '-' : '';
+  return sign + (scale ? digits.slice(0, -scale) + '.' + digits.slice(-scale) : digits);
+}
+
 export function compareDecimal(value: string, boundary: number): number {
   const difference = addDecimal(value, boundary, true);
   if (!/[1-9]/.test(difference)) return 0;

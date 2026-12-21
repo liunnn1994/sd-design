@@ -8,6 +8,7 @@ import { createDatePanelBodyFoundation } from '@sdata/web-core/date-picker/panel
 
 export interface DatePanelBodyProps {
   prefixCls: string;
+  showWeek?: boolean;
   rows?: Cell[][];
   value?: Dayjs | undefined;
   disabledDate?: DisabledDate | undefined;
@@ -62,8 +63,8 @@ export function DatePanelBody(props: DatePanelBodyProps) {
             .join(' ')}
         >
           {row.map((cell, colIndex) =>
-            mode === 'week' && colIndex === 0 ? (
-              <div key={colIndex} className={`${prefix}-cell ${prefix}-cell-week`}>
+            (mode === 'week' || props.showWeek) && colIndex === 0 ? (
+              <div role="rowheader" key={colIndex} className={`${prefix}-cell ${prefix}-cell-week`}>
                 <div className={`${prefix}-date`}>
                   <div className={`${prefix}-date-value`}>{cell.label}</div>
                 </div>

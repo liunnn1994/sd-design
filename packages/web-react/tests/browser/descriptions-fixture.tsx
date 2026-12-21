@@ -38,6 +38,7 @@ export function DescriptionsFixture() {
       <ConfigProvider size="small">
         <Descriptions
           data-testid="descriptions"
+          extra={<button>Edit</button>}
           title={<strong>描述标题</strong>}
           layout={layout}
           column={fixed ? 2 : { xs: 1, md: 3 }}

@@ -11,6 +11,13 @@ describe('React DatePicker public value and popup lifecycle', () => {
     const clickDay = (date: string) =>
       cy.get(`[role="gridcell"][aria-label="${date}"]`).filter(':visible').first().click();
 
+    it(`adds row numbers without changing ${name} day selection`, () => {
+      visit('inline&weeks');
+      cy.get('[role="rowheader"]').should('have.length', range ? 12 : 6);
+      cy.get('[role="row"]').first().find('[role="gridcell"]').should('have.length', 7);
+      clickDay('2026-11-12');
+      cy.get(events).should('contain.text', '2026-11-12');
+    });
     it(`updates a mounted ${name} panel header icon without disrupting navigation`, () => {
       visit('inline&icons');
       cy.get('[data-testid="next-icon"]').should('not.exist');

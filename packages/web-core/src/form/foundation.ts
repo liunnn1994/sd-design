@@ -6,7 +6,7 @@ import { isArray } from '../_utils/is.js';
 
 export interface FormField {
   field: string;
-  validate: () => Promise<ValidatedError | undefined>;
+  validate: (silent?: boolean) => Promise<ValidatedError | undefined>;
   clearValidate: () => void;
   resetField: () => void;
   setField: (data: FieldData) => void;
@@ -51,19 +51,20 @@ export function createFormFoundation<Field extends FormField = FormField>(adapte
   }
   function runValidation(
     names: string | string[] | undefined,
+    silent: boolean,
     callback?: (errors: FormErrors | undefined) => void,
   ) {
     const list: Promise<ValidatedError | undefined>[] = [];
     if (names === undefined) {
       fields.forEach((field) => {
-        list.push(field.validate());
+        list.push(field.validate(silent));
       });
     } else {
       // Partial validation has always walked the live registry. A validator
       // may synchronously register another requested field before this loop ends.
       for (const field of fields) {
         if ((isArray(names) && names.includes(field.field)) || names === field.field) {
-          list.push(field.validate());
+          list.push(field.validate(silent));
         }
       }
     }
@@ -76,20 +77,21 @@ export function createFormFoundation<Field extends FormField = FormField>(adapte
           errors[item.field] = item;
         }
       });
-      if (hasError && adapter.shouldScrollToError()) adapter.scrollToError(Object.keys(errors)[0]);
+      if (!silent && hasError && adapter.shouldScrollToError())
+        adapter.scrollToError(Object.keys(errors)[0]);
       const result = hasError ? errors : undefined;
       if (typeof callback === 'function') callback(result);
       return result;
     });
   }
   function validate(callback?: (errors: FormErrors | undefined) => void) {
-    return runValidation(undefined, callback);
+    return runValidation(undefined, false, callback);
   }
   function validateField(
     field: string | string[],
     callback?: (errors: FormErrors | undefined) => void,
   ) {
-    return runValidation(field, callback);
+    return runValidation(field, false, callback);
   }
   function submit(event: Event) {
     const values = cloneDeep(adapter.getModel());
@@ -108,6 +110,7 @@ export function createFormFoundation<Field extends FormField = FormField>(adapte
     clearValidate,
     validate,
     validateField,
+    validateOnly: (names?: string | string[]) => runValidation(names, true),
     submit,
   };
 }

@@ -15,7 +15,7 @@
   import { Comment, computed, inject } from 'vue';
   import type { CSSProperties, VNode } from 'vue';
 
-  import { getSpaceAlign, getSpaceStyle } from '@sdata/web-core/space/foundation';
+  import { getSpaceAlign, getSpaceStyle, type SpaceState } from '@sdata/web-core/space/foundation';
 
   import { getPrefixCls } from '../_utils/global-config';
   import { getAllElements } from '../_utils/vue-utils';
@@ -34,6 +34,7 @@
 
   const {
     align,
+    justify,
     direction = 'horizontal',
     size = 'small',
     wrap = false,
@@ -44,6 +45,7 @@
      * @en Alignment
      * @values 'start', 'end', 'center', 'baseline'
      */
+    justify?: SpaceState['justify'];
     align?: 'start' | 'end' | 'center' | 'baseline';
     /**
      * @zh 间距方向
@@ -109,6 +111,7 @@
 
   const spaceStyle = computed<CSSProperties>(() =>
     getSpaceStyle({
+      justify,
       get size() {
         return size;
       },

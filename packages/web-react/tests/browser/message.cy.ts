@@ -1,6 +1,24 @@
 describe('React message', () => {
   beforeEach(() => cy.visit('/notice.html'));
 
+  it('resumes the remaining timeout after a hover pause', () => {
+    cy.clock();
+    const closed = cy.spy().as('pausedClose');
+    cy.window()
+      .its('noticeFixture.message')
+      .invoke('info', { content: 'Paused', duration: 1000, pauseOnHover: true, onClose: closed });
+    cy.get('.sd-message').should('exist');
+    cy.tick(600);
+    cy.get('.sd-message').trigger('mouseover');
+    cy.tick(1200);
+    cy.get('@pausedClose').should('not.have.been.called');
+    cy.get('.sd-message').trigger('mouseout');
+    cy.tick(399);
+    cy.get('@pausedClose').should('not.have.been.called');
+    cy.tick(1);
+    cy.get('@pausedClose').should('have.been.calledOnce');
+  });
+
   it('renders Message types, positions, updates and keyboard closing with returned handles', () => {
     cy.window()
       .its('noticeFixture.message')

@@ -10,6 +10,22 @@ import DatePicker, {
   YearPicker,
 } from '../index';
 
+describe('DatePicker week numbers', () => {
+  it('adds row headings and keeps individual dates selectable', () => {
+    cy.mount(DatePicker, {
+      props: { showWeek: true, hideTrigger: true, defaultValue: '2026-07-02' },
+    });
+    cy.get('[role="rowheader"]').should('have.length', 6);
+    cy.get('[role="row"]').first().find('[role="gridcell"]').should('have.length', 7);
+    cy.get('.sd-picker-cell[aria-label="2026-07-15"]').click();
+    cy.get('.sd-picker-cell[aria-label="2026-07-15"]').should('have.attr', 'aria-selected', 'true');
+  });
+  it('shows week headings on both range panels', () => {
+    cy.mount(RangePicker, { props: { showWeek: true, hideTrigger: true } });
+    cy.get('[role="rowheader"]').should('have.length', 12);
+  });
+});
+
 describe('DatePicker locale', () => {
   it('falls back unsupported locales to zh-cn', () => {
     cy.then(async () => {

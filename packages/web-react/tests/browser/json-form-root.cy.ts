@@ -23,6 +23,12 @@ describe('React JsonForm root', () => {
       cy.get('[data-testid="model"]').should('contain.text', '"name":"x"');
     });
   }
+  it('checks silently', () => {
+    cy.visit('/json-form-root.html');
+    cy.contains('button', 'Check silently').click();
+    cy.get('[data-testid="status"]').should('have.text', 'invalid');
+    cy.get('.sd-form-item-message').should('not.exist');
+  });
   it('proxies validation/set/reset and preserves nested object identity during imperative updates', () => {
     cy.visit('/json-form-root.html');
     cy.contains('button', 'Validate').click();

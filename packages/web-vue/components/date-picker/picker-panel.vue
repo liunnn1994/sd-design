@@ -44,6 +44,7 @@
           <template #cell="scope"><slot name="cell" v-bind="scope" /></template>
         </QuarterPanel>
         <DatePanel
+          :show-week="showWeek"
           v-else
           v-bind="commonPanelProps"
           mode="date"
@@ -145,6 +146,7 @@
       type: String,
       required: true,
     },
+    showWeek: Boolean,
     dayStartOfWeek: {
       type: Number as PropType<WeekStart | undefined>,
       default: 0,

@@ -72,13 +72,26 @@
       </Scrollbar>
       <Empty v-else :class="`${prefixCls}-empty`" />
     </div>
+    <Pagination
+      v-if="pageInfo.pages > 1"
+      size="mini"
+      simple
+      :total="matches.length"
+      :page-size="pageSize!"
+      :current="pageInfo.page"
+      :disabled="disabled"
+      @change="current = $event"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-  import { computed, inject, PropType, ref } from 'vue';
+  import { computed, inject, PropType, ref, watch } from 'vue';
 
-  import { createTransferViewFoundation } from '@sdata/web-core/transfer/foundation';
+  import {
+    getTransferPage,
+    createTransferViewFoundation,
+  } from '@sdata/web-core/transfer/foundation';
 
   import IconHover from '../_components/icon-hover.vue';
   import { getPrefixCls } from '../_utils/global-config';
@@ -87,6 +100,7 @@
   import IconDelete from '../icon/icon-delete';
   import Input from '../input';
   import List from '../list';
+  import Pagination from '../pagination';
   import Scrollbar from '../scrollbar';
   import { transferInjectionKey } from './context';
   import { DataInfo, TransferItem } from './interface';
@@ -99,6 +113,7 @@
   const props = defineProps({
     type: {
       type: String as PropType<'source' | 'target'>,
+      required: true,
     },
     dataInfo: {
       type: Object as PropType<DataInfo>,
@@ -115,6 +130,10 @@
       type: Array as PropType<string[]>,
       required: true,
     },
+    pageSize: Number as PropType<number | undefined>,
+    filterOption: Function as PropType<
+      ((query: string, item: TransferItem, direction: 'source' | 'target') => boolean) | undefined
+    >,
     showSearch: Boolean,
     showSelectAll: Boolean,
     simple: Boolean,
@@ -142,10 +161,27 @@
   const checked = computed(foundation.isChecked);
   const indeterminate = computed(foundation.isIndeterminate);
   const handleSelectAllChange = foundation.selectAll;
-  const filteredData = computed(foundation.getFilteredData);
+  const matches = computed(() => {
+    const { filterOption, type } = props;
+    return foundation.getFilteredData(
+      filterOption && ((query, item) => filterOption(query, item, type)),
+    );
+  });
 
+  const current = ref(1);
+  const pageInfo = computed(() => getTransferPage(matches.value, current.value, props.pageSize));
+  const filteredData = computed(() => pageInfo.value.items);
+  watch(filter, () => {
+    current.value = 1;
+  });
+  watch(
+    () => pageInfo.value.page,
+    (page) => {
+      current.value = page;
+    },
+  );
   const handleSearch = (value: string) => {
-    emit('search', value, props.type!);
+    emit('search', value, props.type);
   };
 
   const handleClear = foundation.clear;

@@ -7,6 +7,7 @@ import {
   createTransferFoundation,
   createTransferViewFoundation,
   createTransferItemFoundation,
+  getTransferPage,
   getTransferDataInfo,
 } from '../dist/transfer/foundation.js';
 
@@ -15,6 +16,13 @@ const data = [
   { value: 'b', label: 'Beta', disabled: true },
   { value: 'c', label: 'Gamma' },
 ];
+
+test('Transfer paging clamps after a move and ignores invalid sizes', () => {
+  assert.deepEqual(getTransferPage(data, 2, 2), { items: [data[2]], page: 2, pages: 2 });
+  const remaining = data.slice(0, 2);
+  assert.deepEqual(getTransferPage(remaining, 2, 2), { items: remaining, page: 1, pages: 1 });
+  assert.deepEqual(getTransferPage(data, 2, 0), { items: data, page: 1, pages: 1 });
+});
 
 test('Transfer partitions original entries in data order, retaining disabled selections and duplicate keys', () => {
   const duplicate = { value: 'a', label: 'Another Alpha', extra: 1 };
@@ -156,6 +164,10 @@ test('Transfer view filters labels but selects all valid panel entries, preservi
   assert.equal(moves.length, 1);
   filter = 'alpha';
   assert.deepEqual(view.getFilteredData(), []);
+  assert.deepEqual(
+    view.getFilteredData((query, item) => item.label.toLowerCase() === query),
+    [data[0]],
+  );
 });
 
 test('Transfer view computes header state from enabled rows only', () => {

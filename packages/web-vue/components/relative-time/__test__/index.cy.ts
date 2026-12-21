@@ -363,3 +363,12 @@ describe('RelativeTime', () => {
     });
   });
 });
+
+it('uses a fixed Unix reference', () => {
+  cy.mount(RelativeTime, {
+    props: { lang: 'en', unix: true, date: 10, to: 30, format: 'relative', animated: false },
+  });
+  cy.get('time')
+    .should('contain.text', '20 seconds ago')
+    .and('have.attr', 'datetime', '1970-01-01T00:00:10.000Z');
+});

@@ -270,3 +270,11 @@ describe('QrCode', () => {
     cy.get('.sd-qr-code-svg svg').should('have.attr', 'data-value', 'new-instance');
   });
 });
+
+it('colors the center icon background', () => {
+  cy.mount(QrCode, {
+    props: { value, iconBackgroundColor: '#123456' },
+    slots: { icon: '<span>SD</span>' },
+  });
+  cy.get('.sd-qr-code-icon').should('have.css', 'background-color', 'rgb(18, 52, 86)');
+});

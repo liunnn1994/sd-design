@@ -3,6 +3,20 @@ import Collapse from '../index';
 const CollapseItem = Collapse.Item;
 
 describe('Collapse', () => {
+  it('limits pointer activation to the expand icon but preserves keyboard access', () => {
+    cy.mount(Collapse, {
+      props: { expandTrigger: 'icon' },
+      global: { components: { CollapseItem } },
+      slots: { default: '<collapse-item key="icon" header="图标切换">内容</collapse-item>' },
+    });
+    const header = () => cy.contains('[role="button"]', '图标切换');
+    header().find('.sd-collapse-item-header-title').click();
+    header().should('have.attr', 'aria-expanded', 'false');
+    header().find('.sd-collapse-item-icon-hover').click();
+    header().should('have.attr', 'aria-expanded', 'true');
+    header().focus().type('{enter}');
+    header().should('have.attr', 'aria-expanded', 'false');
+  });
   it('emits change on item click, respecting disabled and accordion', () => {
     cy.mount(Collapse, {
       global: { components: { CollapseItem } },

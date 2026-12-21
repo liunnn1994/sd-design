@@ -217,3 +217,10 @@ describe('React BasicCrudTable integrated view', () => {
     cy.get('[data-testid="native-extra"]').should('have.text', 'Native field extra');
   });
 });
+
+it('exports current CRUD data', () => {
+  cy.visit('/basic-crud-table.html');
+  cy.contains('.sd-table', 'Alpha');
+  cy.contains('button', 'CSV').click();
+  cy.readFile(Cypress.config('downloadsFolder') + '/crud.csv').should('contain', 'Alpha');
+});

@@ -40,6 +40,7 @@
 
   const props = withDefaults(
     defineProps<{
+      name?: string;
       /**
        * @zh 绑定值
        * @en Value
@@ -162,11 +163,12 @@
   ]);
   const handleChange = foundation.change;
 
+  const generatedName = `${prefixCls}-${useId()}`;
   provide(
     radioGroupKey,
     reactive({
       name: 'SDRadioGroup' as const,
-      inputName: `${prefixCls}-${useId()}`,
+      inputName: computed(() => props.name ?? generatedName),
       value: computedValue,
       size: mergedSize,
       type: toRef(props, 'type'),

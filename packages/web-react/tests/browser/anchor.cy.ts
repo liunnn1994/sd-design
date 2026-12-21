@@ -1,6 +1,16 @@
 describe('React anchor', () => {
   beforeEach(() => cy.visit('/anchor.html'));
 
+  it('replaces the current history entry', () => {
+    cy.contains('button', 'Mount Anchor').click();
+    cy.contains('button', 'Toggle Anchor hash').click();
+    cy.window().then((win) => {
+      const length = win.history.length;
+      cy.get('a[href="#anchor-b1"]').click();
+      cy.location('hash').should('eq', '#anchor-b1');
+      cy.window().its('history.length').should('eq', length);
+    });
+  });
   it('scrolls Anchor links and publishes select before change with the previous hash', () => {
     cy.contains('button', 'Mount Anchor').click();
     cy.get('[data-testid="anchor"] a[href="#anchor-a1"]').should(

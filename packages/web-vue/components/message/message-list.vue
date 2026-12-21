@@ -11,6 +11,7 @@
       :key="item.id"
       :type="item.type"
       :duration="item.duration"
+      :pause-on-hover="item.pauseOnHover"
       :closable="item.closable"
       :show-icon="item.showIcon"
       :reset-on-update="item.resetOnUpdate"

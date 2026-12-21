@@ -6,6 +6,10 @@ import Space from '../index';
 const sizes = ['mini', 'small', 'medium', 'large'] as const;
 
 describe('Space', () => {
+  it('distributes spare space along the main axis', () => {
+    cy.mount(Space, { props: { justify: 'space-between', fill: true } });
+    cy.get('.sd-space').should('have.css', 'justify-content', 'space-between');
+  });
   it('forwards native attributes to the root container', () => {
     cy.mount(() =>
       h(Space, { 'id': 'space-root', 'aria-label': 'Related actions' }, () => [

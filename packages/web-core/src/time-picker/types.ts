@@ -16,6 +16,7 @@ export interface TimePickerTriggerSlotProps {
 
 export interface BasePanelProps {
   disableConfirm: boolean;
+  showNowBtn?: boolean | undefined;
   use12Hours: boolean;
   step?: { hour?: number; minute?: number; second?: number } | undefined;
   disabledHours?: (() => number[]) | undefined;

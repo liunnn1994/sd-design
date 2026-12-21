@@ -122,3 +122,10 @@ describe('React RelativeTime', () => {
     cy.get('time').should('have.attr', 'aria-label', '12 seconds ago');
   });
 });
+
+it('uses a fixed Unix reference', () => {
+  cy.visit('/relative-time.html?unix');
+  cy.get('time')
+    .should('contain.text', '20 seconds ago')
+    .and('have.attr', 'datetime', '1970-01-01T00:00:10.000Z');
+});

@@ -93,6 +93,7 @@ export interface MessageConfig {
    * @en The duration of the message display
    */
   duration?: number;
+  pauseOnHover?: boolean;
   /**
    * @zh 关闭时的回调函数
    * @en Callback function when closing

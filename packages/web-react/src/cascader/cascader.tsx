@@ -96,6 +96,7 @@ export interface CascaderProps
   readonly?: boolean | string;
   filterable?: boolean;
   clearable?: boolean;
+  disableCloseOnSelect?: boolean;
   popupVisible?: boolean;
   defaultPopupVisible?: boolean;
   show?: boolean;
@@ -130,6 +131,7 @@ export function Cascader(props: CascaderProps) {
     ellipsis = true,
     empty,
     renderOption,
+    disableCloseOnSelect,
     multiple = false,
     pathMode,
     checkStrictly = false,
@@ -296,7 +298,9 @@ export function Cascader(props: CascaderProps) {
       ...path,
       onReadonly: tip.show,
       onFormChange: () => form.eventHandlers?.onChange?.(),
-      afterSingleSelect: () => requestVisible(false),
+      afterSingleSelect: () => {
+        if (!disableCloseOnSelect) requestVisible(false);
+      },
       afterMultipleSelect: () => interaction.inputChange('', 'optionChecked'),
     },
   );

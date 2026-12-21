@@ -58,3 +58,16 @@ test('configuration forwards native attributes only to its own local theme conta
   assert.match(html, /custom-btn-size-small/);
   assert.doesNotMatch(html, /prefixCls=|size="small"/);
 });
+
+test('undefined inherits componentDisabled while false re-enables descendants', () => {
+  const render = (componentDisabled: boolean | undefined) =>
+    renderToStaticMarkup(
+      createElement(
+        ConfigProvider,
+        { componentDisabled: true },
+        createElement(ConfigProvider, { componentDisabled }, createElement(Button, null, 'Submit')),
+      ),
+    );
+  assert.match(render(undefined), /<button[^>]* disabled=""/);
+  assert.doesNotMatch(render(false), /<button[^>]* disabled=""/);
+});

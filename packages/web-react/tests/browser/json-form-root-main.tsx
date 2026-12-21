@@ -150,6 +150,11 @@ function Fixture() {
         Read model
       </button>
       <button
+        onClick={async () => setStatus((await api.current?.validateOnly()) ? 'invalid' : 'valid')}
+      >
+        Check silently
+      </button>
+      <button
         onClick={async () => setStatus((await api.current?.validate()) ? 'invalid' : 'valid')}
       >
         Validate

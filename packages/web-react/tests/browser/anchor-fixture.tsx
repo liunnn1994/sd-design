@@ -68,7 +68,7 @@ export function AnchorFixture() {
               title="Second anchor"
               sublist={<AnchorLink href="#anchor:100%">Literal anchor</AnchorLink>}
             />
-            <AnchorLink href="#anchor-b1" title="B first" />
+            <AnchorLink replace href="#anchor-b1" title="B first" />
             <AnchorLink href="#anchor-b2" title="B second" />
           </Anchor>
         </>

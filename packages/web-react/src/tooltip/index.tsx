@@ -19,6 +19,7 @@ export function Tooltip({
   content,
   popupVisible,
   defaultPopupVisible = false,
+  showArrow = true,
   disabled = false,
   mouseThrough = true,
   position = 'top',
@@ -53,7 +54,7 @@ export function Tooltip({
       popupVisible={foundation.getVisible()}
       disabled={disabled}
       popupOffset={10}
-      showArrow
+      showArrow={showArrow}
       autoFitTransformOrigin
       autoFitPopupSize
       animationName="zoom-in-fade-out"

@@ -139,6 +139,10 @@ export function createTextInputFoundation(adapter: TextInputAdapter, kind: 'inpu
     return (password ? '•'.repeat(Array.from(value).length) : value) || placeholder;
   }
   return {
+    getWordCount() {
+      const { valueLength, maxLength } = adapter;
+      return maxLength ? `${valueLength}/${maxLength}` : String(valueLength);
+    },
     getLength,
     getMaxLength,
     getErrorOnly,

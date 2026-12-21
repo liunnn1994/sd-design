@@ -32,6 +32,9 @@
   }>();
 
   const props = defineProps({
+    triggerTop: Number,
+    triggerBottom: Number,
+    zIndex: Number,
     /**
      * @zh 距离窗口顶部达到指定偏移量后触发
      * @en Triggered when the specified offset is reached from the top of the window
@@ -101,7 +104,16 @@
     },
   });
   const updatePositionThrottle = foundation.update;
-  watch(() => [props.offsetTop, props.offsetBottom], updatePositionThrottle);
+  watch(
+    () => [
+      props.offsetTop,
+      props.offsetBottom,
+      props.triggerTop,
+      props.triggerBottom,
+      props.zIndex,
+    ],
+    updatePositionThrottle,
+  );
   watch(
     () => props.target,
     () => updatePositionThrottle(),

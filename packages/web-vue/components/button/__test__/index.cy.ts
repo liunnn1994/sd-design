@@ -3,6 +3,10 @@ import IconPlus from '../../icon/icon-plus';
 import Button, { ButtonGroup } from '../index';
 
 describe('Button', () => {
+  it('places icons after the label', () => {
+    cy.mount(Button, { props: { iconPlacement: 'end' }, slots: { default: 'Add', icon: '+' } });
+    cy.get('.sd-btn-icon').should('have.css', 'order', '1').and('have.css', 'margin-right', '0px');
+  });
   it('should emit click event', () => {
     cy.mount(Button);
     cy.get('button').should('have.css', 'transition-duration', '0.06s, 0.06s, 0.06s, 0.3s');

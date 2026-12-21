@@ -11,6 +11,8 @@ function Example() {
     new Date(Date.now() - 12000).toISOString().replace('.000Z', '.0Z'),
   );
   const [event, setEvent] = useState('');
+  if (location.search === '?unix')
+    return <RelativeTime lang="en" unix date={10} to={30} format="relative" animated={false} />;
   return (
     <>
       <button onClick={() => setAnimated(!animated)}>切换动画</button>

@@ -443,7 +443,9 @@
     updateValue: (value) => emit('update:modelValue', value),
     change: (value) => emit('change', value),
     onFormChange: () => eventHandlers.value?.onChange?.(),
-    afterSingleSelect: () => handlePopupVisibleChange(false),
+    afterSingleSelect: () => {
+      if (!props.disableCloseOnSelect) handlePopupVisibleChange(false);
+    },
     afterMultipleSelect: () => handleInputValueChange('', 'optionChecked'),
   });
   const { click: handleClickOption, remove: handleRemove } = cascaderFoundation;

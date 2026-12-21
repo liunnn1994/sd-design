@@ -2,18 +2,30 @@ export function createNoticeTimer(adapter: {
   readonly duration: number;
   readonly resetOnUpdate: boolean;
   readonly resetOnHover: boolean;
+  readonly pauseOnHover?: boolean;
   schedule(callback: () => void, duration: number): number;
   cancel(handle: number): void;
   onClose(): void;
 }) {
   let timer = 0;
   let hovered = false;
+  let deadline = 0;
+  let remaining: number | undefined;
   function close() {
     adapter.onClose();
   }
   function start() {
-    if (adapter.duration > 0 && !(adapter.resetOnHover && hovered))
-      timer = adapter.schedule(close, adapter.duration);
+    remaining = undefined;
+    if (adapter.duration <= 0) return;
+    if (hovered && (adapter.pauseOnHover || adapter.resetOnHover)) {
+      remaining = adapter.duration;
+      return;
+    }
+    schedule(adapter.duration);
+  }
+  function schedule(duration: number) {
+    deadline = Date.now() + duration;
+    timer = adapter.schedule(close, duration);
   }
   function clear() {
     if (timer) {
@@ -30,11 +42,19 @@ export function createNoticeTimer(adapter: {
   }
   function enter() {
     hovered = true;
-    if (adapter.resetOnHover) clear();
+    if (timer && (adapter.pauseOnHover || adapter.resetOnHover)) {
+      remaining = adapter.pauseOnHover ? Math.max(0, deadline - Date.now()) : adapter.duration;
+      clear();
+    }
   }
   function leave() {
     hovered = false;
-    if (adapter.resetOnHover) start();
+    if (!adapter.pauseOnHover && adapter.resetOnHover) {
+      start();
+    } else if (remaining !== undefined) {
+      schedule(remaining);
+      remaining = undefined;
+    }
   }
   return { close, start, clear, restart, updated, enter, leave };
 }

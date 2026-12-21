@@ -5,6 +5,7 @@ import type { FloatingOptions } from '../_utils/floating';
 import type { ClassName } from '../_utils/types';
 
 export interface TooltipProps {
+  showArrow?: boolean;
   /**
    * @zh Floating UI Vue 的完整配置。
    * @en Complete Floating UI Vue options.

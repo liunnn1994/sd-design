@@ -18,6 +18,10 @@ export type { AvatarProps } from './types.js';
 function AvatarView({
   shape = 'circle',
   imageUrl,
+  alt = 'avatar',
+  srcSet,
+  sizes,
+  loading,
   size,
   autoFixFontSize = true,
   triggerType = 'button',
@@ -38,9 +42,17 @@ function AvatarView({
   const group = useContext(AvatarGroupContext);
   const item = useRef<HTMLDivElement>(null);
   const wrapper = useRef<HTMLSpanElement>(null);
-  const [imageState, setImageState] = useState({ url: imageUrl, hasError: false, isLoaded: false });
-  const hasError = imageState.url === imageUrl && imageState.hasError;
-  const isLoaded = imageState.url === imageUrl && imageState.isLoaded;
+  const [imageState, setImageState] = useState({
+    url: imageUrl,
+    srcSet,
+    sizes,
+    hasError: false,
+    isLoaded: false,
+  });
+  const isCurrentImage = (state: typeof imageState) =>
+    state.url === imageUrl && state.srcSet === srcSet && state.sizes === sizes;
+  const hasError = isCurrentImage(imageState) && imageState.hasError;
+  const isLoaded = isCurrentImage(imageState) && imageState.isLoaded;
   const [isImage, setIsImage] = useState(false);
   useImperativeHandle(ref, () => item.current!, []);
   const foundation = createAvatarFoundation(
@@ -68,7 +80,9 @@ function AvatarView({
       set hasError(value) {
         setImageState((state) => ({
           url: imageUrl,
-          isLoaded: state.url === imageUrl && state.isLoaded,
+          srcSet,
+          sizes,
+          isLoaded: isCurrentImage(state) && state.isLoaded,
           hasError: value,
         }));
       },
@@ -78,7 +92,9 @@ function AvatarView({
       set isLoaded(value) {
         setImageState((state) => ({
           url: imageUrl,
-          hasError: state.url === imageUrl && state.hasError,
+          srcSet,
+          sizes,
+          hasError: isCurrentImage(state) && state.hasError,
           isLoaded: value,
         }));
       },
@@ -137,7 +153,10 @@ function AvatarView({
                 <img
                   src={imageUrl}
                   style={{ objectFit }}
-                  alt="avatar"
+                  alt={alt}
+                  srcSet={srcSet}
+                  sizes={sizes}
+                  loading={loading}
                   onLoad={foundation.handleImgLoad}
                   onError={foundation.handleImgError}
                 />

@@ -1,6 +1,15 @@
 describe('React progress', () => {
   beforeEach(() => cy.visit('/progress.html'));
 
+  it('shows buffered progress without changing the completed percentage', () => {
+    cy.contains('button', 'Mount Progress').click();
+    cy.get('.sd-progress-line-bar-buffer')
+      .first()
+      .should('have.css', 'width', '120px')
+      .and('have.css', 'background-color', 'rgb(255, 0, 0)');
+    cy.get('.sd-progress-line-wrapper').first().should('have.attr', 'aria-valuenow', '25');
+  });
+
   // Cypress Author, 2026-12-04
   it('renders a repeating fraction without a numeric boundary warning', () => {
     cy.window().then((win) => {
@@ -132,4 +141,16 @@ describe('React progress', () => {
     );
     cy.get('[data-testid="progress-circle"] .sd-icon-exclamation-circle-fill').should('not.exist');
   });
+});
+
+it('omits misleading percentages for unknown progress', () => {
+  cy.visit('/progress.html?pending');
+  cy.get('.sd-progress-indeterminate [role=progressbar]')
+    .should('have.length', 2)
+    .each((el) => {
+      expect(el).not.to.have.attr('aria-valuenow');
+    });
+  cy.get('.sd-progress-status-success,.sd-progress-line-text,.sd-progress-circle-text').should(
+    'not.exist',
+  );
 });

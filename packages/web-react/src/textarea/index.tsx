@@ -241,11 +241,7 @@ export function Textarea(props: TextareaProps) {
           }}
         />
         {suffix}
-        {!!foundation.getMaxLength() && showWordLimit && (
-          <div className={`${prefix}-word-limit`}>
-            {foundation.getLength(input.value)}/{foundation.getMaxLength()}
-          </div>
-        )}
+        {showWordLimit && <div className={`${prefix}-word-limit`}>{foundation.getWordCount()}</div>}
         {clear && (
           <div
             className={`${prefix}-clear-btn`}

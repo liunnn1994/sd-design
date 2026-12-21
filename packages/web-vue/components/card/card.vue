@@ -1,7 +1,7 @@
 <template>
   <div v-bind="$attrs" :class="cls">
     <div
-      v-if="hasTitle() || hasExtra()"
+      v-if="hasTitle() || hasExtra() || closable"
       :class="[
         `${prefixCls}-header`,
         {
@@ -18,6 +18,16 @@
         <slot v-if="$slots.extra" name="extra" />
         <template v-else>{{ extra }}</template>
       </div>
+      <SdButton
+        v-if="closable"
+        type="text"
+        size="mini"
+        :class="`${prefixCls}-close`"
+        :aria-label="t('a11y.close')"
+        @click.stop="emit('close')"
+      >
+        <template #icon><IconClose /></template>
+      </SdButton>
     </div>
     <div v-if="$slots.cover" :class="`${prefixCls}-cover`">
       <slot name="cover" />
@@ -54,7 +64,10 @@
   import { useScrollbar } from '../_hooks/use-scrollbar';
   import { useSize } from '../_hooks/use-size';
   import { getPrefixCls } from '../_utils/global-config';
+  import SdButton from '../button';
   import { configProviderInjectionKey } from '../config-provider/context';
+  import IconClose from '../icon/icon-close';
+  import { useI18n } from '../locale';
   import Scrollbar from '../scrollbar';
   import Spin from '../spin';
   import CardActions from './card-actions.vue';
@@ -62,8 +75,11 @@
 
   defineOptions({ name: 'Card', inheritAttrs: false });
 
+  const { t } = useI18n();
+  const emit = defineEmits<{ close: [] }>();
   const props = withDefaults(
     defineProps<{
+      closable?: boolean;
       /**
        * @zh 是否有边框
        * @en Whether to render the border

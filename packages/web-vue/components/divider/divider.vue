@@ -12,6 +12,7 @@
     :style="mergedStyles"
   >
     <span
+      :style="getDividerTextStyle(orientation, orientationMargin, plain)"
       v-if="$slots.default && direction === 'horizontal'"
       :class="[`${prefixCls}-text`, `${prefixCls}-text-${orientation}`]"
     >
@@ -23,7 +24,7 @@
 <script setup lang="ts">
   import { computed } from 'vue';
 
-  import { getDividerStyle } from '@sdata/web-core/divider/foundation';
+  import { getDividerStyle, getDividerTextStyle } from '@sdata/web-core/divider/foundation';
 
   import type { Direction } from '../_utils/constant';
 
@@ -35,6 +36,8 @@
 
   const {
     direction = 'horizontal',
+    plain = false,
+    orientationMargin,
     orientation = 'center',
     type,
     size,
@@ -50,6 +53,8 @@
      * @zh 分割线文字的位置
      * @en The position of the dividing line text
      */
+    plain?: boolean;
+    orientationMargin?: number | string;
     orientation?: 'left' | 'center' | 'right';
     /**
      * @zh 分割线样式类型

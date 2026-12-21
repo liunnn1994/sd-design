@@ -1,6 +1,24 @@
 describe('React alert', () => {
   beforeEach(() => cy.visit('/alert.html'));
 
+  it('closes once for two clicks in the same async check', () => {
+    cy.contains('button', '切换通知布局').click();
+    cy.get('[data-testid="guarded-alert"] .sd-alert-close-btn').then(([button]) => {
+      button.click();
+      button.click();
+    });
+    cy.get('[data-testid="guarded-alert"]').should('not.exist');
+    cy.get('[data-testid="alert-events"]').should('have.text', 'closed,');
+  });
+  it('respects asynchronous close checks for click and keyboard', () => {
+    cy.get('[data-testid="guarded-alert"] .sd-alert-close-btn').click();
+    cy.get('[data-testid="guarded-alert"]').should('be.visible');
+    cy.contains('button', '切换通知布局').click();
+    cy.get('[data-testid="guarded-alert"] .sd-alert-close-btn').trigger('keydown', {
+      key: 'Enter',
+    });
+    cy.get('[data-testid="guarded-alert"]').should('not.exist');
+  });
   it('renders alert variants and action content with shared styles', () => {
     cy.get('[data-testid="alert-basic"]').should('have.attr', 'role', 'alert');
     cy.get('[data-testid="alert-basic"] .sd-alert-icon').should('have.attr', 'aria-hidden', 'true');

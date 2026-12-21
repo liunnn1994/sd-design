@@ -34,8 +34,15 @@ export function isValidDateTimeFormat(value: string): boolean {
   return calendar.getUTCDate() === Number(day);
 }
 
-export function relativeTimeDatetime(date: Date | null | undefined, datetime: string | undefined) {
-  if (date) return date.toJSON() ?? undefined;
+function resolveTime(date: Date | number, unix: boolean) {
+  return typeof date === 'number' ? new Date(unix ? date * 1000 : date) : date;
+}
+export function relativeTimeDatetime(
+  date: Date | number | null | undefined,
+  datetime: string | undefined,
+  unix = false,
+) {
+  if (date != null) return resolveTime(date, unix).toJSON() ?? undefined;
   if (datetime && isValidDateTimeFormat(datetime)) return datetime;
 }
 
@@ -260,10 +267,12 @@ export interface RelativeTimeOptions {
    */
   datetime?: string | undefined;
   /**
-   * @zh 用 Date 对象指定时间
-   * @en Timestamp supplied as a Date.
+   * @zh 用 Date 或时间戳指定时间
+   * @en Timestamp supplied as a Date or number.
    */
-  date?: Date | null | undefined;
+  date?: Date | number | null | undefined;
+  unix?: boolean | undefined;
+  to?: Date | number | undefined;
   /**
    * @zh 限制相对时间的方向
    * @en Restrict relative formatting to the past or future.
@@ -303,7 +312,10 @@ class RelativeTimeFormat {
     readonly now: number,
     readonly preferAbsolute: boolean,
   ) {
-    const date = options.date ?? new Date(relativeTimeDatetime(undefined, options.datetime) ?? NaN);
+    const date =
+      options.date != null
+        ? resolveTime(options.date, !!options.unix)
+        : new Date(relativeTimeDatetime(undefined, options.datetime) ?? NaN);
     this.date = Number.isNaN(+date) ? null : date;
     if (
       options.timeZone &&
@@ -780,5 +792,9 @@ export function formatRelativeTime(
   now = Date.now(),
   preferAbsolute = false,
 ) {
-  return new RelativeTimeFormat(options, now, preferAbsolute).resolve();
+  const reference = options.to !== undefined ? +resolveTime(options.to, !!options.unix) : now;
+  if (!Number.isFinite(reference)) return;
+  const result = new RelativeTimeFormat(options, reference, preferAbsolute).resolve();
+  if (result && options.to !== undefined) result.delay = Infinity;
+  return result;
 }

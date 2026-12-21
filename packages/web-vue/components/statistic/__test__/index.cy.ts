@@ -1,6 +1,12 @@
 import Statistic, { Countdown } from '../index';
 
 describe('Statistic', () => {
+  it('uses a custom numeric format', () => {
+    cy.mount(Statistic, {
+      props: { value: 1500, formatter: (value: number) => `${value / 1000}k` },
+    });
+    cy.get('.sd-statistic-value').should('have.text', '1.5k');
+  });
   it('renders numeric values with NumberFlow and enables animation by default', () => {
     cy.mount(Statistic, { props: { value: 1234.5, precision: 1, showGroupSeparator: true } });
     cy.get('.sd-statistic-value .sd-number-flow')

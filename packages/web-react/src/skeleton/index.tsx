@@ -3,17 +3,23 @@ import type { ComponentRef as ReactComponentRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 
 import { getSkeletonLines } from '@sdata/web-core/skeleton/foundation';
+import { getSpinDelay, scheduleSpinLoading } from '@sdata/web-core/spin/foundation';
+import { Fragment, useEffect, useState } from 'react';
 
 import { usePrefix } from '../config-provider/index.js';
 
 export interface SkeletonProps extends Omit<ComponentPropsWithRef<'div'>, 'content'> {
   loading?: boolean;
+  count?: number;
+  delay?: number;
   animation?: boolean;
   content?: ReactNode;
 }
 
 function SkeletonRoot({
   loading = true,
+  count = 1,
+  delay,
   animation = false,
   content,
   children,
@@ -21,13 +27,21 @@ function SkeletonRoot({
   ...attrs
 }: SkeletonProps) {
   const prefix = usePrefix('skeleton');
+  const delayTime = getSpinDelay(delay);
+  const [delayed, setDelayed] = useState(false);
+  useEffect(() => scheduleSpinLoading(loading, delayTime, setDelayed), [loading, delayTime]);
+  const visible = loading && (!delayTime || delayed);
   return (
     <div
       {...attrs}
       aria-busy={loading || undefined}
       className={[prefix, animation && `${prefix}-animation`, className].filter(Boolean).join(' ')}
     >
-      {loading ? children : content}
+      {visible
+        ? count === 1
+          ? children
+          : Array.from({ length: count }, (_, i) => <Fragment key={i}>{children}</Fragment>)
+        : content}
     </div>
   );
 }

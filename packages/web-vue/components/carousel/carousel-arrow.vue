@@ -3,6 +3,7 @@
     <div
       role="button"
       tabindex="0"
+      v-if="!hidePrev"
       :aria-label="t('a11y.prevSlide')"
       :class="`${prefixCls}-arrow-${direction === 'vertical' ? 'top' : 'left'}`"
       @click="onPreviousClick"
@@ -14,6 +15,7 @@
     <div
       role="button"
       tabindex="0"
+      v-if="!hideNext"
       :aria-label="t('a11y.nextSlide')"
       :class="`${prefixCls}-arrow-${direction === 'vertical' ? 'bottom' : 'right'}`"
       @click="onNextClick"
@@ -40,6 +42,8 @@
   defineOptions({ name: 'Arrow' });
 
   const props = defineProps({
+    hidePrev: Boolean,
+    hideNext: Boolean,
     direction: {
       type: String,
       default: 'horizontal',

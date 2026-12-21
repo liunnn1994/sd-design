@@ -7,12 +7,14 @@ import {
   scheduleSpinLoading,
 } from '@sdata/web-core/spin/foundation';
 import { cloneElement, isValidElement, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import { LoadingIcon } from '../_shared/loading-icon.js';
 import { useConfig, usePrefix } from '../config-provider/index.js';
 
 export interface SpinProps extends ComponentPropsWithRef<'div'> {
   size?: number;
+  fullscreen?: boolean;
   loading?: boolean;
   delay?: boolean | number;
   dot?: boolean;
@@ -26,6 +28,7 @@ export function Spin(props: SpinProps) {
   const config = useConfig();
   const {
     size,
+    fullscreen = false,
     loading,
     delay,
     dot,
@@ -41,7 +44,7 @@ export function Spin(props: SpinProps) {
   const dotPrefix = usePrefix('dot-loading');
   const iconPrefix = usePrefix('icon');
   const hasContent = children !== undefined && children !== null;
-  const requested = isSpinRequested(hasContent, loading);
+  const requested = isSpinRequested(hasContent || fullscreen, loading);
   const delayTime = getSpinDelay(delay);
   const [delayed, setDelayed] = useState(false);
   useEffect(() => scheduleSpinLoading(requested, delayTime, setDelayed), [requested, delayTime]);
@@ -83,11 +86,20 @@ export function Spin(props: SpinProps) {
       {tip && <div className={`${prefix}-tip`}>{tip}</div>}
     </>
   );
+  const mask = (
+    <div
+      role={fullscreen ? 'status' : undefined}
+      aria-live={fullscreen ? 'polite' : undefined}
+      className={fullscreen ? `${prefix}-mask ${prefix}-fullscreen` : `${prefix}-mask`}
+    >
+      <div className={`${prefix}-mask-icon`}>{indicator}</div>
+    </div>
+  );
   return (
     <div
       {...attributes}
-      role="status"
-      aria-live="polite"
+      role={fullscreen ? undefined : 'status'}
+      aria-live={fullscreen ? undefined : 'polite'}
       aria-busy={active || undefined}
       className={[
         prefix,
@@ -100,13 +112,11 @@ export function Spin(props: SpinProps) {
     >
       {children}
       {active &&
-        (hasContent ? (
-          <div className={`${prefix}-mask`}>
-            <div className={`${prefix}-mask-icon`}>{indicator}</div>
-          </div>
-        ) : (
-          indicator
-        ))}
+        (fullscreen
+          ? typeof document !== 'undefined' && createPortal(mask, document.body)
+          : hasContent
+            ? mask
+            : indicator)}
     </div>
   );
 }

@@ -159,6 +159,7 @@ export interface BorderBeamProps {
    * @zh 自定义边框圆角（像素），省略时自动检测
    * @en Custom border radius in pixels
    */
+  lineWidth?: number;
   borderRadius?: number;
   /**
    * @zh 亮度倍率，默认使用预设值

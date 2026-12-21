@@ -9,6 +9,29 @@ import Tree from '../index';
 const treeData: TreeNodeData[] = [{ title: 'Node 1', key: 'node-1' }];
 
 describe('Tree', () => {
+  it('collapses sibling branches in accordion mode', () => {
+    cy.mount(Tree, {
+      props: {
+        accordion: true,
+        defaultExpandAll: false,
+        animation: false,
+        data: [
+          { key: 0, title: 'Root', children: [{ key: 'one', title: 'One' }] },
+          { key: 'leaf', title: 'Leaf' },
+          { key: 1, title: 'Other', children: [{ key: 'three', title: 'Three' }] },
+        ],
+      },
+    });
+    cy.get('[data-key="0"] .sd-tree-node-switcher-icon').click();
+    cy.get('[data-key="0"]').should('have.attr', 'aria-expanded', 'true');
+    cy.get('@vue').then(({ wrapper }) => {
+      (wrapper.vm as unknown as TreeInstance).expandNode('leaf');
+    });
+    cy.get('[data-key="0"]').should('have.attr', 'aria-expanded', 'true');
+    cy.get('[data-key="1"] .sd-tree-node-switcher-icon').click();
+    cy.get('[data-key="1"]').should('have.attr', 'aria-expanded', 'true');
+    cy.get('[data-key="0"]').should('have.attr', 'aria-expanded', 'false');
+  });
   it('exposes tree/treeitem roles and aria-level', () => {
     cy.mount(Tree, { props: { data: treeData } });
     cy.get('.sd-tree').should('have.attr', 'role', 'tree');

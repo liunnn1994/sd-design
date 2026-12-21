@@ -188,6 +188,8 @@
   defineOptions({ name: 'TreeSelect', inheritAttrs: false });
 
   const props = defineProps({
+    disableCloseOnSelect: Boolean,
+    maxCount: Number,
     /**
      * @zh 是否禁用
      * @en Whether to disable
@@ -975,6 +977,9 @@
     getCheckable: () => mergedTreeCheckable.value,
     getCheckStrictly: () => treeCheckStrictly.value,
     getLabelInValue: () => labelInValue.value,
+    getDisableCloseOnSelect: () => props.disableCloseOnSelect,
+    getMaxCount: () => props.maxCount,
+    getCheckedStrategy: () => mergedTreeCheckedStrategy.value,
     getSelectedKeys: () => selectedKeys.value,
     getLocalKeys: () => localSelectedKeys.value,
     getLocalValues: () => localSelectedValue.value,

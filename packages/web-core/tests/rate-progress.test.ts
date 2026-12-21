@@ -197,6 +197,34 @@ test('Rate keyboard half steps clamp to the effective grading count and never cl
   assert.deepEqual(empty.events, []);
 });
 
+test('Rate quarter scores use the same positions for display, hover, selection and labels', () => {
+  const state = setup(
+    {
+      precision: 0.25,
+      showScore: true,
+      scoreTemplate: '{value}/5',
+      showText: true,
+      texts: ['Low', 'OK'],
+    },
+    1.25,
+  );
+  assert.equal(state.foundation.getText(), '1.25/5');
+  const segments = state.foundation.getSegments(1);
+  assert.equal(segments.length, 4);
+  assert.equal(segments[0].aria['aria-posinset'], 5);
+  state.foundation.mouseEnter(1, 3);
+  assert.equal(state.foundation.getText(), '1.75/5');
+  state.foundation.resetHover();
+  state.foundation.click(1, 3);
+  assert.equal(state.foundation.getValue(), 1.75);
+  state.key('ArrowRight');
+  assert.equal(state.foundation.getValue(), 2);
+  state.options.showScore = false;
+  assert.equal(state.foundation.getText(), 'OK');
+  state.options.precision = 1 / 49;
+  assert.equal(state.foundation.getSegments(0).length, 49);
+});
+
 test('Rate threshold colors apply per character and half selection uses the current character color', () => {
   const state = setup({
     allowHalf: true,
@@ -207,6 +235,9 @@ test('Rate threshold colors apply per character and half selection uses the curr
   assert.deepEqual(state.foundation.getCharacterColor(2, true), { color: 'gold' });
   assert.equal(state.foundation.getCharacterColor(2, false), undefined);
   assert.deepEqual(state.foundation.getCharacterColor(1, false), { color: 'red' });
+  state.options.highlightSelectedOnly = true;
+  assert.equal(state.foundation.getCharacterColor(1, false), undefined);
+  assert.deepEqual(state.foundation.getCharacterColor(2, true), { color: 'gold' });
   state.options.color = 'blue';
   assert.deepEqual(state.foundation.getColors(), Array(5).fill('blue'));
 });
@@ -224,6 +255,7 @@ test('Rate grading faces and half-star ARIA positions retain inactive branches a
   state.options.modelValue = 2.5;
   assert.deepEqual(state.foundation.getAriaProps(2, true), {
     'role': 'radio',
+    'aria-label': '2.5',
     'aria-checked': true,
     'aria-setsize': 10,
     'aria-posinset': 5,
@@ -240,6 +272,8 @@ test('Progress mode/status and mini-line stroke rules preserve explicit zero and
   };
   const model = createProgressFoundation(options);
   assert.equal(model.getStatus(), 'success');
+  options.indeterminate = true;
+  assert.equal(model.getStatus(), 'normal');
   assert.equal(model.getCircleStrokeWidth(), 4);
   assert.equal(model.getCircleWidth(), undefined);
   options.type = 'circle';
@@ -250,8 +284,22 @@ test('Progress mode/status and mini-line stroke rules preserve explicit zero and
   assert.equal(model.getCircleWidth(), 0);
   options.steps = 3;
   assert.equal(model.getType(), 'steps');
+  assert.equal(model.isIndeterminate(), false);
 });
 
+test('progress buffer stays between the filled bar and the track end', () => {
+  const options = {
+    size: 'medium' as const,
+    width: 160,
+    percent: 0.4,
+    bufferPercent: 0.2,
+    bufferColor: 'red',
+  };
+  const model = createProgressLineFoundation(options);
+  assert.deepEqual(model.getBufferStyle(), { width: '40%', backgroundColor: 'red' });
+  options.bufferPercent = 1.5;
+  assert.equal(model.getBufferStyle()?.width, '100%');
+});
 test('Progress line keeps unbounded widths, exact displayed percentages and gradient stop insertion order', () => {
   const options: ProgressLineOptions = {
     size: 'small',
@@ -359,4 +407,28 @@ test('Progress steps use strict thresholds, string-only active colors and origin
   assert.equal(model.getStrokeWidth(), 0);
   options.percent = 0;
   assert.deepEqual(model.getSteps(), [false, false, false, false]);
+});
+
+test('Rate rounds the selected step independently of hover and steps from that value', () => {
+  const { foundation, key, events } = setup({ modelValue: 1.005, precision: 0.01 });
+  assert.equal(foundation.getDisplay(), 1.01);
+  foundation.mouseEnter(2, 1);
+  assert.equal(foundation.getAriaProps(1, 1)['aria-checked'], true);
+  assert.equal(foundation.getAriaProps(2, 1)['aria-checked'], false);
+  key('ArrowRight');
+  assert.ok(events.some(([type, value]) => type === 'update' && value === 1.02));
+});
+
+test('clicking the displayed star after disabling half steps updates the raw value', () => {
+  for (const clear of [false, true]) {
+    const state = setup({ allowHalf: true }, 3.5);
+    state.setAllowClear(clear);
+    state.options.allowHalf = false;
+    state.foundation.click(3, false);
+    assert.equal(state.foundation.getValue(), 4);
+    assert.deepEqual(
+      state.events.filter(([name]) => name === 'change'),
+      [['change', 4]],
+    );
+  }
 });

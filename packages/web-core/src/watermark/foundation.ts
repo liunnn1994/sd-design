@@ -16,6 +16,7 @@ export interface WatermarkOptions {
   offset?: [number, number] | undefined;
   rotate: number;
   font?: WatermarkFont | undefined;
+  fullscreen?: boolean;
   zIndex: number;
   alpha: number;
   antiTamper: boolean;
@@ -55,7 +56,7 @@ export function createWatermark(adapter: {
     const left = offsetLeft() - gapXCenter();
     const top = offsetTop() - gapYCenter();
     return {
-      position: 'absolute',
+      position: adapter.props.fullscreen ? 'fixed' : 'absolute',
       left: left > 0 ? `${left}px` : 0,
       top: top > 0 ? `${top}px` : 0,
       width: left > 0 ? `calc(100% - ${left}px)` : '100%',

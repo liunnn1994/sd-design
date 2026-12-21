@@ -49,6 +49,7 @@ import {
   getTableHeaderCells,
   getTableHeaderPosition,
   getTableHeaderSortAttrs,
+  downloadTableCsv,
   getTableHeaderText,
   createTableOptionsResolver,
   createTableLazyRows,
@@ -121,7 +122,12 @@ export interface TableProps<T extends RowData>
   extends
     Omit<SharedProps<T>, 'loading' | 'pagination'>,
     Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'draggable'> {
-  ref?: Ref<TableInstance<T> & { scrollIntoView: (target: TableScrollTarget) => void }>;
+  ref?: Ref<
+    TableInstance<T> & {
+      downloadCsv: (filename?: string) => void;
+      scrollIntoView: (target: TableScrollTarget) => void;
+    }
+  >;
   loading?: boolean | SpinProps;
   spinProps?: SpinProps;
   pagination?:
@@ -301,6 +307,7 @@ export function Table<T extends RowData>({
   const correctedHeights = useRef<ReadonlyMap<string, number> | null>(null);
   useImperativeHandle(ref, () => ({
     ...table,
+    downloadCsv: (filename) => downloadTableCsv(table, filename),
     scrollIntoView(target) {
       pendingScroll.current = null;
       correctedHeights.current = null;

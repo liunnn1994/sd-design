@@ -114,7 +114,16 @@ export function TypographyFixture() {
       <output data-testid="ty-events">{events.join('|')}</output>
       <TypographyParagraph
         data-testid="ty-clamp"
-        ellipsis={ellipsis && { rows: 1, expandable: true, suffix: ' suffix' }}
+        onExpand={(next) => setEvents([String(next)])}
+        ellipsis={
+          ellipsis && {
+            ...(location.search === '?expanded' ? { expanded: true } : {}),
+            rows: 1,
+            defaultExpanded: location.search === '?fixed',
+            expandable: location.search !== '?fixed',
+            suffix: ' suffix',
+          }
+        }
         mark
         code
         style={{ width: 180 }}

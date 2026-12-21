@@ -15,6 +15,16 @@ export function DropdownFixture() {
   const [scrollEvents, setScrollEvents] = useState<string[]>([]);
   return (
     <section>
+      {location.search === '?virtual' && (
+        <Dropdown
+          position="bottom"
+          popupVisible
+          virtualReference={{ getBoundingClientRect: () => new DOMRect(300, 200, 40, 30) }}
+          content={<Doption>Virtual item</Doption>}
+        >
+          <button>Anchor</button>
+        </Dropdown>
+      )}
       <output data-testid="dropdown-selected">{selected}</output>
       <output data-testid="dropdown-requests">{requests}</output>
       <output data-testid="dropdown-scroll">{scrollEvents.join('|')}</output>

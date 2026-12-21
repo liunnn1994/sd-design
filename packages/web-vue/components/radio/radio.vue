@@ -5,7 +5,7 @@
       type="radio"
       :checked="computedChecked"
       :value="value"
-      :name="radioGroupCtx?.inputName"
+      :name="radioGroupCtx?.inputName ?? name"
       :class="`${prefixCls}-target`"
       :disabled="mergedDisabled"
       @click="handleClick"
@@ -40,9 +40,13 @@
   import type { RadioValue } from '@sdata/web-core/radio/types';
 
   import type { VNode } from 'vue';
-  import { computed, inject, nextTick, ref, toRef, watch } from 'vue';
+  import { computed, inject, nextTick, ref, toRef, watch, watchPostEffect } from 'vue';
 
-  import { createRadioFoundation } from '@sdata/web-core/radio/foundation';
+  import {
+    createRadioFoundation,
+    registerRadioSelection,
+    restoreRadioSelection,
+  } from '@sdata/web-core/radio/foundation';
 
   import type { RadioType } from './context';
 
@@ -55,6 +59,7 @@
 
   const props = withDefaults(
     defineProps<{
+      name?: string;
       /**
        * @zh 绑定值
        * @en Value
@@ -143,10 +148,22 @@
       nextTick(() => {
         if (inputRef.value && inputRef.value.checked !== computedChecked.value) {
           inputRef.value.checked = computedChecked.value;
+          if (!isGroup.value && props.name && !computedChecked.value) {
+            restoreRadioSelection(inputRef.value);
+          }
         }
       }),
   });
   const computedChecked = computed(foundation.isChecked);
+  watchPostEffect((onCleanup) => {
+    if (!isGroup.value && props.name && computedChecked.value && inputRef.value) {
+      onCleanup(
+        registerRadioSelection(inputRef.value, () => {
+          internalChecked.value = false;
+        }),
+      );
+    }
+  });
   const cls = computed(() => [
     mergedType.value === 'button' ? `${prefixCls}-button` : prefixCls,
     {

@@ -38,6 +38,12 @@ $spin-prefix-cls: string.unquote('#{theme.$prefix}-spin');
     user-select: none;
   }
 
+  &-fullscreen {
+    position: fixed;
+    z-index: theme.$z-index-message;
+  }
+
+  &-fullscreen &-mask-icon,
   &-loading &-mask-icon {
     position: absolute;
     top: 50%;

@@ -28,6 +28,7 @@ export interface CascaderTriggerSlotProps {
 }
 
 export interface CascaderProps extends FitWidthProps {
+  disableCloseOnSelect?: boolean;
   /**
    * @zh 是否路径模式，选择值为从根到叶的完整路径数组
    * @en Whether values are full path arrays from root to leaf

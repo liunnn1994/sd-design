@@ -3,6 +3,19 @@ import { defineComponent, h } from 'vue';
 import Tooltip from '../index';
 
 describe('Tooltip', () => {
+  it('can hide the popup arrow', () => {
+    cy.mount(Tooltip, {
+      props: {
+        showArrow: false,
+        arrowClass: 'hidden-arrow',
+        popupVisible: true,
+        content: '无箭头内容',
+      },
+      slots: { default: '<button>无箭头</button>' },
+    });
+    cy.contains('无箭头内容').should('be.visible');
+    cy.get('.hidden-arrow').should('not.exist');
+  });
   it('renders tooltips in every position', () => {
     cy.mount(
       defineComponent({

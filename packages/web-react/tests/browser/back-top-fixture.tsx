@@ -5,6 +5,7 @@ import { ConfigProvider } from '../../src/config-provider/index.js';
 import enUS from '../../src/locale/lang/en-us';
 
 export function BackTopFixture() {
+  const [show, setShow] = useState<boolean>();
   const [mounted, setMounted] = useState(false);
   const [second, setSecond] = useState(false);
   const [threshold, setThreshold] = useState(200);
@@ -13,6 +14,7 @@ export function BackTopFixture() {
   const [clicks, setClicks] = useState(0);
   return (
     <section>
+      <button onClick={() => setShow(!show)}>Override visibility</button>
       <button onClick={() => setMounted(!mounted)}>
         {mounted ? 'Unmount BackTop' : 'Mount BackTop'}
       </button>
@@ -34,6 +36,7 @@ export function BackTopFixture() {
           <BackTop
             data-testid="back-top"
             targetContainer={second ? '#back-top-second' : '#back-top-first'}
+            show={show}
             visibleHeight={threshold}
             duration={duration}
             onClick={() => setClicks((value) => value + 1)}

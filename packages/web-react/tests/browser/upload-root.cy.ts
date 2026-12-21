@@ -1,4 +1,20 @@
 describe('React Upload', () => {
+  it('configures native directory and camera pickers', () => {
+    cy.visit('/upload-root.html?directory');
+    cy.get('[data-ready=true] file-pond')
+      .shadow()
+      .find('input')
+      .should('have.attr', 'webkitdirectory');
+    cy.visit('/upload-root.html?camera');
+    cy.get('[data-ready=true] file-pond')
+      .shadow()
+      .find('input')
+      .should('not.have.attr', 'webkitdirectory');
+    cy.get('[data-ready=true] file-pond')
+      .shadow()
+      .find('input')
+      .should('have.attr', 'capture', 'environment');
+  });
   it('selects files, waits for submit and clears the queue', () => {
     cy.visit('/upload-root.html?manual&submitOnMount', {
       onBeforeLoad(win) {

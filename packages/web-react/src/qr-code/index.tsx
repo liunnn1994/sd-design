@@ -34,6 +34,7 @@ export interface QrCodeProps extends Omit<ComponentPropsWithRef<'div'>, 'childre
   value?: QrCodeValue;
   type?: QrCodeType;
   icon?: string;
+  iconBackgroundColor?: string;
   iconAlt?: string;
   size?: number;
   iconSize?: QrCodeIconSize;
@@ -54,6 +55,7 @@ export function QrCode({
   value,
   type = 'canvas',
   icon = '',
+  iconBackgroundColor,
   iconAlt = 'qr-code-icon',
   size = 160,
   iconSize = 40,
@@ -170,7 +172,7 @@ export function QrCode({
         />
       )}
       {(icon || iconContent !== undefined) && (
-        <div className={`${prefix}-icon`}>
+        <div className={`${prefix}-icon`} style={{ backgroundColor: iconBackgroundColor }}>
           {iconContent !== undefined ? (
             iconContent
           ) : (

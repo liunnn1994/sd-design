@@ -28,6 +28,7 @@ export type ConfigProviderTable = NonNullable<ConfigProviderProps['table']>;
 
 interface ConfigProviderOptions extends Pick<ThemeProviderProps, 'theme' | 'themeMode' | 'global'> {
   prefixCls?: string;
+  componentDisabled?: boolean | undefined;
   size?: 'mini' | 'small' | 'medium' | 'large';
   modal?: ModalProviderConfig;
   pagination?: PaginationConfig;
@@ -109,6 +110,7 @@ export interface ConfigProviderProps extends ConfigProviderOptions, HTMLAttribut
 
 const configKeys = {
   prefixCls: true,
+  componentDisabled: true,
   size: true,
   modal: true,
   pagination: true,
@@ -158,7 +160,10 @@ export function ConfigProvider({
   const parent = useContext(ConfigContext);
   const entries = Object.entries(options);
   const config = Object.fromEntries(
-    entries.filter(([key]) => Object.hasOwn(configKeys, key)),
+    entries.filter(
+      ([key, value]) =>
+        Object.hasOwn(configKeys, key) && (key !== 'componentDisabled' || value !== undefined),
+    ),
   ) as Omit<ConfigProviderOptions, 'children'>;
   const attrs = Object.fromEntries(
     entries.filter(([key]) => !Object.hasOwn(configKeys, key)),

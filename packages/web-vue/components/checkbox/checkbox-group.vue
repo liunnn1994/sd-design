@@ -5,7 +5,7 @@
         v-for="option in options"
         :key="option.value"
         :value="option.value"
-        :disabled="option.disabled || (!isChecked(option) && isMaxed)"
+        :disabled="option.disabled"
         :indeterminate="option.indeterminate"
         :model-value="isChecked(option)"
       >
@@ -40,6 +40,7 @@
 
   const props = withDefaults(
     defineProps<{
+      name?: string;
       /**
        * @zh 绑定值
        * @en Value
@@ -51,6 +52,8 @@
        * @en Default value (uncontrolled state)
        */
       defaultValue?: CheckboxValue[];
+      /** @zh 已选数量达到下限时禁止取消勾选 */
+      min?: number;
       /**
        * @zh 支持最多选中的数量
        * @en Support the maximum number of selections
@@ -127,6 +130,7 @@
   const foundation = createCheckboxGroupFoundation<Event>({
     getModel: () => props.modelValue,
     getInternal: () => internalValue.value,
+    getMin: () => props.min,
     getMax: () => props.max,
     setInternal: (value) => {
       internalValue.value = value;
@@ -148,6 +152,8 @@
       name: 'SDCheckboxGroup' as const,
       computedValue,
       disabled: mergedDisabled,
+      inputName: toRef(props, 'name'),
+      atMin: computed(foundation.atMin),
       isMaxed,
       slots,
       handleChange,

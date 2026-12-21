@@ -1,6 +1,12 @@
 describe('React Input', () => {
   beforeEach(() => cy.visit('/input.html'));
 
+  it('counts without imposing a maximum length', () => {
+    cy.get('[data-testid="count-input"] .sd-input-word-limit').should('have.text', '0');
+    cy.get('[data-testid="count-input"] input').type('abc');
+    cy.get('[data-testid="count-input"] .sd-input-word-limit').should('have.text', '3');
+  });
+
   it('rounds only the outer corners of buttons in a mixed input group', () => {
     cy.get('[data-testid="mixed-input-group"] > .sd-btn').should(($buttons) => {
       expect($buttons).to.have.length(3);

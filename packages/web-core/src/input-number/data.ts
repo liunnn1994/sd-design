@@ -3,7 +3,7 @@ import NP from 'number-precision';
 import type { InputNumberOptions, InputNumberValue, InputNumberValueMode } from './types.js';
 
 import { isNumber, isUndefined } from '../_utils/is.js';
-import { addDecimal, compareDecimal, roundDecimal } from './decimal.js';
+import { addDecimal, compareDecimal, roundDecimal, snapDecimal } from './decimal.js';
 
 export const DECIMAL_PATTERN = /^[-+]?(\d+(\.\d*)?|\.\d+)$/;
 // Preserve the legacy Vue component's setup-time precision policy without changing pure core imports.
@@ -70,12 +70,16 @@ export function createInputNumberData(options: InputNumberOptions, state: InputN
   }
   function getLegalValue(value: number | undefined) {
     if (isUndefined(value)) return undefined;
+    if (options.stepStrictly && options.step > 0 && Number.isFinite(options.step))
+      value = NP.times(Math.round(NP.divide(value, options.step)), options.step);
     if (isNumber(state.precision)) value = NP.round(value, state.precision);
     if (isNumber(options.min) && value < options.min) value = options.min;
     if (isNumber(options.max) && value > options.max) value = options.max;
     return value;
   }
   function getLegalString(value: string) {
+    if (options.stepStrictly && options.step > 0 && Number.isFinite(options.step))
+      value = snapDecimal(value, options.step);
     if (isNumber(state.precision)) value = roundDecimal(value, state.precision);
     if (Number.isFinite(options.min) && compareDecimal(value, options.min) < 0) {
       value = addDecimal('0', options.min, false);

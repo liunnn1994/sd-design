@@ -41,6 +41,8 @@ export function JsonForm({
   useImperativeHandle(
     ref,
     () => ({
+      validateOnly: (...args: Parameters<FormInstance['validateOnly']>) =>
+        form.current?.validateOnly(...args),
       validate: (...args: Parameters<FormInstance['validate']>) =>
         form.current?.validate?.(...args),
       validateField: (...args: Parameters<FormInstance['validateField']>) =>

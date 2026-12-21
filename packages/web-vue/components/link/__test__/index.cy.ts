@@ -5,6 +5,10 @@ import { PerformantEllipsis } from '../../ellipsis';
 import Link from '../index';
 
 describe('Link', () => {
+  it('underlines link text', () => {
+    cy.mount(Link, { props: { underline: 'always' }, slots: { default: 'Info' } });
+    cy.get('.sd-link').should('have.css', 'text-decoration-line', 'underline');
+  });
   it('removes the href attribute when disabled', () => {
     cy.mount(Link, { props: { disabled: true } });
     cy.get('a').should('not.have.attr', 'href');

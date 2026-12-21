@@ -1,6 +1,13 @@
 describe('React popconfirm', () => {
   beforeEach(() => cy.visit('/popconfirm.html'));
 
+  it('can hide the popup arrow and cancel button', () => {
+    cy.contains('button', '无箭头').click();
+    cy.contains('无箭头内容').should('be.visible');
+    cy.get('.hidden-arrow').should('not.exist');
+    cy.get('.sd-popconfirm-footer button').should('have.length', 1).and('contain.text', '确定');
+  });
+
   it('invalidates pending confirmation when its component is unmounted', () => {
     cy.contains('button', '异步确认').click();
     cy.contains('.sd-popconfirm-footer button', '确定').click();

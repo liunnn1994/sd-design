@@ -259,7 +259,10 @@
     ...spinProps,
   }));
   const toolbarRef = shallowRef<ToolbarInstance>();
-  const tableRef = shallowRef<{ table: TableInstance<TableData> }>();
+  const tableRef = shallowRef<{
+    table: TableInstance<TableData>;
+    downloadCsv(filename?: string): void;
+  }>();
   const [DefineAction, ReuseAction] = createReusableTemplate<BasicCrudTableActionSlotProps>();
   const AttachTableRef: FunctionalComponent = (_, { slots }) =>
     cloneVNode(slots.default!()[0], { ref: tableRef }, true);
@@ -500,6 +503,7 @@
   );
   onBeforeUnmount(foundation.dispose);
   defineExpose({
+    downloadCsv: (filename?: string) => tableRef.value?.downloadCsv(filename),
     fetchTableData: handleFetchData,
     search: handleSearch,
     /** 重置工具栏筛选 + 分页/排序并刷新（全量重置）。 */

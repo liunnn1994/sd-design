@@ -4,6 +4,7 @@ import { throttleByRaf } from '../_utils/throttle-by-raf.js';
 
 export type AffixFixedStyle = {
   position?: 'fixed';
+  zIndex?: number;
   top?: string;
   bottom?: string;
   width?: string;
@@ -12,6 +13,9 @@ export type AffixFixedStyle = {
 export function getAffixPosition(input: {
   offsetTop?: number;
   offsetBottom?: number | undefined;
+  triggerTop?: number | undefined;
+  triggerBottom?: number | undefined;
+  zIndex?: number | undefined;
   wrapperRect: Pick<DOMRect, 'top' | 'bottom'>;
   targetRect: Pick<DOMRect, 'top' | 'bottom'>;
   wrapperWidth: number;
@@ -25,16 +29,19 @@ export function getAffixPosition(input: {
     width: `${input.wrapperWidth}px`,
     height: `${input.fixed && input.contentHeight !== undefined ? input.contentHeight : input.wrapperHeight}px`,
   };
-  const top = isUndefined(offsetBottom);
+  const top = isUndefined(offsetBottom) && isUndefined(input.triggerBottom);
   const fixed = top
-    ? wrapperRect.top - targetRect.top < (offsetTop || 0)
-    : targetRect.bottom - wrapperRect.bottom < (offsetBottom || 0);
+    ? wrapperRect.top - targetRect.top < (input.triggerTop ?? offsetTop ?? 0)
+    : targetRect.bottom - wrapperRect.bottom < (input.triggerBottom ?? offsetBottom ?? 0);
   const style: AffixFixedStyle = fixed
     ? {
         position: 'fixed',
+        ...(input.zIndex !== undefined && { zIndex: input.zIndex }),
         ...(top
           ? { top: `${targetRect.top + (offsetTop || 0)}px` }
-          : { bottom: `${input.viewportHeight - targetRect.bottom + (offsetBottom || 0)}px` }),
+          : {
+              bottom: `${input.viewportHeight - targetRect.bottom + (offsetBottom ?? input.triggerBottom ?? 0)}px`,
+            }),
         width: placeholder.width,
       }
     : {};
@@ -45,6 +52,9 @@ export function createAffix(adapter: {
   readonly props: {
     offsetTop: number;
     offsetBottom?: number | undefined;
+    triggerTop?: number | undefined;
+    triggerBottom?: number | undefined;
+    zIndex?: number | undefined;
     target?: string | HTMLElement | Window | undefined;
     targetContainer?: string | HTMLElement | Window | undefined;
   };
@@ -68,6 +78,9 @@ export function createAffix(adapter: {
     const result = getAffixPosition({
       offsetTop,
       offsetBottom,
+      triggerTop: adapter.props.triggerTop,
+      triggerBottom: adapter.props.triggerBottom,
+      zIndex: adapter.props.zIndex,
       wrapperRect,
       targetRect,
       wrapperWidth: adapter.wrapper.offsetWidth,

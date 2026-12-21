@@ -10,7 +10,10 @@ export type {
   ParagraphProps,
 } from '@sdata/web-core/typography/types';
 
-export interface EllipsisInternalConfig extends Required<EllipsisConfig> {
+export interface EllipsisInternalConfig
+  extends
+    Required<Omit<EllipsisConfig, 'expanded' | 'defaultExpanded'>>,
+    Pick<EllipsisConfig, 'expanded' | 'defaultExpanded'> {
   showTooltip: boolean;
   TooltipComponent: import('vue').Component;
   tooltipProps: { [key: string]: unknown };

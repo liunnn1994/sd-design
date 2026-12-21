@@ -6,7 +6,7 @@
     :popup-visible="computedPopupVisible"
     :disabled="disabled"
     :popup-offset="10"
-    show-arrow
+    :show-arrow="showArrow"
     :content-class="contentCls"
     :content-style="computedContentStyle"
     :arrow-class="arrowCls"
@@ -50,6 +50,7 @@
   const props = withDefaults(defineProps<TooltipProps>(), {
     popupVisible: undefined,
     defaultPopupVisible: false,
+    showArrow: true,
     disabled: false,
     mouseThrough: true,
     position: 'top',

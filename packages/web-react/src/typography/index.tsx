@@ -160,7 +160,7 @@ function TypographyBase(props: TypographyTextProps & { component: keyof HTMLElem
   const local = useRef({
     fullText: '',
     isEllipsis: false,
-    expanded: false,
+    expanded: typeof ellipsis === 'object' && !!ellipsis.defaultExpanded,
     isCopied: false,
     editing: defaultEditing,
     measured: false,
@@ -169,6 +169,7 @@ function TypographyBase(props: TypographyTextProps & { component: keyof HTMLElem
     tooltip: 'tooltip',
     popover: 'popover',
   });
+  const expanded = config.expanded ?? local.current.expanded;
   const current = useRef({ props, config });
   current.current = { props, config };
   const update = <K extends keyof typeof local.current>(
@@ -206,10 +207,10 @@ function TypographyBase(props: TypographyTextProps & { component: keyof HTMLElem
           update('isEllipsis', value);
         },
         get expanded() {
-          return local.current.expanded;
+          return current.current.config.expanded ?? local.current.expanded;
         },
         set expanded(value) {
-          update('expanded', value);
+          if (current.current.config.expanded === undefined) update('expanded', value);
         },
         get isCopied() {
           return local.current.isCopied;
@@ -319,7 +320,7 @@ function TypographyBase(props: TypographyTextProps & { component: keyof HTMLElem
         </Tooltip>
       )}
       {getTypographyShowExpand(
-        Boolean(ellipsis) && local.current.expanded,
+        Boolean(ellipsis) && expanded,
         config.expandable,
         Boolean(ellipsis) && local.current.isEllipsis,
       ) && (
@@ -327,7 +328,7 @@ function TypographyBase(props: TypographyTextProps & { component: keyof HTMLElem
           data-typography-operation
           role="button"
           tabIndex={0}
-          aria-expanded={local.current.expanded}
+          aria-expanded={expanded}
           className={`${prefix}-operation-expand`}
           onClick={(event) => {
             event.stopPropagation();
@@ -336,8 +337,8 @@ function TypographyBase(props: TypographyTextProps & { component: keyof HTMLElem
           onKeyDown={(event) => operations.onExpandKeydown(event.nativeEvent)}
         >
           {expandNode
-            ? expandNode(local.current.expanded)
-            : t(local.current.expanded ? 'typography.collapse' : 'typography.expand')}
+            ? expandNode(expanded)
+            : t(expanded ? 'typography.collapse' : 'typography.expand')}
         </a>
       )}
     </>
@@ -358,7 +359,7 @@ function TypographyBase(props: TypographyTextProps & { component: keyof HTMLElem
       html={getTypographyRichHtml(tags, markStyle, local.current.fullText)}
       maxLines={config.rows}
       ellipsis={config.ellipsisStr}
-      expanded={local.current.expanded}
+      expanded={expanded}
       onClampChange={foundation.handleClampChange}
       after={
         <>

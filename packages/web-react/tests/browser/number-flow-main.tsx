@@ -22,6 +22,16 @@ function Fixture() {
       <Badge data-testid="count-badge" status="success" count={number} maxCount={10}>
         <Avatar>SD</Avatar>
       </Badge>
+      <Badge
+        anchorOrigin={{ horizontal: 'left', vertical: 'bottom' }}
+        overlap="circular"
+        data-testid="zero-badge"
+        count={0}
+        showZero
+        invisible={number > 9}
+      >
+        Inbox
+      </Badge>
       <Badge data-testid="dot-badge" dot count={number} />
       <NumberFlow
         data-testid="number-flow"

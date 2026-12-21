@@ -284,8 +284,9 @@ test('hover reset cancels while entered, restarts a full duration on leave and r
   t.f.enter();
   t.f.restart();
   assert.equal(t.tasks.size, 0);
+  t.state.duration = 150;
   t.f.leave();
-  assert.equal(t.tasks.get(2)?.duration, 100);
+  assert.equal(t.tasks.get(2)?.duration, 150);
   t.state.hover = false;
   t.f.enter();
   t.f.leave();

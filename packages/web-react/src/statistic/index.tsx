@@ -26,6 +26,7 @@ export interface StatisticProps extends Omit<
   format?: string;
   extra?: ReactNode;
   start?: boolean;
+  formatter?: (value: number) => ReactNode;
   precision?: number;
   showGroupSeparator?: boolean;
   animation?: boolean;
@@ -45,6 +46,7 @@ function StatisticComponent({
   format = 'HH:mm:ss',
   extra,
   start = true,
+  formatter,
   precision = 0,
   showGroupSeparator = false,
   animation = true,
@@ -99,12 +101,16 @@ function StatisticComponent({
             <>
               {prefix != null && <span className={`${cls}-prefix`}>{prefix}</span>}
               {typeof display === 'number' ? (
-                <NumberFlow
-                  value={display}
-                  animated={animation}
-                  format={getStatisticNumberFormat(precision, showGroupSeparator)}
-                  transformTiming={{ duration: animationDuration }}
-                />
+                formatter ? (
+                  formatter(display)
+                ) : (
+                  <NumberFlow
+                    value={display}
+                    animated={animation}
+                    format={getStatisticNumberFormat(precision, showGroupSeparator)}
+                    transformTiming={{ duration: animationDuration }}
+                  />
+                )
               ) : (
                 String(date ?? '')
               )}

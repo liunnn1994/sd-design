@@ -53,6 +53,7 @@
      * @en Dot type
      * @values 'hollow', 'solid'
      */
+    size: String as PropType<'normal' | 'large'>,
     dotType: {
       type: String as PropType<DotType>,
       default: 'solid',
@@ -130,7 +131,11 @@
   );
 
   const dotTypeCls = computed(() => {
-    return [`${prefixCls}-dot`, `${prefixCls}-dot-${props.dotType}`];
+    return [
+      `${prefixCls}-dot`,
+      `${prefixCls}-dot-${props.dotType}`,
+      props.size === 'large' && `${prefixCls}-dot-large`,
+    ];
   });
 
   const computedDotStyle = computed(() => getTimelineDotStyle(props.dotType, props.dotColor));

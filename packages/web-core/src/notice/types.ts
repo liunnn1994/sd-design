@@ -12,6 +12,7 @@ export interface NoticeConfig {
   type?: string;
   id?: NoticeId;
   duration?: number;
+  pauseOnHover?: boolean;
   deduplicate?: boolean;
   deduplicateByType?: boolean;
   resetOnUpdate?: boolean;
@@ -22,6 +23,7 @@ export interface NoticeItem<Content = unknown> {
   title?: unknown;
   type?: string;
   duration?: number;
+  pauseOnHover?: boolean;
   timerVersion?: number;
   resetOnUpdate?: boolean;
   showIcon?: boolean;

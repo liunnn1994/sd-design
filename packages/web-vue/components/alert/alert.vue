@@ -68,6 +68,7 @@
   defineOptions({ name: 'Alert' });
 
   const props = defineProps({
+    beforeClose: Function as PropType<(event: Event) => boolean | Promise<boolean>>,
     /**
      * @zh 警告提示的类型。2.41.0 新增 `normal` 类型
      * @en Type of the alert. 2.41.0 Added `normal` type
@@ -159,6 +160,9 @@
 
   const { handleClose, onCloseKeydown, handleAfterLeave } = createAlertFoundation(
     {
+      get beforeClose() {
+        return props.beforeClose;
+      },
       get visible() {
         return visible.value;
       },

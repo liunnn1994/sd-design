@@ -102,6 +102,7 @@
      * @en Whether the tag is bordered
      * @version 2.33.0
      */
+    round: Boolean,
     bordered: {
       type: Boolean,
       default: undefined,
@@ -421,6 +422,7 @@
       [`${prefixCls}-loading`]: props.loading,
       [`${prefixCls}-no-ellipsis`]: !shouldRenderEllipsis.value,
       [`${prefixCls}-${props.color}`]: isBuiltInColor.value,
+      [`${prefixCls}-round`]: props.round,
       [`${prefixCls}-bordered`]: props.bordered,
       [`${prefixCls}-checkable`]: props.checkable,
       [`${prefixCls}-checked`]: computedChecked.value,

@@ -32,6 +32,7 @@ export function BorderBeam({
   staticColors = false,
   duration,
   active = true,
+  lineWidth,
   borderRadius,
   brightness,
   saturation,
@@ -59,6 +60,7 @@ export function BorderBeam({
     staticColors,
     duration,
     active,
+    lineWidth,
     borderRadius,
     brightness,
     saturation,
@@ -75,6 +77,7 @@ export function BorderBeam({
     staticColors,
     duration,
     active,
+    lineWidth,
     borderRadius,
     brightness,
     saturation,
@@ -131,6 +134,9 @@ export function BorderBeam({
           },
           get active() {
             return live.current.active;
+          },
+          get lineWidth() {
+            return live.current.lineWidth;
           },
           get borderRadius() {
             return live.current.borderRadius;
@@ -242,6 +248,7 @@ export function BorderBeam({
     size,
     colorVariant,
     duration,
+    lineWidth,
     borderRadius,
     brightness,
     saturation,

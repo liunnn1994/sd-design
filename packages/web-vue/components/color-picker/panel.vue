@@ -110,7 +110,16 @@
           v-if="props.showPrimaryColorPreview"
           :class="`${prefixCls}-preview`"
           :style="previewStyle"
-        />
+        >
+          <input
+            v-if="native"
+            type="color"
+            :aria-label="t('colorPicker.monochrome')"
+            :disabled="props.disabled"
+            :value="formatColor(activeHsva, 'HEX')"
+            @input="foundation.selectNativeColor(($event.target as HTMLInputElement).value)"
+          />
+        </div>
       </div>
       <div :class="`${prefixCls}-input-wrapper`">
         <Select
@@ -212,6 +221,7 @@
     enableMultipleGradient: { type: Boolean, default: true },
     disabled: Boolean,
     enableAlpha: Boolean,
+    native: Boolean,
     showPrimaryColorPreview: { type: Boolean, default: true },
     format: { type: String as PropType<ColorFormat>, default: 'RGB' },
     recentColors: {

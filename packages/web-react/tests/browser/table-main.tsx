@@ -227,9 +227,34 @@ function LargeTreeSelection() {
   );
 }
 
+function CsvExample() {
+  const props = {
+    rowKey: 'id',
+    data: [
+      { id: 1, name: 'a,"b"', value: -4 },
+      { id: 2, name: '=2+2', value: 7 },
+    ],
+    columns: [
+      { accessorKey: 'id', header: 'ID' },
+      { accessorKey: 'name', header: 'Name' },
+      { accessorKey: 'value', header: 'Value' },
+    ],
+    options: { initialState: { columnVisibility: { id: false } } },
+    rowSelection: true,
+  } satisfies ComponentProps<typeof Table<{ id: number; name: string; value: number }>>;
+  const ref = useRef<ComponentRef<typeof Table<(typeof props.data)[number]>>>(null);
+  return (
+    <>
+      <button onClick={() => ref.current!.downloadCsv('react-table.csv')}>CSV</button>
+      <Table ref={ref} {...props} />
+    </>
+  );
+}
 const regression = new URLSearchParams(location.search).get('regression') as Regression | null;
 createRoot(document.getElementById('root')!).render(
-  location.search === '?large-tree-selection' ? (
+  location.search === '?csv' ? (
+    <CsvExample />
+  ) : location.search === '?large-tree-selection' ? (
     <LargeTreeSelection />
   ) : regression ? (
     <RegressionTable name={regression} />

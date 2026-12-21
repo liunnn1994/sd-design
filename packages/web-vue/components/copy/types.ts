@@ -11,7 +11,7 @@ type CopyBaseProps = {
    * @zh 要复制的内容
    * @en Content to copy
    */
-  content?: string;
+  content?: string | (() => string | Promise<string>);
   /**
    * @zh Tooltip 文案
    * @en Tooltip text

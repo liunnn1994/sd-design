@@ -118,6 +118,7 @@
   defineOptions({ name: 'Button', inheritAttrs: false });
 
   const props = defineProps({
+    iconPlacement: String as PropType<'start' | 'end'>,
     /**
      * @zh 按钮的类型，分为五种：次要按钮、主要按钮、虚框按钮、线性按钮、文字按钮。
      * @en Button types are divided into five types: secondary, primary, dashed, outline and text.
@@ -350,6 +351,7 @@
     {
       [`${prefixCls}-long`]: props.long,
       [`${prefixCls}-loading`]: props.loading,
+      [`${prefixCls}-icon-end`]: props.iconPlacement === 'end',
       [`${prefixCls}-loading-fixed-width`]: props.loadingFixedWidth,
       [`${prefixCls}-disabled`]: mergedDisabled.value,
       [`${prefixCls}-link`]: isString(props.href),

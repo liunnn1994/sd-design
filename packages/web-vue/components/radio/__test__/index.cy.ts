@@ -3,6 +3,52 @@ import { defineComponent, h, ref } from 'vue';
 import Radio from '../index';
 
 describe('Radio', () => {
+  it('restores the submitted value when a controlled selection is rejected', () => {
+    cy.mount({
+      components: { Radio },
+      template:
+        '<form><Radio name="choice" value="a" model-value="a" /><Radio name="choice" value="b" model-value="a" /></form>',
+    });
+    cy.get('input[value="b"]').click({ force: true });
+    cy.get('input[value="a"]').should('be.checked');
+    cy.get('input[value="b"]').should('not.be.checked');
+    cy.get<HTMLFormElement>('form').then(([form]) =>
+      expect(new FormData(form).get('choice')).to.equal('a'),
+    );
+  });
+  it('synchronizes independent named radio state within the same form', () => {
+    cy.mount({
+      components: { Radio },
+      template: `<div>
+      <form data-testid="peers">
+        <Radio v-for="value in ['a','b']" :key="value" :value="value" name="standalone" :default-checked="value==='a'">
+          <template #radio="{checked}"><span>{{String(checked)}}</span></template>
+        </Radio>
+      </form>
+      <form data-testid="other"><Radio name="standalone" default-checked>Other</Radio></form>
+    </div>`,
+    });
+    const inputs = () => cy.get('[data-testid="peers"] input');
+    inputs().first().should('be.checked');
+    for (const value of ['b', 'a']) {
+      cy.get(`[data-testid="peers"] input[value="${value}"]`).click({ force: true });
+      inputs().filter(':checked').should('have.value', value);
+      cy.get('[data-testid="peers"] .sd-radio-checked')
+        .should('have.length', 1)
+        .and('have.text', 'true');
+      cy.get('[data-testid="peers"] label:not(.sd-radio-checked)').should('have.text', 'false');
+      cy.get<HTMLFormElement>('[data-testid="peers"]').then(([form]) =>
+        expect(new FormData(form).get('standalone')).to.equal(value),
+      );
+      cy.get('[data-testid="other"] input').should('be.checked');
+    }
+  });
+  it('sets the native form field on every option', () => {
+    cy.mount(Radio.Group, { props: { options: ['a', 'b'], name: 'choice' } });
+    cy.get('input[name="choice"]').should('have.length', 2);
+    cy.get('@vue').then(({ wrapper }) => wrapper.setProps({ name: 'updated' }));
+    cy.get('input[name="updated"]').should('have.length', 2);
+  });
   it('should emit change event', () => {
     cy.mount(Radio, { props: { value: 'test' }, slots: { default: 'Label' } });
     cy.get('.sd-radio').click();

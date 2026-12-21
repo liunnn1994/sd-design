@@ -4,7 +4,7 @@ export function getTypographyShowExpand(
   expandable: boolean,
   isEllipsis: boolean,
 ) {
-  return forceRenderExpand || (expandable && isEllipsis);
+  return expandable && (forceRenderExpand || isEllipsis);
 }
 export function createTypographyOperations(callbacks: {
   edit(): void;

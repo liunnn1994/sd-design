@@ -14,6 +14,17 @@ describe('Anchor', () => {
     '<sd-anchor-link href="#anchor1">Anchor1</sd-anchor-link>' +
     '<sd-anchor-link href="#anchor2">Anchor2</sd-anchor-link>';
 
+  it('replaces the hash without adding a history entry', () => {
+    cy.mount(Anchor, {
+      slots: { default: '<sd-anchor-link href="#anchor1" replace>Replace</sd-anchor-link>' },
+    });
+    cy.window().then((win) => {
+      const length = win.history.length;
+      cy.contains('a', 'Replace').click();
+      cy.location('hash').should('eq', '#anchor1');
+      cy.window().its('history.length').should('eq', length);
+    });
+  });
   it('should emit change & select on link click', () => {
     cy.mount(Anchor, { slots: { default: twoLinks } });
     cy.get('a').first().click();

@@ -2,6 +2,34 @@ import { configProviderInjectionKey } from '../../config-provider/context';
 import Badge from '../index';
 
 describe('Badge', () => {
+  it('anchors the indicator to a circular child', () => {
+    cy.mount(Badge, {
+      props: {
+        count: 3,
+        anchorOrigin: { vertical: 'bottom', horizontal: 'left' },
+        overlap: 'circular',
+      },
+      slots: { default: 'Inbox' },
+    });
+    cy.get('.sd-badge-number').should(($badge) => {
+      expect($badge[0].style.left).to.equal('14%');
+      expect($badge[0].style.bottom).to.equal('14%');
+    });
+  });
+  it('shows an explicit zero alongside status only when requested', () => {
+    cy.mount(Badge, { props: { count: 0, showZero: true, status: 'success' } });
+    cy.get('.sd-badge-number').should('contain.text', '0');
+    cy.get('.sd-badge-status-success').should('exist');
+  });
+
+  it('hides all indicators without removing the child', () => {
+    cy.mount(Badge, {
+      props: { invisible: true, count: 3, status: 'success' },
+      slots: { default: 'Inbox' },
+    });
+    cy.get('.sd-badge').should('have.text', 'Inbox').children().should('have.length', 0);
+  });
+
   it('should have the sd-badge class', () => {
     cy.mount(Badge);
     cy.get('.sd-badge').should('exist');
