@@ -1,6 +1,90 @@
 import Slider from '../index';
 
 describe('Slider', () => {
+  it('updates accessible bounds when locked handles move', () => {
+    cy.mount(Slider, { props: { range: true, disableSwap: true, defaultValue: [5, 10] } });
+    const handles = () => cy.get('[role="slider"]');
+    handles().first().should('have.attr', 'aria-valuemax', '10');
+    handles().last().should('have.attr', 'aria-valuemin', '5');
+    handles().first().trigger('keydown', { key: 'End' });
+    handles().last().should('have.attr', 'aria-valuemin', '10');
+    handles().last().trigger('keydown', { key: 'End' });
+    handles().first().should('have.attr', 'aria-valuemax', '100');
+  });
+  it('drags the topmost handle left to reopen a range at maximum', () => {
+    cy.mount(Slider, {
+      props: { range: true, disableSwap: true, defaultValue: [100, 100], step: 10 },
+      attrs: { 'data-testid': 'maximum-overlap', 'style': 'width:300px;margin:40px;' },
+    });
+    const root = '[data-testid="maximum-overlap"]';
+    cy.get(root)
+      .scrollIntoView()
+      .then(([slider]) => {
+        const track = slider.querySelector('.sd-slider-track')!.getBoundingClientRect();
+        const y = track.top + track.height / 2;
+        const handle = slider.ownerDocument
+          .elementFromPoint(track.right, y)!
+          .closest('[role="slider"]')!;
+        expect(handle).to.equal(slider.querySelectorAll('[role="slider"]')[1]);
+        for (const [type, ratio] of [
+          ['pointerdown', 1],
+          ['pointermove', 0.8],
+          ['pointermove', 0.6],
+          ['pointerup', 0.6],
+        ] as const) {
+          handle.dispatchEvent(
+            new PointerEvent(type, {
+              bubbles: true,
+              isPrimary: true,
+              buttons: type === 'pointerup' ? 0 : 1,
+              clientX: track.left + ratio * track.width,
+              clientY: y,
+            }),
+          );
+        }
+      });
+    cy.get(`${root} [role="slider"]`).first().should('have.attr', 'aria-valuenow', '60');
+    cy.get(`${root} [role="slider"]`).last().should('have.attr', 'aria-valuenow', '100');
+  });
+  it('does not reverse inward arrow keys on overlapping locked handles', () => {
+    cy.mount(Slider, {
+      props: { range: true, disableSwap: true, defaultValue: [60, 60], step: 10 },
+    });
+    const handles = () => cy.get('[role="slider"]');
+    handles().first().focus();
+    cy.press(Cypress.Keyboard.Keys.RIGHT);
+    handles().first().should('have.attr', 'aria-valuenow', '60');
+    handles().last().focus();
+    cy.press(Cypress.Keyboard.Keys.LEFT);
+    handles().last().should('have.attr', 'aria-valuenow', '60');
+    handles().first().focus();
+    cy.press(Cypress.Keyboard.Keys.LEFT);
+    handles().first().should('have.attr', 'aria-valuenow', '50');
+  });
+  it('opens an overlapping locked range towards a lower track value', () => {
+    cy.mount(Slider, {
+      props: { range: true, disableSwap: true, defaultValue: [60, 60], step: 10 },
+    });
+    cy.get('.sd-slider-track').then(($track) => {
+      const rect = $track[0].getBoundingClientRect();
+      cy.wrap($track).trigger('click', {
+        clientX: rect.left + rect.width * 0.2,
+        clientY: rect.top + rect.height / 2,
+      });
+    });
+    cy.get('[role="slider"]').first().should('have.attr', 'aria-valuenow', '20');
+    cy.get('[role="slider"]').last().should('have.attr', 'aria-valuenow', '60');
+  });
+  it('uses the configured large keyboard step', () => {
+    cy.mount(Slider, { props: { defaultValue: 20, shiftStep: 15 } });
+    cy.get('[role="slider"]')
+      .trigger('keydown', { key: 'PageUp' })
+      .should('have.attr', 'aria-valuenow', '35');
+    cy.get('[role="slider"]')
+      .trigger('keydown', { key: 'ArrowLeft', shiftKey: true })
+      .should('have.attr', 'aria-valuenow', '20');
+  });
+
   it('renders repeating-decimal percentages without precision boundary warnings', () => {
     cy.window().then((win) => {
       cy.spy(win.console, 'warn').as('consoleWarn');

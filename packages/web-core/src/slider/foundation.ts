@@ -50,7 +50,7 @@ export function createSliderFoundation(adapter: SliderAdapter) {
     if (adapter.options.range && next > adapter.end) {
       // showInput 输入 start > end：排序后整体更新，而不是发出倒序区间
       const oldEnd = adapter.end;
-      adapter.setEnd(next);
+      if (!adapter.options.disableSwap) adapter.setEnd(next);
       next = oldEnd;
     }
     adapter.setStart(next);
@@ -61,22 +61,31 @@ export function createSliderFoundation(adapter: SliderAdapter) {
     let next = value ?? adapter.options.min;
     if (adapter.options.range && next < adapter.start) {
       next = adapter.start;
-      adapter.setStart(value ?? adapter.options.min);
+      if (!adapter.options.disableSwap) adapter.setStart(value ?? adapter.options.min);
     }
     adapter.setEnd(next);
     publish();
   }
-  function keydown(which: 'start' | 'end', e: { key: string; preventDefault(): void }) {
+  function keydown(
+    which: 'start' | 'end',
+    e: { key: string; shiftKey?: boolean; preventDefault(): void },
+  ) {
     if (adapter.isDisabled()) return;
     syncValue();
     const minV = adapter.options.min;
     const maxV = adapter.options.max;
     const current = which === 'start' ? adapter.start : adapter.end;
+    const largeStep = adapter.options.shiftStep ?? 10;
+    const step = e.shiftKey ? largeStep : adapter.options.step;
     let next: number | undefined;
     if (e.key === KEYBOARD_KEY.ARROW_RIGHT || e.key === KEYBOARD_KEY.ARROW_UP) {
-      next = NP.plus(current, adapter.options.step);
+      next = NP.plus(current, step);
     } else if (e.key === KEYBOARD_KEY.ARROW_LEFT || e.key === KEYBOARD_KEY.ARROW_DOWN) {
-      next = NP.minus(current, adapter.options.step);
+      next = NP.minus(current, step);
+    } else if (e.key === 'PageUp') {
+      next = NP.plus(current, largeStep);
+    } else if (e.key === 'PageDown') {
+      next = NP.minus(current, largeStep);
     } else if (e.key === KEYBOARD_KEY.HOME) {
       next = minV;
     } else if (e.key === KEYBOARD_KEY.END) {
@@ -86,10 +95,11 @@ export function createSliderFoundation(adapter: SliderAdapter) {
     }
     e.preventDefault();
     if (adapter.options.range) {
+      const gap = adapter.options.disableSwap ? 0 : adapter.options.step;
       if (which === 'start') {
-        next = Math.max(minV, Math.min(next, NP.minus(adapter.end, adapter.options.step)));
+        next = Math.max(minV, Math.min(next, NP.minus(adapter.end, gap)));
       } else {
-        next = Math.min(maxV, Math.max(NP.plus(adapter.start, adapter.options.step), next));
+        next = Math.min(maxV, Math.max(NP.plus(adapter.start, gap), next));
       }
     } else {
       next = Math.max(minV, Math.min(next, maxV));
@@ -118,14 +128,21 @@ export function createSliderFoundation(adapter: SliderAdapter) {
   }
   const getValueByCoords = (x: number, y: number) =>
     getSliderValueByCoords(x, y, adapter.rect, adapter.options);
-  function endMoving(x: number, y: number) {
+  let dragHandle: 'start' | 'end' | undefined;
+  function move(which: 'start' | 'end', x: number, y: number) {
     syncValue();
-    adapter.setEnd(getValueByCoords(x, y));
-    publish();
-  }
-  function startMoving(x: number, y: number) {
-    syncValue();
-    adapter.setStart(getValueByCoords(x, y));
+    const value = getValueByCoords(x, y);
+    const locked = adapter.options.range && adapter.options.disableSwap;
+    if (locked && !dragHandle) {
+      if (adapter.start !== adapter.end) dragHandle = which;
+      else if (value === adapter.start) return;
+      else dragHandle = value < adapter.start ? 'start' : 'end';
+    }
+    if ((locked ? dragHandle : which) === 'start') {
+      adapter.setStart(locked ? Math.min(adapter.end, value) : value);
+    } else {
+      adapter.setEnd(locked ? Math.max(adapter.start, value) : value);
+    }
     publish();
   }
   function click(e: { clientX: number; clientY: number }) {
@@ -144,7 +161,7 @@ export function createSliderFoundation(adapter: SliderAdapter) {
       // range 模式：轨道点击移动距离点击位置最近的把手
       const startDist = Math.abs(adapter.start - value);
       const endDist = Math.abs(adapter.end - value);
-      if (startDist < endDist) {
+      if (startDist < endDist || (adapter.start === adapter.end && value < adapter.start)) {
         adapter.setStart(value);
       } else {
         adapter.setEnd(value);
@@ -161,9 +178,12 @@ export function createSliderFoundation(adapter: SliderAdapter) {
     startChange,
     endChange,
     keydown,
-    startMoving,
-    endMoving,
+    startMoving: (x: number, y: number) => move('start', x, y),
+    endMoving: (x: number, y: number) => move('end', x, y),
     click,
-    moveStart: () => adapter.measure(),
+    moveStart() {
+      dragHandle = undefined;
+      adapter.measure();
+    },
   };
 }

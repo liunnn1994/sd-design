@@ -9,6 +9,8 @@ export interface SliderOptions {
   min: number;
   max: number;
   step: number;
+  shiftStep?: number | undefined;
+  disableSwap?: boolean | undefined;
   direction: Direction;
 }
 export interface SliderRect {

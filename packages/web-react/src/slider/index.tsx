@@ -37,6 +37,8 @@ export interface SliderProps extends Omit<
   value?: SliderValue;
   defaultValue?: SliderValue;
   step?: number;
+  shiftStep?: number;
+  disableSwap?: boolean;
   min?: number;
   max?: number;
   marks?: Record<number, string>;
@@ -116,6 +118,8 @@ export function Slider(props: SliderProps) {
     value,
     defaultValue = 0,
     step = 1,
+    shiftStep,
+    disableSwap,
     min = 0,
     max = 100,
     marks,
@@ -137,12 +141,12 @@ export function Slider(props: SliderProps) {
   const current = useRef({
     props,
     form,
-    options: { modelValue: value, step, min, max, direction, range },
+    options: { modelValue: value, step, shiftStep, disableSwap, min, max, direction, range },
   });
   current.current = {
     props,
     form,
-    options: { modelValue: value, step, min, max, direction, range },
+    options: { modelValue: value, step, shiftStep, disableSwap, min, max, direction, range },
   };
   const [state] = useState(() => {
     const [start, end] = getSliderInitialValues(value, defaultValue);
@@ -199,8 +203,8 @@ export function Slider(props: SliderProps) {
     <SliderHandle
       key={which}
       value={display[which === 'start' ? 0 : 1]}
-      min={min}
-      max={max}
+      min={range && disableSwap && which === 'end' ? display[0] : min}
+      max={range && disableSwap && which === 'start' ? display[1] : max}
       direction={direction}
       disabled={form.mergedDisabled}
       formatTooltip={formatTooltip}

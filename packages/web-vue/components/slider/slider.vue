@@ -19,7 +19,7 @@
         :direction="direction"
         :disabled="mergedDisabled"
         :min="min"
-        :max="max"
+        :max="disableSwap ? computedValue[1] : max"
         :format-tooltip="formatTooltip"
         :show-tooltip="showTooltip"
         @movestart="handleMoveStart"
@@ -31,7 +31,7 @@
         :value="computedValue[1]"
         :direction="direction"
         :disabled="mergedDisabled"
-        :min="min"
+        :min="range && disableSwap ? computedValue[0] : min"
         :max="max"
         :format-tooltip="formatTooltip"
         :show-tooltip="showTooltip"
@@ -103,6 +103,8 @@
       type: Number,
       default: 1,
     },
+    shiftStep: { type: Number, default: 10 },
+    disableSwap: Boolean,
     /**
      * @zh 滑动范围的最小值
      * @en Minimum sliding range

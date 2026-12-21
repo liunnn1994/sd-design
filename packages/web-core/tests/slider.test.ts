@@ -86,6 +86,18 @@ function setup(patch: Partial<SliderOptions> = {}, initial: SliderValue = 20) {
   };
 }
 
+test('Slider large steps and range input and drag crossing constraints', () => {
+  const { foundation, key } = setup({ range: true, disableSwap: true, shiftStep: 20 }, [20, 80]);
+  key('start', 'PageUp');
+  assert.deepEqual(foundation.getValue(), [40, 80]);
+  foundation.endMoving(10, 20);
+  assert.deepEqual(foundation.getValue(), [40, 40]);
+  foundation.startChange(90);
+  assert.deepEqual(foundation.getValue(), [40, 40]);
+  foundation.endChange(10);
+  assert.deepEqual(foundation.getValue(), [40, 40]);
+});
+
 test('Slider initial and displayed values preserve controlled tuple identity and scalar/array mode rules', () => {
   assert.deepEqual(getSliderInitialValues(undefined, 0), [0, 0]);
   assert.deepEqual(getSliderInitialValues([70, 20], 0), [70, 20]);
@@ -169,7 +181,7 @@ test('Slider keyboard applies exact decimal limits, ignores unsupported keys and
   const state = setup({ range: true, min: 0, max: 1, step: 0.2 }, [0, 0.3]);
   assert.equal(state.key('start', 'End'), true);
   assert.deepEqual(state.foundation.getValue(), [0.1, 0.3]);
-  assert.equal(state.key('end', 'PageDown'), false);
+  assert.equal(state.key('end', 'Escape'), false);
   state.setDisabled(true);
   assert.equal(state.key('end', 'ArrowRight'), false);
   assert.equal(state.events.length, 3);
@@ -277,4 +289,50 @@ test('Slider drag listens for pointer input and cleans up on cancellation, disab
   drag.start(disabledDown, handle);
   assert.equal(disabledDown.defaultPrevented, false);
   assert.deepEqual(events, [['drag', true], ['start'], ['drag', false]]);
+});
+
+test('overlapping locked handles separate towards the track click', () => {
+  const { foundation, events } = setup({ range: true, disableSwap: true }, [20, 60]);
+  foundation.startMoving(190, 20);
+  assert.deepEqual(foundation.getValue(), [60, 60]);
+  foundation.click({ clientX: 50, clientY: 20 });
+  assert.deepEqual(events.at(-2), ['change', [20, 60]]);
+  foundation.startMoving(190, 20);
+  foundation.click({ clientX: 170, clientY: 20 });
+  assert.deepEqual(events.at(-2), ['change', [60, 80]]);
+});
+
+test('locked handles can meet without inward keys reversing direction', () => {
+  const { foundation, key } = setup({ range: true, disableSwap: true, step: 1 }, [20, 60]);
+  foundation.startMoving(190, 20);
+  for (const [handle, action] of [
+    ['start', 'ArrowRight'],
+    ['end', 'ArrowLeft'],
+    ['start', 'End'],
+    ['end', 'Home'],
+  ] as const) {
+    key(handle, action);
+    assert.deepEqual(foundation.getValue(), [60, 60]);
+  }
+  key('end', 'ArrowRight');
+  assert.deepEqual(foundation.getValue(), [60, 61]);
+  key('start', 'ArrowRight');
+  assert.deepEqual(foundation.getValue(), [61, 61]);
+});
+
+test('coincident handles choose a direction once per drag and reset on the next drag', () => {
+  const { foundation: f } = setup({ range: true, disableSwap: true }, [60, 60]);
+  f.moveStart();
+  f.endMoving(130, 20);
+  f.endMoving(70, 20);
+  assert.deepEqual(f.getValue(), [30, 60]);
+  f.endMoving(190, 20);
+  assert.deepEqual(f.getValue(), [60, 60]);
+  f.endMoving(170, 20);
+  assert.deepEqual(f.getValue(), [60, 60]);
+  f.moveStart();
+  f.startMoving(170, 20);
+  assert.deepEqual(f.getValue(), [60, 80]);
+  f.startMoving(10, 20);
+  assert.deepEqual(f.getValue(), [60, 60]);
 });

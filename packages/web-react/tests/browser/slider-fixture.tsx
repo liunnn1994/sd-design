@@ -13,6 +13,12 @@ export function SliderFixture() {
   const record = (text: string) => setEvents((old) => [...old, text]);
   return (
     <section data-testid="slider-fixture" style={{ width: 440 }}>
+      <div data-testid="new-slider">
+        <Slider defaultValue={20} shiftStep={15} />
+      </div>
+      <Slider range disableSwap defaultValue={[5, 10]} data-testid="bounds" />
+      <Slider range disableSwap defaultValue={[60, 60]} step={10} data-testid="overlap" />
+      <Slider range disableSwap defaultValue={[100, 100]} step={10} data-testid="maximum-overlap" />
       <Form model={{ amount: value }}>
         <FormItem
           field="amount"
