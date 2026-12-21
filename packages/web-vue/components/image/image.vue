@@ -49,8 +49,8 @@
     </ImageFooter>
     <ImagePreview
       v-if="isLoaded && mergePreview"
-      :src="src"
       v-bind="previewProps"
+      :src="previewSrc"
       :visible="mergedPreviewVisible"
       :render-to-body="renderToBody"
       @close="onPreviewClose"
@@ -66,7 +66,9 @@
     PropType,
     toRefs,
     computed,
+    watch,
     watchEffect,
+    watchPostEffect,
     ref,
     reactive,
     inject,
@@ -117,6 +119,7 @@
     src: {
       type: String,
     },
+    fallback: String,
     /**
      * @zh 图片显示宽度
      * @en Image width
@@ -270,7 +273,6 @@
     hideFooter,
     title,
     description,
-    src,
     footerPosition,
     defaultPreviewVisible,
     previewVisible,
@@ -283,6 +285,14 @@
   const prefixCls = getPrefixCls('image');
 
   const refImg = ref();
+  const failed = ref(false);
+  watch([() => props.src, () => attrs.srcset, () => attrs.srcSet, () => attrs.sizes], () => {
+    failed.value = false;
+  });
+  const useFallback = computed(() => failed.value && !!props.fallback);
+  const src = computed(() => (useFallback.value ? props.fallback : props.src));
+  const currentSrc = ref('');
+  const previewSrc = computed(() => previewProps?.value?.src ?? (src.value || currentSrc.value));
 
   const { isLoaded, isError, isLoading, setLoadStatus } = useImageLoadState();
 
@@ -323,7 +333,9 @@
     ),
   );
 
-  const imgProps = computed(() => omit(attrs, ['class', 'style']));
+  const imgProps = computed(() =>
+    omit(attrs, useFallback.value ? ['class', 'style', 'srcset', 'srcSet'] : ['class', 'style']),
+  );
 
   const [mergedPreviewVisible, setPreviewVisible] = useMergeState(
     defaultPreviewVisible.value,
@@ -337,7 +349,10 @@
   const imageId = getCurrentInstance()!.uid;
   const foundation = createImageFoundation({
     get src() {
-      return src?.value;
+      return src.value;
+    },
+    get srcSet() {
+      return (imgProps.value.srcset ?? imgProps.value.srcSet) as string | undefined;
     },
     get preview() {
       return preview.value;
@@ -346,7 +361,10 @@
       return Boolean(groupContext?.preview);
     },
     id: imageId,
-    setLoadStatus,
+    setLoadStatus(status) {
+      setLoadStatus(status);
+      currentSrc.value = status === 'loaded' ? (refImg.value?.currentSrc ?? '') : '';
+    },
     previewGroup(id) {
       groupContext?.preview(id);
     },
@@ -356,22 +374,23 @@
     },
     setPreviewVisible,
   });
-  watchEffect(() => {
+  watchPostEffect(() => {
     if (isServerRendering || !refImg.value) return;
     foundation.syncSource(refImg.value);
   });
   let unregisterImage: (() => void) | undefined;
   watchEffect(() => {
-    unregisterImage = groupContext?.registerImageUrl?.(
-      imageId,
-      (previewProps?.value?.src ?? src?.value) || '',
-      preview.value,
-    );
+    unregisterImage = groupContext?.registerImageUrl?.(imageId, previewSrc.value, preview.value);
   });
   onBeforeUnmount(() => unregisterImage?.());
 
   const onImgLoaded = foundation.loaded;
-  const onImgLoadError = foundation.error;
+  const onImgLoadError = () => {
+    if (!useFallback.value && foundation.canFallback(props.fallback, refImg.value)) {
+      failed.value = true;
+      setLoadStatus('loading');
+    } else foundation.error();
+  };
   const onImgClick = foundation.click;
   const onPreviewClose = foundation.close;
 

@@ -1,6 +1,7 @@
 import { Slot } from 'vue';
 
 export interface ImageProps {
+  fallback?: string;
   src?: string;
   width?: string | number;
   height?: string | number;

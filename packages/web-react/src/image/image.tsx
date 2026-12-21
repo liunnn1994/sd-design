@@ -17,7 +17,8 @@ import { ImagePreview } from './preview.js';
 let nextImageId = 0;
 
 export function ImageView({
-  src,
+  src: originalSrc,
+  fallback,
   width,
   height,
   title,
@@ -48,19 +49,28 @@ export function ImageView({
   ...attrs
 }: ImageProps) {
   const prefix = usePrefix('image');
+  const [failed, setFailed] = useState(false);
+  const useFallback = !!fallback && failed;
+  const src = useFallback ? fallback : originalSrc;
+  const srcSet = useFallback ? undefined : attrs.srcSet;
+  useLayoutEffect(() => setFailed(false), [originalSrc, attrs.srcSet, attrs.sizes]);
   const { t } = useI18n();
   const group = useContext(ImageGroupContext);
   const [id] = useState(() => nextImageId++);
   const image = useRef<HTMLImageElement>(null);
+  const [currentSrc, setCurrentSrc] = useState('');
   const [status, setStatus] = useState<ImageLoadStatus>('beforeLoad');
   const [innerVisible, setInnerVisible] = useState(defaultPreviewVisible);
   const visible = previewVisible ?? innerVisible;
-  const live = useRef({ src, preview, group, onPreviewVisibleChange });
-  live.current = { src, preview, group, onPreviewVisibleChange };
+  const live = useRef({ src, srcSet, preview, group, onPreviewVisibleChange });
+  live.current = { src, srcSet, preview, group, onPreviewVisibleChange };
   const [foundation] = useState(() =>
     createImageFoundation({
       get src() {
         return live.current.src;
+      },
+      get srcSet() {
+        return live.current.srcSet;
       },
       get preview() {
         return live.current.preview;
@@ -69,7 +79,10 @@ export function ImageView({
         return !!live.current.group;
       },
       id,
-      setLoadStatus: setStatus,
+      setLoadStatus(status) {
+        setStatus(status);
+        setCurrentSrc(status === 'loaded' ? (image.current?.currentSrc ?? '') : '');
+      },
       previewGroup(value) {
         live.current.group?.preview(value);
       },
@@ -79,7 +92,10 @@ export function ImageView({
       setPreviewVisible: setInnerVisible,
     }),
   );
-  useLayoutEffect(() => foundation.syncSource(image.current ?? undefined), [src, foundation]);
+  useLayoutEffect(
+    () => foundation.syncSource(image.current ?? undefined),
+    [src, srcSet, attrs.sizes, foundation],
+  );
   useImperativeHandle(
     ref,
     () => ({
@@ -96,7 +112,7 @@ export function ImageView({
   const registration = useRef<{ group: PreviewGroupContext; remove(): void } | undefined>(
     undefined,
   );
-  const previewSrc = previewProps?.src ?? src ?? '';
+  const previewSrc = previewProps?.src ?? (src || currentSrc);
   useLayoutEffect(() => {
     if (registration.current?.group !== group) {
       registration.current?.remove();
@@ -138,6 +154,7 @@ export function ImageView({
         {...attrs}
         ref={image}
         className={`${prefix}-img`}
+        srcSet={srcSet}
         src={src || undefined}
         style={{ ...size, objectFit: fit }}
         title={title}
@@ -147,7 +164,9 @@ export function ImageView({
           onLoad?.(event);
         }}
         onError={(event) => {
-          foundation.error();
+          if (!useFallback && foundation.canFallback(fallback, event.currentTarget))
+            setFailed(true);
+          else foundation.error();
           onError?.(event);
         }}
         onClick={(event) => {
@@ -188,8 +207,8 @@ export function ImageView({
       )}
       {loaded && preview && !group && (
         <ImagePreview
-          src={src}
           {...previewProps}
+          src={previewSrc}
           visible={visible}
           renderToBody={renderToBody}
           onClose={() => {

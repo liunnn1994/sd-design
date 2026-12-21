@@ -45,6 +45,7 @@ export interface ImagePreviewProps extends Omit<
 }
 export interface ImageProps extends Omit<ComponentPropsWithRef<'img'>, 'children' | 'ref'> {
   ref?: Ref<ImageInstance> | undefined;
+  fallback?: string;
   description?: string;
   fit?: 'contain' | 'cover' | 'fill' | 'none' | 'scale-down';
   hideFooter?: boolean | 'never';

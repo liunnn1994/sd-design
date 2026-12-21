@@ -23,6 +23,7 @@ export function getImageFooterVisibility(
 }
 export function createImageFoundation(adapter: {
   readonly src: string | undefined;
+  readonly srcSet?: string | undefined;
   readonly preview: boolean;
   readonly groupPreview: boolean;
   readonly id: number;
@@ -31,14 +32,22 @@ export function createImageFoundation(adapter: {
   onPreviewVisibleChange(value: boolean): void;
   setPreviewVisible(value: boolean): void;
 }) {
+  const hasSource = () => Boolean(adapter.src || adapter.srcSet);
   function setVisible(value: boolean) {
     adapter.onPreviewVisibleChange(value);
     adapter.setPreviewVisible(value);
   }
   return {
+    canFallback(fallback: string | undefined, image: HTMLImageElement | null) {
+      return (
+        !!fallback &&
+        hasSource() &&
+        (fallback !== adapter.src || !!(image?.srcset && image.currentSrc !== image.src))
+      );
+    },
     syncSource(image?: Pick<HTMLImageElement, 'complete' | 'naturalWidth'>) {
       adapter.setLoadStatus(
-        !adapter.src
+        !hasSource()
           ? 'beforeLoad'
           : image?.complete
             ? image.naturalWidth > 0
@@ -48,10 +57,10 @@ export function createImageFoundation(adapter: {
       );
     },
     loaded() {
-      if (adapter.src) adapter.setLoadStatus('loaded');
+      if (hasSource()) adapter.setLoadStatus('loaded');
     },
     error() {
-      if (adapter.src) adapter.setLoadStatus('error');
+      if (hasSource()) adapter.setLoadStatus('error');
     },
     click() {
       if (!adapter.preview) return;

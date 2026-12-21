@@ -87,6 +87,99 @@ describe('Image', () => {
   });
 
   describe('Image basics', () => {
+    it('drops failed responsive candidates when fallback equals src', () => {
+      cy.mount(Image, {
+        props: { src: imgSrc, fallback: imgSrc, title: 'Landscape' },
+        attrs: { srcset: `${invalidImgSrc} 1x` },
+      });
+      cy.get('.sd-image-img').should('not.have.attr', 'srcset');
+      cy.get('.sd-image-img').should('have.prop', 'naturalWidth', 1);
+      cy.get('.sd-image-footer').should('contain.text', 'Landscape');
+    });
+    it('keeps the loading state until the fallback request resolves', () => {
+      let release!: () => void;
+      const waiting = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      cy.intercept('GET', '**/pending-fallback.svg', async (request) => {
+        await waiting;
+        request.reply({
+          headers: { 'content-type': 'image/svg+xml' },
+          body: '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>',
+        });
+      });
+      cy.mount(Image, {
+        props: {
+          src: invalidImgSrc,
+          fallback: '/pending-fallback.svg',
+          title: 'Landscape',
+          showLoader: true,
+        },
+      });
+      cy.get('.sd-image-img').should('have.attr', 'src', '/pending-fallback.svg');
+      cy.get('.sd-image')
+        .should('have.class', 'sd-image-loading')
+        .and('not.have.class', 'sd-image-loading-error');
+      cy.then(() => release());
+      cy.get('.sd-image-footer').should('contain.text', 'Landscape');
+    });
+    for (const onlySet of [true, false]) {
+      it(`recovers after changing only srcset, srcset only=${onlySet}`, () => {
+        cy.mount({
+          components: { Image },
+          data: () => ({
+            source: onlySet ? undefined : pngImgSrc,
+            candidates: `${invalidImgSrc} 1x`,
+            fallback: imgSrc,
+            valid: `${pngImgSrc} 1x`,
+          }),
+          template:
+            '<div><button @click="candidates=valid">Recover</button><Image :src="source" :srcset="candidates" :fallback="fallback" title="Landscape" :width="200" :height="120" /></div>',
+        });
+        const image = () => cy.get<HTMLImageElement>('.sd-image-img');
+        image().should('have.attr', 'src', imgSrc);
+        image().should('not.have.attr', 'srcset');
+        cy.get('.sd-image-footer').should('contain.text', 'Landscape');
+        cy.contains('button', 'Recover').click();
+        image().should('have.attr', 'srcset', `${pngImgSrc} 1x`);
+        image().should(([element]) => expect(element.currentSrc).to.equal(pngImgSrc));
+        image().should('have.prop', 'naturalWidth', 1);
+        cy.get('.sd-image-footer').should('contain.text', 'Landscape');
+        if (onlySet) {
+          image().click(20, 20);
+          cy.get('.sd-image-preview-img').should('have.attr', 'src', pngImgSrc);
+          cy.get('.sd-image-preview-img').should('have.prop', 'naturalWidth', 1);
+        }
+      });
+    }
+    it('registers the responsive image in its group', () => {
+      cy.mount({
+        components: { PreviewGroup, Image },
+        data: () => ({ candidates: `${pngImgSrc} 1x` }),
+        template:
+          '<PreviewGroup><Image :srcset="candidates" :width="100" :height="75" /></PreviewGroup>',
+      });
+      cy.get('.sd-image-img').should('have.prop', 'naturalWidth', 1);
+      cy.get('.sd-image-img').click();
+      cy.get('.sd-image-preview-img').should('have.attr', 'src', pngImgSrc);
+    });
+    it('restores candidates when the fallback is removed', () => {
+      cy.mount(Image, { props: { fallback: imgSrc }, attrs: { srcset: `${invalidImgSrc} 1x` } });
+      cy.get('.sd-image-img').should('have.attr', 'src', imgSrc);
+      cy.get('@vue').then(({ wrapper }) => wrapper.setProps({ fallback: undefined }));
+      cy.get('.sd-image-img').should('have.attr', 'srcset', `${invalidImgSrc} 1x`);
+      cy.get('.sd-image-loading-error').should('exist');
+    });
+    it('uses a fallback once and restores a changed source', () => {
+      cy.mount(Image, { props: { src: invalidImgSrc, fallback: imgSrc } });
+      cy.get('.sd-image-img').should('have.attr', 'src', imgSrc);
+      cy.get('@vue').then(({ wrapper }) => wrapper.setProps({ src: pngImgSrc }));
+      cy.get('.sd-image-img').should('have.attr', 'src', pngImgSrc);
+      cy.get('@vue').then(({ wrapper }) =>
+        wrapper.setProps({ src: invalidImgSrc, fallback: 'data:image/png;base64,broken' }),
+      );
+      cy.get('.sd-image-error').should('exist');
+    });
     it('renders the img with the given src once loaded', () => {
       cy.mount(Image, { props: { src: imgSrc } });
       cy.get('.sd-image-img').should('have.attr', 'src', imgSrc);

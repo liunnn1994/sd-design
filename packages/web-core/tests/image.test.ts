@@ -26,11 +26,14 @@ test('discrete image zoom steps from the nearest scale and respects the endpoint
 });
 
 test('image source state, grouped opening and event-before-local writes preserve their distinct guards', () => {
-  const state = { src: undefined as string | undefined, preview: true, group: false };
+  const state = { src: undefined as string | undefined, srcSet: '', preview: true, group: false };
   const calls: unknown[][] = [];
   const f = createImageFoundation({
     get src() {
       return state.src;
+    },
+    get srcSet() {
+      return state.srcSet;
     },
     get preview() {
       return state.preview;
@@ -56,6 +59,16 @@ test('image source state, grouped opening and event-before-local writes preserve
   f.loaded();
   f.error();
   assert.deepEqual(calls.splice(0), [['status', 'beforeLoad']]);
+  state.srcSet = 'candidate.png 1x';
+  f.syncSource({ complete: false, naturalWidth: 0 });
+  f.loaded();
+  f.error();
+  assert.deepEqual(calls.splice(0), [
+    ['status', 'loading'],
+    ['status', 'loaded'],
+    ['status', 'error'],
+  ]);
+  state.srcSet = '';
   state.src = 'image';
   f.syncSource();
   f.loaded();

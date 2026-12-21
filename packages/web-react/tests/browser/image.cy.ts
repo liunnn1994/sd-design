@@ -45,6 +45,54 @@ it('hydrates an already decoded React image without another load event', () => {
 
 describe('React Image', () => {
   beforeEach(() => cy.visit('/image.html'));
+  it('drops failed responsive candidates when fallback equals src', () => {
+    control('Use fallback as source');
+    control('Enable fallback');
+    control('Broken candidates');
+    cy.get('[data-testid="image-main"]').should('not.have.attr', 'srcset');
+    cy.get('[data-testid="image-main"]').should('have.prop', 'naturalWidth', 640);
+    cy.get('.fixture-image-footer').should('contain.text', 'Landscape');
+  });
+  for (const onlySet of [true, false]) {
+    it(`recovers from fallback after a srcSet change, srcSet only=${onlySet}`, () => {
+      control('Enable fallback');
+      if (onlySet) control('Image empty');
+      control('Broken candidates');
+      const image = () => cy.get<HTMLImageElement>('[data-testid="image-main"]');
+      image().should('have.attr', 'src', imageSrc('green'));
+      image().should('not.have.attr', 'srcset');
+      cy.get('.fixture-image-footer').should('contain.text', 'Landscape');
+      control('Valid candidates');
+      image().should('have.attr', 'srcset', `${imageSrc('blue')} 1x`);
+      image().should(([element]) => expect(element.currentSrc).to.equal(imageSrc('blue')));
+      image().should('have.prop', 'naturalWidth', 640);
+      cy.get('.fixture-image-footer').should('contain.text', 'Landscape');
+      if (onlySet) {
+        image().click(20, 20);
+        cy.get('.sd-image-preview-img').should('have.attr', 'src', imageSrc('blue'));
+        cy.get('.sd-image-preview-img').should('have.prop', 'naturalWidth', 640);
+      }
+    });
+  }
+  it('registers the responsive image in its group', () => {
+    control('Image empty');
+    control('Valid candidates');
+    cy.get('[aria-label="Image mode"]').select('group');
+    cy.get('[data-image-id="0"]').should('have.prop', 'naturalWidth', 640);
+    cy.get('[data-image-id="0"]').click();
+    cy.get('.sd-image-preview-img').should('have.attr', 'src', imageSrc('blue'));
+  });
+  it('previews the fallback and resets it for a different source', () => {
+    control('Enable fallback');
+    control('Image fail');
+    cy.get('[data-testid="image-main"]')
+      .should('have.attr', 'src', imageSrc('green'))
+      .click(20, 20);
+    cy.get('.sd-image-preview-img').should('have.attr', 'src', imageSrc('green'));
+    control('Image ref close');
+    control('Image replace');
+    cy.get('[data-testid="image-main"]').should('have.attr', 'src', imageSrc('purple'));
+  });
   it('loads image, updates footer and opens with native ref commands', () => {
     cy.get('.sd-image-with-footer-inner').should('exist');
     cy.get('.sd-image-img')

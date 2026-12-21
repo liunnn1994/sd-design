@@ -16,6 +16,8 @@ export const imageSources = ['red', 'blue', 'green', 'purple'].map(
 );
 
 export function ImageFixture() {
+  const [srcSet, setSrcSet] = useState<string>();
+  const [fallback, setFallback] = useState(false);
   const [mode, setMode] = useState('image');
   const [source, setSource] = useState(imageSources[0]);
   const [mounted, setMounted] = useState(true);
@@ -88,6 +90,10 @@ export function ImageFixture() {
           <option value="stack">Stack</option>
         </select>
         <button onClick={() => setMounted(!mounted)}>Image mount</button>
+        <button onClick={() => setSrcSet('/image-missing.png 1x')}>Broken candidates</button>
+        <button onClick={() => setSrcSet(`${imageSources[1]} 1x`)}>Valid candidates</button>
+        <button onClick={() => setFallback(true)}>Enable fallback</button>
+        <button onClick={() => setSource(imageSources[2])}>Use fallback as source</button>
         <button onClick={() => setSource(imageSources[3])}>Image replace</button>
         <button onClick={() => setSource('/image-missing.png')}>Image fail</button>
         <button onClick={() => setSource('')}>Image empty</button>
@@ -150,7 +156,9 @@ export function ImageFixture() {
             key={mode}
             ref={image}
             data-testid="image-main"
-            src={source}
+            fallback={fallback ? imageSources[2] : undefined}
+            {...(source && { src: source })}
+            srcSet={srcSet}
             width={160}
             height={120}
             title="Landscape"
@@ -213,6 +221,7 @@ export function ImageFixture() {
                 key={id}
                 data-image-id={id}
                 src={id === 0 ? source : imageSources[id]}
+                srcSet={id === 0 ? srcSet : undefined}
                 width={100}
                 height={75}
                 preview={id !== 1 || !disabled}
