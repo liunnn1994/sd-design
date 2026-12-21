@@ -24,6 +24,7 @@
           [`${menuPrefixCls}-ellipsis-enabled`]: menuContext.ellipsis,
         },
       ]"
+      :data-kubai-trigger="$slots.icon ? '' : undefined"
       aria-haspopup="true"
       v-bind="$attrs"
       @click="onClick"
@@ -31,8 +32,8 @@
       <!-- header -->
       <MenuIndent :level="level" />
       <template v-if="$slots.icon">
-        <span v-icon-hover :class="`${menuPrefixCls}-icon`">
-          <slot name="icon"></slot>
+        <span :class="`${menuPrefixCls}-icon`">
+          <IconTrigger><slot name="icon"></slot></IconTrigger>
         </span>
         <span
           v-if="menuContext.ellipsis"
@@ -104,7 +105,7 @@
   } from '@sdata/web-core/menu/foundation';
 
   import { getPrefixCls } from '../_utils/global-config';
-  import { vIconHover } from '../_utils/icon-hover';
+  import { IconTrigger } from '../_utils/icon-hover';
   import { omit } from '../_utils/omit';
   import Ellipsis from '../ellipsis';
   import Trigger, { type TriggerProps } from '../trigger';

@@ -4,7 +4,6 @@ import type { ComponentRef as ReactComponentRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode, Ref, MouseEvent as ReactMouseEvent } from 'react';
 
 import { createResponsiveSubscription } from '@sdata/web-core/_utils/responsive';
-import { bindIconHover } from '@sdata/web-core/icon/foundation';
 import { getMenuKeys } from '@sdata/web-core/menu/collector';
 import {
   createMenuFoundation,
@@ -50,6 +49,7 @@ import {
   useState,
 } from 'react';
 
+import { withIconTrigger } from '../_shared/icon-hover.js';
 import { usePrefix } from '../config-provider/index.js';
 import { Ellipsis, type EllipsisProps } from '../ellipsis/index.js';
 import IconDown from '../icon/icon-down.js';
@@ -240,11 +240,7 @@ function Title({
   const cls = join(`${menu.prefix}-item-inner`, !!icon && `${menu.prefix}-title`);
   return (
     <>
-      {icon && (
-        <span ref={bindIconHover} className={`${menu.prefix}-icon`}>
-          {icon}
-        </span>
-      )}
+      {icon && <span className={`${menu.prefix}-icon`}>{withIconTrigger(icon)}</span>}
       {menu.ellipsis ? (
         <span className={`${cls} ${menu.prefix}-ellipsis-wrapper`}>
           <Ellipsis className={`${menu.prefix}-ellipsis`} {...menu.ellipsisProps}>
@@ -580,6 +576,7 @@ export function MenuItem({
   }
   const item = (
     <div
+      data-kubai-trigger={icon != null ? '' : undefined}
       {...attrs}
       ref={element}
       role="menuitem"
@@ -815,6 +812,7 @@ export function SubMenu(props: SubMenuProps) {
       }
     >
       <div
+        data-kubai-trigger={icon != null ? '' : undefined}
         {...attrs}
         ref={element}
         className={join(`${menu.prefix}-pop`, headerClass, className)}
@@ -846,6 +844,7 @@ export function SubMenu(props: SubMenuProps) {
     >
       <div
         className={headerClass}
+        data-kubai-trigger={icon != null ? '' : undefined}
         role="menuitem"
         tabIndex={0}
         aria-expanded={open}

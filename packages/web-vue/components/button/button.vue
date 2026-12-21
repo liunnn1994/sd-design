@@ -2,6 +2,7 @@
   <component :is="tooltipWrapper" v-bind="tooltipBindings">
     <a
       v-if="href"
+      :data-kubai-trigger="$slots.icon ? '' : undefined"
       v-bind="$attrs"
       ref="buttonRef"
       :class="[cls, { [`${prefixCls}-only-icon`]: $slots.icon && !$slots.default }]"
@@ -10,9 +11,9 @@
       @focus="ellipsisRef?.setFocused(true)"
       @blur="ellipsisRef?.setFocused(false)"
     >
-      <span v-icon-hover v-if="loading || $slots.icon" ref="iconRef" :class="`${prefixCls}-icon`">
+      <span v-if="loading || $slots.icon" ref="iconRef" :class="`${prefixCls}-icon`">
         <icon-loading v-if="loading" spin />
-        <slot v-else name="icon" />
+        <IconTrigger v-else><slot name="icon" /></IconTrigger>
       </span>
       <PerformantEllipsis
         v-if="ellipsis && $slots.default"
@@ -36,6 +37,7 @@
     </a>
     <button
       v-else
+      :data-kubai-trigger="$slots.icon ? '' : undefined"
       v-bind="$attrs"
       ref="buttonRef"
       :class="[cls, { [`${prefixCls}-only-icon`]: $slots.icon && !$slots.default }]"
@@ -46,9 +48,9 @@
       @focus="ellipsisRef?.setFocused(true)"
       @blur="ellipsisRef?.setFocused(false)"
     >
-      <span v-icon-hover v-if="loading || $slots.icon" ref="iconRef" :class="`${prefixCls}-icon`">
+      <span v-if="loading || $slots.icon" ref="iconRef" :class="`${prefixCls}-icon`">
         <icon-loading v-if="loading" :spin="true" />
-        <slot v-else name="icon" />
+        <IconTrigger v-else><slot name="icon" /></IconTrigger>
       </span>
       <PerformantEllipsis
         v-if="ellipsis && $slots.default"
@@ -107,7 +109,7 @@
   import { useSize } from '../_hooks/use-size';
   import { Status, Size, BorderShape } from '../_utils/constant';
   import { getPrefixCls } from '../_utils/global-config';
-  import { vIconHover } from '../_utils/icon-hover';
+  import { IconTrigger } from '../_utils/icon-hover';
   import { isString } from '../_utils/is';
   import { configProviderInjectionKey } from '../config-provider/context';
   import { PerformantEllipsis } from '../ellipsis';

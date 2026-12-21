@@ -1,4 +1,4 @@
-import { Icon as RootIcon } from '@sdata/web-react';
+import { Button, Icon as RootIcon } from '@sdata/web-react';
 import Icons, * as NamedIcons from '@sdata/web-react/icon';
 import { iconCatalog } from '@sdata/web-react/icon';
 import { Icon } from '@sdata/web-react/icon-component';
@@ -6,7 +6,7 @@ import IconPlus from '@sdata/web-react/icon/icon-plus';
 import Plus from 'kubai-icons-react/line/icons/plus';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createElement as h } from 'react';
+import { createElement as h, Suspense } from 'react';
 import { renderToStaticMarkup as render } from 'react-dom/server';
 
 import { ConfigProvider } from '../dist/config-provider/index.js';
@@ -71,4 +71,9 @@ test('Icon accepts a Kubai component and preserves relative size and explicit co
   assert.match(html, /kubai-icon-plus/);
   assert.match(html, /font-size:1.5em/);
   assert.match(html, /color:tomato/);
+});
+
+test('Button preserves Suspense boundaries in the icon slot', () => {
+  const icon = h(Suspense, null, h(Plus, { trigger: 'none' }));
+  assert.match(render(h(Button, { icon })), /kubai-icon-plus/);
 });

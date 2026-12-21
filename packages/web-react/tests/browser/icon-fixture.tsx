@@ -1,6 +1,12 @@
+import Folder from 'kubai-icons-react/icons/folder';
 import Plus from 'kubai-icons-react/line/icons/plus';
+
+import '../../styles/bloom-menu.scss';
+import '../../styles/link.scss';
+import '../../styles/tag.scss';
 import { useRef, useState } from 'react';
 
+import { BloomMenu } from '../../src/bloom-menu';
 import { Button } from '../../src/button';
 import { ConfigProvider } from '../../src/config-provider/index.js';
 import { Icon } from '../../src/icon-component/index.js';
@@ -9,6 +15,7 @@ import { Link } from '../../src/link';
 import { Tag } from '../../src/tag';
 
 export function IconFixture() {
+  const [hovered, setHovered] = useState(false);
   const [size, setSize] = useState<number | string | undefined>(24);
   const [rotate, setRotate] = useState(0);
   const [spin, setSpin] = useState(false);
@@ -127,16 +134,30 @@ export function IconFixture() {
           style={{ padding: '12px 24px' }}
           icon={
             <>
-              <Plus className="animated" trigger="hover" />
+              <span>
+                <span>
+                  <Folder className="animated" trigger="hover" />
+                </span>
+              </span>
+              <Folder className="controlled" hover={hovered} />
+              <Folder className="active" hover />
               <Plus className="still" trigger="none" />
             </>
           }
         >
           <span className="label">添加</span>
-          <Plus className="nested" />
+          <Folder className="nested" />
         </Control>
       ))}
-      <div id="outside">移出</div>
+      <button id="outside" onClick={() => setHovered(!hovered)}>
+        切换受控动画
+      </button>
+      <BloomMenu
+        items={[
+          { value: 0, label: 'First' },
+          { value: 1, label: 'Folder', icon: <Folder className="animated" /> },
+        ]}
+      />
     </section>
   );
 }

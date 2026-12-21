@@ -73,6 +73,8 @@
                 <Button
                   v-for="(item, index) in items"
                   :key="item.value"
+                  :data-kubai-trigger="hasItemIcon(item) ? '' : undefined"
+                  :ellipsis="!hasItemIcon(item)"
                   type="text"
                   long
                   :class="getItemClasses(item, index)"
@@ -86,14 +88,12 @@
                     :class="`${prefixCls}-item-content`"
                   >
                     <slot name="item" :item="item" :index="index">
-                      <span
-                        v-icon-hover:outer
-                        v-if="item.icon || $slots.icon"
-                        :class="`${prefixCls}-item-icon`"
-                      >
-                        <slot name="icon" :item="item" :index="index">
-                          <component :is="item.icon" v-if="item.icon" />
-                        </slot>
+                      <span v-if="hasItemIcon(item)" :class="`${prefixCls}-item-icon`">
+                        <IconTrigger>
+                          <slot name="icon" :item="item" :index="index">
+                            <component :is="item.icon" v-if="item.icon" />
+                          </slot>
+                        </IconTrigger>
                       </span>
                       <span :class="`${prefixCls}-item-label`">{{ item.label }}</span>
                     </slot>
@@ -140,7 +140,7 @@
   import type { BloomMenuItem } from './types';
 
   import { getPrefixCls } from '../_utils/global-config';
-  import { vIconHover } from '../_utils/icon-hover';
+  import { IconTrigger } from '../_utils/icon-hover';
   import Button from '../button';
   import IconClose from '../icon/icon-close';
   import IconPlus from '../icon/icon-plus';
@@ -323,6 +323,11 @@
   const contentTransition = computed<Transition>(foundation.getContentTransition);
   const gridInitial = computed(foundation.getGridInitial);
   const gridTransition = computed<Transition>(foundation.getGridTransition);
+
+  // 首次悬停会激活 Button 省略并重建图标，菜单标签已有独立的省略样式。
+  function hasItemIcon(item: BloomMenuItem) {
+    return !slots.item && Boolean(item.icon || slots.icon);
+  }
 
   function getItemClasses(item: BloomMenuItem, index: number) {
     const layout = foundation.getItemLayout(item, index);

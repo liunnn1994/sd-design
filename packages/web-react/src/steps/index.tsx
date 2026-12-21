@@ -3,7 +3,6 @@ import type { StepData, StepStatus, StepsType } from '@sdata/web-core/steps/type
 import type { ComponentRef as ReactComponentRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 
-import { bindOuterIconHover } from '@sdata/web-core/icon/foundation';
 import { createStep, createSteps, type StepsState } from '@sdata/web-core/steps/foundation';
 import {
   createContext,
@@ -15,6 +14,7 @@ import {
   useState,
 } from 'react';
 
+import { withIconTrigger } from '../_shared/icon-hover.js';
 import { useItemIndex } from '../_shared/use-item-index.js';
 import { usePrefix } from '../config-provider/index.js';
 import { IconCheck } from '../icon/icon-check.js';
@@ -190,6 +190,7 @@ export function Step({
     );
   return (
     <div
+      data-kubai-trigger={icon != null ? '' : undefined}
       {...attrs}
       ref={root}
       role="listitem"
@@ -221,8 +222,8 @@ export function Step({
           {node !== undefined ? (
             renderNode(node)
           ) : type !== 'dot' ? (
-            <div ref={bindOuterIconHover} className={iconPrefix}>
-              {icon !== undefined ? renderNode(icon) : defaultIcon}
+            <div className={iconPrefix}>
+              {icon !== undefined ? withIconTrigger(renderNode(icon)) : defaultIcon}
             </div>
           ) : null}
         </div>

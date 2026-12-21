@@ -1,11 +1,11 @@
 import type { ComponentRef as ReactComponentRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode, MouseEvent } from 'react';
 
-import { bindIconHover } from '@sdata/web-core/icon/foundation';
 import { createPressableFoundation } from '@sdata/web-core/interaction/pressable';
 
 import type { EllipsisTooltipProps } from '../ellipsis/index.js';
 
+import { withIconTrigger } from '../_shared/icon-hover.js';
 import { LoadingIcon } from '../_shared/loading-icon.js';
 import { usePrefix } from '../config-provider/index.js';
 import { PerformantEllipsis } from '../ellipsis/index.js';
@@ -47,13 +47,14 @@ export function Link({
   const prefix = usePrefix('link');
   const hasContent = children != null && typeof children !== 'boolean';
   const showIcon = icon !== false && icon != null;
-  const glyph = icon === true ? <IconLink /> : icon;
+  const glyph = icon === true ? <IconLink /> : withIconTrigger(icon);
   const { handleClick } = createPressableFoundation<MouseEvent<HTMLAnchorElement>>(
     { disabled, loading },
     (event) => onClick?.(event),
   );
   return (
     <a
+      data-kubai-trigger={showIcon ? '' : undefined}
       {...attrs}
       href={disabled ? undefined : href}
       onClick={handleClick}
@@ -71,7 +72,7 @@ export function Link({
         .join(' ')}
     >
       {(loading || showIcon) && (
-        <span ref={bindIconHover} className={`${prefix}-icon`}>
+        <span className={`${prefix}-icon`}>
           {loading ? (
             <LoadingIcon />
           ) : iconTooltip ? (

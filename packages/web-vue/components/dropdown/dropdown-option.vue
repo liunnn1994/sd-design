@@ -1,5 +1,6 @@
 <template>
   <li
+    :data-kubai-trigger="$slots.icon ? '' : undefined"
     ref="liRef"
     :class="[cls, { [`${prefixCls}-has-suffix`]: Boolean($slots.suffix) }]"
     role="menuitem"
@@ -7,8 +8,8 @@
     :tabindex="disabled ? undefined : -1"
     @click="handleClick"
   >
-    <span v-icon-hover v-if="$slots.icon" :class="`${prefixCls}-icon`">
-      <slot name="icon" />
+    <span v-if="$slots.icon" :class="`${prefixCls}-icon`">
+      <IconTrigger><slot name="icon" /></IconTrigger>
     </span>
     <span :class="`${prefixCls}-content`">
       <slot />
@@ -25,7 +26,7 @@
   import { createDropdownOptionFoundation } from '@sdata/web-core/dropdown/foundation';
 
   import { getPrefixCls } from '../_utils/global-config';
-  import { vIconHover } from '../_utils/icon-hover';
+  import { IconTrigger } from '../_utils/icon-hover';
   import { dropdownInjectionKey } from './context';
 
   defineOptions({ name: 'Doption' });

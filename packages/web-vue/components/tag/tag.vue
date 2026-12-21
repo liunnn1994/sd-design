@@ -1,5 +1,6 @@
 <template>
   <span
+    :data-kubai-trigger="$slots.icon ? '' : undefined"
     v-if="computedVisible"
     :class="cls"
     :style="style"
@@ -9,8 +10,8 @@
     @click="handleClick"
     @keydown="handleTagKeydown"
   >
-    <span v-icon-hover v-if="$slots.icon" :class="`${prefixCls}-icon`">
-      <slot name="icon" />
+    <span v-if="$slots.icon" :class="`${prefixCls}-icon`">
+      <IconTrigger><slot name="icon" /></IconTrigger>
     </span>
     <component
       :is="ellipsisComponent"
@@ -72,7 +73,7 @@
   import { useSize } from '../_hooks/use-size';
   import { Size } from '../_utils/constant';
   import { getPrefixCls } from '../_utils/global-config';
-  import { vIconHover } from '../_utils/icon-hover';
+  import { IconTrigger } from '../_utils/icon-hover';
   import { configProviderInjectionKey } from '../config-provider/context';
   import Ellipsis, { PerformantEllipsis } from '../ellipsis';
   import IconClose from '../icon/icon-close';

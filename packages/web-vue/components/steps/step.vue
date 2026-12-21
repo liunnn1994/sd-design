@@ -1,5 +1,6 @@
 <template>
   <div
+    :data-kubai-trigger="$slots.icon ? '' : undefined"
     ref="itemRef"
     :class="cls"
     role="listitem"
@@ -12,12 +13,14 @@
     <div v-if="showTail" :class="`${prefixCls}-tail`" />
     <div v-if="type !== 'arrow'" :class="`${prefixCls}-node`">
       <slot name="node" :step="stepNumber" :status="computedStatus">
-        <div v-icon-hover:outer v-if="type !== 'dot'" :class="iconCls">
-          <slot name="icon" :step="stepNumber" :status="computedStatus">
-            <icon-check v-if="computedStatus === 'finish'" />
-            <icon-close v-else-if="computedStatus === 'error'" />
-            <template v-else>{{ stepNumber }}</template>
-          </slot>
+        <div v-if="type !== 'dot'" :class="iconCls">
+          <IconTrigger>
+            <slot name="icon" :step="stepNumber" :status="computedStatus">
+              <icon-check v-if="computedStatus === 'finish'" />
+              <icon-close v-else-if="computedStatus === 'error'" />
+              <template v-else>{{ stepNumber }}</template>
+            </slot>
+          </IconTrigger>
         </div>
       </slot>
     </div>
@@ -49,7 +52,7 @@
 
   import { useIndex } from '../_hooks/use-index';
   import { getPrefixCls } from '../_utils/global-config';
-  import { vIconHover } from '../_utils/icon-hover';
+  import { IconTrigger } from '../_utils/icon-hover';
   import IconCheck from '../icon/icon-check';
   import IconClose from '../icon/icon-close';
   import { stepsInjectionKey } from './context';

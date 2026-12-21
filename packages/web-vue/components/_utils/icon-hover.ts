@@ -1,15 +1,28 @@
-import type { ObjectDirective } from 'vue';
+import { cloneVNode, Fragment, type FunctionalComponent, type VNode } from 'vue';
 
-import { bindIconHover, bindOuterIconHover } from '@sdata/web-core/icon/foundation';
+import { getAllElements, isArrayChildren, isNamedComponent, isComponent } from './vue-utils';
 
-const cleanup = new WeakMap<HTMLElement, () => void>();
+function withIconTrigger(node: VNode): VNode {
+  if ((node.type === Fragment || node.type === 'span') && isArrayChildren(node, node.children)) {
+    const copy = cloneVNode(node);
+    copy.children = node.children.map(withIconTrigger);
+    return copy;
+  }
+  const { trigger, hover, component } = node.props ?? {};
+  if (trigger !== undefined && trigger !== 'hover') return node;
+  const props = typeof node.type === 'object' && 'props' in node.type && node.type.props;
+  const kubai = props && 'trigger' in props && 'hover' in props && 'badgeColor' in props;
+  if (
+    !kubai &&
+    !(trigger === 'hover' && isComponent(node, node.type) && node.type.name?.startsWith('Icon')) &&
+    !isNamedComponent(node, 'DynamicIcon') &&
+    !(component && isNamedComponent(node, 'Icon'))
+  )
+    return node;
+  return cloneVNode(node, { trigger: hover === undefined ? 'parent' : 'none' });
+}
 
-export const vIconHover: ObjectDirective<HTMLElement> = {
-  mounted(slot, { arg }) {
-    cleanup.set(slot, arg === 'outer' ? bindOuterIconHover(slot)! : bindIconHover(slot));
-  },
-  beforeUnmount(slot) {
-    cleanup.get(slot)!();
-    cleanup.delete(slot);
-  },
+export const IconTrigger: FunctionalComponent = (_, { slots }) => {
+  const icons = getAllElements(slots.default!(), true).map(withIconTrigger);
+  return icons.length === 1 ? icons[0] : icons;
 };

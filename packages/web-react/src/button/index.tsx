@@ -6,7 +6,6 @@ import {
   getButtonText,
   observeButtonIconSpacing,
 } from '@sdata/web-core/button/text';
-import { bindIconHover } from '@sdata/web-core/icon/foundation';
 import { createPressableFoundation } from '@sdata/web-core/interaction/pressable';
 import {
   createContext,
@@ -14,13 +13,13 @@ import {
   useRef,
   useState,
   useLayoutEffect,
-  useCallback,
   useImperativeHandle,
 } from 'react';
 
 import type { PerformantEllipsisExposed } from '../ellipsis/index.js';
 import type { ButtonOptions, ButtonProps, ButtonGroupProps } from './types.js';
 
+import { withIconTrigger } from '../_shared/icon-hover.js';
 import { LoadingIcon } from '../_shared/loading-icon.js';
 import { usePrefix, useConfig } from '../config-provider/index.js';
 import { PerformantEllipsis } from '../ellipsis/index.js';
@@ -87,10 +86,6 @@ function ButtonView(props: ButtonProps) {
   } = props;
   const element = useRef<HTMLButtonElement | HTMLAnchorElement | null>(null);
   const iconRef = useRef<HTMLSpanElement>(null);
-  const setIcon = useCallback((slot: HTMLSpanElement | null) => {
-    iconRef.current = slot;
-    if (slot) return bindIconHover(slot);
-  }, []);
   const ellipsisRef = useRef<PerformantEllipsisExposed>(null);
   const hasIcon = loading || icon != null;
   const hasEllipsis = ellipsis && children != null;
@@ -142,8 +137,8 @@ function ButtonView(props: ButtonProps) {
   const content = (
     <>
       {hasIcon && (
-        <span ref={setIcon} className={`${prefix}-icon`}>
-          {loading ? <LoadingIcon spin /> : icon}
+        <span ref={iconRef} className={`${prefix}-icon`}>
+          {loading ? <LoadingIcon spin /> : withIconTrigger(icon)}
         </span>
       )}
       {hasEllipsis ? (
@@ -184,6 +179,7 @@ function ButtonView(props: ButtonProps) {
     ).handleClick;
     return wrapTooltip(
       <a
+        data-kubai-trigger={icon != null ? '' : undefined}
         {...(attributes as ComponentPropsWithRef<'a'>)}
         ref={setElement}
         className={classes}
@@ -212,6 +208,7 @@ function ButtonView(props: ButtonProps) {
   ).handleClick;
   return wrapTooltip(
     <button
+      data-kubai-trigger={icon != null ? '' : undefined}
       {...(attributes as ComponentPropsWithRef<'button'>)}
       ref={setElement}
       className={classes}

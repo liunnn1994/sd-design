@@ -8,7 +8,6 @@ import {
   type DropdownValue,
 } from '@sdata/web-core/dropdown/foundation';
 import { createDropdownPanelFoundation } from '@sdata/web-core/dropdown/panel';
-import { bindIconHover } from '@sdata/web-core/icon/foundation';
 import {
   createContext,
   useContext,
@@ -18,6 +17,7 @@ import {
   useState,
 } from 'react';
 
+import { withIconTrigger } from '../_shared/icon-hover.js';
 import { usePopupVisible } from '../_shared/use-popup-visible.js';
 import { Button, ButtonGroup, type ButtonProps } from '../button/index.js';
 import { usePrefix } from '../config-provider/index.js';
@@ -230,6 +230,7 @@ export function Doption({
   useImperativeHandle(ref, () => element.current!, []);
   return (
     <li
+      data-kubai-trigger={icon != null ? '' : undefined}
       {...attrs}
       ref={element}
       role="menuitem"
@@ -252,11 +253,7 @@ export function Doption({
         ).handleClick(event.nativeEvent)
       }
     >
-      {icon != null && (
-        <span ref={bindIconHover} className={`${prefix}-icon`}>
-          {icon}
-        </span>
-      )}
+      {icon != null && <span className={`${prefix}-icon`}>{withIconTrigger(icon)}</span>}
       <span className={`${prefix}-content`}>{children}</span>
       {suffix != null && <span className={`${prefix}-suffix`}>{suffix}</span>}
     </li>
