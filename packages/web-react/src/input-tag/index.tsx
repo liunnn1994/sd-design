@@ -17,7 +17,6 @@ import type { TextInputEventNames } from '../_shared/use-text-input.js';
 
 import { LoadingIcon } from '../_shared/loading-icon.js';
 import { StatusIcon } from '../_shared/status-icon.js';
-import { useAfterRender } from '../_shared/use-after-render.js';
 import { useFitWidth } from '../_shared/use-fit-width.js';
 import { useReadonlyTip } from '../_shared/use-readonly-tip.js';
 import { WrapClamp } from '../clamp/index.js';
@@ -81,6 +80,9 @@ export interface InputTagProps
   retainInputValue?: boolean | { create?: boolean; blur?: boolean };
   formatTag?: (data: TagData) => string;
   uniqueValue?: boolean;
+  createTag?: (text: string) => string | number | TagData;
+  delimiter?: string | RegExp;
+  max?: number;
   fieldNames?: import('@sdata/web-core/input-tag/types').InputTagFieldNames;
   tagNowrap?: boolean;
   baseCls?: string;
@@ -121,7 +123,10 @@ export function InputTag(props: InputTagProps) {
     retainInputValue = false,
     formatTag,
     uniqueValue = false,
-    fieldNames: _fieldNames,
+    max,
+    delimiter,
+    createTag,
+    fieldNames,
     tagNowrap = false,
     baseCls,
     focused = false,
@@ -195,9 +200,25 @@ export function InputTag(props: InputTagProps) {
     readonly,
     retainInputValue,
     uniqueValue,
+    max,
+    delimiter,
+    createTag,
+    fieldNames,
     replacingInput,
   });
-  live.current = { props, form, tip, readonly, retainInputValue, uniqueValue, replacingInput };
+  live.current = {
+    props,
+    form,
+    tip,
+    readonly,
+    retainInputValue,
+    uniqueValue,
+    max,
+    delimiter,
+    createTag,
+    fieldNames,
+    replacingInput,
+  };
   const refresh = () => render((version) => version + 1);
   const getValue = () => live.current.props.value ?? local.current.value;
   const getInput = () => live.current.props.inputValue ?? local.current.input;
@@ -206,7 +227,7 @@ export function InputTag(props: InputTagProps) {
       ...DEFAULT_INPUT_TAG_FIELD_NAMES,
       ...live.current.props.fieldNames,
     });
-  const afterRender = useAfterRender();
+  const afterRender = useRef<(() => void)[]>([]);
   const [foundation] = useState(() =>
     createInputTag<TagProps>({
       get props() {
@@ -263,7 +284,7 @@ export function InputTag(props: InputTagProps) {
         refresh();
       },
       afterRender: (callback) => {
-        void afterRender().then(callback);
+        afterRender.current.push(callback);
       },
       onInputUpdate() {},
       onInputChange: (value, event) => live.current.props.onInputValueChange?.(value, event),
@@ -307,6 +328,8 @@ export function InputTag(props: InputTagProps) {
     }
   }, [props.value, foundation]);
   useLayoutEffect(() => {
+    // Confirm accepted fields in this commit, before a later removal changes the model.
+    for (const callback of afterRender.current.splice(0)) callback();
     foundation.syncInput();
     if (previousResponsive.current !== responsive) {
       previousResponsive.current = responsive;

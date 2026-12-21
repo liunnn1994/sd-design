@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { InputTagInstance, InputTagValue } from '../../src/input-tag';
 
@@ -6,8 +6,45 @@ import { ConfigProvider } from '../../src/config-provider';
 import { Form, FormItem } from '../../src/form';
 import { InputTag } from '../../src/input-tag';
 
+function ControlledDraft({ delayTags, delayInput }: { delayTags: boolean; delayInput: boolean }) {
+  const [tags, setTags] = useState<InputTagValue>([]);
+  const [draft, setDraft] = useState('');
+  const [changes, setChanges] = useState(0);
+  return (
+    <div data-testid={`controlled-${delayTags}-${delayInput}`}>
+      <InputTag
+        delimiter=","
+        retainInputValue
+        uniqueValue={false}
+        value={tags}
+        inputValue={draft}
+        onChange={() => setChanges((n) => n + 1)}
+        onValueChange={(next) => {
+          if (delayTags) setTimeout(() => setTags(next), 20);
+          else setTags(next);
+        }}
+        onInputValueChange={(next) => {
+          if (delayInput) setTimeout(() => setDraft(next), 10);
+          else setDraft(next);
+        }}
+      />
+      <output>{changes}</output>
+    </div>
+  );
+}
+
 export function InputTagFixture() {
+  const [requested, setRequested] = useState<InputTagValue>([]);
+  const [effectTags, setEffectTags] = useState<InputTagValue>([]);
+  const [microtaskTags, setMicrotaskTags] = useState<InputTagValue>([]);
+  useEffect(() => setEffectTags(requested), [requested]);
   const [events, setEvents] = useState<string[]>([]);
+  const [limitedDraft, setLimitedDraft] = useState('');
+  const [partial, setPartial] = useState<InputTagValue>([]);
+  const [batch, setBatch] = useState<InputTagValue>([]);
+  const [delimiter, setDelimiter] = useState(',');
+  const [regexTags, setRegexTags] = useState<InputTagValue>([]);
+  const [draft, setDraft] = useState('');
   const [responsive, setResponsive] = useState(false);
   const [wide, setWide] = useState(false);
   const [input, setInput] = useState('kept');
@@ -105,6 +142,8 @@ export function InputTagFixture() {
       />
       <InputTag
         data-testid="tags-retained"
+        uniqueValue={false}
+        delimiter=","
         retainInputValue={{ create: true, blur: false }}
         fitWidth
         placeholder="Enter value"
@@ -191,6 +230,94 @@ export function InputTagFixture() {
       <button onClick={() => setGuard('readonly')}>Make guarded tags readonly</button>
       <button onClick={() => setGuard(undefined)}>Enable guarded tags</button>
       <output data-testid="tag-events">{events.join('|')}</output>
+      <InputTag data-testid="preset-draft" delimiter="," defaultInputValue="a,b" />
+      <InputTag
+        data-testid="limited-draft"
+        delimiter=","
+        retainInputValue={{ create: true }}
+        uniqueValue={false}
+        inputValue={limitedDraft}
+        onInputValueChange={(next) => {
+          if (next && next.length <= 3) setLimitedDraft(next);
+        }}
+      />
+      <InputTag
+        data-testid="partial"
+        delimiter=","
+        retainInputValue
+        uniqueValue={false}
+        value={partial}
+        onValueChange={(next) => setPartial(partial.length ? next : next.slice(0, 1))}
+      />
+      {['a,c', 'c,b'].map((text) => (
+        <button
+          key={text}
+          onClick={() => {
+            setBatch([]);
+            setDraft(text);
+          }}
+        >
+          Load {text}
+        </button>
+      ))}
+      <button onClick={() => setDelimiter(';')}>Use semicolon</button>
+      <button onClick={() => setDraft('a,b')}>Replace draft</button>
+      <InputTag
+        data-testid="controlled-batch"
+        uniqueValue
+        delimiter={delimiter}
+        retainInputValue={{ create: true, blur: true }}
+        value={batch}
+        inputValue={draft}
+        onValueChange={setBatch}
+        onInputValueChange={setDraft}
+      />
+      <button
+        onClick={() => {
+          setBatch([]);
+          setDraft('');
+        }}
+      >
+        Reset batch
+      </button>
+      <button onClick={() => setBatch([])}>Clear tags only</button>
+      <InputTag
+        data-testid="inline-regex"
+        delimiter={/,/}
+        retainInputValue
+        value={regexTags}
+        onValueChange={setRegexTags}
+      />
+      <InputTag data-testid="sticky-regex" delimiter={/(,)/y} retainInputValue />
+      <InputTag
+        data-testid="late-effect"
+        delimiter=","
+        retainInputValue
+        onChange={() => record('accepted')}
+        value={effectTags}
+        onValueChange={setRequested}
+      />
+      <InputTag
+        data-testid="late-microtask"
+        delimiter=","
+        retainInputValue
+        onChange={() => record('accepted')}
+        value={microtaskTags}
+        onValueChange={(next) => queueMicrotask(() => setMicrotaskTags(next))}
+      />
+      <InputTag data-testid="escaped-paste" delimiter={/(?<!\\),/y} />
+      <ControlledDraft delayTags={false} delayInput={false} />
+      <ControlledDraft delayTags delayInput={false} />
+      <ControlledDraft delayTags={false} delayInput />
+      <ControlledDraft delayTags delayInput />
+      <div data-testid="delimited">
+        <InputTag
+          createTag={(text) => ({ value: text.toLowerCase(), label: text.toLowerCase() })}
+          max={2}
+          uniqueValue
+          delimiter={/(,)|(;)/}
+        />
+      </div>
     </section>
   );
 }

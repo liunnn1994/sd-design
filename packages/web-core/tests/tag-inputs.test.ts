@@ -42,6 +42,8 @@ function tags(fieldNames = fields) {
     props: {
       readonly: false as boolean | string,
       uniqueValue: true,
+      delimiter: undefined as string | RegExp | undefined,
+      max: undefined as number | undefined,
       retainInputValue: false as boolean | { create?: boolean; blur?: boolean },
     },
     disabled: false,
@@ -161,6 +163,32 @@ test('tag creation preserves model/form/Enter/input-clear event order', () => {
   assert.equal(state.input, '');
 });
 
+test('delimited creation retains the original draft when requested', () => {
+  const { f, adapter, state, input } = tags();
+  adapter.props.delimiter = ',';
+  adapter.props.retainInputValue = { create: true };
+  input.value = 'a, b';
+  f.input({ target: input } as unknown as Event);
+  assert.deepEqual(state.inner, ['a', 'b']);
+  assert.equal(state.input, 'a, b');
+});
+
+test('delimited input commits a unique batch after composition and respects max on Enter', () => {
+  const { f, adapter, state, input } = tags();
+  state.inner = ['existing'];
+  adapter.props.max = 3;
+  adapter.props.delimiter = /(,)|(;)/;
+  input.value = 'existing, a ;a;b;c';
+  adapter.composition = true;
+  f.input({ target: input } as unknown as Event);
+  assert.deepEqual(state.inner, ['existing']);
+  f.composition({ type: 'compositionend', target: input } as unknown as CompositionEvent);
+  assert.deepEqual(state.inner, ['existing', 'a', 'b']);
+  state.input = 'more';
+  f.keydown(key('Enter'));
+  assert.equal(state.input, 'more');
+  assert.deepEqual(state.inner, ['existing', 'a', 'b']);
+});
 test('empty Enter and Backspace with a draft leave tag state and the native action untouched', () => {
   const { f, state, events } = tags();
   state.inner = ['existing'];
@@ -537,3 +565,548 @@ test('readonly tip resets its timer, reads current guards and releases pending h
   t.mock.timers.tick(3000);
   assert.equal(adapter.visible, false);
 });
+
+test('retained delimited input only consumes fresh text and permits intentional duplicates', () => {
+  const { f, adapter, state, input } = tags();
+  adapter.props.delimiter = ',';
+  adapter.props.uniqueValue = false;
+  adapter.props.retainInputValue = { create: true };
+  for (const value of ['a', 'a,', 'a,b', 'a,bc']) {
+    input.value = value;
+    f.input({ target: input } as unknown as Event);
+  }
+  assert.deepEqual(state.inner, ['a']);
+  f.keydown(key('Enter'));
+  assert.deepEqual(state.inner, ['a', 'bc']);
+  assert.equal(state.input, 'a,bc');
+  for (const value of ['a,bc,', 'a,bc,b', 'a,bc,bc']) {
+    input.value = value;
+    f.input({ target: input } as unknown as Event);
+  }
+  assert.deepEqual(state.inner, ['a', 'bc']);
+  input.value = 'a,bc,bc,';
+  f.input({ target: input } as unknown as Event);
+  assert.deepEqual(state.inner, ['a', 'bc', 'bc']);
+});
+
+test('Enter never commits duplicate-only or empty batches as a single tag', () => {
+  for (const value of ['a,a', ',,']) {
+    const { f, adapter, state, input } = tags();
+    state.inner = ['a'];
+    adapter.props.delimiter = ',';
+    input.value = value;
+    f.input({ target: input } as unknown as Event);
+    f.keydown(key('Enter'));
+    assert.deepEqual(state.inner, ['a']);
+  }
+});
+
+test('editing retained batches preserves unchanged tags without enabling uniqueness', () => {
+  for (const delimiter of [',', /(,)/]) {
+    const { f, adapter, state, input } = tags();
+    adapter.props.delimiter = delimiter;
+    adapter.props.uniqueValue = false;
+    adapter.props.retainInputValue = { create: true };
+    for (const value of ['a,b', 'a,', 'a,c', 'a,c,']) {
+      input.value = value;
+      f.input({ target: input } as unknown as Event);
+    }
+    assert.deepEqual(state.inner, ['a', 'b', 'c']);
+  }
+});
+
+test('editing the middle of a retained batch commits only the replacement on Enter', () => {
+  const { f, adapter, state, input } = tags();
+  adapter.props.delimiter = ',';
+  adapter.props.uniqueValue = false;
+  adapter.props.retainInputValue = true;
+  for (const value of ['a,b,c', 'a,,c', 'a,new,c']) {
+    input.value = value;
+    f.input({ target: input } as unknown as Event);
+  }
+  assert.deepEqual(state.inner, ['a', 'b', 'c']);
+  f.keydown(key('Enter'));
+  assert.deepEqual(state.inner, ['a', 'b', 'c', 'new']);
+});
+
+test('editing before a retained trailing delimiter does not re-submit the suffix', () => {
+  for (const delimiter of [',', /(,)/]) {
+    const { f, adapter, state, input } = tags();
+    adapter.props.delimiter = delimiter;
+    adapter.props.uniqueValue = false;
+    adapter.props.retainInputValue = { create: true };
+    for (const value of ['a,b,c,', 'a,,c,', 'a,n,c,', 'a,ne,c,', 'a,new,c,']) {
+      input.value = value;
+      f.input({ target: input } as unknown as Event);
+      assert.deepEqual(state.inner, ['a', 'b', 'c']);
+    }
+    f.keydown(key('Enter'));
+    assert.deepEqual(state.inner, ['a', 'b', 'c', 'new']);
+  }
+});
+
+test('a controlled reset permits a second identical retained batch', () => {
+  const { f, adapter, state, input, events } = tags();
+  adapter.props.delimiter = ',';
+  adapter.props.retainInputValue = { create: true };
+  state.controlled = [];
+  state.controlledInput = '';
+  const paste = () => {
+    input.value = 'a,b';
+    f.input({ target: input } as unknown as Event);
+  };
+  paste();
+  state.controlled = ['a', 'b'];
+  state.controlledInput = 'a,b';
+  f.syncInput();
+  state.controlled = [];
+  state.controlledInput = '';
+  f.syncInput();
+  paste();
+  assert.deepEqual(
+    events.filter(([type]) => type === 'update'),
+    [
+      ['update', ['a', 'b']],
+      ['update', ['a', 'b']],
+    ],
+  );
+});
+
+test('appending a delimiter after a middle edit commits only the changed field', () => {
+  for (const delimiter of [',', /(,)/]) {
+    const { f, adapter, state, input } = tags();
+    adapter.props.delimiter = delimiter;
+    adapter.props.uniqueValue = false;
+    adapter.props.retainInputValue = { create: true };
+    for (const value of ['a,b,c', 'a,,c', 'a,new,c', 'a,new,c,']) {
+      input.value = value;
+      f.input({ target: input } as unknown as Event);
+    }
+    assert.deepEqual(state.inner, ['a', 'b', 'c', 'new']);
+  }
+});
+
+test('skipped fields do not commit the next character', () => {
+  for (const prefix of ['a,', ',']) {
+    const { f, adapter, state, input } = tags();
+    adapter.props.delimiter = ',';
+    state.inner = ['a'];
+    input.value = prefix;
+    f.input({ target: input } as unknown as Event);
+    for (const char of 'bc,') {
+      input.value = state.input + char;
+      f.input({ target: input } as unknown as Event);
+    }
+    assert.deepEqual(state.inner, ['a', 'bc']);
+  }
+});
+
+test('append a batch after editing a retained middle field', () => {
+  for (const delimiter of [',', /(,)/]) {
+    const { f, adapter, state, input } = tags();
+    adapter.props.delimiter = delimiter;
+    adapter.props.uniqueValue = false;
+    adapter.props.retainInputValue = { create: true };
+    for (const value of ['a,b,c', 'a,new,c', 'a,new,c,d,e']) {
+      input.value = value;
+      f.input({ target: input } as unknown as Event);
+    }
+    assert.deepEqual(state.inner, ['a', 'b', 'c', 'new', 'd', 'e']);
+  }
+});
+
+test('duplicate batches leave their last field editable until the next delimiter', () => {
+  for (const prefix of ['a,a', 'a, ']) {
+    const { f, adapter, state, input } = tags();
+    adapter.props.delimiter = /(,)/;
+    state.inner = ['a'];
+    for (const value of [prefix, prefix + 'b', prefix + 'bc']) {
+      input.value = value;
+      f.input({ target: input } as unknown as Event);
+      assert.deepEqual(state.inner, ['a']);
+    }
+    input.value = prefix + 'bc,';
+    f.input({ target: input } as unknown as Event);
+    assert.deepEqual(state.inner, ['a', prefix === 'a,a' ? 'abc' : 'bc']);
+  }
+});
+
+test('separate edits in a retained batch leave intervening fields committed', () => {
+  const { f, adapter, state, input } = tags();
+  adapter.props.delimiter = ',';
+  adapter.props.uniqueValue = false;
+  adapter.props.retainInputValue = { create: true };
+  for (const value of ['a,b,c,d', 'a,new,c,d', 'a,new,c,other']) {
+    input.value = value;
+    f.input({ target: input } as unknown as Event);
+  }
+  f.keydown(key('Enter'));
+  assert.deepEqual(state.inner, ['a', 'b', 'c', 'd', 'new', 'other']);
+});
+
+test('one newly separated field commits immediately after a retained batch', () => {
+  for (const delimiter of [',', /(,)/]) {
+    const { adapter, f, state, input } = tags();
+    adapter.props.delimiter = delimiter;
+    adapter.props.retainInputValue = true;
+    adapter.props.uniqueValue = false;
+    for (const value of ['a,b', 'a,b,cd']) {
+      input.value = value;
+      f.input({ target: input } as unknown as Event);
+    }
+    assert.deepEqual(state.inner, ['a', 'b', 'cd']);
+    f.keydown(key('Enter'));
+    assert.deepEqual(state.inner, ['a', 'b', 'cd']);
+  }
+});
+
+test('typing in another retained field waits for a new delimiter', () => {
+  const { adapter, f, state, input } = tags();
+  adapter.props.delimiter = ',';
+  adapter.props.retainInputValue = true;
+  adapter.props.uniqueValue = false;
+  for (const value of [
+    'a,b,c,d',
+    'a,new,c,d',
+    'a,new,c,o',
+    'a,new,c,ot',
+    'a,new,c,oth',
+    'a,new,c,othe',
+    'a,new,c,other',
+  ]) {
+    input.value = value;
+    f.input({ target: input } as unknown as Event);
+    assert.deepEqual(state.inner, ['a', 'b', 'c', 'd']);
+  }
+  input.value = 'a,new,c,other,';
+  f.input({ target: input } as unknown as Event);
+  assert.deepEqual(state.inner, ['a', 'b', 'c', 'd', 'new', 'other']);
+});
+
+test('replacing a retained batch can keep or reduce the field count', () => {
+  for (const initial of ['a,b', 'a,b,e']) {
+    const { f, adapter, state, input } = tags();
+    adapter.props.delimiter = ',';
+    adapter.props.retainInputValue = true;
+    adapter.props.uniqueValue = false;
+    for (const value of [initial, 'c,d']) {
+      input.value = value;
+      f.input({ target: input } as unknown as Event);
+    }
+    assert.deepEqual(state.inner, [...initial.split(','), 'c', 'd']);
+  }
+});
+
+test('a full paste includes newly pasted fields that match the previous prefix', () => {
+  const { f, adapter, state, input } = tags();
+  adapter.props.delimiter = ',';
+  adapter.props.retainInputValue = true;
+  adapter.props.uniqueValue = false;
+  input.value = 'c,b';
+  f.input({ target: input } as unknown as Event);
+  input.value = 'c,d';
+  f.input({ target: input, inputType: 'insertFromPaste', data: 'c,d' } as unknown as InputEvent);
+  assert.deepEqual(state.inner, ['c', 'b', 'c', 'd']);
+});
+
+test('a partial paste with a delimiter commits the changed field even with an unchanged suffix', () => {
+  const { f, adapter, state, input } = tags();
+  adapter.props.delimiter = /(,)/;
+  adapter.props.retainInputValue = true;
+  adapter.props.uniqueValue = false;
+  input.value = 'a,b,c';
+  f.input({ target: input } as unknown as Event);
+  input.value = 'a,d,c';
+  f.input({ target: input, inputType: 'insertFromPaste', data: 'd,c' } as unknown as InputEvent);
+  assert.deepEqual(state.inner, ['a', 'b', 'c', 'd']);
+});
+
+test('Enter applies delimiter trimming before uniqueness and blank checks', () => {
+  const { adapter, input, state, f } = tags();
+  adapter.props.delimiter = ',';
+  adapter.props.retainInputValue = true;
+  for (const value of ['a,', 'a, a ', 'a,   ', 'a, b ']) {
+    input.value = value;
+    f.input({ target: input } as unknown as Event);
+    f.keydown(key('Enter'));
+  }
+  assert.deepEqual(state.inner, ['a', 'b']);
+});
+
+test('a duplicate-only retained draft can be retried when the model changes', () => {
+  for (const enter of [true, false]) {
+    const { adapter, input, state, f, events } = tags();
+    adapter.props.delimiter = ',';
+    adapter.props.retainInputValue = true;
+    state.controlled = ['a'];
+    input.value = 'a,a';
+    f.input({ target: input } as unknown as Event);
+    assert.equal(
+      events.some(([type]) => type === 'change'),
+      false,
+    );
+    state.controlled = [];
+    if (enter) f.keydown(key('Enter'));
+    else {
+      input.value = 'a,a,';
+      f.input({ target: input } as unknown as Event);
+    }
+    assert.deepEqual(state.inner, ['a']);
+    assert.equal(events.filter(([type]) => type === 'change').length, 1);
+  }
+});
+
+test('retained fields can retry only the rejected occurrences after a controlled change', () => {
+  const { adapter, input, state, f, flush, events } = tags();
+  adapter.props.delimiter = ',';
+  adapter.props.uniqueValue = false;
+  adapter.props.retainInputValue = true;
+  state.controlled = ['b'];
+  input.value = 'a,b,b';
+  f.input({ target: input } as unknown as Event);
+  state.controlled = ['b', 'a', 'b'];
+  flush();
+  f.keydown(key('Enter'));
+  assert.deepEqual(state.inner, ['b', 'a', 'b', 'b']);
+  assert.equal(events.filter(([type]) => type === 'change').length, 2);
+});
+
+test('rejecting a controlled draft edit preserves the committed fields on Enter', () => {
+  const { adapter, input, state, f, flush, events } = tags();
+  adapter.props.delimiter = ',';
+  adapter.props.retainInputValue = true;
+  adapter.props.uniqueValue = false;
+  state.controlledInput = '';
+  input.value = 'a,b';
+  f.input({ target: input } as unknown as Event);
+  state.controlledInput = 'a,b';
+  flush();
+  for (const rejected of ['a,bc', 'abc,b', '']) {
+    input.value = rejected;
+    f.input({ target: input } as unknown as Event);
+    flush();
+    assert.equal(input.value, 'a,b');
+    f.keydown(key('Enter'));
+    assert.deepEqual(state.inner, ['a', 'b']);
+  }
+  assert.equal(events.filter(([type]) => type === 'change').length, 1);
+});
+
+test('a rejected blur clear preserves the committed delimited draft', () => {
+  const { adapter, input, state, f, flush, events } = tags();
+  adapter.props.delimiter = ',';
+  adapter.props.retainInputValue = { create: true };
+  adapter.props.uniqueValue = false;
+  state.controlledInput = '';
+  input.value = 'a,b';
+  f.input({ target: input } as unknown as Event);
+  state.controlledInput = 'a,b';
+  flush();
+  f.blur({} as FocusEvent);
+  flush();
+  assert.equal(state.input, '');
+  f.focus({} as FocusEvent);
+  f.keydown(key('Enter'));
+  assert.deepEqual(state.inner, ['a', 'b']);
+  assert.equal(events.filter(([type]) => type === 'change').length, 1);
+});
+
+test('editing preset delimited input waits for an explicit commit', () => {
+  for (const controlled of [false, true]) {
+    const { adapter, input, state, f, flush } = tags();
+    adapter.props.delimiter = ',';
+    if (controlled) state.controlledInput = 'a,b';
+    else state.input = 'a,b';
+    input.value = 'a,bc';
+    f.input({ target: input } as unknown as Event);
+    if (controlled) state.controlledInput = 'a,bc';
+    flush();
+    assert.deepEqual(state.inner, []);
+    assert.equal(input.value, 'a,bc');
+    f.keydown(key('Enter'));
+    assert.deepEqual(state.inner, ['a', 'bc']);
+  }
+});
+
+test('a controlled replacement becomes the baseline for the next delimited edit', () => {
+  const { adapter, input, state, f, flush, events } = tags();
+  adapter.props.delimiter = ',';
+  state.controlledInput = '';
+  input.value = 'x';
+  f.input({ target: input } as unknown as Event);
+  state.controlledInput = 'x';
+  flush();
+  state.controlledInput = 'a,b';
+  f.syncInput();
+  assert.equal(input.value, 'a,b');
+  input.value = 'a,bc';
+  f.input({ target: input } as unknown as Event);
+  state.controlledInput = state.input;
+  flush();
+  assert.deepEqual(state.inner, []);
+  assert.equal(input.value, 'a,bc');
+  f.keydown(key('Enter'));
+  assert.deepEqual(state.inner, ['a', 'bc']);
+  assert.equal(events.filter(([type]) => type === 'change').length, 1);
+});
+
+test('a replacement draft keeps only commitments still present in the new model', () => {
+  for (const [draft, model, expected] of [
+    ['a,c', [], ['a', 'c']],
+    ['c,b', [], ['c', 'b']],
+    ['a,c', ['a'], ['a', 'c']],
+    ['c,b', ['a'], ['a', 'c', 'b']],
+  ] as [string, string[], string[]][]) {
+    const { adapter, input, state, f, flush } = tags();
+    adapter.props.delimiter = ',';
+    adapter.props.retainInputValue = true;
+    adapter.props.uniqueValue = false;
+    state.controlled = [];
+    state.controlledInput = '';
+    input.value = 'a,b';
+    f.input({ target: input } as unknown as Event);
+    state.controlled = state.inner;
+    state.controlledInput = 'a,b';
+    flush();
+    state.controlled = model;
+    state.controlledInput = draft;
+    f.syncInput();
+    f.keydown(key('Enter'));
+    assert.deepEqual(state.inner, expected);
+  }
+});
+
+test('switching delimiters reparses the current draft before ordinary typing', () => {
+  for (const delimiter of [';', /;/]) {
+    const { adapter, input, state, f, flush } = tags();
+    adapter.props.delimiter = ',';
+    input.value = 'a;b';
+    f.input({ target: input } as unknown as Event);
+    flush();
+    adapter.props.delimiter = delimiter;
+    input.value = 'a;bc';
+    f.input({ target: input } as unknown as Event);
+    flush();
+    assert.equal(input.value, 'a;bc');
+    assert.deepEqual(state.inner, []);
+    f.keydown(key('Enter'));
+    assert.deepEqual(state.inner, ['a', 'bc']);
+  }
+});
+
+test('equivalent inline regexes preserve removed fields in a retained draft', () => {
+  const { f, adapter, state, input, flush } = tags();
+  adapter.props.retainInputValue = true;
+  adapter.props.uniqueValue = false;
+  adapter.props.delimiter = /,/;
+  input.value = 'a,b';
+  f.input({ target: input } as unknown as Event);
+  flush();
+  f.remove('a', 0, new Event('click'));
+  assert.deepEqual(state.inner, ['b']);
+  adapter.props.delimiter = /,/;
+  f.syncInput();
+  input.value = 'a,b,c';
+  f.input({ target: input } as unknown as Event);
+  flush();
+  assert.deepEqual(state.inner, ['b', 'c']);
+});
+
+test('sticky delimiters find separators anywhere without emitting captured text', () => {
+  for (const delimiter of [/,/y, /(,)/gy, /(,)/g]) {
+    const { f, adapter, state, input, flush } = tags();
+    adapter.props.retainInputValue = true;
+    adapter.props.uniqueValue = false;
+    adapter.props.delimiter = delimiter;
+    delimiter.lastIndex = 2;
+    input.value = 'a,b';
+    f.input({ target: input } as unknown as Event);
+    flush();
+    assert.deepEqual(state.inner, ['a', 'b']);
+    f.keydown(key('Enter'));
+    assert.deepEqual(state.inner, ['a', 'b']);
+    assert.equal(delimiter.lastIndex, 2);
+  }
+});
+
+test('zero-width matches at the draft boundaries do not create a batch', () => {
+  const { f, adapter, state, input } = tags();
+  adapter.props.delimiter = /^|$/y;
+  input.value = 'a';
+  f.input({ target: input } as unknown as Event);
+  assert.deepEqual(state.inner, []);
+  assert.equal(state.input, 'a');
+});
+
+test('late controlled acceptance confirms only newly accepted occurrences', () => {
+  for (const accepted of [
+    ['a', 'b', 'a'],
+    ['a', 'b'],
+  ]) {
+    const { f, adapter, state, input, flush, events } = tags();
+    adapter.props.delimiter = ',';
+    adapter.props.retainInputValue = true;
+    adapter.props.uniqueValue = false;
+    state.controlled = ['a'];
+    input.value = 'b,a';
+    f.input({ target: input } as unknown as Event);
+    flush();
+    state.controlled = accepted;
+    f.syncValue(accepted);
+    f.keydown(key('Enter'));
+    assert.deepEqual(state.inner, ['a', 'b', 'a']);
+    assert.equal(
+      events.filter(([name]) => name === 'change').length,
+      accepted.length === 3 ? 1 : 2,
+    );
+  }
+});
+
+test('partial paste checks regex context on both sides of the inserted text', () => {
+  for (const [before, after, end, delimiter] of [
+    ['foo\\', 'foo\\,bar', 8, /(?<!\\),/y],
+    ['footail', 'foo,bartail', 7, /,(?!bartail)/],
+  ] as [string, string, number, RegExp][]) {
+    const { f, adapter, state, input } = tags();
+    adapter.props.delimiter = delimiter;
+    input.value = before;
+    f.input({ target: input } as unknown as Event);
+    input.value = after;
+    Object.assign(input, { selectionEnd: end });
+    f.input({ target: input, inputType: 'insertFromPaste', data: ',bar' } as unknown as InputEvent);
+    assert.deepEqual(state.inner, []);
+    assert.equal(state.input, after);
+  }
+});
+
+for (const delayTags of [false, true]) {
+  for (const delayInput of [false, true]) {
+    test(`retained controlled draft accepts tags once (delayTags=${delayTags}, delayInput=${delayInput})`, () => {
+      const { f, adapter, state, input, flush, events } = tags();
+      adapter.props.delimiter = ',';
+      adapter.props.retainInputValue = true;
+      adapter.props.uniqueValue = false;
+      state.controlled = [];
+      state.controlledInput = '';
+      input.value = 'a,b';
+      f.input({ target: input } as unknown as Event);
+      const acceptTags = () => {
+        state.controlled = state.inner;
+        f.syncValue(state.controlled);
+      };
+      const acceptInput = () => {
+        state.controlledInput = state.input;
+        f.syncInput();
+      };
+      if (!delayTags) acceptTags();
+      if (!delayInput) acceptInput();
+      flush();
+      if (delayInput) acceptInput();
+      if (delayTags) acceptTags();
+      assert.equal(input.value, 'a,b');
+      f.keydown(key('Enter'));
+      assert.deepEqual(state.inner, ['a', 'b']);
+      assert.equal(events.filter(([name]) => name === 'change').length, 1);
+    });
+  }
+}

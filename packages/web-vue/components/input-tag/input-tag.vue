@@ -176,6 +176,9 @@
   defineOptions({ name: 'InputTag', inheritAttrs: false });
 
   const props = defineProps({
+    max: Number,
+    createTag: Function as PropType<(text: string) => string | number | TagData>,
+    delimiter: [String, RegExp],
     /**
      * @zh 绑定值
      * @en Value of the input tags
