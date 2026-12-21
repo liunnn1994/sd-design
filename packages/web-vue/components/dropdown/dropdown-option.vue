@@ -1,6 +1,6 @@
 <template>
   <li
-    :data-kubai-trigger="$slots.icon ? '' : undefined"
+    :data-sd-icon-host="$slots.icon ? '' : undefined"
     ref="liRef"
     :class="[cls, { [`${prefixCls}-has-suffix`]: Boolean($slots.suffix) }]"
     role="menuitem"

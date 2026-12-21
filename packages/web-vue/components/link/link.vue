@@ -1,6 +1,6 @@
 <template>
   <a
-    :data-kubai-trigger="showIcon ? '' : undefined"
+    :data-sd-icon-host="showIcon ? '' : undefined"
     :href="disabled ? undefined : href"
     :class="cls"
     @click="handleClick"

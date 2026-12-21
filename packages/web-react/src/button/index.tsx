@@ -179,7 +179,7 @@ function ButtonView(props: ButtonProps) {
     ).handleClick;
     return wrapTooltip(
       <a
-        data-kubai-trigger={icon != null ? '' : undefined}
+        data-sd-icon-host={icon != null ? '' : undefined}
         {...(attributes as ComponentPropsWithRef<'a'>)}
         ref={setElement}
         className={classes}
@@ -208,7 +208,7 @@ function ButtonView(props: ButtonProps) {
   ).handleClick;
   return wrapTooltip(
     <button
-      data-kubai-trigger={icon != null ? '' : undefined}
+      data-sd-icon-host={icon != null ? '' : undefined}
       {...(attributes as ComponentPropsWithRef<'button'>)}
       ref={setElement}
       className={classes}

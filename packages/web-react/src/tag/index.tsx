@@ -135,7 +135,7 @@ export function Tag(props: TagProps) {
   const text = children != null && <span className={`${prefix}-text`}>{children}</span>;
   return (
     <span
-      data-kubai-trigger={icon != null ? '' : undefined}
+      data-sd-icon-host={icon != null ? '' : undefined}
       {...attributes}
       role={checkable ? 'button' : attributes.role}
       tabIndex={checkable ? 0 : attributes.tabIndex}

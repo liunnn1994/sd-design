@@ -1,7 +1,7 @@
 <template>
   <DefineItemElement>
     <div
-      :data-kubai-trigger="$slots.icon ? '' : undefined"
+      :data-sd-icon-host="$slots.icon ? '' : undefined"
       ref="refItemElement"
       role="menuitem"
       :tabindex="disabled ? undefined : 0"

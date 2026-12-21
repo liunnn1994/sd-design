@@ -24,7 +24,7 @@
           [`${menuPrefixCls}-ellipsis-enabled`]: menuContext.ellipsis,
         },
       ]"
-      :data-kubai-trigger="$slots.icon ? '' : undefined"
+      :data-sd-icon-host="$slots.icon ? '' : undefined"
       aria-haspopup="true"
       v-bind="$attrs"
       @click="onClick"

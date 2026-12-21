@@ -230,7 +230,7 @@ export function Doption({
   useImperativeHandle(ref, () => element.current!, []);
   return (
     <li
-      data-kubai-trigger={icon != null ? '' : undefined}
+      data-sd-icon-host={icon != null ? '' : undefined}
       {...attrs}
       ref={element}
       role="menuitem"

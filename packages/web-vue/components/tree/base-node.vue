@@ -74,7 +74,7 @@
 
     <!-- 内容 -->
     <span
-      :data-kubai-trigger="$slots.icon || icon || treeNodeIcon ? '' : undefined"
+      :data-sd-icon-host="$slots.icon || icon || treeNodeIcon ? '' : undefined"
       ref="refTitle"
       :class="titleClassNames"
       @click="onTitleClick"

@@ -243,7 +243,7 @@ export function BloomMenu({
                       return (
                         <Button
                           key={item.value}
-                          data-kubai-trigger={hasIcon ? '' : undefined}
+                          data-sd-icon-host={hasIcon ? '' : undefined}
                           ellipsis={!hasIcon}
                           type="text"
                           long

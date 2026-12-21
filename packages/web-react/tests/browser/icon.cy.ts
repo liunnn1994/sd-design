@@ -11,6 +11,9 @@ describe('React icon library', () => {
     cy.get('[data-testid="icon-fixture"]').scrollIntoView();
   });
   it('animates only enabled slot icons over labels and padding', checkIconHover);
+  it('preserves ordinary forwarded refs and trigger props', () => {
+    cy.get('#bookmarks .badge').should('have.text', 'originalhover');
+  });
   it('updates inherited paint colors', () => {
     const fixture = '[data-testid="icon-fixture"]';
     for (const color of ['rgb(12, 34, 56)', 'rgb(98, 76, 54)']) {

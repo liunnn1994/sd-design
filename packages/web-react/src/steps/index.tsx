@@ -190,7 +190,7 @@ export function Step({
     );
   return (
     <div
-      data-kubai-trigger={icon != null ? '' : undefined}
+      data-sd-icon-host={icon != null ? '' : undefined}
       {...attrs}
       ref={root}
       role="listitem"

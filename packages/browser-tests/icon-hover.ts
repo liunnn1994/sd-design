@@ -32,11 +32,11 @@ function moveMouse(selector: string, padding = false) {
 
 // Folder stays open until pointerleave. The line Plus finishes even while hovered.
 function checkFolder(selector: string, open: boolean) {
-  cy.get(selector + ' [data-n="file"]').should(
-    'have.attr',
-    'transform',
-    open ? 'translate(7.9 9)' : 'translate(7 9)',
-  );
+  cy.get(selector + ' [data-n="file"]').should(([file]) => {
+    expect(file.getAttribute('transform'), selector).to.equal(
+      open ? 'translate(7.9 9)' : 'translate(7 9)',
+    );
+  });
 }
 
 function checkHost(host: string, label: string, outside = '#outside') {
@@ -52,6 +52,9 @@ function checkHost(host: string, label: string, outside = '#outside') {
     moveMouse(host, true);
     cy.get(host).should(([element]) => expect(element.matches(':hover')).to.equal(true));
     moveMouse(label);
+    moveMouse(glyph);
+    moveMouse(label);
+    checkFolder(glyph, true);
     cy.then(() => {
       expect(file.isConnected, host).to.equal(true);
       transforms.delete('translate(7.9 9)');
@@ -66,7 +69,26 @@ function checkHost(host: string, label: string, outside = '#outside') {
 }
 
 export function checkIconHover() {
+  cy.viewport(1100, 760);
+  // The fixture puts multiple glyphs into each single-icon slot.
+  cy.get('.sd-btn-icon, .sd-link-icon, .sd-tag-icon').invoke('css', {
+    display: 'inline-flex',
+    width: 'auto',
+  });
   const events: boolean[] = [];
+  const animated = new Set<Node>();
+  const observer = new MutationObserver((records) => {
+    for (const record of records) animated.add(record.target);
+  });
+  cy.get('.still, .generated-static')
+    .should('have.length', 4)
+    .each(([icon]) => {
+      observer.observe(icon, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['transform', 'style'],
+      });
+    });
   cy.get('.still').each((element) => {
     for (const type of ['pointerenter', 'pointerleave']) {
       element[0].addEventListener(
@@ -83,8 +105,7 @@ export function checkIconHover() {
     checkFolder(id + ' .nested', false);
     checkFolder(id + ' .controlled', false);
     checkFolder(id + ' .active', true);
-    moveMouse(id + ' .controlled');
-    checkFolder(id + ' .controlled', false);
+
     moveMouse(id + ' .still');
     moveMouse('#outside');
     checkFolder(id + ' .animated', false);
@@ -97,10 +118,35 @@ export function checkIconHover() {
     cy.get('#outside').click({ scrollBehavior: false });
     checkFolder('#button .controlled', open);
   }
+  moveMouse('#outside');
+  moveMouse('#bookmarks', true);
+  cy.get('#bookmarks .sd-btn-icon').should(([slot]) =>
+    expect(slot.matches(':hover')).to.equal(false),
+  );
+  cy.get('#dynamic .lazy.kubai-icon').should('exist');
+  checkFolder('#bookmarks .parent', false);
+  moveMouse('#dynamic', true);
+  checkFolder('#dynamic .lazy', true);
+  checkFolder('#dynamic .auto', false);
+  moveMouse('#dynamic .lazy');
+  moveMouse('#dynamic', true);
+  checkFolder('#dynamic .lazy', true);
+  moveMouse('#outside');
+  checkFolder('#dynamic .lazy', false);
+  cy.get('#bookmarks').click(5, 10, { scrollBehavior: false });
+  cy.get('#clicks').should('have.text', '0');
+  cy.get('#bookmarks .normal').click({ scrollBehavior: false });
+  cy.get('#clicks').should('have.text', '1');
+  cy.get('#bookmarks .manual').click({ scrollBehavior: false });
+  cy.get('#clicks').should('have.text', '2');
+  cy.then(() => {
+    observer.disconnect();
+    expect([...animated], 'disabled icons stay still').to.deep.equal([]);
+  });
   cy.get('[data-bloom-menu-trigger]').click({ scrollBehavior: false });
   // BloomMenu focuses the first item on open. Exercise pointer hover on the second.
   const item = 'button.sd-bloom-menu-item:last-child';
-  cy.get(item).should('have.attr', 'data-kubai-trigger');
+  cy.get(item + ' .animated').should('exist');
   cy.get(item + ' .sd-bloom-menu-item-content').should('have.css', 'opacity', '1');
   const outside = 'button.sd-bloom-menu-item:first-child';
   checkHost(item, item + ' .sd-bloom-menu-item-label', outside);

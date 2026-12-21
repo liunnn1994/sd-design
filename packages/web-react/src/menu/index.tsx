@@ -576,7 +576,7 @@ export function MenuItem({
   }
   const item = (
     <div
-      data-kubai-trigger={icon != null ? '' : undefined}
+      data-sd-icon-host={icon != null ? '' : undefined}
       {...attrs}
       ref={element}
       role="menuitem"
@@ -812,7 +812,7 @@ export function SubMenu(props: SubMenuProps) {
       }
     >
       <div
-        data-kubai-trigger={icon != null ? '' : undefined}
+        data-sd-icon-host={icon != null ? '' : undefined}
         {...attrs}
         ref={element}
         className={join(`${menu.prefix}-pop`, headerClass, className)}
@@ -844,7 +844,7 @@ export function SubMenu(props: SubMenuProps) {
     >
       <div
         className={headerClass}
-        data-kubai-trigger={icon != null ? '' : undefined}
+        data-sd-icon-host={icon != null ? '' : undefined}
         role="menuitem"
         tabIndex={0}
         aria-expanded={open}

@@ -2,7 +2,7 @@
   <component :is="tooltipWrapper" v-bind="tooltipBindings">
     <a
       v-if="href"
-      :data-kubai-trigger="$slots.icon ? '' : undefined"
+      :data-sd-icon-host="$slots.icon ? '' : undefined"
       v-bind="$attrs"
       ref="buttonRef"
       :class="[cls, { [`${prefixCls}-only-icon`]: $slots.icon && !$slots.default }]"
@@ -37,7 +37,7 @@
     </a>
     <button
       v-else
-      :data-kubai-trigger="$slots.icon ? '' : undefined"
+      :data-sd-icon-host="$slots.icon ? '' : undefined"
       v-bind="$attrs"
       ref="buttonRef"
       :class="[cls, { [`${prefixCls}-only-icon`]: $slots.icon && !$slots.default }]"

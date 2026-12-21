@@ -7,6 +7,7 @@ import Hover from './hover.vue';
 describe('Icon', () => {
   it('animates only enabled slot icons over labels and padding', () => {
     cy.mount(Hover);
+    cy.get('body > #teleported-icon').should('exist');
     checkIconHover();
   });
   it('should render an svg with sd-icon and icon-specific classes', () => {

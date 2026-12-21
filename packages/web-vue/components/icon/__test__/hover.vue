@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { ref } from 'vue';
 
+  import { DynamicIcon } from 'kubai-icons-vue/dynamic';
+  import Bookmark from 'kubai-icons-vue/icons/bookmark';
   import Folder from 'kubai-icons-vue/icons/folder';
   import Plus from 'kubai-icons-vue/line/icons/plus';
 
@@ -8,7 +10,9 @@
   import Button from '../../button';
   import Link from '../../link';
   import Tag from '../../tag';
+  import IconPlus from '../icon-plus';
 
+  const clicks = ref(0);
   const hovered = ref(false);
   const controls = [
     ['button', Button],
@@ -36,12 +40,30 @@
       <span class="label">添加</span><Folder class="nested" />
     </component>
     <button id="outside" @click="hovered = !hovered">切换受控动画</button>
+    <div>
+      <Button id="bookmarks" style="padding: 10px 28px">
+        <template #icon>
+          <Bookmark class="normal" @update:active="clicks++" />
+          <Bookmark class="manual" :hover="false" @update:active="clicks++" />
+          <Folder class="parent" trigger="parent" :hover="false" />
+          <IconPlus class="generated-static" />
+          <Teleport to="body"><span id="teleported-icon">I</span></Teleport>
+        </template>
+        保存
+      </Button>
+      <output id="clicks">{{ clicks }}</output>
+      <Tag id="dynamic" style="padding: 12px 24px">
+        <template #icon><DynamicIcon name="folder" class="lazy" /></template>
+        <Folder class="auto" trigger="auto" />动态
+      </Tag>
+    </div>
     <BloomMenu
       :items="[
         { value: 0, label: 'First' },
         { value: 1, label: 'Folder' },
       ]"
     >
+      <template #item="{ index }"><span v-if="index === 0">First</span></template>
       <template #icon><Folder class="animated" /></template>
     </BloomMenu>
   </div>

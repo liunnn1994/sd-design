@@ -9,7 +9,7 @@
           [`${menuPrefixCls}-ellipsis-enabled`]: menuContext.ellipsis,
         },
       ]"
-      :data-kubai-trigger="$slots.icon ? '' : undefined"
+      :data-sd-icon-host="$slots.icon ? '' : undefined"
       @click="onHeaderClick"
     >
       <MenuIndent :level="level" />

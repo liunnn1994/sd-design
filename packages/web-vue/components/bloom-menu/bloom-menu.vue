@@ -73,7 +73,7 @@
                 <Button
                   v-for="(item, index) in items"
                   :key="item.value"
-                  :data-kubai-trigger="hasItemIcon(item) ? '' : undefined"
+                  :data-sd-icon-host="hasItemIcon(item) ? '' : undefined"
                   :ellipsis="!hasItemIcon(item)"
                   type="text"
                   long
@@ -326,7 +326,7 @@
 
   // 首次悬停会激活 Button 省略并重建图标，菜单标签已有独立的省略样式。
   function hasItemIcon(item: BloomMenuItem) {
-    return !slots.item && Boolean(item.icon || slots.icon);
+    return Boolean(item.icon || slots.icon);
   }
 
   function getItemClasses(item: BloomMenuItem, index: number) {

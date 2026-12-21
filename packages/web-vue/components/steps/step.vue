@@ -1,6 +1,6 @@
 <template>
   <div
-    :data-kubai-trigger="$slots.icon ? '' : undefined"
+    :data-sd-icon-host="$slots.icon ? '' : undefined"
     ref="itemRef"
     :class="cls"
     role="listitem"

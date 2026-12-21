@@ -1,10 +1,12 @@
+import { DynamicIcon } from 'kubai-icons-react/dynamic';
+import Bookmark from 'kubai-icons-react/icons/bookmark';
 import Folder from 'kubai-icons-react/icons/folder';
 import Plus from 'kubai-icons-react/line/icons/plus';
 
 import '../../styles/bloom-menu.scss';
 import '../../styles/link.scss';
 import '../../styles/tag.scss';
-import { useRef, useState } from 'react';
+import { forwardRef, useRef, useState } from 'react';
 
 import { BloomMenu } from '../../src/bloom-menu';
 import { Button } from '../../src/button';
@@ -14,7 +16,18 @@ import Icons, { iconCatalog, IconPlus } from '../../src/icon/index.js';
 import { Link } from '../../src/link';
 import { Tag } from '../../src/tag';
 
+const UserBadge = forwardRef<HTMLSpanElement, { trigger?: string }>(
+  ({ trigger = 'original' }, ref) => (
+    <span ref={ref} className="badge">
+      {trigger}
+    </span>
+  ),
+);
+UserBadge.displayName = 'UserBadge';
+
 export function IconFixture() {
+  const [clicks, setClicks] = useState(0);
+  const recordClick = () => setClicks((value) => value + 1);
   const [hovered, setHovered] = useState(false);
   const [size, setSize] = useState<number | string | undefined>(24);
   const [rotate, setRotate] = useState(0);
@@ -152,6 +165,33 @@ export function IconFixture() {
       <button id="outside" onClick={() => setHovered(!hovered)}>
         切换受控动画
       </button>
+      <div>
+        <Button
+          id="bookmarks"
+          style={{ padding: '10px 28px' }}
+          icon={
+            <>
+              <Bookmark className="normal" onActiveChange={recordClick} />
+              <Bookmark className="manual" hover={false} onActiveChange={recordClick} />
+              <Folder className="parent" trigger="parent" hover={false} />
+              <IconPlus className="generated-static" />
+              <UserBadge />
+              <UserBadge trigger="hover" />
+            </>
+          }
+        >
+          保存
+        </Button>
+        <output id="clicks">{clicks}</output>
+        <Tag
+          id="dynamic"
+          style={{ padding: '12px 24px' }}
+          icon={<DynamicIcon name="folder" className="lazy" />}
+        >
+          <Folder className="auto" trigger="auto" />
+          动态
+        </Tag>
+      </div>
       <BloomMenu
         items={[
           { value: 0, label: 'First' },

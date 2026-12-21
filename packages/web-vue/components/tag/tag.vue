@@ -1,6 +1,6 @@
 <template>
   <span
-    :data-kubai-trigger="$slots.icon ? '' : undefined"
+    :data-sd-icon-host="$slots.icon ? '' : undefined"
     v-if="computedVisible"
     :class="cls"
     :style="style"

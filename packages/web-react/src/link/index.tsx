@@ -54,7 +54,7 @@ export function Link({
   );
   return (
     <a
-      data-kubai-trigger={showIcon ? '' : undefined}
+      data-sd-icon-host={showIcon ? '' : undefined}
       {...attrs}
       href={disabled ? undefined : href}
       onClick={handleClick}

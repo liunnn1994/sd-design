@@ -218,7 +218,7 @@ export function TreeNodeView<T extends TreeNodeData>({
         />
       )}
       <span
-        data-kubai-trigger={icon != null ? '' : undefined}
+        data-sd-icon-host={icon != null ? '' : undefined}
         ref={titleRef}
         className={[
           `${prefix}-title`,
