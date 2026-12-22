@@ -1,3 +1,11 @@
+## [11.0.1](https://github.com/liunnn1994/sd-design/compare/web-core-v11.0.0...web-core-v11.0.1) (2026-12-22)
+
+### Bug Fixes
+
+* **icon:** 区分换图和属性更新并保留真实图标的引用清理 ([8d35c44](https://github.com/liunnn1994/sd-design/commit/8d35c44afa2e18a31628e599fe98a14c590e282f))
+* **icon:** 整控件悬停时默认线性图标只播放一轮并触发后加载的图标 ([70cebf1](https://github.com/liunnn1994/sd-design/commit/70cebf158a3c952e8af1f91558c0506933178944))
+* **icon:** 稳定 React 回调引用并修复聚焦重播与动态换图漏播 ([279c67d](https://github.com/liunnn1994/sd-design/commit/279c67d9d56a01cb6bb5a9bf6b156d712fcb76f2))
+
 # [11.0.0](https://github.com/liunnn1994/sd-design/compare/web-core-v10.1.0...web-core-v11.0.0) (2026-12-22)
 
 ### Bug Fixes
