@@ -75,6 +75,7 @@
     <!-- 内容 -->
     <span
       :data-kubai-trigger="$slots.icon || icon || treeNodeIcon ? '' : undefined"
+      :aria-disabled="disabled || undefined"
       ref="refTitle"
       :class="titleClassNames"
       @click="onTitleClick"

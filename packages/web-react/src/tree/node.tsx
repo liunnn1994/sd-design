@@ -218,6 +218,7 @@ export function TreeNodeView<T extends TreeNodeData>({
       )}
       <span
         data-kubai-trigger={icon != null ? '' : undefined}
+        aria-disabled={node.disabled || undefined}
         ref={titleRef}
         className={[
           `${prefix}-title`,

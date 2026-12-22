@@ -17,6 +17,7 @@ import { Link } from '../../src/link';
 import { PageHeader } from '../../src/page-header';
 import { Table } from '../../src/table';
 import { Tag } from '../../src/tag';
+import { Tree } from '../../src/tree';
 import { TypographyParagraph } from '../../src/typography';
 
 const Fixed = forwardRef<SVGSVGElement>((props, ref) => (
@@ -37,6 +38,8 @@ export function IconFixture() {
   const [changed, setChanged] = useState(false);
   const [clicks, setClicks] = useState(0);
   const recordClick = () => setClicks((value) => value + 1);
+  const [disabled, setDisabled] = useState(true);
+  const bookmark = <Bookmark trigger="parent" onActiveChange={recordClick} />;
   const [hovered, setHovered] = useState(false);
   const [size, setSize] = useState<number | string | undefined>(24);
   const [rotate, setRotate] = useState(0);
@@ -253,6 +256,16 @@ export function IconFixture() {
         columns={[{ accessorKey: 'name', enableColumnFilter: true }]}
         renderFilterIcon={() => <Folder trigger="parent" />}
       />
+      <div id="parent-controls">
+        <button onClick={() => setDisabled(!disabled)}>Toggle</button>
+        <Button href="#saved" disabled={disabled} icon={bookmark}>
+          <span>Button link</span>
+        </Button>
+        <Link href="#saved" disabled={disabled} icon={bookmark}>
+          <span>Text link</span>
+        </Link>
+        <Tree data={[{ key: 'saved', title: 'Tree node', disabled }]} renderIcon={() => bookmark} />
+      </div>
     </section>
   );
 }

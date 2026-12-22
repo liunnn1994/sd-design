@@ -3,6 +3,7 @@
     <a
       v-if="href"
       :data-kubai-trigger="$slots.icon ? '' : undefined"
+      :aria-disabled="mergedDisabled || undefined"
       v-bind="$attrs"
       ref="buttonRef"
       :class="[cls, { [`${prefixCls}-only-icon`]: $slots.icon && !$slots.default }]"

@@ -131,6 +131,19 @@ export function checkParentUpdates() {
   checkFolder('#dynamic .lazy', true);
 }
 
+export function checkDisabledParents() {
+  let clicks = 0;
+  for (const [step, disabled] of [true, false, true].entries()) {
+    if (step) cy.get('#parent-controls button').click();
+    cy.get('#parent-controls a').should(disabled ? 'not.have.attr' : 'have.attr', 'href');
+    for (const label of ['Button link', 'Text link', 'Tree node']) {
+      cy.get('#parent-controls').contains('span', label).click();
+      if (!disabled) clicks++;
+      cy.get('#clicks').should('have.text', String(clicks));
+    }
+  }
+}
+
 export function checkParentEvents() {
   cy.viewport(1100, 900);
   moveMouse('#outside');

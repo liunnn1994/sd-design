@@ -1,6 +1,7 @@
 <template>
   <a
     :data-kubai-trigger="showIcon ? '' : undefined"
+    :aria-disabled="disabled || undefined"
     :href="disabled ? undefined : href"
     :class="cls"
     @click="handleClick"

@@ -1,4 +1,5 @@
 import {
+  checkDisabledParents,
   checkParentEvents,
   checkParentUpdates,
   checkIconButtons,
@@ -16,6 +17,9 @@ describe('React icon library', () => {
   beforeEach(() => {
     cy.visit('/icon.html');
     cy.get('[data-testid="icon-fixture"]').scrollIntoView();
+  });
+  it('only toggles parent bookmarks while the host is enabled', () => {
+    checkDisabledParents();
   });
   it('tracks the parent through markup and dynamic icon changes', () => {
     checkParentUpdates();

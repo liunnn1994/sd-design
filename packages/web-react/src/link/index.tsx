@@ -56,6 +56,7 @@ export function Link({
   return (
     <a
       data-kubai-trigger={showIcon ? '' : undefined}
+      aria-disabled={disabled || undefined}
       {...attrs}
       href={disabled ? undefined : href}
       onClick={handleClick}

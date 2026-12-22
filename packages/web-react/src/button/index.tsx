@@ -181,6 +181,7 @@ function ButtonView(props: ButtonProps) {
     return wrapTooltip(
       <a
         data-kubai-trigger={icon != null ? '' : undefined}
+        aria-disabled={blocked || undefined}
         {...(attributes as ComponentPropsWithRef<'a'>)}
         ref={setElement}
         className={classes}

@@ -1,4 +1,5 @@
 import {
+  checkDisabledParents,
   checkParentEvents,
   checkParentUpdates,
   checkIconButtons,
@@ -12,6 +13,10 @@ import SDVueIcon from '../index';
 import Hover from './hover.vue';
 
 describe('Icon', () => {
+  it('only toggles parent bookmarks while the host is enabled', () => {
+    cy.mount(Hover);
+    checkDisabledParents();
+  });
   it('tracks the parent through markup and dynamic icon changes', () => {
     cy.mount(Hover);
     checkParentUpdates();

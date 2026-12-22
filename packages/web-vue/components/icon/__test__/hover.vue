@@ -12,6 +12,7 @@
   import PageHeader from '../../page-header';
   import Table from '../../table';
   import Tag from '../../tag';
+  import Tree from '../../tree';
   import { TypographyParagraph } from '../../typography';
   import IconPlus from '../icon-plus';
   import Fixed from './fixed.vue';
@@ -21,6 +22,7 @@
   const events = ref<string[]>([]);
   const changed = ref(false);
   const clicks = ref(0);
+  const disabled = ref(true);
   const hovered = ref(false);
   const controls = [
     ['button', Button],
@@ -123,5 +125,19 @@
     <Table :data="[{ name: 'Item' }]" :columns="[{ accessorKey: 'name', enableColumnFilter: true }]"
       ><template #filterIcon><Folder trigger="parent" /></template
     ></Table>
+    <div id="parent-controls">
+      <button @click="disabled = !disabled">Toggle</button>
+      <Button href="#saved" :disabled="disabled">
+        <template #icon><Bookmark trigger="parent" @update:active="clicks++" /></template>
+        <span>Button link</span>
+      </Button>
+      <Link href="#saved" :disabled="disabled">
+        <template #icon><Bookmark trigger="parent" @update:active="clicks++" /></template>
+        <span>Text link</span>
+      </Link>
+      <Tree :data="[{ key: 'saved', title: 'Tree node', disabled }]">
+        <template #icon><Bookmark trigger="parent" @update:active="clicks++" /></template>
+      </Tree>
+    </div>
   </div>
 </template>
