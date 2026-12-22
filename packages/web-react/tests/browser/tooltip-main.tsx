@@ -114,6 +114,7 @@ function Fixture() {
       {mounted && (
         <Tooltip
           popupContainer="#tooltip-host"
+          clickOutsideToClose={false}
           content={<div style={{ minHeight: large ? 1000 : undefined }}>Changing tooltip</div>}
           disabled={disabled}
           mouseEnterDelay={100}

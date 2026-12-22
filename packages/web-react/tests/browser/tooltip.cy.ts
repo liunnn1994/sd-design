@@ -79,6 +79,7 @@ describe('React Tooltip', () => {
     cy.contains('button', 'Resize tooltip').click();
     cy.get('#tooltip-host [role="tooltip"]').should('have.class', 'sd-tooltip-mouse-through');
     cy.contains('button', 'Changing reference').should('be.focused');
+    cy.get('[data-testid="tooltip-events"]').should('have.text', 'true');
   });
 
   it('cleans the description and portal on disable and unmount', () => {
