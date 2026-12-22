@@ -1,5 +1,6 @@
 import {
   checkCalendar,
+  checkCalendarUpdates,
   checkLateDelete,
   checkDisabledParents,
   checkParentEvents,
@@ -15,6 +16,10 @@ import SDVueIcon from '../index';
 import Hover from './hover.vue';
 
 describe('Icon', () => {
+  it('does not replay Calendar when its title or stroke changes', () => {
+    cy.mount(Hover);
+    checkCalendarUpdates();
+  });
   it('plays Delete when DynamicIcon reuses the hovered host’s SVG', () => {
     cy.mount(Hover);
     checkLateDelete('#same-delete');

@@ -15,12 +15,15 @@ export function bindLineIcon(svg: SVGSVGElement, play: () => void) {
   const tap = (event: MouseEvent) => {
     if ('pointerType' in event && event.pointerType && event.pointerType !== 'mouse') start();
   };
-  // DynamicIcon replaces the SVG contents without remounting the SVG.
-  const observer = new MutationObserver((records) => {
-    if (host.matches(':hover') && records.some((r) => r.removedNodes.length && r.addedNodes.length))
-      start();
+  // DynamicIcon reuses the SVG. Title and stroke edits also replace its markup.
+  const iconName = () => Array.from(svg.classList).find((name) => name.startsWith('kubai-icon-'));
+  let name = iconName();
+  const observer = new MutationObserver(() => {
+    const next = iconName();
+    if (next !== name && host.matches(':hover')) start();
+    name = next;
   });
-  observer.observe(svg, { childList: true });
+  observer.observe(svg, { attributeFilter: ['class'] });
   host.addEventListener('pointerenter', enter);
   host.addEventListener('focus', focus);
   host.addEventListener('click', tap);

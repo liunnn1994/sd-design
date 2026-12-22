@@ -4,8 +4,8 @@ import {
   cloneElement,
   Fragment,
   isValidElement,
-  useCallback,
   useEffect,
+  useImperativeHandle,
   useState,
   type ReactElement,
   type ReactNode,
@@ -20,24 +20,21 @@ interface IconProps {
 }
 
 function ParentGlyph({ icon }: { icon: ReactElement<IconProps> }) {
-  const [svg, setSvg] = useState<SVGSVGElement | null>(null);
+  const [element, setElement] = useState<Element | null>(null);
+  // Kubai recreates its internal ref on every render and discards callback cleanups.
+  useImperativeHandle(element ? icon.props.ref : null, () => element!, [element]);
+  const svg =
+    element && element instanceof SVGSVGElement && element.classList.contains('kubai-line')
+      ? element
+      : null;
   const [hover, setHover] = useState(false);
   useEffect(() => (svg ? bindLineIcon(svg, () => setHover(true)) : undefined), [svg]);
   useEffect(() => {
     if (hover) setHover(false);
   }, [hover]);
-  const { ref } = icon.props;
-  const attach = useCallback(
-    (el: Element | null) => {
-      setSvg(el instanceof SVGSVGElement && el.classList.contains('kubai-line') ? el : null);
-      if (typeof ref === 'function') return ref(el);
-      if (ref) ref.current = el;
-    },
-    [ref],
-  );
   return cloneElement(
     icon,
-    svg ? { trigger: 'none', hover, ref: attach } : { trigger: 'parent', ref: attach },
+    svg ? { trigger: 'none', hover, ref: setElement } : { trigger: 'parent', ref: setElement },
   );
 }
 

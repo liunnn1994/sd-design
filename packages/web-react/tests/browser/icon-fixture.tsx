@@ -38,7 +38,7 @@ function RefProbe() {
   const [mounted, setMounted] = useState(true);
   const [attached, setAttached] = useState(0);
   const [cleaned, setCleaned] = useState(0);
-  const [attach] = useState(() => (element: HTMLSpanElement | null) => {
+  const [attach] = useState(() => (element: Element | null) => {
     if (!element) return;
     setAttached((n) => n + 1);
     return () => setCleaned((n) => n + 1);
@@ -46,10 +46,15 @@ function RefProbe() {
   return (
     <Button
       id="probe"
-      icon={mounted && <UserBadge ref={attach} />}
+      icon={
+        mounted &&
+        (location.search === '?delete' ? <IconDelete ref={attach} /> : <UserBadge ref={attach} />)
+      }
       onClick={() => setMounted(false)}
     >
-      <span id="balance">{attached - cleaned}</span>
+      <span id="balance">
+        {attached}/{cleaned}
+      </span>
     </Button>
   );
 }
@@ -257,7 +262,7 @@ export function IconFixture() {
           id="calendar"
           icon={
             <>
-              <Calendar />
+              <Calendar title={changed ? 'after' : 'before'} strokeWidth={hovered ? 1 : 2} />
               <Calendar trigger="parent" />
               <Calendar trigger="none" />
             </>
@@ -279,7 +284,7 @@ export function IconFixture() {
         >
           动态
         </Button>
-        {location.search === '?probe' && <RefProbe />}
+        {(location.search === '?probe' || location.search === '?delete') && <RefProbe />}
         <button
           id="refs"
           onClick={() =>

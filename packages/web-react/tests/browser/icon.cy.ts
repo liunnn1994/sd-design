@@ -1,5 +1,6 @@
 import {
   checkCalendar,
+  checkCalendarUpdates,
   checkLateDelete,
   checkDisabledParents,
   checkParentEvents,
@@ -34,15 +35,21 @@ describe('React icon library', () => {
   });
   it('keeps single icons open without replay', checkSingleIcon);
   it('plays default Calendar once per entry', checkCalendar);
+  it('does not replay Calendar when its title or stroke changes', checkCalendarUpdates);
   it('plays Delete when it replaces an icon under a stationary pointer', () => checkLateDelete());
   it('plays Delete when DynamicIcon reuses the hovered host’s SVG', () =>
     checkLateDelete('#same-delete'));
-  it('keeps stable callback refs and invokes their cleanup', () => {
-    cy.visit('/icon.html?probe');
-    cy.get('#balance').should('have.text', '1');
-    cy.get('#probe').click();
-    cy.get('#balance').should('have.text', '0');
-  });
+  for (const example of ['probe', 'delete']) {
+    it(`keeps the ${example} ref stable during hover and cleans it up once`, () => {
+      cy.visit('/icon.html?' + example);
+      cy.get('#balance').should('have.text', '1/0');
+      cy.get('#probe').scrollIntoView();
+      moveMouse('#probe');
+      cy.get('#probe').should(([el]) => expect(el.matches(':hover')).to.equal(true));
+      cy.get('#probe').click();
+      cy.get('#balance').should('have.text', '1/1');
+    });
+  }
   it('animates only enabled slot icons over labels and padding', checkIconHover);
   it('releases hover listeners on icon replacement and removal', () => {
     const listeners = new Set<EventListenerOrEventListenerObject>();

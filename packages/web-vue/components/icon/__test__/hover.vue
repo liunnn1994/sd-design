@@ -93,7 +93,9 @@
       >
       <Button id="calendar">
         <template #icon
-          ><Calendar /><Calendar trigger="parent" /><Calendar trigger="none"
+          ><Calendar
+            :title="changed ? 'after' : 'before'"
+            :stroke-width="hovered ? 1 : 2" /><Calendar trigger="parent" /><Calendar trigger="none"
         /></template>
         Calendar
       </Button>

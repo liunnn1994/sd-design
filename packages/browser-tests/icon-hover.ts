@@ -52,6 +52,41 @@ export function settle(ms = 750) {
   );
 }
 
+export function checkCalendarUpdates() {
+  cy.viewport(1200, 1000);
+  moveMouse('#outside');
+  moveMouse('#calendar', true);
+  const dot = '#calendar [data-l="d5"]';
+  cy.get(dot)
+    .first()
+    .should(([el]) => expect(Number(getComputedStyle(el).opacity)).to.be.lessThan(0.5));
+  settle(1600);
+  for (const selector of ['#change', '#outside']) {
+    cy.get(dot)
+      .first()
+      .then(([old]) => {
+        // Change props without moving the pointer off the calendar.
+        cy.get(selector).then(([control]) => control.click());
+        cy.get(dot)
+          .first()
+          .should(([next]) => expect(next).not.to.equal(old));
+        let replayed = false;
+        cy.get(dot)
+          .first()
+          .then(([next]) => {
+            const observer = new MutationObserver(() => {
+              replayed ||= Number(getComputedStyle(next).opacity) < 0.5;
+            });
+            observer.observe(next, { attributeFilter: ['opacity'] });
+            settle();
+            cy.then(() => observer.disconnect());
+          });
+        cy.get('#calendar').should(([el]) => expect(el.matches(':hover')).to.equal(true));
+        cy.then(() => expect(replayed, selector).to.equal(false));
+      });
+  }
+}
+
 export function checkCalendar() {
   cy.viewport(1200, 1000);
   moveMouse('#outside');
