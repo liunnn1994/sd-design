@@ -1,6 +1,7 @@
 import { DynamicIcon } from 'kubai-icons-react/dynamic';
 import Bookmark from 'kubai-icons-react/icons/bookmark';
 import Folder from 'kubai-icons-react/icons/folder';
+import Calendar from 'kubai-icons-react/line/icons/calendar';
 import Plus from 'kubai-icons-react/line/icons/plus';
 
 import '../../styles/bloom-menu.scss';
@@ -12,7 +13,7 @@ import { BloomMenu } from '../../src/bloom-menu';
 import { Button } from '../../src/button';
 import { ConfigProvider } from '../../src/config-provider/index.js';
 import { Icon } from '../../src/icon-component/index.js';
-import Icons, { iconCatalog, IconPlus } from '../../src/icon/index.js';
+import Icons, { iconCatalog, IconDelete, IconPlus } from '../../src/icon/index.js';
 import { Link } from '../../src/link';
 import { PageHeader } from '../../src/page-header';
 import { Table } from '../../src/table';
@@ -41,6 +42,7 @@ export function IconFixture() {
   const [disabled, setDisabled] = useState(true);
   const bookmark = <Bookmark onActiveChange={recordClick} />;
   const [hovered, setHovered] = useState(false);
+  const [showDelete, setShowDelete] = useState(false);
   const [size, setSize] = useState<number | string | undefined>(24);
   const [rotate, setRotate] = useState(0);
   const [spin, setSpin] = useState(false);
@@ -228,6 +230,25 @@ export function IconFixture() {
         </Button>
         <Button id="plus" icon={<Plus strokeWidth={changed ? 1 : 2} />}>
           Plus
+        </Button>
+        <Button
+          id="calendar"
+          icon={
+            <>
+              <Calendar />
+              <Calendar trigger="parent" />
+              <Calendar trigger="none" />
+            </>
+          }
+        >
+          Calendar
+        </Button>
+        <Button
+          id="late-delete"
+          onPointerEnter={() => setShowDelete(true)}
+          icon={showDelete ? <IconDelete /> : <IconPlus />}
+        >
+          删除
         </Button>
         <button
           id="refs"

@@ -39,16 +39,65 @@ function checkFolder(selector: string, open: boolean) {
   });
 }
 
-export function settle() {
+export function settle(ms = 750) {
   cy.window().then(
+    { timeout: ms + Cypress.config('defaultCommandTimeout') },
     (win) =>
       new Cypress.Promise<void>((resolve) => {
-        const end = win.performance.now() + 750;
+        const end = win.performance.now() + ms;
         const frame = () =>
           win.performance.now() < end ? win.requestAnimationFrame(frame) : resolve();
         frame();
       }),
   );
+}
+
+export function checkCalendar() {
+  cy.viewport(1200, 1000);
+  moveMouse('#outside');
+  const dots = '#calendar [data-l="d5"]';
+  const counts = [0, 0, 0];
+  cy.get(dots)
+    .should('have.length', 3)
+    .then((elements) => {
+      const observers = Array.from(elements, (dot, i) => {
+        let dim = false;
+        const observer = new MutationObserver(() => {
+          const next = Number(getComputedStyle(dot).opacity) < 0.5;
+          if (next && !dim) counts[i]++;
+          dim = next;
+        });
+        observer.observe(dot, { attributes: true, attributeFilter: ['opacity'] });
+        return observer;
+      });
+      moveMouse('#calendar', true);
+      settle(3000);
+      moveMouse('#calendar svg:first-child');
+      settle(3000);
+      cy.then(() => {
+        expect(counts[0], 'default plays once').to.equal(1);
+        expect(counts[1], 'explicit parent keeps looping').to.be.greaterThan(1);
+        expect(counts[2], 'disabled stays still').to.equal(0);
+      });
+      moveMouse('#outside');
+      moveMouse('#calendar', true);
+      cy.wrap(counts).should(() => expect(counts[0]).to.equal(2));
+      cy.then(() => observers.forEach((observer) => observer.disconnect()));
+    });
+}
+
+export function checkLateDelete() {
+  cy.viewport(1200, 1000);
+  moveMouse('#outside');
+  cy.get('#late-delete .sd-icon-plus').should('exist');
+  moveMouse('#late-delete .sd-btn-content');
+  cy.get('#late-delete [data-l="lid"]').should(([lid]) => {
+    const svg = lid.closest('svg')!;
+    expect(svg.matches(':hover')).to.equal(false);
+    const can = svg.querySelector<SVGGraphicsElement>('[data-l="can"]')!;
+    const matrix = (lid as unknown as SVGGraphicsElement).getScreenCTM()!;
+    expect(can.getScreenCTM()!.inverse().multiply(matrix).b).to.be.lessThan(-0.1);
+  });
 }
 
 function checkHost(host: string, label: string, outside = '#outside') {

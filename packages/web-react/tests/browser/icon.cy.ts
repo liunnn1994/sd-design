@@ -1,4 +1,6 @@
 import {
+  checkCalendar,
+  checkLateDelete,
   checkDisabledParents,
   checkParentEvents,
   checkParentUpdates,
@@ -31,6 +33,8 @@ describe('React icon library', () => {
     checkIconButtons();
   });
   it('keeps single icons open without replay', checkSingleIcon);
+  it('plays default Calendar once per entry', checkCalendar);
+  it('plays Delete when it replaces an icon under a stationary pointer', checkLateDelete);
   it('animates only enabled slot icons over labels and padding', checkIconHover);
   it('releases hover listeners on icon replacement and removal', () => {
     const listeners = new Set<EventListenerOrEventListenerObject>();

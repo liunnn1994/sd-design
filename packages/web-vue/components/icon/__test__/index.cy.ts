@@ -1,4 +1,6 @@
 import {
+  checkCalendar,
+  checkLateDelete,
   checkDisabledParents,
   checkParentEvents,
   checkParentUpdates,
@@ -13,6 +15,14 @@ import SDVueIcon from '../index';
 import Hover from './hover.vue';
 
 describe('Icon', () => {
+  it('plays Delete when it replaces an icon under a stationary pointer', () => {
+    cy.mount(Hover);
+    checkLateDelete();
+  });
+  it('plays default Calendar once per entry', () => {
+    cy.mount(Hover);
+    checkCalendar();
+  });
   it('only toggles parent bookmarks while the host is enabled', () => {
     cy.mount(Hover);
     checkDisabledParents();

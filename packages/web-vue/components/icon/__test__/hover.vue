@@ -4,6 +4,8 @@
   import { DynamicIcon } from 'kubai-icons-vue/dynamic';
   import Bookmark from 'kubai-icons-vue/icons/bookmark';
   import Folder from 'kubai-icons-vue/icons/folder';
+  import { DynamicIcon as DynamicLine } from 'kubai-icons-vue/line/dynamic';
+  import Calendar from 'kubai-icons-vue/line/icons/calendar';
   import Plus from 'kubai-icons-vue/line/icons/plus';
 
   import BloomMenu from '../../bloom-menu';
@@ -19,6 +21,7 @@
 
   const AsyncFolder = defineAsyncComponent(async () => Folder);
   const replaced = ref(false);
+  const showDelete = ref(false);
   const events = ref<string[]>([]);
   const changed = ref(false);
   const clicks = ref(0);
@@ -87,6 +90,16 @@
       <Button id="plus"
         ><template #icon><Plus :stroke-width="changed ? 1 : 2" /></template>Plus</Button
       >
+      <Button id="calendar">
+        <template #icon
+          ><Calendar /><Calendar trigger="parent" /><Calendar trigger="none"
+        /></template>
+        Calendar
+      </Button>
+      <Button id="late-delete" @pointerenter="showDelete = true">
+        <template #icon><DynamicLine v-if="showDelete" name="trash" /><IconPlus v-else /></template>
+        删除
+      </Button>
       <Button id="async"
         ><template #icon><AsyncFolder class="animated" /></template>Async</Button
       >

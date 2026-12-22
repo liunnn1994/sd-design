@@ -1,6 +1,11 @@
 import { moveMouse, settle } from '../../../browser-tests/icon-hover';
 
 function appearance(svg: Element) {
+  const lid = svg.querySelector<SVGGraphicsElement>('[data-l="lid"]');
+  if (lid) {
+    const can = svg.querySelector<SVGGraphicsElement>('[data-l="can"]')!;
+    return can.getScreenCTM()!.inverse().multiply(lid.getScreenCTM()!).b.toFixed(3);
+  }
   return JSON.stringify(
     Array.from(svg.querySelectorAll<SVGGraphicsElement>('g, path'), (shape) => {
       const { a, b, c, d, e, f } = shape.getCTM()!;
@@ -48,15 +53,24 @@ for (const framework of ['vue', 'react']) {
             const initial = appearance(svg);
             let moved = false;
             let entered = false;
+            let cycles = 0;
+            let dim = false;
+            const dot = svg.querySelector('[data-l="d5"]');
             const observer = new MutationObserver(() => {
               moved ||= svg.isConnected && appearance(svg) !== initial;
+              if (dot) {
+                const next = Number(getComputedStyle(dot).opacity) < 0.5;
+                if (next && !dim) cycles++;
+                dim = next;
+              }
             });
             observer.observe(svg, { subtree: true, attributeFilter: ['transform', 'opacity'] });
             svg.addEventListener('pointerenter', () => {
               entered = true;
             });
             moveMouse(mode === 'padding' ? host : host + ' ' + label, mode === 'padding', 2);
-            settle();
+            const checkCycles = example === 'icon/animation' && mode !== 'off';
+            settle(checkCycles ? 6000 : 750);
             cy.get(host).then(([el]) => {
               expect(el.matches(':hover'), mode).to.equal(true);
               if (example === 'button/icon' || example === 'link/icon') {
@@ -73,6 +87,9 @@ for (const framework of ['vue', 'react']) {
                 }
               }
               expect(entered, 'touched SVG').to.equal(false);
+              if (checkCycles) {
+                expect(cycles, 'calendar cycles while stationary').to.equal(1);
+              }
               expect(moved, mode + ' changed rendered icon').to.equal(mode !== 'off');
             });
             if (mode === 'text' && (example === 'button/icon' || example === 'link/icon')) {
