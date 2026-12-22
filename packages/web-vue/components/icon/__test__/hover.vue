@@ -14,6 +14,7 @@
   import Fixed from './fixed.vue';
 
   const AsyncFolder = defineAsyncComponent(async () => Folder);
+  const replaced = ref(false);
   const clicks = ref(0);
   const hovered = ref(false);
   const controls = [
@@ -73,6 +74,9 @@
       <Button id="async"
         ><template #icon><AsyncFolder class="animated" /></template>Async</Button
       >
+      <Button id="replace" @click="replaced = true">
+        <template #icon><component :is="replaced ? Fixed : Folder" /></template>Replace
+      </Button>
       <Button id="swap"
         ><template #icon><component :is="hovered ? Folder : 'span'" class="animated" /></template
         >Swap</Button

@@ -9,6 +9,16 @@ describe('Icon', () => {
     cy.mount(Hover);
     checkSingleIcon();
   });
+  it('does not pass a previous glyph’s hover state to its replacement', () => {
+    cy.mount(Hover);
+    cy.viewport(1100, 760);
+    moveMouse('#replace', true);
+    cy.get('#replace [data-n="file"]').should('have.attr', 'transform', 'translate(7.9 9)');
+    cy.get('#replace').click(4, 10, { scrollBehavior: false });
+    cy.get('#replace .wrapped').should('exist');
+    moveMouse('#outside');
+    cy.get('#replace [data-n="file"]').should('have.attr', 'transform', 'translate(7 9)');
+  });
   it('binds async icons after resolution', () => {
     cy.mount(Hover);
     cy.viewport(1100, 760);

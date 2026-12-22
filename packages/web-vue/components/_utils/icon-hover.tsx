@@ -7,6 +7,7 @@ import {
   onBeforeUnmount,
   onMounted,
   ref,
+  watch,
   type FunctionalComponent,
   type VNode,
   type VNodeChild,
@@ -19,6 +20,12 @@ import { isArrayChildren, isComponent, unFragment } from './vue-utils';
 const HoverIcon = defineComponent(
   (props: { icon: VNode }) => {
     const hover = ref<boolean>();
+    watch(
+      () => props.icon.type,
+      () => {
+        hover.value = undefined;
+      },
+    );
     const instance = getCurrentInstance()!;
     let unbind: (() => void) | undefined;
     onMounted(() => {
