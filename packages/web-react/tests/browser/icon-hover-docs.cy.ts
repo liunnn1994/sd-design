@@ -58,7 +58,6 @@ for (const framework of ['vue', 'react']) {
             moveMouse(mode === 'padding' ? host : host + ' ' + label, mode === 'padding', 2);
             settle();
             cy.get(host).then(([el]) => {
-              observer.disconnect();
               expect(el.matches(':hover'), mode).to.equal(true);
               if (example === 'button/icon' || example === 'link/icon') {
                 if (mode === 'padding') {
@@ -77,10 +76,22 @@ for (const framework of ['vue', 'react']) {
               expect(moved, mode + ' changed rendered icon').to.equal(mode !== 'off');
             });
             if (mode === 'text' && (example === 'button/icon' || example === 'link/icon')) {
+              cy.get(glyph)
+                .should(([current]) => expect(appearance(current)).to.equal(initial))
+                .then(() => {
+                  moved = false;
+                });
               moveMouse(host, true, 2);
+              settle();
               moveMouse(host + ' ' + label);
-              cy.then(() => expect(entered, 'crossed SVG inside control').to.equal(false));
+              settle();
+              cy.then(() => {
+                expect(svg.isConnected, 'same icon').to.equal(true);
+                expect(entered, 'crossed SVG inside control').to.equal(false);
+                expect(moved, 'replayed inside control').to.equal(false);
+              });
             }
+            cy.then(() => observer.disconnect());
             moveMouse(preview, true);
             cy.get(host).should(([el]) => expect(el.matches(':hover')).to.equal(false));
             cy.get(glyph).should(([current]) => expect(appearance(current)).to.equal(initial));
