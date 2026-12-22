@@ -42,6 +42,8 @@ for (const framework of ['vue', 'react']) {
       cy.get(host).should(([el]) => expect(el.matches(':hover')).to.equal(false));
       const modes = example === 'icon/animation' ? ['text', 'padding', 'off'] : ['text', 'padding'];
       for (const mode of modes) {
+        const tabWhileHovered = example === 'icon/animation' && mode === 'text';
+        if (tabWhileHovered) cy.get(`${preview} [role="switch"]`).focus();
         if (mode === 'off') {
           cy.get(`${preview} [role="switch"]`)
             .click({ scrollBehavior: false })
@@ -70,7 +72,12 @@ for (const framework of ['vue', 'react']) {
             });
             moveMouse(mode === 'padding' ? host : host + ' ' + label, mode === 'padding', 2);
             const checkCycles = example === 'icon/animation' && mode !== 'off';
-            settle(checkCycles ? 6000 : 750);
+            if (tabWhileHovered) {
+              settle(2000);
+              cy.press(Cypress.Keyboard.Keys.TAB);
+              cy.get(host).should('have.focus');
+              settle(4000);
+            } else settle(checkCycles ? 6000 : 750);
             cy.get(host).then(([el]) => {
               expect(el.matches(':hover'), mode).to.equal(true);
               if (example === 'button/icon' || example === 'link/icon') {

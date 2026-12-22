@@ -15,6 +15,10 @@ import SDVueIcon from '../index';
 import Hover from './hover.vue';
 
 describe('Icon', () => {
+  it('plays Delete when DynamicIcon reuses the hovered host’s SVG', () => {
+    cy.mount(Hover);
+    checkLateDelete('#same-delete');
+  });
   it('plays Delete when it replaces an icon under a stationary pointer', () => {
     cy.mount(Hover);
     checkLateDelete();

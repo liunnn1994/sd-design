@@ -55,6 +55,7 @@ export function settle(ms = 750) {
 export function checkCalendar() {
   cy.viewport(1200, 1000);
   moveMouse('#outside');
+  cy.get('#plus').focus();
   const dots = '#calendar [data-l="d5"]';
   const counts = [0, 0, 0];
   cy.get(dots)
@@ -72,6 +73,8 @@ export function checkCalendar() {
       });
       moveMouse('#calendar', true);
       settle(3000);
+      cy.press(Cypress.Keyboard.Keys.TAB);
+      cy.get('#calendar').should('have.focus');
       moveMouse('#calendar svg:first-child');
       settle(3000);
       cy.then(() => {
@@ -86,18 +89,23 @@ export function checkCalendar() {
     });
 }
 
-export function checkLateDelete() {
+export function checkLateDelete(host = '#late-delete') {
   cy.viewport(1200, 1000);
   moveMouse('#outside');
-  cy.get('#late-delete .sd-icon-plus').should('exist');
-  moveMouse('#late-delete .sd-btn-content');
-  cy.get('#late-delete [data-l="lid"]').should(([lid]) => {
+  cy.get(host + ' .kubai-icon-plus').as('plus', { type: 'static' });
+  moveMouse(host + ' .sd-btn-content');
+  cy.get(host + ' [data-l="lid"]').should(([lid]) => {
     const svg = lid.closest('svg')!;
     expect(svg.matches(':hover')).to.equal(false);
     const can = svg.querySelector<SVGGraphicsElement>('[data-l="can"]')!;
     const matrix = (lid as unknown as SVGGraphicsElement).getScreenCTM()!;
     expect(can.getScreenCTM()!.inverse().multiply(matrix).b).to.be.lessThan(-0.1);
   });
+  if (host === '#same-delete') {
+    cy.get('@plus').then(([plus]) =>
+      cy.get(host + ' svg').should(([svg]) => expect(svg).to.equal(plus)),
+    );
+  }
 }
 
 function checkHost(host: string, label: string, outside = '#outside') {

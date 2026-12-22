@@ -4,6 +4,7 @@ import {
   cloneElement,
   Fragment,
   isValidElement,
+  useCallback,
   useEffect,
   useState,
   type ReactElement,
@@ -20,21 +21,24 @@ interface IconProps {
 
 function ParentGlyph({ icon }: { icon: ReactElement<IconProps> }) {
   const [svg, setSvg] = useState<SVGSVGElement | null>(null);
-  const [hover, setHover] = useState<boolean>();
-  useEffect(() => (svg ? bindLineIcon(svg, setHover) : undefined), [svg]);
+  const [hover, setHover] = useState(false);
+  useEffect(() => (svg ? bindLineIcon(svg, () => setHover(true)) : undefined), [svg]);
   useEffect(() => {
     if (hover) setHover(false);
   }, [hover]);
   const { ref } = icon.props;
-  return cloneElement(icon, {
-    trigger: 'parent',
-    hover,
-    ref(el) {
+  const attach = useCallback(
+    (el: Element | null) => {
       setSvg(el instanceof SVGSVGElement && el.classList.contains('kubai-line') ? el : null);
       if (typeof ref === 'function') return ref(el);
       if (ref) ref.current = el;
     },
-  });
+    [ref],
+  );
+  return cloneElement(
+    icon,
+    svg ? { trigger: 'none', hover, ref: attach } : { trigger: 'parent', ref: attach },
+  );
 }
 
 export function parentIcon(icon: ReactNode): ReactNode {

@@ -1,6 +1,7 @@
 import { DynamicIcon } from 'kubai-icons-react/dynamic';
 import Bookmark from 'kubai-icons-react/icons/bookmark';
 import Folder from 'kubai-icons-react/icons/folder';
+import { DynamicIcon as DynamicLine } from 'kubai-icons-react/line/dynamic';
 import Calendar from 'kubai-icons-react/line/icons/calendar';
 import Plus from 'kubai-icons-react/line/icons/plus';
 
@@ -33,6 +34,26 @@ const UserBadge = forwardRef<HTMLSpanElement, { trigger?: string }>(
 );
 UserBadge.displayName = 'UserBadge';
 
+function RefProbe() {
+  const [mounted, setMounted] = useState(true);
+  const [attached, setAttached] = useState(0);
+  const [cleaned, setCleaned] = useState(0);
+  const [attach] = useState(() => (element: HTMLSpanElement | null) => {
+    if (!element) return;
+    setAttached((n) => n + 1);
+    return () => setCleaned((n) => n + 1);
+  });
+  return (
+    <Button
+      id="probe"
+      icon={mounted && <UserBadge ref={attach} />}
+      onClick={() => setMounted(false)}
+    >
+      <span id="balance">{attached - cleaned}</span>
+    </Button>
+  );
+}
+
 export function IconFixture() {
   const badgeRef = useRef<HTMLSpanElement>(null);
   const glyphRef = useRef<SVGSVGElement>(null);
@@ -43,6 +64,7 @@ export function IconFixture() {
   const bookmark = <Bookmark onActiveChange={recordClick} />;
   const [hovered, setHovered] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
+  const [name, setName] = useState('plus');
   const [size, setSize] = useState<number | string | undefined>(24);
   const [rotate, setRotate] = useState(0);
   const [spin, setSpin] = useState(false);
@@ -250,6 +272,14 @@ export function IconFixture() {
         >
           删除
         </Button>
+        <Button
+          id="same-delete"
+          onPointerEnter={() => setName('trash')}
+          icon={<DynamicLine name={name} />}
+        >
+          动态
+        </Button>
+        {location.search === '?probe' && <RefProbe />}
         <button
           id="refs"
           onClick={() =>

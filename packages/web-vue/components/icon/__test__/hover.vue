@@ -22,6 +22,7 @@
   const AsyncFolder = defineAsyncComponent(async () => Folder);
   const replaced = ref(false);
   const showDelete = ref(false);
+  const name = ref('plus');
   const events = ref<string[]>([]);
   const changed = ref(false);
   const clicks = ref(0);
@@ -99,6 +100,10 @@
       <Button id="late-delete" @pointerenter="showDelete = true">
         <template #icon><DynamicLine v-if="showDelete" name="trash" /><IconPlus v-else /></template>
         删除
+      </Button>
+      <Button id="same-delete" @pointerenter="name = 'trash'">
+        <template #icon><DynamicLine :name="name" /></template>
+        动态
       </Button>
       <Button id="async"
         ><template #icon><AsyncFolder class="animated" /></template>Async</Button

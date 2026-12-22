@@ -1,21 +1,35 @@
 import type { IconBaseProps } from './types.js';
 
-// Kubai line effects finish the current cycle when hover is released.
-export function bindLineIcon(svg: SVGSVGElement, setHover: (value: boolean | undefined) => void) {
-  const host = svg.closest('[data-kubai-trigger]');
+export function bindLineIcon(svg: SVGSVGElement, play: () => void) {
+  const host = svg.closest<HTMLElement>('[data-kubai-trigger]');
   if (!host) return;
-  const release = () => setHover(false);
-  const reset = () => setHover(undefined);
-  host.addEventListener('pointerenter', release);
-  host.addEventListener('pointerleave', reset);
-  host.addEventListener('focusin', release);
-  host.addEventListener('focusout', reset);
-  if (host.matches(':hover:not(:disabled):not([aria-disabled="true"])')) setHover(true);
+  const start = () => {
+    if (!host.matches(':disabled, [aria-disabled="true"]')) play();
+  };
+  const enter = (event: PointerEvent) => {
+    if (event.pointerType === 'mouse') start();
+  };
+  const focus = () => {
+    if (!host.matches(':hover') && host.matches(':focus-visible')) start();
+  };
+  const tap = (event: MouseEvent) => {
+    if ('pointerType' in event && event.pointerType && event.pointerType !== 'mouse') start();
+  };
+  // DynamicIcon replaces the SVG contents without remounting the SVG.
+  const observer = new MutationObserver((records) => {
+    if (host.matches(':hover') && records.some((r) => r.removedNodes.length && r.addedNodes.length))
+      start();
+  });
+  observer.observe(svg, { childList: true });
+  host.addEventListener('pointerenter', enter);
+  host.addEventListener('focus', focus);
+  host.addEventListener('click', tap);
+  if (host.matches(':hover, :focus-visible')) start();
   return () => {
-    host.removeEventListener('pointerenter', release);
-    host.removeEventListener('pointerleave', reset);
-    host.removeEventListener('focusin', release);
-    host.removeEventListener('focusout', reset);
+    observer.disconnect();
+    host.removeEventListener('pointerenter', enter);
+    host.removeEventListener('focus', focus);
+    host.removeEventListener('click', tap);
   };
 }
 

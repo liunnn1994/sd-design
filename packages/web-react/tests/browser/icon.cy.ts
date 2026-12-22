@@ -34,7 +34,15 @@ describe('React icon library', () => {
   });
   it('keeps single icons open without replay', checkSingleIcon);
   it('plays default Calendar once per entry', checkCalendar);
-  it('plays Delete when it replaces an icon under a stationary pointer', checkLateDelete);
+  it('plays Delete when it replaces an icon under a stationary pointer', () => checkLateDelete());
+  it('plays Delete when DynamicIcon reuses the hovered host’s SVG', () =>
+    checkLateDelete('#same-delete'));
+  it('keeps stable callback refs and invokes their cleanup', () => {
+    cy.visit('/icon.html?probe');
+    cy.get('#balance').should('have.text', '1');
+    cy.get('#probe').click();
+    cy.get('#balance').should('have.text', '0');
+  });
   it('animates only enabled slot icons over labels and padding', checkIconHover);
   it('releases hover listeners on icon replacement and removal', () => {
     const listeners = new Set<EventListenerOrEventListenerObject>();

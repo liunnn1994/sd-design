@@ -21,21 +21,29 @@ const ParentGlyph = defineComponent(
     let unbind: (() => void) | undefined;
     // DynamicIcon replaces its placeholder SVG after the component has mounted.
     const line: Directive = {
-      async mounted(el) {
+      mounted(el) {
         if (!(el instanceof SVGSVGElement && el.classList.contains('kubai-line'))) return;
-        // Register after Kubai's onMounted listener so it starts before we release hover.
-        await nextTick();
-        unbind = bindLineIcon(el, (value) => {
-          hover.value = value;
-          if (value) void nextTick(() => (hover.value = false));
+        hover.value = false;
+        unbind = bindLineIcon(el, () => {
+          hover.value = true;
+          void nextTick(() => (hover.value = false));
         });
       },
       beforeUnmount() {
         unbind?.();
+        hover.value = undefined;
       },
     };
     return () =>
-      withDirectives(cloneVNode(props.node, { trigger: 'parent', hover: hover.value }), [[line]]);
+      withDirectives(
+        cloneVNode(
+          props.node,
+          hover.value === undefined
+            ? { trigger: 'parent' }
+            : { trigger: 'none', hover: hover.value },
+        ),
+        [[line]],
+      );
   },
   { props: ['node'] },
 );
