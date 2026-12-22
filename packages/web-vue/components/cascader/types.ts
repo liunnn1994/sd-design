@@ -28,6 +28,10 @@ export interface CascaderTriggerSlotProps {
 }
 
 export interface CascaderProps extends FitWidthProps {
+  /**
+   * @zh 单选后是否保持下拉面板打开
+   * @en Whether to keep the dropdown open after a single selection
+   */
   disableCloseOnSelect?: boolean;
   /**
    * @zh 是否路径模式，选择值为从根到叶的完整路径数组

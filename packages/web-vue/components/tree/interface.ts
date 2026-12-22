@@ -162,10 +162,14 @@ export interface TreeProps {
   blockNode: boolean;
   switcher: boolean;
   /**
+   * @zh 展开单个节点时是否收起同级分支
+   * @en Whether to collapse sibling branches when expanding a single node
+   */
+  accordion?: boolean;
+  /**
    * @zh 是否默认展开所有节点
    * @en Whether every node is expanded by default
    */
-  accordion?: boolean;
   defaultExpandAll: boolean;
   multiple: boolean;
   checkable: CheckableType;

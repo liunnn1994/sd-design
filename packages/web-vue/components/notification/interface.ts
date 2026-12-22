@@ -105,6 +105,10 @@ export interface NotificationConfig {
    * @defaultValue 3000
    */
   duration?: number;
+  /**
+   * @zh 悬停时是否暂停自动关闭计时
+   * @en Whether to pause the auto-close timer on hover
+   */
   pauseOnHover?: boolean;
   /**
    * @zh 更新通知时是否重新开始计时；未设置时在提供 duration 的更新中重启

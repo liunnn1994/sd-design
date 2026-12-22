@@ -93,6 +93,10 @@ export interface MessageConfig {
    * @en The duration of the message display
    */
   duration?: number;
+  /**
+   * @zh 悬停时是否暂停自动关闭计时
+   * @en Whether to pause the auto-close timer on hover
+   */
   pauseOnHover?: boolean;
   /**
    * @zh 关闭时的回调函数

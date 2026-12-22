@@ -271,9 +271,17 @@ test('recovers props that docgen alone cannot see', async () => {
   const props = (dir: string, tag: string) => map.get(dir)?.get(tag)?.props ?? [];
   // 这些组件此前在 MCP 里是空的：props 写在外部接口/对象或指向第三方类型
   assert.equal(props('components/calendar', 'sd-calendar').length, 44);
-  assert.equal(props('components/select', 'sd-select').length, 45);
-  assert.equal(props('components/cascader', 'sd-cascader').length, 45);
-  assert.equal(props('components/tree', 'sd-tree').length, 75);
+  assert.equal(props('components/select', 'sd-select').length, 46);
+  assert.equal(props('components/cascader', 'sd-cascader').length, 46);
+  assert.equal(props('components/tree', 'sd-tree').length, 76);
+  for (const name of ['select', 'cascader']) {
+    assert.ok(
+      props(`components/${name}`, `sd-${name}`).some(
+        (prop) => prop.name === 'disable-close-on-select',
+      ),
+    );
+  }
+  assert.ok(props('components/tree', 'sd-tree').some((prop) => prop.name === 'accordion'));
   assert.ok(props('components/markdown-render', 'sd-markdown-render').length > 0);
 });
 

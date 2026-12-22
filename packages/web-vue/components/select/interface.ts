@@ -16,6 +16,10 @@ import type { TriggerProps } from '../trigger';
 export type * from '@sdata/web-core/select/types';
 
 export interface SelectProps extends FitWidthProps {
+  /**
+   * @zh 单选后是否保持下拉面板打开
+   * @en Whether to keep the dropdown open after a single selection
+   */
   disableCloseOnSelect?: boolean;
   /**
    * @zh 可选项数据
