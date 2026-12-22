@@ -8,7 +8,7 @@
 
 ### BREAKING CHANGES
 
-* **icon:** 图标槽不再自动扩大悬停范围，请在图标上设置 trigger=parent。Core 移除 bindIconHover 和 generatedIcons。
+* **icon:** Vue 和 React 的 Button、Link 等组件会自动将图标插槽中未受控图标的默认触发方式和 `trigger="hover"` 设为 `parent`，悬停文字、图标或留白均可播放动画。显式指定的其他触发方式和通过 `hover` 属性控制的状态保持不变。Core 移除 bindIconHover 和 generatedIcons。
 
 # [4.1.0](https://github.com/liunnn1994/sd-design/compare/web-react-v4.0.0...web-react-v4.1.0) (2026-12-22)
 
