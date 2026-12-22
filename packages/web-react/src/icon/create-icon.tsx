@@ -2,7 +2,7 @@ import type { IconStrokeProps } from '@sdata/web-core/icon/types';
 import type { KubaiIconComponent } from 'kubai-icons-react';
 import type { ComponentPropsWithRef } from 'react';
 
-import { generatedIcons, getIconStyle } from '@sdata/web-core/icon/foundation';
+import { getIconStyle } from '@sdata/web-core/icon/foundation';
 
 import { usePrefix } from '../config-provider/index.js';
 
@@ -46,6 +46,5 @@ export function createIcon(name: string, displayName: string, Glyph: KubaiIconCo
     );
   }
   GeneratedIcon.displayName = displayName;
-  generatedIcons.add(GeneratedIcon);
   return GeneratedIcon;
 }

@@ -13,7 +13,7 @@
       <span>动画</span>
       <Switch v-model="animated" aria-label="图标动画" />
     </Space>
-    <Button data-kubai-trigger>
+    <Button>
       <template #icon>
         <Calendar
           variant="line-duo"

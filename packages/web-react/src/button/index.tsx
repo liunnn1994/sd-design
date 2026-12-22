@@ -19,7 +19,6 @@ import {
 import type { PerformantEllipsisExposed } from '../ellipsis/index.js';
 import type { ButtonOptions, ButtonProps, ButtonGroupProps } from './types.js';
 
-import { withIconTrigger } from '../_shared/icon-hover.js';
 import { LoadingIcon } from '../_shared/loading-icon.js';
 import { usePrefix, useConfig } from '../config-provider/index.js';
 import { PerformantEllipsis } from '../ellipsis/index.js';
@@ -140,7 +139,7 @@ function ButtonView(props: ButtonProps) {
     <>
       {hasIcon && (
         <span ref={iconRef} className={`${prefix}-icon`}>
-          {loading ? <LoadingIcon spin /> : withIconTrigger(icon)}
+          {loading ? <LoadingIcon spin /> : icon}
         </span>
       )}
       {hasEllipsis ? (
@@ -181,7 +180,7 @@ function ButtonView(props: ButtonProps) {
     ).handleClick;
     return wrapTooltip(
       <a
-        data-sd-icon-host={icon != null ? '' : undefined}
+        data-kubai-trigger={icon != null ? '' : undefined}
         {...(attributes as ComponentPropsWithRef<'a'>)}
         ref={setElement}
         className={classes}
@@ -210,7 +209,7 @@ function ButtonView(props: ButtonProps) {
   ).handleClick;
   return wrapTooltip(
     <button
-      data-sd-icon-host={icon != null ? '' : undefined}
+      data-kubai-trigger={icon != null ? '' : undefined}
       {...(attributes as ComponentPropsWithRef<'button'>)}
       ref={setElement}
       className={classes}

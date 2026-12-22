@@ -1,6 +1,6 @@
 <template>
   <a
-    :data-sd-icon-host="showIcon ? '' : undefined"
+    :data-kubai-trigger="showIcon ? '' : undefined"
     :href="disabled ? undefined : href"
     :class="cls"
     @click="handleClick"
@@ -8,13 +8,9 @@
     <span v-if="loading || showIcon" :class="`${prefixCls}-icon`">
       <icon-loading v-if="loading" />
       <Tooltip v-else-if="iconTooltip" :content="iconTooltip">
-        <IconTrigger>
-          <slot name="icon"> <icon-link /> </slot>
-        </IconTrigger>
-      </Tooltip>
-      <IconTrigger v-else>
         <slot name="icon"> <icon-link /> </slot>
-      </IconTrigger>
+      </Tooltip>
+      <slot v-else name="icon"> <icon-link /> </slot>
     </span>
 
     <PerformantEllipsis
@@ -43,7 +39,6 @@
   import type { LinkProps } from './interface';
 
   import { getPrefixCls } from '../_utils/global-config';
-  import { IconTrigger } from '../_utils/icon-hover';
   import { PerformantEllipsis } from '../ellipsis';
   import IconLink from '../icon/icon-link';
   import IconLoading from '../icon/icon-loading';

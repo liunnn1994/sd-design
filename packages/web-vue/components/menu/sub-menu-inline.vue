@@ -9,13 +9,13 @@
           [`${menuPrefixCls}-ellipsis-enabled`]: menuContext.ellipsis,
         },
       ]"
-      :data-sd-icon-host="$slots.icon ? '' : undefined"
+      :data-kubai-trigger="$slots.icon ? '' : undefined"
       @click="onHeaderClick"
     >
       <MenuIndent :level="level" />
       <template v-if="$slots.icon">
         <span :class="`${menuPrefixCls}-icon`">
-          <IconTrigger><slot name="icon"></slot></IconTrigger>
+          <slot name="icon"></slot>
         </span>
         <span
           v-if="menuContext.ellipsis"
@@ -67,7 +67,6 @@
   import { computed } from 'vue';
 
   import ExpandTransition from '../_components/transition/expand-transition.vue';
-  import { IconTrigger } from '../_utils/icon-hover';
   import Ellipsis from '../ellipsis';
   import useLevel from './hooks/use-level';
   import useMenu from './hooks/use-menu';

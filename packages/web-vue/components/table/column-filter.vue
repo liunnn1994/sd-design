@@ -76,6 +76,7 @@
     @show="focusInput"
   >
     <button
+      :data-kubai-trigger="slots.icon ? '' : undefined"
       ref="button"
       type="button"
       :aria-label="label"

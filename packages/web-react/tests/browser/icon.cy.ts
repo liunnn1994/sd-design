@@ -1,4 +1,11 @@
-import { checkIconHover, checkSingleIcon, moveMouse } from '../../../browser-tests/icon-hover';
+import {
+  checkParentEvents,
+  checkParentUpdates,
+  checkIconButtons,
+  checkIconHover,
+  checkSingleIcon,
+  moveMouse,
+} from '../../../browser-tests/icon-hover';
 describe('React icon library', () => {
   const generated = '[data-testid="icon-generated"]';
   const generic = '[data-testid="icon-generic"]';
@@ -10,9 +17,18 @@ describe('React icon library', () => {
     cy.visit('/icon.html');
     cy.get('[data-testid="icon-fixture"]').scrollIntoView();
   });
+  it('tracks the parent through markup and dynamic icon changes', () => {
+    checkParentUpdates();
+  });
+  it('keeps SVG pointer events and follows parent keyboard focus', () => {
+    checkParentEvents();
+  });
+  it('uses the back, filter and copy buttons as icon hosts', () => {
+    checkIconButtons();
+  });
   it('keeps single icons open without replay', checkSingleIcon);
   it('animates only enabled slot icons over labels and padding', checkIconHover);
-  it('releases hover listeners on ref changes and removal', () => {
+  it('releases hover listeners on icon replacement and removal', () => {
     const listeners = new Set<EventListenerOrEventListenerObject>();
     cy.visit('/icon.html', {
       onBeforeLoad(win) {
@@ -23,8 +39,8 @@ describe('React icon library', () => {
             this: HTMLElement,
             ...args: Parameters<EventTarget['addEventListener']>
           ) {
-            const [type, listener, capture] = args;
-            if (this.id === 'single' && type === 'pointerenter' && capture && listener) {
+            const [type, listener] = args;
+            if (this.id === 'single' && type === 'pointerenter' && listener) {
               if (method === 'addEventListener') listeners.add(listener);
               else listeners.delete(listener);
             }

@@ -7,7 +7,7 @@
     </sd-button>
     <sd-button type="primary">
       <template #icon>
-        <icon-delete />
+        <icon-delete trigger="parent" />
       </template>
       <!-- Use the default slot to avoid extra spaces -->
       <template #default>删除</template>

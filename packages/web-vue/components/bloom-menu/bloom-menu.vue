@@ -73,7 +73,7 @@
                 <Button
                   v-for="(item, index) in items"
                   :key="item.value"
-                  :data-sd-icon-host="hasItemIcon(item) ? '' : undefined"
+                  :data-kubai-trigger="hasItemIcon(item) ? '' : undefined"
                   :ellipsis="!hasItemIcon(item)"
                   type="text"
                   long
@@ -89,11 +89,9 @@
                   >
                     <slot name="item" :item="item" :index="index">
                       <span v-if="hasItemIcon(item)" :class="`${prefixCls}-item-icon`">
-                        <IconTrigger>
-                          <slot name="icon" :item="item" :index="index">
-                            <component :is="item.icon" v-if="item.icon" />
-                          </slot>
-                        </IconTrigger>
+                        <slot name="icon" :item="item" :index="index">
+                          <component :is="item.icon" v-if="item.icon" />
+                        </slot>
                       </span>
                       <span :class="`${prefixCls}-item-label`">{{ item.label }}</span>
                     </slot>
@@ -140,7 +138,6 @@
   import type { BloomMenuItem } from './types';
 
   import { getPrefixCls } from '../_utils/global-config';
-  import { IconTrigger } from '../_utils/icon-hover';
   import Button from '../button';
   import IconClose from '../icon/icon-close';
   import IconPlus from '../icon/icon-plus';

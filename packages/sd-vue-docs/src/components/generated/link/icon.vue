@@ -10,7 +10,7 @@
       <sd-space>
         <sd-link href="#">
           <template #icon>
-            <icon-edit />
+            <icon-edit trigger="parent" />
           </template>
           链接
         </sd-link>

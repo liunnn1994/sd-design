@@ -13,7 +13,7 @@
   <Space align="center" :size="20" wrap>
     <Calendar :size="24" :stroke-width="1.5" title="日历" />
     <Folder :size="24" title="文件夹" />
-    <Button data-kubai-trigger :aria-pressed="liked">
+    <Button :aria-pressed="liked">
       <template #icon>
         <Bookmark v-model:active="liked" trigger="parent" variant="soft" :size="20" />
       </template>

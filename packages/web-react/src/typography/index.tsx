@@ -307,6 +307,7 @@ function TypographyBase(props: TypographyTextProps & { component: keyof HTMLElem
             data-typography-operation
             role="button"
             tabIndex={0}
+            data-kubai-trigger={copyIcon ? '' : undefined}
             aria-label={t(copied ? 'typography.copied' : 'typography.copy')}
             className={`${prefix}-operation-${copied ? 'copied' : 'copy'}`}
             onClick={(event) => {

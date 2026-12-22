@@ -11,7 +11,6 @@ export default function Example() {
       <Calendar size={24} strokeWidth={1.5} title="日历" />
       <Folder size={24} title="文件夹" />
       <Button
-        data-kubai-trigger
         aria-pressed={liked}
         icon={
           <Bookmark

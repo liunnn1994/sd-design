@@ -28,6 +28,7 @@
         role="button"
         tabindex="0"
         :aria-label="isCopied ? t('typography.copied') : t('typography.copy')"
+        :data-kubai-trigger="$slots['copy-icon'] ? '' : undefined"
         @click.stop="onCopyClick"
         @keydown="onCopyKeydown"
       >

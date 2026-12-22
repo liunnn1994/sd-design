@@ -15,7 +15,6 @@ export default function Example() {
         />
       </Space>
       <Button
-        data-kubai-trigger
         icon={
           <Calendar
             variant="line-duo"

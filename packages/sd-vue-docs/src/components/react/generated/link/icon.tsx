@@ -22,7 +22,7 @@ export default function Example() {
               href={'#'}
               icon={
                 <>
-                  <IconEdit />
+                  <IconEdit trigger="parent" />
                 </>
               }
             >

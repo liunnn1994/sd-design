@@ -7,7 +7,6 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import type { EllipsisTooltipProps } from '../ellipsis/index.js';
 import type { TagProps } from './types.js';
 
-import { withIconTrigger } from '../_shared/icon-hover.js';
 import { LoadingIcon } from '../_shared/loading-icon.js';
 import { useConfig, usePrefix } from '../config-provider/index.js';
 import { Ellipsis, PerformantEllipsis } from '../ellipsis/index.js';
@@ -136,7 +135,7 @@ export function Tag(props: TagProps) {
   const text = children != null && <span className={`${prefix}-text`}>{children}</span>;
   return (
     <span
-      data-sd-icon-host={icon != null ? '' : undefined}
+      data-kubai-trigger={icon != null ? '' : undefined}
       {...attributes}
       role={checkable ? 'button' : attributes.role}
       tabIndex={checkable ? 0 : attributes.tabIndex}
@@ -168,7 +167,7 @@ export function Tag(props: TagProps) {
         if (!event.defaultPrevented) foundation.handleTagKeydown(event.nativeEvent);
       }}
     >
-      {icon != null && <span className={`${prefix}-icon`}>{withIconTrigger(icon)}</span>}
+      {icon != null && <span className={`${prefix}-icon`}>{icon}</span>}
       {state.shouldRenderEllipsis ? (
         <EllipsisComponent
           className={`${prefix}-text`}

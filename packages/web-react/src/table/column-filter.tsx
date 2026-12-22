@@ -191,6 +191,7 @@ export function TableColumnFilter<T extends RowData>({
       }
     >
       <button
+        data-kubai-trigger={renderFilterIcon ? '' : undefined}
         ref={button}
         type="button"
         aria-label={label}

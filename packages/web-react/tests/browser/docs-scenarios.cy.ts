@@ -1,6 +1,12 @@
 import manifest from '../../../sd-vue-docs/src/generated/docs-manifest.json';
 
 const interactions: Record<string, (() => void) | undefined> = {
+  'button/icon': () => {
+    cy.get('button[data-kubai-trigger] .sd-icon-delete').should('be.visible');
+  },
+  'link/icon': () => {
+    cy.get('a[data-kubai-trigger] .sd-icon-edit').first().should('be.visible');
+  },
   'rate/half': () => {
     cy.get('.sd-rate-text').should('have.text', '3.25/5');
   },

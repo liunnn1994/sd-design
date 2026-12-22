@@ -178,7 +178,6 @@ const getComponentIndex = ({
   componentName,
 }: Pick<IconData, 'name' | 'componentName'>) => `import type { App } from 'vue';
 import type { SDIconOptions } from '../../_utils/types';
-import { generatedIcons } from '@sdata/web-core/icon/foundation';
 import _${componentName} from './${name}.vue';
 
 const ${componentName} = Object.assign(_${componentName}, {
@@ -188,7 +187,6 @@ const ${componentName} = Object.assign(_${componentName}, {
   }
 });
 
-generatedIcons.add(${componentName});
 export default ${componentName};
 `;
 

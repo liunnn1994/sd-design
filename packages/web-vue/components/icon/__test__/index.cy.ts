@@ -1,10 +1,30 @@
-import { checkIconHover, checkSingleIcon, moveMouse } from '../../../../browser-tests/icon-hover';
+import {
+  checkParentEvents,
+  checkParentUpdates,
+  checkIconButtons,
+  checkIconHover,
+  checkSingleIcon,
+  moveMouse,
+} from '../../../../browser-tests/icon-hover';
 import IconLoading from '../icon-loading';
 import IconPlus from '../icon-plus';
 import SDVueIcon from '../index';
 import Hover from './hover.vue';
 
 describe('Icon', () => {
+  it('tracks the parent through markup and dynamic icon changes', () => {
+    cy.mount(Hover);
+    checkParentUpdates();
+  });
+  it('keeps SVG pointer events and follows parent keyboard focus', () => {
+    cy.mount(Hover);
+    checkParentEvents();
+    cy.get('#pointer-events').should('have.text', 'enter,leave');
+  });
+  it('uses the back, filter and copy buttons as icon hosts', () => {
+    cy.mount(Hover);
+    checkIconButtons();
+  });
   it('keeps single icons open without replay', () => {
     cy.mount(Hover);
     checkSingleIcon();

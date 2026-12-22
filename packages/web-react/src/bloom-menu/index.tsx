@@ -10,7 +10,6 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import type { BloomMenuItem, BloomMenuProps } from './types.js';
 
-import { withIconTrigger } from '../_shared/icon-hover.js';
 import { useAfterRender } from '../_shared/use-after-render.js';
 import { useBeamPreferences } from '../_shared/use-beam-preferences.js';
 import { Button } from '../button/index.js';
@@ -243,7 +242,7 @@ export function BloomMenu({
                       return (
                         <Button
                           key={item.value}
-                          data-sd-icon-host={hasIcon ? '' : undefined}
+                          data-kubai-trigger={hasIcon ? '' : undefined}
                           ellipsis={!hasIcon}
                           type="text"
                           long
@@ -270,9 +269,7 @@ export function BloomMenu({
                               <>
                                 {hasIcon && (
                                   <span className={`${prefix}-item-icon`}>
-                                    {withIconTrigger(
-                                      renderIcon ? renderIcon({ item, index }) : item.icon,
-                                    )}
+                                    {renderIcon ? renderIcon({ item, index }) : item.icon}
                                   </span>
                                 )}
                                 <span className={`${prefix}-item-label`}>{item.label}</span>

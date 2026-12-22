@@ -82,6 +82,75 @@ function checkHost(host: string, label: string, outside = '#outside') {
   checkFolder(glyph, true);
 }
 
+export function checkIconButtons() {
+  cy.viewport(1100, 1000);
+  for (const selector of [
+    '.sd-page-header-back-btn',
+    '.sd-table-grid-filter-button',
+    '.sd-typography-operation-copy',
+  ]) {
+    cy.get(selector).invoke('css', {
+      padding: '12px',
+      width: 'auto',
+      height: 'auto',
+      display: 'inline-flex',
+    });
+    moveMouse('#outside');
+    moveMouse(selector, true);
+    cy.get(selector + ' svg').should(([svg]) => expect(svg.matches(':hover')).to.equal(false));
+    checkFolder(selector, true);
+    moveMouse('#outside');
+    checkFolder(selector, false);
+  }
+}
+
+export function checkParentUpdates() {
+  cy.viewport(1100, 900);
+  moveMouse('#outside');
+  cy.get('#dynamic .lazy.kubai-icon-folder').should('exist');
+  cy.get('#single svg').then(([original]) => {
+    cy.get('#change').click();
+    cy.get('#single svg').should(([svg]) => expect(svg).to.equal(original));
+    cy.get('#single title').should('have.text', 'new');
+    moveMouse('#single', true);
+    checkFolder('#single', true);
+    moveMouse('#outside');
+    checkFolder('#single', false);
+  });
+  cy.get('#dynamic .lazy.kubai-icon-bookmark').should('exist');
+  moveMouse('#plus', true);
+  cy.get('#plus svg path').should(([path]) =>
+    expect(Math.abs((path as unknown as SVGPathElement).getCTM()!.b)).to.be.greaterThan(0.1),
+  );
+  moveMouse('#outside');
+  cy.get('#bookmarks .normal').click();
+  cy.get('#clicks').should('have.text', '1');
+  cy.get('#change').click();
+  cy.get('#dynamic .lazy.kubai-icon-folder').should('exist');
+  moveMouse('#dynamic', true);
+  checkFolder('#dynamic .lazy', true);
+}
+
+export function checkParentEvents() {
+  cy.viewport(1100, 900);
+  moveMouse('#outside');
+  cy.get('#change').focus();
+  cy.press(Cypress.Keyboard.Keys.TAB);
+  cy.get('#single').should('have.focus');
+  checkFolder('#single', true);
+  cy.get('#single').blur();
+  checkFolder('#single', false);
+  const events: string[] = [];
+  cy.get('#single svg').then(([svg]) => {
+    for (const type of ['pointerenter', 'pointerleave'])
+      svg.addEventListener(type, (event) => events.push(event.isTrusted ? type : 'synthetic'));
+  });
+  moveMouse('#single', true);
+  moveMouse('#single svg');
+  moveMouse('#single', true);
+  cy.then(() => expect(events).to.deep.equal(['pointerenter', 'pointerleave']));
+}
+
 export function checkSingleIcon() {
   cy.viewport(1100, 760);
   checkHost('#single', '#single .label');
@@ -173,10 +242,15 @@ export function checkIconHover() {
     expect(slot.matches(':hover')).to.equal(false),
   );
   cy.get('#dynamic .lazy.kubai-icon').should('exist');
-  checkFolder('#bookmarks .parent', false);
+  checkFolder('#bookmarks .local', false);
+  moveMouse('#bookmarks .local');
+  checkFolder('#bookmarks .local', true);
+  moveMouse('#bookmarks', true);
+  checkFolder('#bookmarks .local', false);
   moveMouse('#dynamic', true);
   checkFolder('#dynamic .lazy', true);
-  checkFolder('#dynamic .auto', false);
+  // Kubai auto also recognizes the marked ancestor.
+  checkFolder('#dynamic .auto', true);
   moveMouse('#dynamic .lazy');
   settle();
   moveMouse('#dynamic', true);

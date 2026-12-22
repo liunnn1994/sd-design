@@ -11,7 +11,7 @@
 <template>
   <Space align="center" :size="20" wrap>
     <LineIcon name="calendar" :size="24" title="日历" data-testid="icon-demo-preview" />
-    <Button data-kubai-trigger :aria-pressed="saved">
+    <Button :aria-pressed="saved">
       <template #icon>
         <DynamicIcon name="bookmark" trigger="parent" v-model:active="saved" :size="20" />
       </template>

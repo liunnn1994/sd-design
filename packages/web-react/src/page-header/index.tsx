@@ -56,6 +56,7 @@ export function PageHeader({
           <span className={`${prefix}-main`}>
             {showBack && (
               <span
+                data-kubai-trigger={backIcon ? '' : undefined}
                 className={`${hoverPrefix} ${prefix}-icon-hover ${prefix}-back-btn`}
                 role="button"
                 tabIndex={0}

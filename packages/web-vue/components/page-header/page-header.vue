@@ -8,6 +8,7 @@
         <span :class="`${prefixCls}-main`">
           <a-icon-hover
             v-if="showBack"
+            :data-kubai-trigger="$slots['back-icon'] ? '' : undefined"
             :class="`${prefixCls}-back-btn`"
             :prefix="prefixCls"
             role="button"

@@ -18,7 +18,7 @@ export default function Example() {
           type={'primary'}
           icon={
             <>
-              <IconDelete />
+              <IconDelete trigger="parent" />
             </>
           }
         >

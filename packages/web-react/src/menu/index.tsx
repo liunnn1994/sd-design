@@ -49,7 +49,6 @@ import {
   useState,
 } from 'react';
 
-import { withIconTrigger } from '../_shared/icon-hover.js';
 import { usePrefix } from '../config-provider/index.js';
 import { Ellipsis, type EllipsisProps } from '../ellipsis/index.js';
 import IconDown from '../icon/icon-down.js';
@@ -240,7 +239,7 @@ function Title({
   const cls = join(`${menu.prefix}-item-inner`, !!icon && `${menu.prefix}-title`);
   return (
     <>
-      {icon && <span className={`${menu.prefix}-icon`}>{withIconTrigger(icon)}</span>}
+      {icon && <span className={`${menu.prefix}-icon`}>{icon}</span>}
       {menu.ellipsis ? (
         <span className={`${cls} ${menu.prefix}-ellipsis-wrapper`}>
           <Ellipsis className={`${menu.prefix}-ellipsis`} {...menu.ellipsisProps}>
@@ -576,7 +575,7 @@ export function MenuItem({
   }
   const item = (
     <div
-      data-sd-icon-host={icon != null ? '' : undefined}
+      data-kubai-trigger={icon != null ? '' : undefined}
       {...attrs}
       ref={element}
       role="menuitem"
@@ -812,7 +811,7 @@ export function SubMenu(props: SubMenuProps) {
       }
     >
       <div
-        data-sd-icon-host={icon != null ? '' : undefined}
+        data-kubai-trigger={icon != null ? '' : undefined}
         {...attrs}
         ref={element}
         className={join(`${menu.prefix}-pop`, headerClass, className)}
@@ -844,7 +843,7 @@ export function SubMenu(props: SubMenuProps) {
     >
       <div
         className={headerClass}
-        data-sd-icon-host={icon != null ? '' : undefined}
+        data-kubai-trigger={icon != null ? '' : undefined}
         role="menuitem"
         tabIndex={0}
         aria-expanded={open}

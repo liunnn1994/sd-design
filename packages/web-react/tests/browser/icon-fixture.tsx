@@ -14,7 +14,10 @@ import { ConfigProvider } from '../../src/config-provider/index.js';
 import { Icon } from '../../src/icon-component/index.js';
 import Icons, { iconCatalog, IconPlus } from '../../src/icon/index.js';
 import { Link } from '../../src/link';
+import { PageHeader } from '../../src/page-header';
+import { Table } from '../../src/table';
 import { Tag } from '../../src/tag';
+import { TypographyParagraph } from '../../src/typography';
 
 const Fixed = forwardRef<SVGSVGElement>((props, ref) => (
   <Folder {...props} ref={ref} trigger="none" className="wrapped" />
@@ -31,6 +34,7 @@ UserBadge.displayName = 'UserBadge';
 export function IconFixture() {
   const badgeRef = useRef<HTMLSpanElement>(null);
   const glyphRef = useRef<SVGSVGElement>(null);
+  const [changed, setChanged] = useState(false);
   const [clicks, setClicks] = useState(0);
   const recordClick = () => setClicks((value) => value + 1);
   const [hovered, setHovered] = useState(false);
@@ -154,7 +158,7 @@ export function IconFixture() {
             <>
               <span>
                 <span>
-                  <Folder className="animated" trigger="hover" />
+                  <Folder className="animated" trigger="parent" />
                 </span>
               </span>
               <Folder className="controlled" hover={hovered} />
@@ -178,7 +182,7 @@ export function IconFixture() {
             <>
               <Bookmark className="normal" onActiveChange={recordClick} />
               <Bookmark className="manual" hover={false} onActiveChange={recordClick} />
-              <Folder className="parent" trigger="parent" hover={false} />
+              <Folder className="local" trigger="hover" />
               <IconPlus className="generated-static" />
               <UserBadge ref={badgeRef} />
               <UserBadge trigger="hover" />
@@ -191,23 +195,38 @@ export function IconFixture() {
         <Tag
           id="dynamic"
           style={{ padding: '12px 24px' }}
-          icon={<DynamicIcon name="folder" className="lazy" />}
+          icon={
+            <DynamicIcon trigger="parent" name={changed ? 'bookmark' : 'folder'} className="lazy" />
+          }
         >
           <Folder className="auto" trigger="auto" />
           动态
         </Tag>
       </div>
       <div>
+        <button id="change" onClick={() => setChanged(!changed)}>
+          Change
+        </button>
         <Button
           id="single"
-          icon={mounted && <Folder key={prefix} ref={glyphRef} className="animated" />}
+          icon={
+            mounted && (
+              <Folder
+                trigger="parent"
+                title={changed ? 'new' : 'old'}
+                key={prefix}
+                ref={glyphRef}
+                className="animated"
+              />
+            )
+          }
         >
           <span className="label">Folder</span>
         </Button>
         <Button id="fixed" icon={<Fixed />}>
           Fixed
         </Button>
-        <Button id="plus" icon={<Plus />}>
+        <Button id="plus" icon={<Plus trigger="parent" strokeWidth={changed ? 1 : 2} />}>
           Plus
         </Button>
         <button
@@ -222,8 +241,17 @@ export function IconFixture() {
       <BloomMenu
         items={[
           { value: 0, label: 'First' },
-          { value: 1, label: 'Folder', icon: <Folder className="animated" /> },
+          { value: 1, label: 'Folder', icon: <Folder className="animated" trigger="parent" /> },
         ]}
+      />
+      <PageHeader backIcon={<Folder trigger="parent" />} />
+      <TypographyParagraph copyable copyIcon={() => <Folder trigger="parent" />}>
+        Copy
+      </TypographyParagraph>
+      <Table
+        data={[{ name: 'Item' }]}
+        columns={[{ accessorKey: 'name', enableColumnFilter: true }]}
+        renderFilterIcon={() => <Folder trigger="parent" />}
       />
     </section>
   );

@@ -9,7 +9,6 @@ export default function IconDemo() {
     <Space align="center" size={20} wrap>
       <LineIcon name="calendar" size={24} title="日历" data-testid="icon-demo-preview" />
       <Button
-        data-kubai-trigger
         aria-pressed={saved}
         icon={
           <DynamicIcon

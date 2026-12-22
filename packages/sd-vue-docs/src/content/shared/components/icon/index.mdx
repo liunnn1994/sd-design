@@ -35,6 +35,12 @@ import IconGallery from '/src/components/docs/IconGallery.vue';
 
 <Demo id="icon/animation" />
 
+### 从自动悬停迁移
+
+此前 Button、Link 等组件会自动扩大图标的悬停范围。现在组件只在带图标的交互元素上提供 `data-kubai-trigger` 标记，图标插槽仍可传入任意内容。要保留整块区域的动效，请在图标上显式设置 `trigger="parent"`。使用 `trigger="hover"` 时，悬停范围是图标本身。`auto` 也会识别这个标记。
+
+`parent` 也会把键盘焦点和点击交给同一个交互元素。以 Bookmark 为例，点击按钮文字或留白也会切换收藏状态。如果只希望点击书签图标时切换，请保留图标自身的触发方式。
+
 ## 动态加载
 
 图标名由运行时决定时，从对应风格的 `/dynamic` 子路径导入 `DynamicIcon`，通过 `name` 传入目录中的短横线名称。图标首次挂载或名称改变时按需加载。若需要服务端直接输出图形，请使用具名导入。

@@ -1,6 +1,6 @@
 <template>
   <div
-    :data-sd-icon-host="$slots.icon ? '' : undefined"
+    :data-kubai-trigger="$slots.icon ? '' : undefined"
     ref="itemRef"
     :class="cls"
     role="listitem"
@@ -14,13 +14,11 @@
     <div v-if="type !== 'arrow'" :class="`${prefixCls}-node`">
       <slot name="node" :step="stepNumber" :status="computedStatus">
         <div v-if="type !== 'dot'" :class="iconCls">
-          <IconTrigger>
-            <slot name="icon" :step="stepNumber" :status="computedStatus">
-              <icon-check v-if="computedStatus === 'finish'" />
-              <icon-close v-else-if="computedStatus === 'error'" />
-              <template v-else>{{ stepNumber }}</template>
-            </slot>
-          </IconTrigger>
+          <slot name="icon" :step="stepNumber" :status="computedStatus">
+            <icon-check v-if="computedStatus === 'finish'" />
+            <icon-close v-else-if="computedStatus === 'error'" />
+            <template v-else>{{ stepNumber }}</template>
+          </slot>
         </div>
       </slot>
     </div>
@@ -52,7 +50,6 @@
 
   import { useIndex } from '../_hooks/use-index';
   import { getPrefixCls } from '../_utils/global-config';
-  import { IconTrigger } from '../_utils/icon-hover';
   import IconCheck from '../icon/icon-check';
   import IconClose from '../icon/icon-close';
   import { stepsInjectionKey } from './context';
