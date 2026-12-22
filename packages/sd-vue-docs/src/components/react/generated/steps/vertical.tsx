@@ -32,7 +32,7 @@ export default function Example() {
                 data-v-895026ec=""
                 disabled={current === 1}
                 onClick={onPrev}
-                icon={<IconLeft trigger="parent" />}
+                icon={<IconLeft />}
               >
                 返回
               </Button>
@@ -41,7 +41,7 @@ export default function Example() {
                 disabled={current === 3}
                 onClick={onNext}
                 iconPlacement="end"
-                icon={<IconRight trigger="parent" />}
+                icon={<IconRight />}
               >
                 下一步
               </Button>

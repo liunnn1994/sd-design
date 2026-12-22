@@ -60,9 +60,27 @@ for (const framework of ['vue', 'react']) {
             cy.get(host).then(([el]) => {
               observer.disconnect();
               expect(el.matches(':hover'), mode).to.equal(true);
+              if (example === 'button/icon' || example === 'link/icon') {
+                if (mode === 'padding') {
+                  expect(el.querySelector(':hover'), 'direct padding hit').to.equal(null);
+                } else {
+                  const text = el.querySelector(label)!;
+                  expect(text.matches(':hover'), 'hovered label').to.equal(true);
+                  const range = text.ownerDocument.createRange();
+                  range.selectNodeContents(text);
+                  const rect = range.getBoundingClientRect();
+                  const box = text.getBoundingClientRect();
+                  expect(box.left + box.width / 2).to.be.within(rect.left, rect.right);
+                }
+              }
               expect(entered, 'touched SVG').to.equal(false);
               expect(moved, mode + ' changed rendered icon').to.equal(mode !== 'off');
             });
+            if (mode === 'text' && (example === 'button/icon' || example === 'link/icon')) {
+              moveMouse(host, true, 2);
+              moveMouse(host + ' ' + label);
+              cy.then(() => expect(entered, 'crossed SVG inside control').to.equal(false));
+            }
             moveMouse(preview, true);
             cy.get(host).should(([el]) => expect(el.matches(':hover')).to.equal(false));
             cy.get(glyph).should(([current]) => expect(appearance(current)).to.equal(initial));

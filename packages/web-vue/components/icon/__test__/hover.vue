@@ -41,7 +41,7 @@
     >
       <template #icon>
         <span>
-          <span><Folder class="animated" trigger="parent" /></span>
+          <span><Folder class="animated" /></span>
         </span>
         <Folder class="controlled" :hover="hovered" />
         <Folder class="active" :hover="true" />
@@ -53,15 +53,10 @@
     <div>
       <Button id="bookmarks" style="padding: 10px 28px">
         <template #icon>
-          <Bookmark
-            class="normal"
-            :title="changed ? 'saved' : 'save'"
-            @click.stop
-            @update:active="clicks++"
-          />
+          <Bookmark class="normal" :title="changed ? 'saved' : 'save'" @update:active="clicks++" />
           <Bookmark class="manual" :hover="false" @update:active="clicks++" />
           <Folder class="local" trigger="hover" />
-          <IconPlus class="generated-static" />
+          <IconPlus class="generated-static" trigger="none" />
           <Teleport to="body"><span id="teleported-icon">I</span></Teleport>
         </template>
         保存
@@ -69,7 +64,7 @@
       <output id="clicks">{{ clicks }}</output>
       <Tag id="dynamic" style="padding: 12px 24px">
         <template #icon
-          ><DynamicIcon trigger="parent" :name="changed ? 'bookmark' : 'folder'" class="lazy"
+          ><DynamicIcon :name="changed ? 'bookmark' : 'folder'" class="lazy"
         /></template>
         <Folder class="auto" trigger="auto" />动态
       </Tag>
@@ -80,7 +75,6 @@
         ><template #icon
           ><Folder
             class="animated"
-            trigger="parent"
             :title="changed ? 'new' : 'old'"
             @pointerenter="events.push('enter')"
             @pointerleave="events.push('leave')" /></template
@@ -88,22 +82,19 @@
       >
       <output id="pointer-events">{{ events.join(',') }}</output>
       <Button id="fixed"
-        ><template #icon><Fixed /></template>Fixed</Button
+        ><template #icon><Fixed trigger="none" /></template>Fixed</Button
       >
       <Button id="plus"
-        ><template #icon><Plus trigger="parent" :stroke-width="changed ? 1 : 2" /></template
-        >Plus</Button
+        ><template #icon><Plus :stroke-width="changed ? 1 : 2" /></template>Plus</Button
       >
       <Button id="async"
-        ><template #icon><AsyncFolder trigger="parent" class="animated" /></template>Async</Button
+        ><template #icon><AsyncFolder class="animated" /></template>Async</Button
       >
       <Button id="replace" @click="replaced = true">
-        <template #icon><Fixed v-if="replaced" /><Folder v-else trigger="parent" /></template
-        >Replace
+        <template #icon><Fixed trigger="none" v-if="replaced" /><Folder v-else /></template>Replace
       </Button>
       <Button id="swap"
-        ><template #icon
-          ><component :is="hovered ? Folder : 'span'" trigger="parent" class="animated" /></template
+        ><template #icon><component :is="hovered ? Folder : 'span'" class="animated" /></template
         >Swap</Button
       >
     </div>
@@ -114,29 +105,29 @@
       ]"
     >
       <template #item="{ index }"><span v-if="index === 0">First</span></template>
-      <template #icon><Folder class="animated" trigger="parent" /></template>
+      <template #icon><Folder class="animated" /></template>
     </BloomMenu>
     <PageHeader show-back
-      ><template #back-icon><Folder trigger="parent" /></template
+      ><template #back-icon><Folder /></template
     ></PageHeader>
     <TypographyParagraph copyable
-      ><template #copy-icon><Folder trigger="parent" /></template>Copy</TypographyParagraph
+      ><template #copy-icon><Folder /></template>Copy</TypographyParagraph
     >
     <Table :data="[{ name: 'Item' }]" :columns="[{ accessorKey: 'name', enableColumnFilter: true }]"
-      ><template #filterIcon><Folder trigger="parent" /></template
+      ><template #filterIcon><Folder /></template
     ></Table>
     <div id="parent-controls">
       <button @click="disabled = !disabled">Toggle</button>
       <Button href="#saved" :disabled="disabled">
-        <template #icon><Bookmark trigger="parent" @update:active="clicks++" /></template>
+        <template #icon><Bookmark @update:active="clicks++" /></template>
         <span>Button link</span>
       </Button>
       <Link href="#saved" :disabled="disabled">
-        <template #icon><Bookmark trigger="parent" @update:active="clicks++" /></template>
+        <template #icon><Bookmark @update:active="clicks++" /></template>
         <span>Text link</span>
       </Link>
       <Tree :data="[{ key: 'saved', title: 'Tree node', disabled }]">
-        <template #icon><Bookmark trigger="parent" @update:active="clicks++" /></template>
+        <template #icon><Bookmark @update:active="clicks++" /></template>
       </Tree>
     </div>
   </div>

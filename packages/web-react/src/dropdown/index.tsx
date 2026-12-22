@@ -17,6 +17,7 @@ import {
   useState,
 } from 'react';
 
+import { parentIcon } from '../_shared/parent-icon.js';
 import { usePopupVisible } from '../_shared/use-popup-visible.js';
 import { Button, ButtonGroup, type ButtonProps } from '../button/index.js';
 import { usePrefix } from '../config-provider/index.js';
@@ -252,7 +253,7 @@ export function Doption({
         ).handleClick(event.nativeEvent)
       }
     >
-      {icon != null && <span className={`${prefix}-icon`}>{icon}</span>}
+      {icon != null && <span className={`${prefix}-icon`}>{parentIcon(icon)}</span>}
       <span className={`${prefix}-content`}>{children}</span>
       {suffix != null && <span className={`${prefix}-suffix`}>{suffix}</span>}
     </li>

@@ -20,6 +20,7 @@ import {
 } from '@sdata/web-core/typography/operations';
 import { createElement, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 
+import { parentIcon } from '../_shared/parent-icon.js';
 import { StatusIcon } from '../_shared/status-icon.js';
 import { RichLineClamp, type RichLineClampProps } from '../clamp/index.js';
 import { usePrefix } from '../config-provider/index.js';
@@ -316,7 +317,13 @@ function TypographyBase(props: TypographyTextProps & { component: keyof HTMLElem
             }}
             onKeyDown={(event) => operations.onCopyKeydown(event.nativeEvent)}
           >
-            {copyIcon ? copyIcon(copied) : copied ? <StatusIcon type="success" /> : icon('copy')}
+            {copyIcon ? (
+              parentIcon(copyIcon(copied))
+            ) : copied ? (
+              <StatusIcon type="success" />
+            ) : (
+              icon('copy')
+            )}
           </span>
         </Tooltip>
       )}

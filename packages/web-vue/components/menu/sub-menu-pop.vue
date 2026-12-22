@@ -33,7 +33,7 @@
       <MenuIndent :level="level" />
       <template v-if="$slots.icon">
         <span :class="`${menuPrefixCls}-icon`">
-          <slot name="icon"></slot>
+          <ParentIcon><slot name="icon"></slot></ParentIcon>
         </span>
         <span
           v-if="menuContext.ellipsis"
@@ -104,6 +104,7 @@
     getMenuPopupMaxHeight,
   } from '@sdata/web-core/menu/foundation';
 
+  import ParentIcon from '../_components/parent-icon';
   import { getPrefixCls } from '../_utils/global-config';
   import { omit } from '../_utils/omit';
   import Ellipsis from '../ellipsis';

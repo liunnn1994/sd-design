@@ -20,6 +20,7 @@ import type { PerformantEllipsisExposed } from '../ellipsis/index.js';
 import type { ButtonOptions, ButtonProps, ButtonGroupProps } from './types.js';
 
 import { LoadingIcon } from '../_shared/loading-icon.js';
+import { parentIcon } from '../_shared/parent-icon.js';
 import { usePrefix, useConfig } from '../config-provider/index.js';
 import { PerformantEllipsis } from '../ellipsis/index.js';
 import { useFormItem } from '../form/context.js';
@@ -139,7 +140,7 @@ function ButtonView(props: ButtonProps) {
     <>
       {hasIcon && (
         <span ref={iconRef} className={`${prefix}-icon`}>
-          {loading ? <LoadingIcon spin /> : icon}
+          {loading ? <LoadingIcon spin /> : parentIcon(icon)}
         </span>
       )}
       {hasEllipsis ? (

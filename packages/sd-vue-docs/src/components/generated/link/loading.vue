@@ -4,7 +4,7 @@
     <sd-link :loading="loading1" @click="handleClick1">链接</sd-link>
     <sd-link :loading="loading2" @click="handleClick2">
       <template #icon>
-        <icon-edit trigger="parent" />
+        <icon-edit />
       </template>
       链接
     </sd-link>

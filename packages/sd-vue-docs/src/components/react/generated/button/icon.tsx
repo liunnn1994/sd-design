@@ -10,7 +10,7 @@ export default function Example() {
           type={'primary'}
           icon={
             <>
-              <IconPlus trigger="parent" />
+              <IconPlus />
             </>
           }
         />
@@ -18,7 +18,7 @@ export default function Example() {
           type={'primary'}
           icon={
             <>
-              <IconDelete trigger="parent" />
+              <IconDelete />
             </>
           }
         >

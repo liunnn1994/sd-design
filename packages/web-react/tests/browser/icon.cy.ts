@@ -66,13 +66,13 @@ describe('React icon library', () => {
     action('unmount');
     checkListeners(0);
   });
-  it('preserves ordinary forwarded refs and trigger props', () => {
+  it('preserves ordinary forwarded refs and applies the slot trigger', () => {
     cy.get('#refs').click();
     cy.get('[data-testid="icon-ref"]').should('have.text', 'SPAN/svg');
     action('unmount');
     cy.get('#refs').click();
     cy.get('[data-testid="icon-ref"]').should('have.text', 'SPAN/');
-    cy.get('#bookmarks .badge').should('have.text', 'originalhover');
+    cy.get('#bookmarks .badge').should('have.text', 'parentparent');
   });
   it('updates inherited paint colors', () => {
     const fixture = '[data-testid="icon-fixture"]';

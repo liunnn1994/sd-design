@@ -32,7 +32,7 @@ export default function Example() {
           onClick={handleClick2}
           icon={
             <>
-              <IconPlus trigger="parent" />
+              <IconPlus />
             </>
           }
         >

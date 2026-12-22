@@ -6,12 +6,18 @@
     :class="cls"
     @click="handleClick"
   >
-    <span v-if="loading || showIcon" :class="`${prefixCls}-icon`">
+    <Tooltip v-if="showIcon && !loading && iconTooltip" :content="iconTooltip">
+      <span :class="`${prefixCls}-icon`">
+        <ParentIcon
+          ><slot name="icon"><icon-link trigger="none" /></slot
+        ></ParentIcon>
+      </span>
+    </Tooltip>
+    <span v-else-if="loading || showIcon" :class="`${prefixCls}-icon`">
       <icon-loading v-if="loading" />
-      <Tooltip v-else-if="iconTooltip" :content="iconTooltip">
-        <slot name="icon"> <icon-link /> </slot>
-      </Tooltip>
-      <slot v-else name="icon"> <icon-link /> </slot>
+      <ParentIcon v-else
+        ><slot name="icon"><icon-link trigger="none" /></slot
+      ></ParentIcon>
     </span>
 
     <PerformantEllipsis
@@ -39,6 +45,7 @@
 
   import type { LinkProps } from './interface';
 
+  import ParentIcon from '../_components/parent-icon';
   import { getPrefixCls } from '../_utils/global-config';
   import { PerformantEllipsis } from '../ellipsis';
   import IconLink from '../icon/icon-link';

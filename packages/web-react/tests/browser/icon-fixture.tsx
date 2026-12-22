@@ -39,7 +39,7 @@ export function IconFixture() {
   const [clicks, setClicks] = useState(0);
   const recordClick = () => setClicks((value) => value + 1);
   const [disabled, setDisabled] = useState(true);
-  const bookmark = <Bookmark trigger="parent" onActiveChange={recordClick} />;
+  const bookmark = <Bookmark onActiveChange={recordClick} />;
   const [hovered, setHovered] = useState(false);
   const [size, setSize] = useState<number | string | undefined>(24);
   const [rotate, setRotate] = useState(0);
@@ -161,7 +161,7 @@ export function IconFixture() {
             <>
               <span>
                 <span>
-                  <Folder className="animated" trigger="parent" />
+                  <Folder className="animated" />
                 </span>
               </span>
               <Folder className="controlled" hover={hovered} />
@@ -186,7 +186,7 @@ export function IconFixture() {
               <Bookmark className="normal" onActiveChange={recordClick} />
               <Bookmark className="manual" hover={false} onActiveChange={recordClick} />
               <Folder className="local" trigger="hover" />
-              <IconPlus className="generated-static" />
+              <IconPlus className="generated-static" trigger="none" />
               <UserBadge ref={badgeRef} />
               <UserBadge trigger="hover" />
             </>
@@ -198,9 +198,7 @@ export function IconFixture() {
         <Tag
           id="dynamic"
           style={{ padding: '12px 24px' }}
-          icon={
-            <DynamicIcon trigger="parent" name={changed ? 'bookmark' : 'folder'} className="lazy" />
-          }
+          icon={<DynamicIcon name={changed ? 'bookmark' : 'folder'} className="lazy" />}
         >
           <Folder className="auto" trigger="auto" />
           动态
@@ -215,7 +213,6 @@ export function IconFixture() {
           icon={
             mounted && (
               <Folder
-                trigger="parent"
                 title={changed ? 'new' : 'old'}
                 key={prefix}
                 ref={glyphRef}
@@ -229,7 +226,7 @@ export function IconFixture() {
         <Button id="fixed" icon={<Fixed />}>
           Fixed
         </Button>
-        <Button id="plus" icon={<Plus trigger="parent" strokeWidth={changed ? 1 : 2} />}>
+        <Button id="plus" icon={<Plus strokeWidth={changed ? 1 : 2} />}>
           Plus
         </Button>
         <button
@@ -244,17 +241,17 @@ export function IconFixture() {
       <BloomMenu
         items={[
           { value: 0, label: 'First' },
-          { value: 1, label: 'Folder', icon: <Folder className="animated" trigger="parent" /> },
+          { value: 1, label: 'Folder', icon: <Folder className="animated" /> },
         ]}
       />
-      <PageHeader backIcon={<Folder trigger="parent" />} />
-      <TypographyParagraph copyable copyIcon={() => <Folder trigger="parent" />}>
+      <PageHeader backIcon={<Folder />} />
+      <TypographyParagraph copyable copyIcon={() => <Folder />}>
         Copy
       </TypographyParagraph>
       <Table
         data={[{ name: 'Item' }]}
         columns={[{ accessorKey: 'name', enableColumnFilter: true }]}
-        renderFilterIcon={() => <Folder trigger="parent" />}
+        renderFilterIcon={() => <Folder />}
       />
       <div id="parent-controls">
         <button onClick={() => setDisabled(!disabled)}>Toggle</button>

@@ -6,7 +6,7 @@
     <sd-button type="primary" :loading="loading1" @click="handleClick1">点击我</sd-button>
     <sd-button type="primary" :loading="loading2" @click="handleClick2">
       <template #icon>
-        <icon-plus trigger="parent" />
+        <icon-plus />
       </template>
       点击我
     </sd-button>

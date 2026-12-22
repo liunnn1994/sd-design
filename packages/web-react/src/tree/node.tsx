@@ -7,6 +7,7 @@ import { createTreeGestures, type TreeGestureEvents } from '@sdata/web-core/tree
 import { createTreeNodeFoundation } from '@sdata/web-core/tree/node';
 import { useLayoutEffect, useRef } from 'react';
 
+import { parentIcon } from '../_shared/parent-icon.js';
 import { Checkbox } from '../checkbox/index.js';
 import { usePrefix } from '../config-provider/index.js';
 import { Ellipsis } from '../ellipsis/index.js';
@@ -255,7 +256,9 @@ export function TreeNodeView<T extends TreeNodeData>({
         onTouchEnd={(event) => foundation.onNodeDomEvent('touchend', event.nativeEvent)}
         onTouchCancel={(event) => foundation.onNodeDomEvent('touchcancel', event.nativeEvent)}
       >
-        {icon != null && <span className={`${prefix}-icon ${prefix}-custom-icon`}>{icon}</span>}
+        {icon != null && (
+          <span className={`${prefix}-icon ${prefix}-custom-icon`}>{parentIcon(icon)}</span>
+        )}
         <span
           className={[`${prefix}-title-text`, clipped && `${prefix}-title-text-ellipsis`]
             .filter(Boolean)

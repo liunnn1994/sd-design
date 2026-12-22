@@ -20,7 +20,7 @@ export default function Example() {
             variant="line-duo"
             strokeWidth={1.5}
             color="#149983"
-            trigger={animated ? 'parent' : 'none'}
+            trigger={animated ? 'hover' : 'none'}
             size={20}
           />
         }

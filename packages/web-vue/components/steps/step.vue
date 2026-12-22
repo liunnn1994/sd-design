@@ -14,11 +14,13 @@
     <div v-if="type !== 'arrow'" :class="`${prefixCls}-node`">
       <slot name="node" :step="stepNumber" :status="computedStatus">
         <div v-if="type !== 'dot'" :class="iconCls">
-          <slot name="icon" :step="stepNumber" :status="computedStatus">
-            <icon-check v-if="computedStatus === 'finish'" />
-            <icon-close v-else-if="computedStatus === 'error'" />
-            <template v-else>{{ stepNumber }}</template>
-          </slot>
+          <ParentIcon
+            ><slot name="icon" :step="stepNumber" :status="computedStatus">
+              <icon-check trigger="none" v-if="computedStatus === 'finish'" />
+              <icon-close trigger="none" v-else-if="computedStatus === 'error'" />
+              <template v-else>{{ stepNumber }}</template>
+            </slot></ParentIcon
+          >
         </div>
       </slot>
     </div>
@@ -48,6 +50,7 @@
 
   import { createStep } from '@sdata/web-core/steps/foundation';
 
+  import ParentIcon from '../_components/parent-icon';
   import { useIndex } from '../_hooks/use-index';
   import { getPrefixCls } from '../_utils/global-config';
   import IconCheck from '../icon/icon-check';

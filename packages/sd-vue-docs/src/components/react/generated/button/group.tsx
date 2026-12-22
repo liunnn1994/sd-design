@@ -19,7 +19,7 @@ export default function Example() {
           <Button
             icon={
               <>
-                <IconDown trigger="parent" />
+                <IconDown />
               </>
             }
           />
@@ -29,16 +29,16 @@ export default function Example() {
           <Button
             icon={
               <>
-                <IconMore trigger="parent" />
+                <IconMore />
               </>
             }
           />
         </ButtonGroup>
         <ButtonGroup>
-          <Button type={'primary'} icon={<IconLeft trigger="parent" />}>
+          <Button type={'primary'} icon={<IconLeft />}>
             上一步
           </Button>
-          <Button type={'primary'} iconPlacement="end" icon={<IconRight trigger="parent" />}>
+          <Button type={'primary'} iconPlacement="end" icon={<IconRight />}>
             下一步
           </Button>
         </ButtonGroup>
@@ -52,21 +52,21 @@ export default function Example() {
             <Button
               icon={
                 <>
-                  <IconHeartFill trigger="parent" />
+                  <IconHeartFill />
                 </>
               }
             />
             <Button
               icon={
                 <>
-                  <IconStarFill trigger="parent" />
+                  <IconStarFill />
                 </>
               }
             />
             <Button
               icon={
                 <>
-                  <IconThumbUpFill trigger="parent" />
+                  <IconThumbUpFill />
                 </>
               }
             />

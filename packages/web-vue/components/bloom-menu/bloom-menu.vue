@@ -89,9 +89,10 @@
                   >
                     <slot name="item" :item="item" :index="index">
                       <span v-if="hasItemIcon(item)" :class="`${prefixCls}-item-icon`">
-                        <slot name="icon" :item="item" :index="index">
-                          <component :is="item.icon" v-if="item.icon" />
-                        </slot>
+                        <ParentIcon
+                          ><slot name="icon" :item="item" :index="index">
+                            <component :is="item.icon" v-if="item.icon" /> </slot
+                        ></ParentIcon>
                       </span>
                       <span :class="`${prefixCls}-item-label`">{{ item.label }}</span>
                     </slot>
@@ -137,6 +138,7 @@
   import type { ButtonInstance } from '../button';
   import type { BloomMenuItem } from './types';
 
+  import ParentIcon from '../_components/parent-icon';
   import { getPrefixCls } from '../_utils/global-config';
   import Button from '../button';
   import IconClose from '../icon/icon-close';

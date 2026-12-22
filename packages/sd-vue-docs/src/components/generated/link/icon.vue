@@ -10,13 +10,13 @@
       <sd-space>
         <sd-link href="#">
           <template #icon>
-            <icon-edit trigger="parent" />
+            <icon-edit />
           </template>
           链接
         </sd-link>
         <sd-link href="#" disabled>
           <template #icon>
-            <icon-edit trigger="parent" />
+            <icon-edit />
           </template>
           链接
         </sd-link>

@@ -49,6 +49,7 @@ import {
   useState,
 } from 'react';
 
+import { parentIcon } from '../_shared/parent-icon.js';
 import { usePrefix } from '../config-provider/index.js';
 import { Ellipsis, type EllipsisProps } from '../ellipsis/index.js';
 import IconDown from '../icon/icon-down.js';
@@ -239,7 +240,7 @@ function Title({
   const cls = join(`${menu.prefix}-item-inner`, !!icon && `${menu.prefix}-title`);
   return (
     <>
-      {icon && <span className={`${menu.prefix}-icon`}>{icon}</span>}
+      {icon && <span className={`${menu.prefix}-icon`}>{parentIcon(icon)}</span>}
       {menu.ellipsis ? (
         <span className={`${cls} ${menu.prefix}-ellipsis-wrapper`}>
           <Ellipsis className={`${menu.prefix}-ellipsis`} {...menu.ellipsisProps}>

@@ -11,7 +11,7 @@
     @keydown="handleTagKeydown"
   >
     <span v-if="$slots.icon" :class="`${prefixCls}-icon`">
-      <slot name="icon" />
+      <ParentIcon><slot name="icon" /></ParentIcon>
     </span>
     <component
       :is="ellipsisComponent"
@@ -70,6 +70,7 @@
   import type { EllipsisTooltipProps } from '../ellipsis';
 
   import IconHover from '../_components/icon-hover.vue';
+  import ParentIcon from '../_components/parent-icon';
   import { useSize } from '../_hooks/use-size';
   import { Size } from '../_utils/constant';
   import { getPrefixCls } from '../_utils/global-config';

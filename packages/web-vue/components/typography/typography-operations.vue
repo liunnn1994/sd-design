@@ -16,8 +16,8 @@
     <template v-if="copyTooltip" #copy-tooltip="slotProps">
       <component :is="copyTooltip" v-bind="slotProps" />
     </template>
-    <template v-if="copyIcon" #copy-icon="slotProps">
-      <component :is="copyIcon" v-bind="slotProps" />
+    <template v-if="copyIcon" #copy-icon>
+      <CopyGlyph />
     </template>
     <template v-if="expandNode" #expand-node="slotProps">
       <component :is="expandNode" v-bind="slotProps" />
@@ -30,11 +30,12 @@
 
   import type { BaseProps } from './interface';
 
+  import { parentIcon } from '../_components/parent-icon';
   import Operations from './operations.vue';
 
   defineOptions({ name: 'TypographyOperations' });
 
-  defineProps<{
+  const props = defineProps<{
     editable?: BaseProps['editable'];
     copyable?: BaseProps['copyable'];
     expandable?: boolean;
@@ -51,4 +52,6 @@
     copyIcon?: Slot | undefined;
     expandNode?: Slot | undefined;
   }>();
+
+  const CopyGlyph = () => props.copyIcon!({ copied: props.isCopied }).map(parentIcon);
 </script>

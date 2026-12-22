@@ -12,6 +12,7 @@
   } from '@sdata/web-core/table/filter';
   import { getTableHeaderText } from '@sdata/web-core/table/foundation';
 
+  import ParentIcon from '../_components/parent-icon';
   import Button from '../button';
   import Checkbox from '../checkbox';
   import { PerformantEllipsis } from '../ellipsis';
@@ -87,7 +88,9 @@
         open && `${prefix}-filters-open`,
       ]"
     >
-      <slot name="icon"><IconFilter aria-hidden="true" /></slot>
+      <ParentIcon
+        ><slot name="icon"><IconFilter trigger="none" aria-hidden="true" /></slot
+      ></ParentIcon>
     </button>
     <template #content>
       <div

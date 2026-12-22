@@ -12,11 +12,11 @@
         <div class="main-content">当前步骤的内容。</div>
         <div class="main-bottom">
           <sd-button :disabled="current === 1" @click="onPrev">
-            <template #icon><icon-left trigger="parent" /></template>
+            <template #icon><icon-left /></template>
             返回
           </sd-button>
           <sd-button :disabled="current === 3" @click="onNext" icon-placement="end">
-            <template #icon><icon-right trigger="parent" /></template>
+            <template #icon><icon-right /></template>
             下一步
           </sd-button>
         </div>

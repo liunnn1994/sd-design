@@ -22,7 +22,7 @@ export default function Example() {
               href={'#'}
               icon={
                 <>
-                  <IconEdit trigger="parent" />
+                  <IconEdit />
                 </>
               }
             >
@@ -33,7 +33,7 @@ export default function Example() {
               disabled={true}
               icon={
                 <>
-                  <IconEdit trigger="parent" />
+                  <IconEdit />
                 </>
               }
             >

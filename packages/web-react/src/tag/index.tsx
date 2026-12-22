@@ -8,6 +8,7 @@ import type { EllipsisTooltipProps } from '../ellipsis/index.js';
 import type { TagProps } from './types.js';
 
 import { LoadingIcon } from '../_shared/loading-icon.js';
+import { parentIcon } from '../_shared/parent-icon.js';
 import { useConfig, usePrefix } from '../config-provider/index.js';
 import { Ellipsis, PerformantEllipsis } from '../ellipsis/index.js';
 import { useI18n } from '../locale/index.js';
@@ -167,7 +168,7 @@ export function Tag(props: TagProps) {
         if (!event.defaultPrevented) foundation.handleTagKeydown(event.nativeEvent);
       }}
     >
-      {icon != null && <span className={`${prefix}-icon`}>{icon}</span>}
+      {icon != null && <span className={`${prefix}-icon`}>{parentIcon(icon)}</span>}
       {state.shouldRenderEllipsis ? (
         <EllipsisComponent
           className={`${prefix}-text`}

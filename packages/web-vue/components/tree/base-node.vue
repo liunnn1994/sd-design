@@ -106,14 +106,8 @@
         :class="[`${prefixCls}-icon`, `${prefixCls}-custom-icon`]"
       >
         <!-- 节点图标 -->
-        <slot v-if="$slots.icon" name="icon" v-bind="nodeStatus" />
-        <component v-else-if="icon" :is="icon" v-bind="nodeStatus" />
-        <component
-          v-else-if="treeNodeIcon"
-          :is="treeNodeIcon"
-          :node="treeNodeData"
-          v-bind="nodeStatus"
-        />
+        <ParentIcon v-if="$slots.icon"><slot name="icon" v-bind="nodeStatus" /></ParentIcon>
+        <NodeIcon v-else />
       </span>
       <span :class="titleTextClassNames">
         <component v-if="treeTitle" :is="treeTitle" />
@@ -155,6 +149,7 @@
   import { createTreeNodeFoundation } from '@sdata/web-core/tree/node';
   import { onLongPress, useSwipe } from '@vueuse/core';
 
+  import ParentIcon, { parentIcon } from '../_components/parent-icon';
   import { getPrefixCls } from '../_utils/global-config';
   import Checkbox from '../checkbox';
   import Ellipsis, { PerformantEllipsis } from '../ellipsis';
@@ -196,7 +191,7 @@
       type: Boolean,
     },
     icon: {
-      type: Function as PropType<() => VNode>,
+      type: Function as PropType<(status: Record<string, boolean | undefined>) => VNode>,
     },
     switcherIcon: {
       type: Function as PropType<() => VNode>,
@@ -364,6 +359,11 @@
     expanded,
     isLeaf,
   });
+
+  const NodeIcon = () =>
+    props.icon
+      ? parentIcon(props.icon(nodeStatus))
+      : treeNodeIcon.value!({ node: treeNodeData.value, ...nodeStatus }).map(parentIcon);
 
   const treeTitle = computed(() => {
     if (!treeContext.nodeTitle) {

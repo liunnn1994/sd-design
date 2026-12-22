@@ -17,9 +17,9 @@
             @click="handleBack"
             @keydown="handleBackKeydown"
           >
-            <slot name="back-icon">
-              <icon-left />
-            </slot>
+            <ParentIcon
+              ><slot name="back-icon"> <icon-left trigger="none" /> </slot
+            ></ParentIcon>
           </a-icon-hover>
           <span v-if="$slots.avatar" :class="`${prefixCls}-avatar`"><slot name="avatar" /></span>
           <span :class="`${prefixCls}-title`">
@@ -52,6 +52,7 @@
   import { onActivate } from '@sdata/web-core/_utils/keyboard';
 
   import AIconHover from '../_components/icon-hover.vue';
+  import ParentIcon from '../_components/parent-icon';
   import { getPrefixCls } from '../_utils/global-config';
   import IconLeft from '../icon/icon-left';
   import { useI18n } from '../locale';

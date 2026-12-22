@@ -12,7 +12,7 @@ export default function Example() {
           iconTooltip={'编辑内容'}
           icon={
             <>
-              <IconEdit trigger="parent" />
+              <IconEdit />
             </>
           }
         />

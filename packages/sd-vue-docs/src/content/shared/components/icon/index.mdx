@@ -31,15 +31,15 @@ import IconGallery from '/src/components/docs/IconGallery.vue';
 
 线性图标用 `variant` 选择描边（`outline`）、双色线条（`line-duo`）、填充（`fill`）或实色着色（`solid-tint`）。描边宽度由 `strokeWidth` 控制。省略 `color` 时继承文字颜色。
 
-用 `trigger` 控制交互。下面的开关在 `parent` 和 `none` 之间切换，开启时悬停或聚焦整个按钮即可播放动画，关闭后图标保持静止。独立图标可以使用默认的 `hover`。
+用 `trigger` 控制交互。下面的开关在 `hover` 和 `none` 之间切换，开启时悬停或聚焦整个按钮即可播放动画，关闭后图标保持静止。独立图标可以使用默认的 `hover`。
 
 <Demo id="icon/animation" />
 
-### 从自动悬停迁移
+### 在组件中触发动画
 
-此前 Button、Link 等组件会自动扩大图标的悬停范围。现在组件只在带图标的交互元素上提供 `data-kubai-trigger` 标记，图标插槽仍可传入任意内容。要保留整块区域的动效，请在图标上显式设置 `trigger="parent"`。使用 `trigger="hover"` 时，悬停范围是图标本身。`auto` 也会识别这个标记。
+把 Kubai 图标传给 Button、Link、Tag 等组件的 `icon` 时，悬停文字、图标或留白都能播放动画。未传 `hover` 属性时，组件会把省略的 `trigger` 或 `trigger="hover"` 设为 `parent`。显式设置 `trigger="none"` 可关闭动画，`auto`、`parent` 和通过 `hover` 属性控制的图标保持原设置。
 
-`parent` 也会把键盘焦点和点击交给同一个交互元素。以 Bookmark 为例，点击按钮文字或留白也会切换收藏状态。如果只希望点击书签图标时切换，请保留图标自身的触发方式。
+图标位置也可以放自定义组件。如果组件接收 `trigger`，同样会收到上述设置。`parent` 还会让图标响应整个组件的键盘焦点和点击。例如，点击按钮文字或留白也会切换 Bookmark 的收藏状态。
 
 ## 动态加载
 

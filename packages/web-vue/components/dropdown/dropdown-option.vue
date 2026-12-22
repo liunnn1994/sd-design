@@ -9,7 +9,7 @@
     @click="handleClick"
   >
     <span v-if="$slots.icon" :class="`${prefixCls}-icon`">
-      <slot name="icon" />
+      <ParentIcon><slot name="icon" /></ParentIcon>
     </span>
     <span :class="`${prefixCls}-content`">
       <slot />
@@ -25,6 +25,7 @@
 
   import { createDropdownOptionFoundation } from '@sdata/web-core/dropdown/foundation';
 
+  import ParentIcon from '../_components/parent-icon';
   import { getPrefixCls } from '../_utils/global-config';
   import { dropdownInjectionKey } from './context';
 

@@ -14,11 +14,11 @@ export default function Example() {
           type={'primary'}
           icon={
             <>
-              <IconPlus trigger="parent" />
+              <IconPlus />
             </>
           }
         />
-        <Button type={'primary'} shape="circle" icon={<IconPlus trigger="parent" />} />
+        <Button type={'primary'} shape="circle" icon={<IconPlus />} />
       </Space>
     </>
   );

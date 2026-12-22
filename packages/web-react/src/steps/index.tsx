@@ -14,6 +14,7 @@ import {
   useState,
 } from 'react';
 
+import { parentIcon } from '../_shared/parent-icon.js';
 import { useItemIndex } from '../_shared/use-item-index.js';
 import { usePrefix } from '../config-provider/index.js';
 import { IconCheck } from '../icon/icon-check.js';
@@ -226,7 +227,9 @@ export function Step({
           {node !== undefined ? (
             renderNode(node)
           ) : type !== 'dot' ? (
-            <div className={iconPrefix}>{icon !== undefined ? renderNode(icon) : defaultIcon}</div>
+            <div className={iconPrefix}>
+              {icon !== undefined ? parentIcon(renderNode(icon)) : defaultIcon}
+            </div>
           ) : null}
         </div>
       )}

@@ -255,11 +255,11 @@ export function checkIconHover() {
     expect(slot.matches(':hover')).to.equal(false),
   );
   cy.get('#dynamic .lazy.kubai-icon').should('exist');
-  checkFolder('#bookmarks .local', false);
+  checkFolder('#bookmarks .local', true);
   moveMouse('#bookmarks .local');
   checkFolder('#bookmarks .local', true);
   moveMouse('#bookmarks', true);
-  checkFolder('#bookmarks .local', false);
+  checkFolder('#bookmarks .local', true);
   moveMouse('#dynamic', true);
   checkFolder('#dynamic .lazy', true);
   // Kubai auto also recognizes the marked ancestor.
@@ -272,11 +272,11 @@ export function checkIconHover() {
   moveMouse('#outside');
   checkFolder('#dynamic .lazy', false);
   cy.get('#bookmarks').click(5, 10, { scrollBehavior: false });
-  cy.get('#clicks').should('have.text', '0');
-  cy.get('#bookmarks .normal').click({ scrollBehavior: false });
   cy.get('#clicks').should('have.text', '1');
-  cy.get('#bookmarks .manual').click({ scrollBehavior: false });
+  cy.get('#bookmarks .normal').click({ scrollBehavior: false });
   cy.get('#clicks').should('have.text', '2');
+  cy.get('#bookmarks .manual').click({ scrollBehavior: false });
+  cy.get('#clicks').should('have.text', '4');
   cy.then(() => {
     observer.disconnect();
     expect([...animated], 'disabled icons stay still').to.deep.equal([]);

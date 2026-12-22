@@ -2,12 +2,12 @@
   <sd-space>
     <sd-button type="primary">
       <template #icon>
-        <icon-plus trigger="parent" />
+        <icon-plus />
       </template>
     </sd-button>
     <sd-button type="primary">
       <template #icon>
-        <icon-delete trigger="parent" />
+        <icon-delete />
       </template>
       <!-- Use the default slot to avoid extra spaces -->
       <template #default>删除</template>

@@ -15,7 +15,7 @@
       <MenuIndent :level="level" />
       <template v-if="$slots.icon">
         <span :class="`${menuPrefixCls}-icon`">
-          <slot name="icon"></slot>
+          <ParentIcon><slot name="icon"></slot></ParentIcon>
         </span>
         <span
           v-if="menuContext.ellipsis"
@@ -66,6 +66,7 @@
 <script setup lang="ts">
   import { computed } from 'vue';
 
+  import ParentIcon from '../_components/parent-icon';
   import ExpandTransition from '../_components/transition/expand-transition.vue';
   import Ellipsis from '../ellipsis';
   import useLevel from './hooks/use-level';

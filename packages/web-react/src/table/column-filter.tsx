@@ -13,6 +13,7 @@ import { useRef, useState } from 'react';
 
 import type { InputInstance } from '../input/index.js';
 
+import { parentIcon } from '../_shared/parent-icon.js';
 import { Button } from '../button/index.js';
 import { Checkbox } from '../checkbox/index.js';
 import { PerformantEllipsis } from '../ellipsis/index.js';
@@ -204,7 +205,11 @@ export function TableColumnFilter<T extends RowData>({
           .filter(Boolean)
           .join(' ')}
       >
-        {renderFilterIcon ? renderFilterIcon(column) : <IconFilter aria-hidden="true" />}
+        {renderFilterIcon ? (
+          parentIcon(renderFilterIcon(column))
+        ) : (
+          <IconFilter aria-hidden="true" />
+        )}
       </button>
     </Trigger>
   );

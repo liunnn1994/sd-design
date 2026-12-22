@@ -3,6 +3,7 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 
 import { onActivate } from '@sdata/web-core/_utils/keyboard';
 
+import { parentIcon } from '../_shared/parent-icon.js';
 import { usePrefix } from '../config-provider/index.js';
 import IconLeft from '../icon/icon-left.js';
 import { useI18n } from '../locale/index.js';
@@ -64,7 +65,7 @@ export function PageHeader({
                 onClick={(event) => back(event.nativeEvent)}
                 onKeyDown={(event) => backKeydown(event.nativeEvent)}
               >
-                {backIcon === undefined ? <IconLeft /> : backIcon}
+                {backIcon === undefined ? <IconLeft /> : parentIcon(backIcon)}
               </span>
             )}
             {avatar != null && <span className={`${prefix}-avatar`}>{avatar}</span>}

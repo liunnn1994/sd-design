@@ -14,7 +14,7 @@
     >
       <span v-if="loading || $slots.icon" ref="iconRef" :class="`${prefixCls}-icon`">
         <icon-loading v-if="loading" spin />
-        <slot v-else name="icon" />
+        <ParentIcon v-else><slot name="icon" /></ParentIcon>
       </span>
       <PerformantEllipsis
         v-if="ellipsis && $slots.default"
@@ -51,7 +51,7 @@
     >
       <span v-if="loading || $slots.icon" ref="iconRef" :class="`${prefixCls}-icon`">
         <icon-loading v-if="loading" :spin="true" />
-        <slot v-else name="icon" />
+        <ParentIcon v-else><slot name="icon" /></ParentIcon>
       </span>
       <PerformantEllipsis
         v-if="ellipsis && $slots.default"
@@ -106,6 +106,7 @@
   import type { EllipsisTooltipProps } from '../ellipsis';
   import type { TooltipProps } from '../tooltip';
 
+  import ParentIcon from '../_components/parent-icon';
   import { useFormItem } from '../_hooks/use-form-item';
   import { useSize } from '../_hooks/use-size';
   import { Status, Size, BorderShape } from '../_utils/constant';

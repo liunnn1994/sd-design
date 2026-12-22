@@ -54,6 +54,12 @@ describe('Link', () => {
     });
   });
 
+  it('shows the icon tooltip for a custom icon', () => {
+    cy.mount(Link, { props: { iconTooltip: '打开链接' }, slots: { icon: '<span>↗</span>' } });
+    cy.get('.sd-link-icon').trigger('mouseenter');
+    cy.get('.sd-tooltip-content').should('contain.text', '打开链接');
+  });
+
   it('renders the href attribute when not disabled', () => {
     cy.mount(Link, { props: { href: '/home' } });
     cy.get('a').should('have.attr', 'href', '/home');
