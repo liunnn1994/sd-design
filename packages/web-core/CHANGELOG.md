@@ -1,3 +1,22 @@
+# [10.1.0](https://github.com/liunnn1994/sd-design/compare/web-core-v10.0.0...web-core-v10.1.0) (2026-12-22)
+
+### Bug Fixes
+
+* **icon:** 仅扩展悬停热区并保留图标原有点击和触发方式 ([a005a47](https://github.com/liunnn1994/sd-design/commit/a005a47d51b1f0cd36114cabdb1aed206b156535))
+* **icon:** 合并双端组件图标悬停修复并保留主线组件增强 ([fc759d5](https://github.com/liunnn1994/sd-design/commit/fc759d5c55c796958278a766fd0c2b6d96fdca3b))
+* **icon:** 复用图标原生父级触发并保持菜单悬停和受控状态 ([acdc478](https://github.com/liunnn1994/sd-design/commit/acdc478f7d5f537a35c17a858d8e913450379aad))
+* **icon:** 悬停整个交互组件时播放图标区域的悬停动画 ([99c8d52](https://github.com/liunnn1994/sd-design/commit/99c8d5279820243714012a50f2a5289f59eb3a70))
+* **icon:** 统一宿主悬停状态并回收图标监听，支持异步图标 ([248fb08](https://github.com/liunnn1994/sd-design/commit/248fb087cc85be29571a7beda226ef89842eb1a8))
+
+### Features
+
+* **image:** 完善响应式图片的备用图切换和预览恢复 ([c7d4a34](https://github.com/liunnn1994/sd-design/commit/c7d4a341225434ac25ad01448d38b63776028813))
+* **input-tag:** 支持分隔符批量创建并同步受控草稿的提交状态 ([f80af0a](https://github.com/liunnn1994/sd-design/commit/f80af0a205db038562485ba06c245d2a8437cf07))
+* **scrollbar:** 支持边缘触发距离并修复连续触底漏报 ([d3f218c](https://github.com/liunnn1994/sd-design/commit/d3f218c0049225f5a3ffe371aeaa43a0946b1828))
+* **slider:** 支持限制区间滑块交叉并同步无障碍取值范围 ([bc08a54](https://github.com/liunnn1994/sd-design/commit/bc08a5456562e86b20df4675bba217b859a5356d))
+* **verification-code:** 支持验证码自动填充并统一粘贴与多字符输入 ([e7f204c](https://github.com/liunnn1994/sd-design/commit/e7f204c23fdf32de0d02574aec037eb2c71285c1))
+* 补齐 Vue 与 React 组件的表单、导航和数据展示能力 ([9028f66](https://github.com/liunnn1994/sd-design/commit/9028f66b0bc3063f3b39ef15f88dd5f3ae3ed893))
+
 # [10.0.0](https://github.com/liunnn1994/sd-design/compare/web-core-v9.2.0...web-core-v10.0.0) (2026-12-18)
 
 ### Bug Fixes
