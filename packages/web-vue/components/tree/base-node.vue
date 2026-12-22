@@ -74,6 +74,7 @@
 
     <!-- 内容 -->
     <span
+      :data-sd-icon-host="$slots.icon || icon || treeNodeIcon ? '' : undefined"
       ref="refTitle"
       :class="titleClassNames"
       @click="onTitleClick"
@@ -104,14 +105,16 @@
         :class="[`${prefixCls}-icon`, `${prefixCls}-custom-icon`]"
       >
         <!-- 节点图标 -->
-        <slot v-if="$slots.icon" name="icon" v-bind="nodeStatus" />
-        <component v-else-if="icon" :is="icon" v-bind="nodeStatus" />
-        <component
-          v-else-if="treeNodeIcon"
-          :is="treeNodeIcon"
-          :node="treeNodeData"
-          v-bind="nodeStatus"
-        />
+        <IconTrigger>
+          <slot v-if="$slots.icon" name="icon" v-bind="nodeStatus" />
+          <component v-else-if="icon" :is="icon" v-bind="nodeStatus" />
+          <component
+            v-else-if="treeNodeIcon"
+            :is="treeNodeIcon"
+            :node="treeNodeData"
+            v-bind="nodeStatus"
+          />
+        </IconTrigger>
       </span>
       <span :class="titleTextClassNames">
         <component v-if="treeTitle" :is="treeTitle" />
@@ -154,6 +157,7 @@
   import { onLongPress, useSwipe } from '@vueuse/core';
 
   import { getPrefixCls } from '../_utils/global-config';
+  import { IconTrigger } from '../_utils/icon-hover';
   import Checkbox from '../checkbox';
   import Ellipsis, { PerformantEllipsis } from '../ellipsis';
   import useDraggable from './hooks/use-draggable';

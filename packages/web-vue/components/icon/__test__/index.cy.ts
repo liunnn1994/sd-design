@@ -1,8 +1,30 @@
+import { checkIconHover, checkSingleIcon, moveMouse } from '../../../../browser-tests/icon-hover';
 import IconLoading from '../icon-loading';
 import IconPlus from '../icon-plus';
 import SDVueIcon from '../index';
+import Hover from './hover.vue';
 
 describe('Icon', () => {
+  it('keeps single icons open without replay', () => {
+    cy.mount(Hover);
+    checkSingleIcon();
+  });
+  it('binds async icons after resolution', () => {
+    cy.mount(Hover);
+    cy.viewport(1100, 760);
+    cy.get('#async svg').should('exist');
+    cy.get('#outside').click();
+    cy.get('#swap svg').should('exist');
+    moveMouse('#swap', true);
+    cy.get('#swap [data-n="file"]').should('have.attr', 'transform', 'translate(7.9 9)');
+    moveMouse('#async', true);
+    cy.get('#async [data-n="file"]').should('have.attr', 'transform', 'translate(7.9 9)');
+  });
+  it('animates only enabled slot icons over labels and padding', () => {
+    cy.mount(Hover);
+    cy.get('body > #teleported-icon').should('exist');
+    checkIconHover();
+  });
   it('should render an svg with sd-icon and icon-specific classes', () => {
     cy.mount(IconPlus);
     cy.get('svg').should('have.class', 'sd-icon').and('have.class', 'sd-icon-plus');

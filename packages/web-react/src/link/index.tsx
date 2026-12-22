@@ -5,6 +5,7 @@ import { createPressableFoundation } from '@sdata/web-core/interaction/pressable
 
 import type { EllipsisTooltipProps } from '../ellipsis/index.js';
 
+import { withIconTrigger } from '../_shared/icon-hover.js';
 import { LoadingIcon } from '../_shared/loading-icon.js';
 import { usePrefix } from '../config-provider/index.js';
 import { PerformantEllipsis } from '../ellipsis/index.js';
@@ -48,13 +49,14 @@ export function Link({
   const prefix = usePrefix('link');
   const hasContent = children != null && typeof children !== 'boolean';
   const showIcon = icon !== false && icon != null;
-  const glyph = icon === true ? <IconLink /> : icon;
+  const glyph = icon === true ? <IconLink /> : withIconTrigger(icon);
   const { handleClick } = createPressableFoundation<MouseEvent<HTMLAnchorElement>>(
     { disabled, loading },
     (event) => onClick?.(event),
   );
   return (
     <a
+      data-sd-icon-host={showIcon ? '' : undefined}
       {...attrs}
       href={disabled ? undefined : href}
       onClick={handleClick}

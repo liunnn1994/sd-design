@@ -14,6 +14,7 @@ import {
   useState,
 } from 'react';
 
+import { withIconTrigger } from '../_shared/icon-hover.js';
 import { useItemIndex } from '../_shared/use-item-index.js';
 import { usePrefix } from '../config-provider/index.js';
 import { IconCheck } from '../icon/icon-check.js';
@@ -194,6 +195,7 @@ export function Step({
     );
   return (
     <div
+      data-sd-icon-host={icon != null ? '' : undefined}
       {...attrs}
       ref={root}
       role="listitem"
@@ -225,7 +227,9 @@ export function Step({
           {node !== undefined ? (
             renderNode(node)
           ) : type !== 'dot' ? (
-            <div className={iconPrefix}>{icon !== undefined ? renderNode(icon) : defaultIcon}</div>
+            <div className={iconPrefix}>
+              {icon !== undefined ? withIconTrigger(renderNode(icon)) : defaultIcon}
+            </div>
           ) : null}
         </div>
       )}

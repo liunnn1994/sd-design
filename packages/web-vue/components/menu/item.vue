@@ -1,6 +1,7 @@
 <template>
   <DefineItemElement>
     <div
+      :data-sd-icon-host="$slots.icon ? '' : undefined"
       ref="refItemElement"
       role="menuitem"
       :tabindex="disabled ? undefined : 0"
@@ -21,7 +22,7 @@
     >
       <MenuIndent v-if="showIndent" :level="level" />
       <span v-if="$slots.icon" :class="`${prefixCls}-icon`">
-        <slot name="icon" />
+        <IconTrigger><slot name="icon" /></IconTrigger>
       </span>
       <span v-if="menuContext.ellipsis" :class="[titleClassNames, `${prefixCls}-ellipsis-wrapper`]">
         <Ellipsis :class="`${prefixCls}-ellipsis`" v-bind="menuContext.ellipsisProps || {}">
@@ -60,6 +61,7 @@
   import { scrollMenuItemIntoView } from '@sdata/web-core/menu/scroll';
   import { createReusableTemplate } from '@vueuse/core';
 
+  import { IconTrigger } from '../_utils/icon-hover';
   import { omit } from '../_utils/omit';
   import Ellipsis from '../ellipsis';
   import Tooltip from '../tooltip';

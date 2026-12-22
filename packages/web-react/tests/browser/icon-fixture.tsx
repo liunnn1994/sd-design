@@ -1,10 +1,39 @@
-import { useRef, useState } from 'react';
+import { DynamicIcon } from 'kubai-icons-react/dynamic';
+import Bookmark from 'kubai-icons-react/icons/bookmark';
+import Folder from 'kubai-icons-react/icons/folder';
+import Plus from 'kubai-icons-react/line/icons/plus';
 
+import '../../styles/bloom-menu.scss';
+import '../../styles/link.scss';
+import '../../styles/tag.scss';
+import { forwardRef, useRef, useState } from 'react';
+
+import { BloomMenu } from '../../src/bloom-menu';
+import { Button } from '../../src/button';
 import { ConfigProvider } from '../../src/config-provider/index.js';
 import { Icon } from '../../src/icon-component/index.js';
 import Icons, { iconCatalog, IconPlus } from '../../src/icon/index.js';
+import { Link } from '../../src/link';
+import { Tag } from '../../src/tag';
+
+const Fixed = forwardRef<SVGSVGElement>((props, ref) => (
+  <Folder {...props} ref={ref} trigger="none" className="wrapped" />
+));
+const UserBadge = forwardRef<HTMLSpanElement, { trigger?: string }>(
+  ({ trigger = 'original' }, ref) => (
+    <span ref={ref} className="badge">
+      {trigger}
+    </span>
+  ),
+);
+UserBadge.displayName = 'UserBadge';
 
 export function IconFixture() {
+  const badgeRef = useRef<HTMLSpanElement>(null);
+  const glyphRef = useRef<SVGSVGElement>(null);
+  const [clicks, setClicks] = useState(0);
+  const recordClick = () => setClicks((value) => value + 1);
+  const [hovered, setHovered] = useState(false);
   const [size, setSize] = useState<number | string | undefined>(24);
   const [rotate, setRotate] = useState(0);
   const [spin, setSpin] = useState(false);
@@ -110,6 +139,92 @@ export function IconFixture() {
           })}
         </div>
       )}
+      {(
+        [
+          ['button', Button],
+          ['link', Link],
+          ['tag', Tag],
+        ] as const
+      ).map(([id, Control]) => (
+        <Control
+          key={id}
+          id={id}
+          style={{ padding: '12px 24px' }}
+          icon={
+            <>
+              <span>
+                <span>
+                  <Folder className="animated" trigger="hover" />
+                </span>
+              </span>
+              <Folder className="controlled" hover={hovered} />
+              <Folder className="active" hover />
+              <Plus className="still" trigger="none" />
+            </>
+          }
+        >
+          <span className="label">添加</span>
+          <Folder className="nested" />
+        </Control>
+      ))}
+      <button id="outside" onClick={() => setHovered(!hovered)}>
+        切换受控动画
+      </button>
+      <div>
+        <Button
+          id="bookmarks"
+          style={{ padding: '10px 28px' }}
+          icon={
+            <>
+              <Bookmark className="normal" onActiveChange={recordClick} />
+              <Bookmark className="manual" hover={false} onActiveChange={recordClick} />
+              <Folder className="parent" trigger="parent" hover={false} />
+              <IconPlus className="generated-static" />
+              <UserBadge ref={badgeRef} />
+              <UserBadge trigger="hover" />
+            </>
+          }
+        >
+          保存
+        </Button>
+        <output id="clicks">{clicks}</output>
+        <Tag
+          id="dynamic"
+          style={{ padding: '12px 24px' }}
+          icon={<DynamicIcon name="folder" className="lazy" />}
+        >
+          <Folder className="auto" trigger="auto" />
+          动态
+        </Tag>
+      </div>
+      <div>
+        <Button
+          id="single"
+          icon={mounted && <Folder key={prefix} ref={glyphRef} className="animated" />}
+        >
+          <span className="label">Folder</span>
+        </Button>
+        <Button id="fixed" icon={<Fixed />}>
+          Fixed
+        </Button>
+        <Button id="plus" icon={<Plus />}>
+          Plus
+        </Button>
+        <button
+          id="refs"
+          onClick={() =>
+            setRefName([badgeRef.current?.tagName, glyphRef.current?.tagName].join('/'))
+          }
+        >
+          Refs
+        </button>
+      </div>
+      <BloomMenu
+        items={[
+          { value: 0, label: 'First' },
+          { value: 1, label: 'Folder', icon: <Folder className="animated" /> },
+        ]}
+      />
     </section>
   );
 }

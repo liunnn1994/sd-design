@@ -24,6 +24,7 @@
           [`${menuPrefixCls}-ellipsis-enabled`]: menuContext.ellipsis,
         },
       ]"
+      :data-sd-icon-host="$slots.icon ? '' : undefined"
       aria-haspopup="true"
       v-bind="$attrs"
       @click="onClick"
@@ -32,7 +33,7 @@
       <MenuIndent :level="level" />
       <template v-if="$slots.icon">
         <span :class="`${menuPrefixCls}-icon`">
-          <slot name="icon"></slot>
+          <IconTrigger><slot name="icon"></slot></IconTrigger>
         </span>
         <span
           v-if="menuContext.ellipsis"
@@ -104,6 +105,7 @@
   } from '@sdata/web-core/menu/foundation';
 
   import { getPrefixCls } from '../_utils/global-config';
+  import { IconTrigger } from '../_utils/icon-hover';
   import { omit } from '../_utils/omit';
   import Ellipsis from '../ellipsis';
   import Trigger, { type TriggerProps } from '../trigger';

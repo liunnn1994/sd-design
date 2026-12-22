@@ -1,5 +1,6 @@
 <template>
   <span
+    :data-sd-icon-host="$slots.icon ? '' : undefined"
     v-if="computedVisible"
     :class="cls"
     :style="style"
@@ -10,7 +11,7 @@
     @keydown="handleTagKeydown"
   >
     <span v-if="$slots.icon" :class="`${prefixCls}-icon`">
-      <slot name="icon" />
+      <IconTrigger><slot name="icon" /></IconTrigger>
     </span>
     <component
       :is="ellipsisComponent"
@@ -72,6 +73,7 @@
   import { useSize } from '../_hooks/use-size';
   import { Size } from '../_utils/constant';
   import { getPrefixCls } from '../_utils/global-config';
+  import { IconTrigger } from '../_utils/icon-hover';
   import { configProviderInjectionKey } from '../config-provider/context';
   import Ellipsis, { PerformantEllipsis } from '../ellipsis';
   import IconClose from '../icon/icon-close';
