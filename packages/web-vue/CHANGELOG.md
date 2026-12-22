@@ -1,3 +1,15 @@
+# [11.0.0](https://github.com/liunnn1994/sd-design/compare/web-vue-v10.1.0...web-vue-v11.0.0) (2026-12-22)
+
+### Bug Fixes
+
+* **icon:** 由图标显式选择父级触发动画 ([dea1d2b](https://github.com/liunnn1994/sd-design/commit/dea1d2b2752c29f61055bba54314e2a57f67a57d))
+* **icon:** 禁用链接和树节点时同步禁用父级图标触发 ([78292fa](https://github.com/liunnn1994/sd-design/commit/78292facd5dab6516f0b5db0ae7cce85cd90bf15))
+* 悬停整个按钮和链接等控件时播放插槽图标动画 ([b9f165f](https://github.com/liunnn1994/sd-design/commit/b9f165f91ca70b1cd6fe95d91a1c1b95789269e2))
+
+### BREAKING CHANGES
+
+* **icon:** 图标槽不再自动扩大悬停范围，请在图标上设置 trigger=parent。Core 移除 bindIconHover 和 generatedIcons。
+
 # [10.1.0](https://github.com/liunnn1994/sd-design/compare/web-vue-v10.0.0...web-vue-v10.1.0) (2026-12-22)
 
 ### Bug Fixes
