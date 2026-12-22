@@ -1,3 +1,13 @@
+# [11.0.0](https://github.com/liunnn1994/sd-design/compare/web-core-v10.1.0...web-core-v11.0.0) (2026-12-22)
+
+### Bug Fixes
+
+* **icon:** 由图标显式选择父级触发动画 ([dea1d2b](https://github.com/liunnn1994/sd-design/commit/dea1d2b2752c29f61055bba54314e2a57f67a57d))
+
+### BREAKING CHANGES
+
+* **icon:** 图标槽不再自动扩大悬停范围，请在图标上设置 trigger=parent。Core 移除 bindIconHover 和 generatedIcons。
+
 # [10.1.0](https://github.com/liunnn1994/sd-design/compare/web-core-v10.0.0...web-core-v10.1.0) (2026-12-22)
 
 ### Bug Fixes
