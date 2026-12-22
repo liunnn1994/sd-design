@@ -140,7 +140,7 @@ function ButtonView(props: ButtonProps) {
     <>
       {hasIcon && (
         <span ref={iconRef} className={`${prefix}-icon`}>
-          {loading ? <LoadingIcon spin /> : parentIcon(icon)}
+          {loading ? <LoadingIcon spin /> : parentIcon(icon, iconRef)}
         </span>
       )}
       {hasEllipsis ? (

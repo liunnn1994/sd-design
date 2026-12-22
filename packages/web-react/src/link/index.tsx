@@ -2,6 +2,7 @@ import type { ComponentRef as ReactComponentRef } from 'react';
 import type { ComponentPropsWithRef, ReactNode, MouseEvent } from 'react';
 
 import { createPressableFoundation } from '@sdata/web-core/interaction/pressable';
+import { useRef } from 'react';
 
 import type { EllipsisTooltipProps } from '../ellipsis/index.js';
 
@@ -49,7 +50,8 @@ export function Link({
   const prefix = usePrefix('link');
   const hasContent = children != null && typeof children !== 'boolean';
   const showIcon = icon !== false && icon != null;
-  const glyph = icon === true ? <IconLink /> : parentIcon(icon);
+  const iconRef = useRef<HTMLSpanElement>(null);
+  const glyph = icon === true ? <IconLink /> : parentIcon(icon, iconRef);
   const { handleClick } = createPressableFoundation<MouseEvent<HTMLAnchorElement>>(
     { disabled, loading },
     (event) => onClick?.(event),
@@ -76,7 +78,7 @@ export function Link({
         .join(' ')}
     >
       {(loading || showIcon) && (
-        <span className={`${prefix}-icon`}>
+        <span ref={iconRef} className={`${prefix}-icon`}>
           {loading ? (
             <LoadingIcon />
           ) : iconTooltip ? (

@@ -8,7 +8,7 @@ import Plus from 'kubai-icons-react/line/icons/plus';
 import '../../styles/bloom-menu.scss';
 import '../../styles/link.scss';
 import '../../styles/tag.scss';
-import { forwardRef, useRef, useState } from 'react';
+import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 
 import { BloomMenu } from '../../src/bloom-menu';
 import { Button } from '../../src/button';
@@ -33,6 +33,51 @@ const UserBadge = forwardRef<HTMLSpanElement, { trigger?: string }>(
   ),
 );
 UserBadge.displayName = 'UserBadge';
+
+const ObjectHandle = forwardRef<{ focus(): void }>((_, ref) => {
+  useImperativeHandle(ref, () => ({ focus() {} }));
+  return <span>object</span>;
+});
+const FunctionHandle = forwardRef<() => void>((_, ref) => {
+  useImperativeHandle(ref, () => () => {
+    throw new Error('An icon handle was invoked during render');
+  });
+  return <span>function</span>;
+});
+
+function HandleProbe() {
+  const handle = useRef<() => void>(null);
+  const first = useRef<SVGSVGElement>(null);
+  const [initial, setInitial] = useState('');
+  const [swapped, setSwapped] = useState(false);
+  const [nodes, setNodes] = useState<string[]>([]);
+  const [record] = useState(() => (node: SVGSVGElement | null) => {
+    if (node)
+      setNodes((old) => [
+        ...old,
+        node.isConnected
+          ? node.tagName + ':' + node.classList.contains('sd-icon-plus')
+          : 'detached',
+      ]);
+  });
+  useLayoutEffect(() => {
+    setInitial([typeof handle.current, first.current?.tagName].join('/'));
+  }, []);
+  return (
+    <>
+      <Button icon={<ObjectHandle />}>Object</Button>
+      <Link icon={<FunctionHandle ref={handle} />}>Function</Link>
+      <Button
+        id="swap"
+        icon={swapped ? <IconPlus ref={record} /> : <IconDelete ref={first} />}
+        onClick={() => setSwapped(true)}
+      >
+        {initial}
+      </Button>
+      <output id="received">{nodes.join(',')}</output>
+    </>
+  );
+}
 
 function RefProbe() {
   const [mounted, setMounted] = useState(true);
@@ -285,6 +330,7 @@ export function IconFixture() {
           动态
         </Button>
         {(location.search === '?probe' || location.search === '?delete') && <RefProbe />}
+        {location.search === '?handles' && <HandleProbe />}
         <button
           id="refs"
           onClick={() =>

@@ -3,6 +3,7 @@ import type { KubaiIconComponent } from 'kubai-icons-react';
 import type { ComponentPropsWithRef } from 'react';
 
 import { getIconStyle } from '@sdata/web-core/icon/foundation';
+import { useImperativeHandle, useRef } from 'react';
 
 import { usePrefix } from '../config-provider/index.js';
 
@@ -14,6 +15,7 @@ export type GeneratedIconInstance = SVGSVGElement;
 
 export function createIcon(name: string, displayName: string, Glyph: KubaiIconComponent) {
   function GeneratedIcon({
+    ref,
     size,
     rotate,
     spin,
@@ -25,8 +27,12 @@ export function createIcon(name: string, displayName: string, Glyph: KubaiIconCo
     ...attrs
   }: GeneratedIconProps) {
     const prefix = usePrefix('icon');
+    // Kubai recreates its ref callback on render and discards cleanup functions.
+    const svg = useRef<SVGSVGElement>(null);
+    useImperativeHandle(ref, () => svg.current!, []);
     return (
       <Glyph
+        ref={svg}
         size="1em"
         trigger="none"
         variant={name.endsWith('-fill') ? 'fill' : 'outline'}

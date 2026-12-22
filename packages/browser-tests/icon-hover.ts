@@ -65,22 +65,23 @@ export function checkCalendarUpdates() {
     cy.get(dot)
       .first()
       .then(([old]) => {
+        const svg = old.closest('svg')!;
+        let replayed = false;
+        const observer = new MutationObserver(() => {
+          const current = svg.querySelector('[data-l="d5"]')!;
+          replayed ||= Number(getComputedStyle(current).opacity) < 0.5;
+        });
+        observer.observe(svg, { childList: true, subtree: true, attributeFilter: ['opacity'] });
         // Change props without moving the pointer off the calendar.
         cy.get(selector).then(([control]) => control.click());
         cy.get(dot)
           .first()
-          .should(([next]) => expect(next).not.to.equal(old));
-        let replayed = false;
-        cy.get(dot)
-          .first()
-          .then(([next]) => {
-            const observer = new MutationObserver(() => {
-              replayed ||= Number(getComputedStyle(next).opacity) < 0.5;
-            });
-            observer.observe(next, { attributeFilter: ['opacity'] });
-            settle();
-            cy.then(() => observer.disconnect());
+          .should(([next]) => {
+            expect(next).not.to.equal(old);
+            expect(next.closest('svg')).to.equal(svg);
           });
+        settle();
+        cy.then(() => observer.disconnect());
         cy.get('#calendar').should(([el]) => expect(el.matches(':hover')).to.equal(true));
         cy.then(() => expect(replayed, selector).to.equal(false));
       });

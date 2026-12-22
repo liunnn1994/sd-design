@@ -39,15 +39,22 @@ describe('React icon library', () => {
   it('plays Delete when it replaces an icon under a stationary pointer', () => checkLateDelete());
   it('plays Delete when DynamicIcon reuses the hovered host’s SVG', () =>
     checkLateDelete('#same-delete'));
+  it('preserves imperative handles and forwards only connected nodes at layout and replacement', () => {
+    cy.visit('/icon.html?handles');
+    cy.get('#swap').should('have.text', 'function/svg').click();
+    // This fixture runs in development StrictMode, which reattaches new refs once.
+    cy.get('#received').should('have.text', 'svg:true,svg:true');
+  });
   for (const example of ['probe', 'delete']) {
-    it(`keeps the ${example} ref stable during hover and cleans it up once`, () => {
+    it(`keeps the ${example} ref stable after StrictMode remount and cleans up on removal`, () => {
       cy.visit('/icon.html?' + example);
-      cy.get('#balance').should('have.text', '1/0');
+      cy.get('#balance').should('have.text', '2/1');
       cy.get('#probe').scrollIntoView();
       moveMouse('#probe');
       cy.get('#probe').should(([el]) => expect(el.matches(':hover')).to.equal(true));
+      cy.get('#balance').should('have.text', '2/1');
       cy.get('#probe').click();
-      cy.get('#balance').should('have.text', '1/1');
+      cy.get('#balance').should('have.text', '2/2');
     });
   }
   it('animates only enabled slot icons over labels and padding', checkIconHover);
