@@ -10,7 +10,7 @@ export default function Example() {
           color={'gray'}
           icon={
             <>
-              <IconFolder />
+              <IconFolder trigger="parent" />
             </>
           }
         >
@@ -20,7 +20,7 @@ export default function Example() {
           color={'orangered'}
           icon={
             <>
-              <IconNotification />
+              <IconNotification trigger="parent" />
             </>
           }
         >
@@ -30,7 +30,7 @@ export default function Example() {
           color={'blue'}
           icon={
             <>
-              <IconEmail />
+              <IconEmail trigger="parent" />
             </>
           }
         >
@@ -40,7 +40,7 @@ export default function Example() {
           color={'sdblue'}
           icon={
             <>
-              <IconCalendar />
+              <IconCalendar trigger="parent" />
             </>
           }
         >

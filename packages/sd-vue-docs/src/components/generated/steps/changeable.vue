@@ -12,10 +12,12 @@
       <div class="sd:leading-40">步骤{{ current }} 内容</div>
       <sd-space size="large">
         <sd-button type="secondary" :disabled="current <= 1" @click="onPrev">
-          <IconLeft /> 返回
+          <template #icon><IconLeft trigger="parent" /></template>
+          返回
         </sd-button>
-        <sd-button type="primary" :disabled="current >= 3" @click="onNext">
-          下一步 <IconRight />
+        <sd-button type="primary" :disabled="current >= 3" @click="onNext" icon-placement="end">
+          <template #icon><IconRight trigger="parent" /></template>
+          下一步
         </sd-button>
       </sd-space>
     </div>

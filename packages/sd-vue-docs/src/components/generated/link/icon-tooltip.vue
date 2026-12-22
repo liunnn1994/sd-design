@@ -4,7 +4,7 @@
 
     <sd-link href="#" icon-tooltip="编辑内容">
       <template #icon>
-        <icon-edit />
+        <icon-edit trigger="parent" />
       </template>
     </sd-link>
   </sd-space>

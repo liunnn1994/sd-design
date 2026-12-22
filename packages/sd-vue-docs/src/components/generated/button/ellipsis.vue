@@ -13,7 +13,7 @@
     <Checkbox v-model="ellipsis">开启省略</Checkbox>
     <Button :ellipsis="ellipsis" style="width: 180px">{{ text }}</Button>
     <Button :ellipsis="ellipsis" type="primary" style="width: 180px">
-      <template #icon><IconPlus /></template>
+      <template #icon><IconPlus trigger="parent" /></template>
       {{ text }}
     </Button>
     <Button :ellipsis="ellipsis" href="#" style="width: 180px" @click.prevent>{{ text }}</Button>

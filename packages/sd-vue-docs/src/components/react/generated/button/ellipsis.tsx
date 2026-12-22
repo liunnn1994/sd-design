@@ -33,7 +33,7 @@ export default function Example() {
           style={{ width: '180px' }}
           icon={
             <>
-              <IconPlus />
+              <IconPlus trigger="parent" />
             </>
           }
         >

@@ -17,7 +17,10 @@
       </template>
     </sd-dropdown>
     <sd-dropdown @select="handleSelect" :popup-max-height="false">
-      <sd-button>不限制最大高度 <icon-down /></sd-button>
+      <sd-button icon-placement="end">
+        <template #icon><icon-down trigger="parent" /></template>
+        不限制最大高度
+      </sd-button>
       <template #content>
         <sd-doption>选项 1</sd-doption>
         <sd-doption disabled>选项 2</sd-doption>

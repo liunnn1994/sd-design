@@ -10,7 +10,7 @@ export default function Example() {
           description={'这是一段描述'}
           icon={
             <>
-              <IconHome />
+              <IconHome trigger="parent" />
             </>
           }
         >
@@ -30,7 +30,7 @@ export default function Example() {
           description={'这是一段描述'}
           icon={
             <>
-              <IconThumbUp />
+              <IconThumbUp trigger="parent" />
             </>
           }
         >

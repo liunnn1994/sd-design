@@ -5,7 +5,7 @@
     <sd-tag>标签 2</sd-tag>
     <sd-tag>
       <template #icon>
-        <icon-check-circle-fill />
+        <icon-check-circle-fill trigger="parent" />
       </template>
       完成
     </sd-tag>

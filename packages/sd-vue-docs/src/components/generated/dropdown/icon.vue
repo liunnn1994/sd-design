@@ -4,19 +4,19 @@
     <template #content>
       <sd-doption>
         <template #icon>
-          <icon-location />
+          <icon-location trigger="parent" />
         </template>
         <template #default>选项 1</template>
       </sd-doption>
       <sd-doption>
         <template #icon>
-          <icon-location />
+          <icon-location trigger="parent" />
         </template>
         <template #default>选项 2</template>
       </sd-doption>
       <sd-doption>
         <template #icon>
-          <icon-location />
+          <icon-location trigger="parent" />
         </template>
         <template #default>选项 3</template>
       </sd-doption>

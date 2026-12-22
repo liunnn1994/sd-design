@@ -28,13 +28,22 @@ export default function Example() {
               {'当前步骤的内容。'}
             </div>
             <div data-v-895026ec="" className={'main-bottom'}>
-              <Button data-v-895026ec="" disabled={current === 1} onClick={onPrev}>
-                <IconLeft data-v-895026ec="" />
-                {' 返回 '}
+              <Button
+                data-v-895026ec=""
+                disabled={current === 1}
+                onClick={onPrev}
+                icon={<IconLeft trigger="parent" />}
+              >
+                返回
               </Button>
-              <Button data-v-895026ec="" disabled={current === 3} onClick={onNext}>
-                {' 下一步 '}
-                <IconRight data-v-895026ec="" />
+              <Button
+                data-v-895026ec=""
+                disabled={current === 3}
+                onClick={onNext}
+                iconPlacement="end"
+                icon={<IconRight trigger="parent" />}
+              >
+                下一步
               </Button>
             </div>
           </div>

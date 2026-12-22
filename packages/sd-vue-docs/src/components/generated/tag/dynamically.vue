@@ -24,7 +24,7 @@
       @click="handleEdit"
     >
       <template #icon>
-        <icon-plus />
+        <icon-plus trigger="parent" />
       </template>
       添加标签
     </sd-tag>

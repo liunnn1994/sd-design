@@ -4,11 +4,11 @@
     <sd-button type="primary" shape="round">圆角</sd-button>
     <sd-button type="primary">
       <template #icon>
-        <icon-plus />
+        <icon-plus trigger="parent" />
       </template>
     </sd-button>
     <sd-button type="primary" shape="circle">
-      <icon-plus />
+      <template #icon><icon-plus trigger="parent" /></template>
     </sd-button>
   </sd-space>
 </template>

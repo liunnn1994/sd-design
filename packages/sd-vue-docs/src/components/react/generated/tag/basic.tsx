@@ -12,7 +12,7 @@ export default function Example() {
         <Tag
           icon={
             <>
-              <IconCheckCircleFill />
+              <IconCheckCircleFill trigger="parent" />
             </>
           }
         >

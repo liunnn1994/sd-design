@@ -11,7 +11,7 @@ export default function Example() {
           closable={true}
           icon={
             <>
-              <IconStar />
+              <IconStar trigger="parent" />
             </>
           }
         >

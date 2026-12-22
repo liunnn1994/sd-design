@@ -29,12 +29,12 @@
     <div class="sd:mt-5 sd:text-center">
       <sd-space size="large">
         <sd-button type="secondary" :disabled="current <= 1" @click="onPrev">
-          <IconLeft />
+          <template #icon><IconLeft trigger="parent" /></template>
           返回
         </sd-button>
-        <sd-button type="primary" :disabled="current >= 3" @click="onNext">
+        <sd-button type="primary" :disabled="current >= 3" @click="onNext" icon-placement="end">
+          <template #icon><IconRight trigger="parent" /></template>
           下一步
-          <IconRight />
         </sd-button>
       </sd-space>
     </div>

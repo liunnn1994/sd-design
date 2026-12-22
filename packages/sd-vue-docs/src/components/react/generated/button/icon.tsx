@@ -10,7 +10,7 @@ export default function Example() {
           type={'primary'}
           icon={
             <>
-              <IconPlus />
+              <IconPlus trigger="parent" />
             </>
           }
         />

@@ -1,9 +1,9 @@
-export function moveMouse(selector: string, padding = false) {
+export function moveMouse(selector: string, padding = false, inset = 4) {
   cy.get(selector)
     .should(([element]) => {
       const rect = element.getBoundingClientRect();
       const hit = element.ownerDocument.elementFromPoint(
-        rect.left + (padding ? 4 : rect.width / 2),
+        rect.left + (padding ? inset : rect.width / 2),
         rect.top + rect.height / 2,
       );
       expect(element.contains(hit), selector).to.equal(true);
@@ -22,7 +22,7 @@ export function moveMouse(selector: string, padding = false) {
           command: 'Input.dispatchMouseEvent',
           params: {
             type: 'mouseMoved',
-            x: frame.left + (rect.left + (padding ? 4 : rect.width / 2)) * frame.scale,
+            x: frame.left + (rect.left + (padding ? inset : rect.width / 2)) * frame.scale,
             y: frame.top + (rect.top + rect.height / 2) * frame.scale,
           },
         }),
@@ -39,7 +39,7 @@ function checkFolder(selector: string, open: boolean) {
   });
 }
 
-function settle() {
+export function settle() {
   cy.window().then(
     (win) =>
       new Cypress.Promise<void>((resolve) => {

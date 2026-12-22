@@ -11,7 +11,7 @@ export default function Example() {
             <Doption
               icon={
                 <>
-                  <IconLocation />
+                  <IconLocation trigger="parent" />
                 </>
               }
             >
@@ -20,7 +20,7 @@ export default function Example() {
             <Doption
               icon={
                 <>
-                  <IconLocation />
+                  <IconLocation trigger="parent" />
                 </>
               }
             >
@@ -29,7 +29,7 @@ export default function Example() {
             <Doption
               icon={
                 <>
-                  <IconLocation />
+                  <IconLocation trigger="parent" />
                 </>
               }
             >

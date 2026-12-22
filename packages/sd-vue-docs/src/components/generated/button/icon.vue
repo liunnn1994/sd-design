@@ -2,7 +2,7 @@
   <sd-space>
     <sd-button type="primary">
       <template #icon>
-        <icon-plus />
+        <icon-plus trigger="parent" />
       </template>
     </sd-button>
     <sd-button type="primary">

@@ -4,7 +4,7 @@
       <sd-button>发布</sd-button>
       <sd-button>
         <template #icon>
-          <icon-down />
+          <icon-down trigger="parent" />
         </template>
       </sd-button>
     </sd-button-group>
@@ -12,18 +12,18 @@
       <sd-button>发布</sd-button>
       <sd-button>
         <template #icon>
-          <icon-more />
+          <icon-more trigger="parent" />
         </template>
       </sd-button>
     </sd-button-group>
     <sd-button-group>
       <sd-button type="primary">
-        <icon-left />
+        <template #icon><icon-left trigger="parent" /></template>
         上一步
       </sd-button>
-      <sd-button type="primary">
+      <sd-button type="primary" icon-placement="end">
+        <template #icon><icon-right trigger="parent" /></template>
         下一步
-        <icon-right />
       </sd-button>
     </sd-button-group>
     <sd-space size="large">
@@ -34,13 +34,13 @@
       </sd-button-group>
       <sd-button-group type="primary" status="warning">
         <sd-button>
-          <template #icon><icon-heart-fill /></template>
+          <template #icon><icon-heart-fill trigger="parent" /></template>
         </sd-button>
         <sd-button>
-          <template #icon><icon-star-fill /></template>
+          <template #icon><icon-star-fill trigger="parent" /></template>
         </sd-button>
         <sd-button>
-          <template #icon><icon-thumb-up-fill /></template>
+          <template #icon><icon-thumb-up-fill trigger="parent" /></template>
         </sd-button>
       </sd-button-group>
       <sd-button-group size="small" disabled>

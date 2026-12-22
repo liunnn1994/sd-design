@@ -73,13 +73,22 @@ export default function Example() {
         </Steps>
         <div className={'sd:mt-5 sd:text-center'}>
           <Space size={'large'}>
-            <Button type={'secondary'} disabled={current <= 1} onClick={onPrev}>
-              <IconLeft />
-              {' 返回 '}
+            <Button
+              type={'secondary'}
+              disabled={current <= 1}
+              onClick={onPrev}
+              icon={<IconLeft trigger="parent" />}
+            >
+              返回
             </Button>
-            <Button type={'primary'} disabled={current >= 3} onClick={onNext}>
-              {' 下一步 '}
-              <IconRight />
+            <Button
+              type={'primary'}
+              disabled={current >= 3}
+              onClick={onNext}
+              iconPlacement="end"
+              icon={<IconRight trigger="parent" />}
+            >
+              下一步
             </Button>
           </Space>
         </div>

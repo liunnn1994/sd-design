@@ -73,7 +73,7 @@ export default function Example() {
             onClick={handleEdit}
             icon={
               <>
-                <IconPlus />
+                <IconPlus trigger="parent" />
               </>
             }
           >

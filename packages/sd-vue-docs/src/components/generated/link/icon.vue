@@ -16,7 +16,7 @@
         </sd-link>
         <sd-link href="#" disabled>
           <template #icon>
-            <icon-edit />
+            <icon-edit trigger="parent" />
           </template>
           链接
         </sd-link>

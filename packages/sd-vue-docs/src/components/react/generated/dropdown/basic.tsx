@@ -68,9 +68,8 @@ export default function Example() {
             </>
           }
         >
-          <Button data-v-248c8236="">
-            {'不限制最大高度 '}
-            <IconDown data-v-248c8236="" />
+          <Button data-v-248c8236="" iconPlacement="end" icon={<IconDown trigger="parent" />}>
+            不限制最大高度
           </Button>
         </Dropdown>
       </Space>

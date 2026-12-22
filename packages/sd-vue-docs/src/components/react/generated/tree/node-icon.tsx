@@ -2,8 +2,8 @@
 import type { TreeNodeData } from '@sdata/web-react';
 
 import { Tree } from '@sdata/web-react';
-import { IconDriveFile, IconStar } from '@sdata/web-react/icon';
-import { createElement } from 'react';
+import { IconStar } from '@sdata/web-react/icon';
+import { FileText } from '@sdata/web-react/icons/line';
 
 export default function Example() {
   const treeData: TreeNodeData[] = [
@@ -24,12 +24,12 @@ export default function Example() {
         {
           title: '叶子节点',
           key: 'node4',
-          icon: () => createElement(IconDriveFile, null),
+          icon: () => <FileText size="1em" trigger="parent" />,
         },
         {
           title: '叶子节点',
           key: 'node5',
-          icon: () => createElement(IconDriveFile, null),
+          icon: () => <FileText size="1em" trigger="parent" />,
         },
       ],
     },
@@ -41,7 +41,7 @@ export default function Example() {
         data={treeData}
         renderIcon={() => (
           <>
-            <IconStar />
+            <IconStar trigger="parent" />
           </>
         )}
       />

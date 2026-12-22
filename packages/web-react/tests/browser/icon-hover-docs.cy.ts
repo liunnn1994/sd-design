@@ -1,0 +1,73 @@
+import { moveMouse, settle } from '../../../browser-tests/icon-hover';
+
+function appearance(svg: Element) {
+  return JSON.stringify(
+    Array.from(svg.querySelectorAll<SVGGraphicsElement>('g, path'), (shape) => {
+      const { a, b, c, d, e, f } = shape.getCTM()!;
+      return [a, b, c, d, e, f, getComputedStyle(shape).opacity];
+    }),
+  );
+}
+
+for (const framework of ['vue', 'react']) {
+  for (const [example, control, icon, label] of [
+    ['button/group', 'button', '.sd-icon-left', '.sd-btn-content'],
+    ['button/icon', 'button', '.sd-icon-delete', '.sd-btn-content'],
+    ['link/loading', 'a', '.sd-icon-edit', '.sd-link-content'],
+    ['link/icon', 'a:not(.sd-link-disabled)', '.sd-icon-edit', '.sd-link-content'],
+    ['steps/vertical', 'button', '.sd-icon-right', '.sd-btn-content'],
+    ['tag/icon', '.sd-tag', '.sd-icon-folder', '.sd-tag-text'],
+    ['icon/animation', 'button', '.kubai-icon-calendar', '.sd-btn-content'],
+  ] as const) {
+    it(`${framework} ${example} animates on text and padding before touching the SVG`, () => {
+      cy.viewport(1280, 850);
+      cy.visit(`${framework === 'react' ? '/react' : ''}/components/${example.split('/')[0]}/`);
+      const preview = `[data-example="${example}"] .demo-block__preview`;
+      const host = `${preview} ${control}:has(${icon})`;
+      const glyph = `${host} ${icon}:visible`;
+      cy.get(preview).then(([element]) =>
+        element.scrollIntoView({ block: 'center', behavior: 'instant' }),
+      );
+      cy.get(`${preview} astro-island:not([ssr])`, { timeout: 30000 }).should('exist');
+      // Nearby deferred demos resize as they hydrate.
+      settle();
+      cy.get(host).then(([el]) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      settle();
+      moveMouse(preview, true);
+      cy.get(host).should(([el]) => expect(el.matches(':hover')).to.equal(false));
+      const modes = example === 'icon/animation' ? ['text', 'padding', 'off'] : ['text', 'padding'];
+      for (const mode of modes) {
+        if (mode === 'off') {
+          cy.get(`${preview} [role="switch"]`)
+            .click({ scrollBehavior: false })
+            .should('have.attr', 'aria-checked', 'false');
+        }
+        cy.get(glyph)
+          .should('be.visible')
+          .then(([svg]) => {
+            const initial = appearance(svg);
+            let moved = false;
+            let entered = false;
+            const observer = new MutationObserver(() => {
+              moved ||= svg.isConnected && appearance(svg) !== initial;
+            });
+            observer.observe(svg, { subtree: true, attributeFilter: ['transform', 'opacity'] });
+            svg.addEventListener('pointerenter', () => {
+              entered = true;
+            });
+            moveMouse(mode === 'padding' ? host : host + ' ' + label, mode === 'padding', 2);
+            settle();
+            cy.get(host).then(([el]) => {
+              observer.disconnect();
+              expect(el.matches(':hover'), mode).to.equal(true);
+              expect(entered, 'touched SVG').to.equal(false);
+              expect(moved, mode + ' changed rendered icon').to.equal(mode !== 'off');
+            });
+            moveMouse(preview, true);
+            cy.get(host).should(([el]) => expect(el.matches(':hover')).to.equal(false));
+            cy.get(glyph).should(([current]) => expect(appearance(current)).to.equal(initial));
+          });
+      }
+    });
+  }
+}

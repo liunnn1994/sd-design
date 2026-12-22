@@ -33,7 +33,7 @@ export default function Example() {
               disabled={true}
               icon={
                 <>
-                  <IconEdit />
+                  <IconEdit trigger="parent" />
                 </>
               }
             >

@@ -31,7 +31,7 @@ export default function Example() {
           onClick={handleClick2}
           icon={
             <>
-              <IconEdit />
+              <IconEdit trigger="parent" />
             </>
           }
         >
