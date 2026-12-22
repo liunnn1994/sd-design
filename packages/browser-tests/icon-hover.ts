@@ -52,6 +52,20 @@ export function settle(ms = 750) {
   );
 }
 
+export function checkTriggerSwitch() {
+  cy.get('#stateful')
+    .click()
+    .should('have.text', 'parent/1')
+    .then(([first]) => {
+      for (const text of ['none/1', 'parent/1']) {
+        cy.get('#change').click();
+        cy.get('#stateful')
+          .should('have.text', text)
+          .should(([el]) => expect(el).to.equal(first));
+      }
+    });
+}
+
 export function checkCalendarUpdates() {
   cy.viewport(1200, 1000);
   moveMouse('#outside');

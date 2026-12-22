@@ -8,6 +8,7 @@ import {
   checkIconButtons,
   checkIconHover,
   checkSingleIcon,
+  checkTriggerSwitch,
   moveMouse,
 } from '../../../../browser-tests/icon-hover';
 import IconLoading from '../icon-loading';
@@ -16,6 +17,11 @@ import SDVueIcon from '../index';
 import Hover from './hover.vue';
 
 describe('Icon', () => {
+  it('preserves icon state across trigger changes', () => {
+    cy.viewport(1100, 900);
+    cy.mount(Hover);
+    checkTriggerSwitch();
+  });
   it('does not replay Calendar when its title or stroke changes', () => {
     cy.mount(Hover);
     checkCalendarUpdates();

@@ -8,6 +8,7 @@ import {
   checkIconButtons,
   checkIconHover,
   checkSingleIcon,
+  checkTriggerSwitch,
   moveMouse,
 } from '../../../browser-tests/icon-hover';
 describe('React icon library', () => {
@@ -34,6 +35,7 @@ describe('React icon library', () => {
     checkIconButtons();
   });
   it('keeps single icons open without replay', checkSingleIcon);
+  it('preserves icon state across trigger changes', checkTriggerSwitch);
   it('plays default Calendar once per entry', checkCalendar);
   it('does not replay Calendar when its title or stroke changes', checkCalendarUpdates);
   it('plays Delete when it replaces an icon under a stationary pointer', () => checkLateDelete());

@@ -1,10 +1,13 @@
 import {
   cloneVNode,
+  computed,
   defineComponent,
   Fragment,
   isVNode,
   nextTick,
   ref,
+  shallowRef,
+  watchEffect,
   withDirectives,
   type Directive,
   type FunctionalComponent,
@@ -17,30 +20,40 @@ import { isComponent, PatchFlags } from '../_utils/vue-utils';
 
 const ParentGlyph = defineComponent(
   (props: { node: VNode }) => {
-    const hover = ref<boolean>();
-    let unbind: (() => void) | undefined;
+    const hover = ref(false);
+    const svg = shallowRef<SVGSVGElement>();
+    const enabled = computed(() => {
+      const attrs = props.node.props;
+      return (
+        attrs?.hover === undefined && (attrs?.trigger === undefined || attrs.trigger === 'hover')
+      );
+    });
+    watchEffect((cleanup) => {
+      if (!enabled.value || !svg.value) return;
+      const unbind = bindLineIcon(svg.value, () => {
+        hover.value = true;
+        void nextTick(() => (hover.value = false));
+      });
+      if (unbind) cleanup(unbind);
+    });
     // DynamicIcon replaces its placeholder SVG after the component has mounted.
     const line: Directive = {
       mounted(el) {
-        if (!(el instanceof SVGSVGElement && el.classList.contains('kubai-line'))) return;
-        hover.value = false;
-        unbind = bindLineIcon(el, () => {
-          hover.value = true;
-          void nextTick(() => (hover.value = false));
-        });
+        if (el instanceof SVGSVGElement && el.classList.contains('kubai-line')) svg.value = el;
       },
       beforeUnmount() {
-        unbind?.();
-        hover.value = undefined;
+        svg.value = undefined;
       },
     };
     return () =>
       withDirectives(
         cloneVNode(
           props.node,
-          hover.value === undefined
-            ? { trigger: 'parent' }
-            : { trigger: 'none', hover: hover.value },
+          !enabled.value
+            ? null
+            : svg.value
+              ? { trigger: 'none', hover: hover.value }
+              : { trigger: 'parent' },
         ),
         [[line]],
       );
@@ -49,7 +62,7 @@ const ParentGlyph = defineComponent(
 );
 
 export function parentIcon(node: VNode): VNode {
-  const { type, props, children } = node;
+  const { type, children } = node;
   if (typeof type === 'string' || type === Fragment) {
     if (!Array.isArray(children)) return node;
     const copy = cloneVNode(node);
@@ -59,8 +72,6 @@ export function parentIcon(node: VNode): VNode {
     return copy;
   }
   if (!isComponent(node)) return node;
-  if (props?.hover !== undefined || (props?.trigger !== undefined && props.trigger !== 'hover'))
-    return node;
   return node.key === null ? (
     <ParentGlyph node={node} />
   ) : (

@@ -18,6 +18,7 @@
   import { TypographyParagraph } from '../../typography';
   import IconPlus from '../icon-plus';
   import Fixed from './fixed.vue';
+  import Stateful from './stateful.vue';
 
   const AsyncFolder = defineAsyncComponent(async () => Folder);
   const replaced = ref(false);
@@ -72,6 +73,12 @@
         /></template>
         <Folder class="auto" trigger="auto" />动态
       </Tag>
+    </div>
+    <div>
+      <Button>
+        <template #icon><Stateful :trigger="changed ? 'none' : 'hover'" /></template>
+        State
+      </Button>
     </div>
     <div>
       <button id="change" @click="changed = !changed">Change</button>

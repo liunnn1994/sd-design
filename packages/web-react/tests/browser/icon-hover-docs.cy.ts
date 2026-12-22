@@ -4,7 +4,13 @@ function appearance(svg: Element) {
   const lid = svg.querySelector<SVGGraphicsElement>('[data-l="lid"]');
   if (lid) {
     const can = svg.querySelector<SVGGraphicsElement>('[data-l="can"]')!;
-    return can.getScreenCTM()!.inverse().multiply(lid.getScreenCTM()!).b.toFixed(3);
+    return Math.abs(can.getScreenCTM()!.inverse().multiply(lid.getScreenCTM()!).b);
+  }
+  const pencil = svg.querySelector<SVGGraphicsElement>('[data-l="pencil"]');
+  if (pencil) {
+    const box = svg.querySelector<SVGGraphicsElement>('[data-l="box"]')!;
+    const { e, f } = box.getScreenCTM()!.inverse().multiply(pencil.getScreenCTM()!);
+    return Math.hypot(e, f);
   }
   return JSON.stringify(
     Array.from(svg.querySelectorAll<SVGGraphicsElement>('g, path'), (shape) => {
@@ -53,13 +59,27 @@ for (const framework of ['vue', 'react']) {
           .should('be.visible')
           .then(([svg]) => {
             const initial = appearance(svg);
+            const tracked = example === 'button/icon' || example === 'link/icon';
+            // One playback lifts the lid once or takes the pencil around the box twice.
+            const pencil = example === 'link/icon';
+            let away = false;
+            let returns = 0;
             let moved = false;
             let entered = false;
             let cycles = 0;
             let dim = false;
             const dot = svg.querySelector('[data-l="d5"]');
             const observer = new MutationObserver(() => {
-              moved ||= svg.isConnected && appearance(svg) !== initial;
+              if (!svg.isConnected) return;
+              const current = appearance(svg);
+              moved ||= current !== initial;
+              if (tracked && typeof current === 'number') {
+                if (current > (pencil ? 1 : 0.14)) away = true;
+                if (away && current < (pencil ? 0.4 : 0.04)) {
+                  returns++;
+                  away = false;
+                }
+              }
               if (dot) {
                 const next = Number(getComputedStyle(dot).opacity) < 0.5;
                 if (next && !dim) cycles++;
@@ -77,10 +97,12 @@ for (const framework of ['vue', 'react']) {
               cy.press(Cypress.Keyboard.Keys.TAB);
               cy.get(host).should('have.focus');
               settle(4000);
-            } else settle(checkCycles ? 6000 : 750);
+            } else settle(checkCycles ? 6000 : tracked ? 3300 : 750);
             cy.get(host).then(([el]) => {
               expect(el.matches(':hover'), mode).to.equal(true);
-              if (example === 'button/icon' || example === 'link/icon') {
+              if (tracked) {
+                expect(returns, mode + ' complete excursions').to.equal(pencil ? 2 : 1);
+                expect(appearance(svg), 'returned to rest').to.equal(initial);
                 if (mode === 'padding') {
                   expect(el.querySelector(':hover'), 'direct padding hit').to.equal(null);
                 } else {
@@ -99,19 +121,22 @@ for (const framework of ['vue', 'react']) {
               }
               expect(moved, mode + ' changed rendered icon').to.equal(mode !== 'off');
             });
-            if (mode === 'text' && (example === 'button/icon' || example === 'link/icon')) {
+            if (mode === 'text' && tracked) {
               cy.get(glyph)
                 .should(([current]) => expect(appearance(current)).to.equal(initial))
                 .then(() => {
                   moved = false;
                 });
+              moveMouse(glyph);
+              settle();
               moveMouse(host, true, 2);
               settle();
               moveMouse(host + ' ' + label);
               settle();
               cy.then(() => {
                 expect(svg.isConnected, 'same icon').to.equal(true);
-                expect(entered, 'crossed SVG inside control').to.equal(false);
+                expect(entered, 'crossed SVG inside control').to.equal(true);
+                expect(returns, 'no extra excursions').to.equal(pencil ? 2 : 1);
                 expect(moved, 'replayed inside control').to.equal(false);
               });
             }

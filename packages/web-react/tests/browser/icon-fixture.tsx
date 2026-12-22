@@ -34,6 +34,15 @@ const UserBadge = forwardRef<HTMLSpanElement, { trigger?: string }>(
 );
 UserBadge.displayName = 'UserBadge';
 
+function Stateful({ trigger }: { trigger: string }) {
+  const [count, setCount] = useState(0);
+  return (
+    <span id="stateful" onClick={() => setCount(count + 1)}>
+      {trigger}/{count}
+    </span>
+  );
+}
+
 const ObjectHandle = forwardRef<{ focus(): void }>((_, ref) => {
   useImperativeHandle(ref, () => ({ focus() {} }));
   return <span>object</span>;
@@ -279,6 +288,7 @@ export function IconFixture() {
         </Tag>
       </div>
       <div>
+        <Button icon={<Stateful trigger={changed ? 'none' : 'hover'} />} />
         <button id="change" onClick={() => setChanged(!changed)}>
           Change
         </button>

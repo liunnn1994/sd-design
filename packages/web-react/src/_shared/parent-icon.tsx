@@ -21,11 +21,20 @@ interface IconProps {
 
 type IconSlot = RefObject<HTMLSpanElement | null>;
 
-function ParentGlyph({ icon, slot }: { icon: ReactElement<IconProps>; slot: IconSlot }) {
+function ParentGlyph({
+  icon,
+  slot,
+  enabled,
+}: {
+  icon: ReactElement<IconProps>;
+  slot: IconSlot;
+  enabled: boolean;
+}) {
   const id = useId();
   const [svg, setSvg] = useState<SVGSVGElement | null>(null);
   const [hover, setHover] = useState(false);
   useEffect(() => {
+    if (!enabled) return;
     // DynamicIcon replaces its placeholder. Keep user refs on the original component.
     const container = slot.current!;
     const sync = () =>
@@ -34,11 +43,15 @@ function ParentGlyph({ icon, slot }: { icon: ReactElement<IconProps>; slot: Icon
     const observer = new MutationObserver(sync);
     observer.observe(container, { childList: true, subtree: true });
     return () => observer.disconnect();
-  }, [id, slot]);
-  useEffect(() => (svg ? bindLineIcon(svg, () => setHover(true)) : undefined), [svg]);
+  }, [id, slot, enabled]);
+  useEffect(
+    () => (enabled && svg ? bindLineIcon(svg, () => setHover(true)) : undefined),
+    [svg, enabled],
+  );
   useEffect(() => {
     if (hover) setHover(false);
   }, [hover]);
+  if (!enabled) return icon;
   return cloneElement(icon, {
     'data-sd-glyph': id,
     ...(svg ? { trigger: 'none', hover } : { trigger: 'parent' }),
@@ -52,10 +65,7 @@ export function parentIcon(icon: ReactNode, slot?: IconSlot): ReactNode {
   if (icon.type === Fragment || typeof icon.type === 'string') {
     return children == null ? icon : cloneElement(icon, { children: parentIcon(children, slot) });
   }
-  if (hover !== undefined || (trigger !== undefined && trigger !== 'hover')) return icon;
-  return slot ? (
-    <ParentGlyph key={icon.key} icon={icon} slot={slot} />
-  ) : (
-    cloneElement(icon, { trigger: 'parent' })
-  );
+  const enabled = hover === undefined && (trigger === undefined || trigger === 'hover');
+  if (!slot) return enabled ? cloneElement(icon, { trigger: 'parent' }) : icon;
+  return <ParentGlyph key={icon.key} icon={icon} slot={slot} enabled={enabled} />;
 }
