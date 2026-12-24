@@ -20,6 +20,35 @@ const interactions: Record<string, (() => void) | undefined> = {
   'input-number/precision': () => {
     cy.get('input').first().clear().type('4').blur().should('have.value', '3.60');
   },
+  'select/multiple': () => {
+    cy.get('.sd-select-view-multiple').first().invoke('css', 'max-width', '220px');
+    cy.get('.sd-select-view-multiple').first().as('responsive').click(170, 16);
+    const option = (label: string) =>
+      cy
+        .document()
+        .its('body')
+        .find('[role="option"]:visible')
+        .contains(label)
+        .closest('[role="option"]');
+    option('广州').click();
+    option('深圳').click();
+    option('武汉').click();
+    cy.get('@responsive').find('.sd-select-view-tag-counter:visible').should('exist');
+    const moved = cy.spy().as('tagMoved');
+    cy.get('@responsive').then(($view) => {
+      $view[0].addEventListener('transitionrun', (event) => {
+        if (event.propertyName === 'transform') moved();
+      });
+    });
+    option('上海').trigger('mouseover');
+    option('上海').trigger('mouseenter');
+    option('上海').should('have.class', 'sd-select-option-active');
+    option('广州').trigger('mouseover');
+    option('广州').trigger('mouseenter');
+    option('广州').should('have.class', 'sd-select-option-active');
+    cy.get('@responsive').click(170, 16);
+    cy.get('@tagMoved').should('not.have.been.called');
+  },
   'slider/range': () => {
     const handles = () => cy.get('[role="slider"]');
     handles().first().should('have.attr', 'aria-valuenow', '5');

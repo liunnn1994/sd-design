@@ -20,9 +20,8 @@
         :class="[`${prefixCls}-inner`, `${prefixCls}-inner-responsive`]"
       >
         <template #item="{ item, index }">
-          <TransitionGroup tag="span" name="input-tag-zoom" :class="`${prefixCls}-item-holder`">
+          <span :class="`${prefixCls}-item-holder`">
             <Tag
-              :key="`tag-${item.value}`"
               :class="`${prefixCls}-tag`"
               visible
               nowrap
@@ -33,7 +32,7 @@
             >
               <ReuseTagContent :item="item" :index="index" :measure="false" />
             </Tag>
-          </TransitionGroup>
+          </span>
         </template>
         <template #after="{ hiddenItems }">
           <Tag
