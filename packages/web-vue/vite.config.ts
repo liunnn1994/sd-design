@@ -1,4 +1,5 @@
-import type { PluginOption, UserConfig } from 'vite-plus';
+import type { PluginOption, UserConfig } from 'vite';
+import type { UserConfig as VitePlusConfig } from 'vite-plus';
 
 import vue from '@vitejs/plugin-vue';
 import vueJsx from '@vitejs/plugin-vue-jsx';
@@ -8,8 +9,7 @@ import { readFileSync } from 'node:fs';
 import { access, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build } from 'vite';
-import { defineConfig } from 'vite-plus';
+import { build, defineConfig } from 'vite';
 
 import cssjsPlugin from './scripts/plugins/vite-plugin-cssjs.ts';
 import externalPlugin from './scripts/plugins/vite-plugin-external.ts';
@@ -58,7 +58,7 @@ function createTestSupportConfig(): UserConfig {
   };
 }
 
-function createRunConfig() {
+function createRunConfig(): NonNullable<VitePlusConfig['run']> {
   return {
     tasks: {
       'gen:icons': {

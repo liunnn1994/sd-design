@@ -5,6 +5,7 @@ import vue from '@astrojs/vue';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { fileURLToPath } from 'node:url';
+import elixirHeex from 'shiki/langs/elixir-heex.mjs';
 
 import { vueScriptLangTransform } from '../web-vue/vite-vue-script-transform.ts';
 import { browserTargets } from './scripts/browser-targets.ts';
@@ -145,6 +146,8 @@ export default defineConfig({
     sdDocsLlmsIntegration(),
     starlight({
       title: 'SD Design',
+      // Shiki's Vue grammar loads Elixir, whose HEEx injection is missing from bundledLanguages.
+      expressiveCode: { shiki: { langs: elixirHeex } },
       logo: { src: './public/logo-icon.png', alt: '', replacesTitle: true },
       description: 'SD Design 组件文档站。',
       favicon: '/favicon.ico',

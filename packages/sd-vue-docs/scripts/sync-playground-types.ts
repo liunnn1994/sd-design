@@ -72,7 +72,7 @@ export async function bundleDeclaration(file: string) {
     write: false,
     format: 'esm',
     outputOptions: { codeSplitting: false },
-    dts: { dtsOnly: true, tsconfig: false },
+    dts: { dtsOnly: true, generator: 'oxc', tsconfig: false },
     deps: {
       neverBundle: (id) =>
         !id.startsWith('.') &&

@@ -176,17 +176,17 @@
     "test:watermark:ssr": "node --test ./scripts/watermark-ssr.test.ts"
   },
   "dependencies": {
-    "@floating-ui/vue": "^2.0.1",
+    "@floating-ui/vue": "^2.0.2",
     "@sdata/web-core": "workspace:^",
-    "@tanstack/vue-table": "9.3.1",
+    "@tanstack/vue-table": "9.3.7",
     "@vueuse/core": "catalog:",
     "cropperjs": "catalog:",
     "dayjs": "catalog:",
     "driver.js": "catalog:",
     "es-toolkit": "catalog:",
-    "kubai-icons-vue": "0.28.2",
+    "kubai-icons-vue": "0.33.1",
     "lexical": "catalog:",
-    "markstream-vue": "2.0.38",
+    "markstream-vue": "2.0.41",
     "motion-v": "catalog:",
     "overlayscrollbars": "catalog:",
     "pdfjs-dist": "catalog:",
@@ -194,7 +194,7 @@
     "type-fest": "catalog:",
     "virtua": "catalog:",
     "vue": "catalog:",
-    "vue-component-type-helpers": "^3.4.1"
+    "vue-component-type-helpers": "^3.4.4"
   },
   "devDependencies": {
     "@babel/types": "catalog:",
@@ -207,7 +207,7 @@
     "clean-css": "^5.3.3",
     "cypress": "catalog:",
     "fast-glob": "catalog:",
-    "glob": "^15.0.5",
+    "glob": "^15.0.10",
     "qrcode": "catalog:",
     "sass": "catalog:",
     "typescript": "catalog:",

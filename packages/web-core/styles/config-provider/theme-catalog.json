@@ -11926,13 +11926,13 @@
         {
           "key": "rich-text-editor-color-component-background",
           "name": "rich-text-editor-color-component-background",
-          "value": "rgb(var(--sd-primary-6)/6%)",
+          "value": "rgb(var(--sd-primary-6) / 6%)",
           "dependencies": ["sd-cssvars-prefix"]
         },
         {
           "key": "rich-text-editor-focus-shadow",
           "name": "rich-text-editor-focus-shadow",
-          "value": "0 0 0 2px rgb(var(--sd-primary-6)/15%)",
+          "value": "0 0 0 2px rgb(var(--sd-primary-6) / 15%)",
           "dependencies": ["sd-cssvars-prefix"]
         },
         {

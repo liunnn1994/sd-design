@@ -35,7 +35,7 @@ const interactions: Record<string, (() => void) | undefined> = {
     option('武汉').click();
     cy.get('@responsive').find('.sd-select-view-tag-counter:visible').should('exist');
     const moved = cy.spy().as('tagMoved');
-    cy.get('@responsive').then(($view) => {
+    cy.get<JQuery<HTMLElement>>('@responsive').then(($view) => {
       $view[0].addEventListener('transitionrun', (event) => {
         if (event.propertyName === 'transform') moved();
       });

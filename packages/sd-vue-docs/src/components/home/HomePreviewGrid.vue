@@ -25,8 +25,7 @@
         ><Space wrap
           ><Button type="primary" @click="count++">{{
             count ? `已点击 ${count} 次` : '开始创作'
-          }}</Button
-          ><Button>保存草稿</Button></Space
+          }}</Button><Button>保存草稿</Button></Space
         ></div
       ><a href="/components/button/"><strong>按钮</strong><span>按钮 ↗</span></a></article
     >
