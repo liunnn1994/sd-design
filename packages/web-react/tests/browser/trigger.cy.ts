@@ -250,12 +250,13 @@ describe('React Trigger', () => {
     reference().should('be.focused');
     popup().should('be.visible');
 
-    cy.contains('button', 'Toggle blur dismissal').trigger('click');
-    cy.contains('button', 'Toggle popup focus protection').trigger('click');
+    cy.contains('button', 'Toggle blur dismissal').click();
+    cy.contains('button', 'Toggle popup focus protection').click();
     popup().click().should('be.focused');
     popup().should('be.visible');
-    cy.contains('button', 'Toggle blur dismissal').trigger('click');
-    reference().focus().blur();
+    cy.contains('button', 'Toggle blur dismissal').click();
+    reference().focus().should('be.focused');
+    reference().blur();
     popup().should('not.exist');
   });
 

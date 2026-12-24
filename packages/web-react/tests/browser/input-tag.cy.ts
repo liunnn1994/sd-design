@@ -120,12 +120,10 @@ describe('React InputTag', () => {
     const input = () => cy.get(`${root} input`);
     input().type('a,');
     for (const value of ['a, a ', 'a,   ']) {
-      input().invoke('val', value).trigger('input');
-      input().type('{enter}');
+      input().type(`{selectall}${value}{enter}`);
       cy.get(`${root} .sd-tag`).should('have.length', 1);
     }
-    input().invoke('val', 'a, b ').trigger('input');
-    input().type('{enter}');
+    input().type('{selectall}a, b {enter}');
     cy.get(`${root} .sd-tag-text > .sd-ellipsis-content`)
       .should('have.length', 2)
       .last()

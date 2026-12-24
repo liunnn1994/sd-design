@@ -74,7 +74,7 @@ describe('React icon documentation', () => {
       cy.contains('.icon-gallery label', '单色').click();
       cy.get(`${first} svg`).should('have.css', 'color', 'rgb(131, 60, 33)');
       cy.get('.icon-gallery .variant').invoke('width').should('be.lessThan', 150);
-      cy.get('[data-testid="icon-demo-count"]').should('contain', '3,166 个图标');
+      cy.get('[data-testid="icon-demo-count"]').should('contain', '3,168 个图标');
       cy.get('.icon-gallery .sd-color-picker-trigger-input input')
         .clear()
         .type('#238451{enter}{esc}');
