@@ -1,3 +1,13 @@
+# [11.1.0](https://github.com/liunnn1994/sd-design/compare/web-core-v11.0.1...web-core-v11.1.0) (2026-12-24)
+
+### Bug Fixes
+
+* 🐛 修复响应式折叠重新测量标签位置时，TransitionGroup 错误触发了位移动画的问题 ([249453a](https://github.com/liunnn1994/sd-design/commit/249453ab4b672d066b871fd0968d79699eee63ea))
+
+### Features
+
+* 🆕 更新依赖 ([6a3a8bc](https://github.com/liunnn1994/sd-design/commit/6a3a8bc5986ebf59f27f251d0eb6a8e271c8a61d))
+
 ## [11.0.1](https://github.com/liunnn1994/sd-design/compare/web-core-v11.0.0...web-core-v11.0.1) (2026-12-22)
 
 ### Bug Fixes
