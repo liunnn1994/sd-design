@@ -128,3 +128,7 @@ minimumReleaseAgeExclude:
   - vue-component-type-helpers
   - vue-tsc
 trustLockfile: true
+
+# Stop at the end of the last rendered cycle even if a frame skips the boundary.
+patchedDependencies:
+  kubai-icons@0.33.1: patches/kubai-icons@0.33.1.patch

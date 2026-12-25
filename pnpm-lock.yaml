@@ -140,6 +140,9 @@ overrides:
   glob@>=9.0.0 <=14.0.1: ^14.0.2
   minimatch@>=7.0.0 <11.0.1: ^11.0.1
 
+patchedDependencies:
+  kubai-icons@0.33.1: 9993f4e9e2c42e4b889a54a1081b806ca9bfbc56ce9f2064393501e89f9ebcdf
+
 importers:
 
   .:
@@ -370,7 +373,7 @@ importers:
         version: 0.19.1
       kubai-icons:
         specifier: 0.33.1
-        version: 0.33.1
+        version: 0.33.1(patch_hash=9993f4e9e2c42e4b889a54a1081b806ca9bfbc56ce9f2064393501e89f9ebcdf)
       kubai-icons-vue:
         specifier: 0.33.1
         version: 0.33.1(vue@3.5.48(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.2))
@@ -13942,15 +13945,15 @@ snapshots:
 
   kubai-icons-react@0.33.1(react@19.3.1):
     dependencies:
-      kubai-icons: 0.33.1
+      kubai-icons: 0.33.1(patch_hash=9993f4e9e2c42e4b889a54a1081b806ca9bfbc56ce9f2064393501e89f9ebcdf)
       react: 19.3.1
 
   kubai-icons-vue@0.33.1(vue@3.5.48(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.2)):
     dependencies:
-      kubai-icons: 0.33.1
+      kubai-icons: 0.33.1(patch_hash=9993f4e9e2c42e4b889a54a1081b806ca9bfbc56ce9f2064393501e89f9ebcdf)
       vue: 3.5.48(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.2)
 
-  kubai-icons@0.33.1: {}
+  kubai-icons@0.33.1(patch_hash=9993f4e9e2c42e4b889a54a1081b806ca9bfbc56ce9f2064393501e89f9ebcdf): {}
 
   lexical@0.54.0(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.2):
     dependencies:
