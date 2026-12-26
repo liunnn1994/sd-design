@@ -1,3 +1,9 @@
+## [5.1.1](https://github.com/liunnn1994/sd-design/compare/web-react-v5.1.0...web-react-v5.1.1) (2026-12-26)
+
+### Bug Fixes
+
+* **icon:** 修复日历图标掉帧跨过动画终点时重复播放的问题 ([f261c30](https://github.com/liunnn1994/sd-design/commit/f261c30163af527a12b88c1fb0e0750d381971c7))
+
 # [5.1.0](https://github.com/liunnn1994/sd-design/compare/web-react-v5.0.1...web-react-v5.1.0) (2026-12-24)
 
 ### Bug Fixes
